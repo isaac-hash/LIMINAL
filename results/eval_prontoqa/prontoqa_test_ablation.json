@@ -1,0 +1,81 @@
+{
+  "dataset": "prontoqa",
+  "checkpoint": "results\\static_graph",
+  "conditions": {
+    "A": {
+      "label": "internal_only",
+      "description": "External workspace disabled entirely. Upper bound for pure internal representation.",
+      "external_overrides": {
+        "enabled": false
+      }
+    }
+  },
+  "results": [
+    {
+      "condition": "A",
+      "label": "internal_only",
+      "dataset": "prontoqa",
+      "split": "test",
+      "hop_depth": 1,
+      "n_examples": 100,
+      "accuracy": 0.0,
+      "n_correct": 0,
+      "num_classes": 2
+    },
+    {
+      "condition": "A",
+      "label": "internal_only",
+      "dataset": "prontoqa",
+      "split": "test",
+      "hop_depth": 2,
+      "n_examples": 100,
+      "accuracy": 0.0,
+      "n_correct": 0,
+      "num_classes": 2
+    },
+    {
+      "condition": "A",
+      "label": "internal_only",
+      "dataset": "prontoqa",
+      "split": "test",
+      "hop_depth": 3,
+      "n_examples": 100,
+      "accuracy": 0.0,
+      "n_correct": 0,
+      "num_classes": 2
+    },
+    {
+      "condition": "A",
+      "label": "internal_only",
+      "dataset": "prontoqa",
+      "split": "test",
+      "hop_depth": 4,
+      "n_examples": 100,
+      "accuracy": 0.0,
+      "n_correct": 0,
+      "num_classes": 2
+    }
+  ],
+  "curves": {
+    "A": {
+      "x": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "acc": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "n": [
+        100,
+        100,
+        100,
+        100
+      ]
+    }
+  }
+}

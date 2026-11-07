@@ -1,0 +1,49 @@
+{
+  "source": "results\\prosqa_cond_A",
+  "n_examples": 500,
+  "encoder_routing": "key",
+  "relation_edges": false,
+  "latent_slots": 8,
+  "latent_dim": 32,
+  "reasoning_steps": 4,
+  "accuracy": 0.48,
+  "majority_baseline": 0.52,
+  "prediction_counts": {
+    "1": 500
+  },
+  "n_unique_predictions": 1,
+  "margin_between_std": 2.1560166201484223e-07,
+  "margin_mean_abs": 0.014333955362439156,
+  "input_dependence": 1.5041323665609218e-05,
+  "effective_rank_logits": 1.0532828335984197,
+  "effective_rank_h_final": 2.897588440118849,
+  "effective_rank_V_0": 9.300245274795483,
+  "stages": [
+    {
+      "stage": "V_0",
+      "between_example_std": 0.00033523039570151024,
+      "within_example_std": 0.0800078297785921,
+      "snr": 238.66520102142294,
+      "feature_scale": 0.0709387167203774
+    },
+    {
+      "stage": "h_final",
+      "between_example_std": 1.3443015206702977e-05,
+      "within_example_std": 0.0711224837660487,
+      "snr": 5290.664532655255,
+      "feature_scale": 0.055819350389618196
+    },
+    {
+      "stage": "logits",
+      "between_example_std": 5.358472380557112e-07,
+      "within_example_std": 0.010135637038006002,
+      "snr": 18915.161482930358,
+      "feature_scale": 0.09570304801315069
+    }
+  ],
+  "oracle": {
+    "decided": 500,
+    "ambiguous": 0,
+    "oracle_accuracy": 1.0
+  }
+}

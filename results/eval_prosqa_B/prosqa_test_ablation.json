@@ -1,0 +1,83 @@
+{
+  "dataset": "prosqa",
+  "checkpoint": "results\\prosqa_cond_B",
+  "conditions": {
+    "B": {
+      "label": "always_on",
+      "description": "Write+read always active, no learned gate (top-K heuristic).",
+      "external_overrides": {
+        "enabled": true,
+        "learned_gate": false,
+        "read_gate": true
+      }
+    }
+  },
+  "results": [
+    {
+      "condition": "B",
+      "label": "always_on",
+      "dataset": "prosqa",
+      "split": "test",
+      "hop_depth": 3,
+      "n_examples": 202,
+      "accuracy": 0.4752475247524752,
+      "n_correct": 96,
+      "num_classes": 2
+    },
+    {
+      "condition": "B",
+      "label": "always_on",
+      "dataset": "prosqa",
+      "split": "test",
+      "hop_depth": 4,
+      "n_examples": 217,
+      "accuracy": 0.5576036866359447,
+      "n_correct": 121,
+      "num_classes": 2
+    },
+    {
+      "condition": "B",
+      "label": "always_on",
+      "dataset": "prosqa",
+      "split": "test",
+      "hop_depth": 5,
+      "n_examples": 69,
+      "accuracy": 0.5217391304347826,
+      "n_correct": 36,
+      "num_classes": 2
+    },
+    {
+      "condition": "B",
+      "label": "always_on",
+      "dataset": "prosqa",
+      "split": "test",
+      "hop_depth": 6,
+      "n_examples": 12,
+      "accuracy": 0.5833333333333334,
+      "n_correct": 7,
+      "num_classes": 2
+    }
+  ],
+  "curves": {
+    "B": {
+      "x": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "acc": [
+        0.4752475247524752,
+        0.5576036866359447,
+        0.5217391304347826,
+        0.5833333333333334
+      ],
+      "n": [
+        202,
+        217,
+        69,
+        12
+      ]
+    }
+  }
+}

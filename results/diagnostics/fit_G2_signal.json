@@ -1,0 +1,57 @@
+{
+  "source": "results\\progression\\fit_G2_entity_N32_d64_rel_flat",
+  "n_examples": 500,
+  "encoder_routing": "entity",
+  "relation_edges": true,
+  "latent_slots": 32,
+  "latent_dim": 64,
+  "reasoning_steps": 4,
+  "accuracy": 0.474,
+  "majority_baseline": 0.52,
+  "prediction_counts": {
+    "0": 301,
+    "1": 199
+  },
+  "n_unique_predictions": 2,
+  "margin_between_std": 0.9829315454550128,
+  "margin_mean_abs": 0.8005191266536713,
+  "input_dependence": 1.2278676582830215,
+  "effective_rank_logits": 1.008640579467526,
+  "effective_rank_h_final": 3.6241638718513105,
+  "effective_rank_V_0": 50.653649280368406,
+  "stages": [
+    {
+      "stage": "V_0",
+      "between_example_std": 0.22537231508694405,
+      "within_example_std": 0.47877001072118486,
+      "snr": 2.1243514782926427,
+      "feature_scale": 0.3612396796536632
+    },
+    {
+      "stage": "h_final",
+      "between_example_std": 0.028404308345089252,
+      "within_example_std": 0.6576423953235646,
+      "snr": 23.15291002103428,
+      "feature_scale": 0.5112532096769369
+    },
+    {
+      "stage": "decoder_input",
+      "between_example_std": 0.1665880230313142,
+      "within_example_std": 0.708545426135072,
+      "snr": 4.25327951699075,
+      "feature_scale": 0.594528362249423
+    },
+    {
+      "stage": "logits",
+      "between_example_std": 0.49253136337684705,
+      "within_example_std": 0.5660525029263436,
+      "snr": 1.149271995686585,
+      "feature_scale": 0.4048565759807825
+    }
+  ],
+  "oracle": {
+    "decided": 500,
+    "ambiguous": 0,
+    "oracle_accuracy": 1.0
+  }
+}

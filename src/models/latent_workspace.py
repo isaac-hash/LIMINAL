@@ -96,6 +96,7 @@ class LatentWorkspace(nn.Module):
                     latent_dim=config.latent_dim,
                     edge_dim=config.edge_dim,
                     hidden_dim=config.msg_hidden_dim,
+                    edge_gating=getattr(config, "edge_gating", False),
                 )
                 for _ in range(config.num_msg_layers)
             ])

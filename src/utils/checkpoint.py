@@ -56,27 +56,36 @@ def load_checkpoint(
     model: torch.nn.Module,
     optimizer: torch.optim.Optimizer | None = None,
     device: torch.device | str = "cpu",
+    strict: bool = True,
 ) -> tuple[int, dict[str, Any], Any]:
     """Load checkpoint into model and optimizer.
     
     Args:
-        path: Path to checkpoint file.
+        path: Path to checkpoint file or directory containing best.pt / checkpoint.pt.
         model: PyTorch model instance to populate.
         optimizer: Optional PyTorch optimizer instance to populate.
         device: Device to map storage locations.
+        strict: Whether to strictly enforce state_dict matching.
         
     Returns:
         tuple: (epoch, metrics, config)
     """
     ckpt_path = Path(path)
-    if not ckpt_path.exists():
+    if ckpt_path.is_dir():
+        for fname in ["best.pt", "checkpoint.pt", "model.pt"]:
+            candidate = ckpt_path / fname
+            if candidate.exists():
+                ckpt_path = candidate
+                break
+
+    if not ckpt_path.exists() or ckpt_path.is_dir():
         raise FileNotFoundError(f"Checkpoint file not found: {ckpt_path}")
 
     # weights_only=False required because checkpoints contain the full Config dataclass
     # alongside the state_dict. PyTorch 2.6 changed the default to weights_only=True.
     # Safe here since we only load checkpoints that this codebase saved.
     checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
-    model.load_state_dict(checkpoint["model_state_dict"])
+    model.load_state_dict(checkpoint["model_state_dict"], strict=strict)
     if optimizer is not None and checkpoint.get("optimizer_state_dict") is not None:
         optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
 
@@ -125,4 +134,3 @@ def resolve_checkpoint_path(
             return cand
 
     return None
-

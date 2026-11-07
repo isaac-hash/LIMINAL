@@ -11,6 +11,7 @@ from src.utils.config import Config
 from src.training.losses import LossComputer
 from src.utils.checkpoint import save_checkpoint, load_checkpoint
 from src.models.externaliser import LearnedWriteController
+from src.training.schedules import gumbel_tau_for_epoch, write_sparsity_lambda_for_epoch
 
 
 class SequentialTrainer:
@@ -245,25 +246,19 @@ class SequentialTrainer:
         if not isinstance(write_ctrl, LearnedWriteController):
             return
 
-        # Linear schedule
-        anneal_epochs = max(1, ext.gumbel_anneal_epochs)
-        progress = min(epoch / anneal_epochs, 1.0)
-        tau = ext.gumbel_tau_start + progress * (ext.gumbel_tau_end - ext.gumbel_tau_start)
-        write_ctrl.set_tau(tau)
+        # Linear schedule (shared with Trainer — see src/training/schedules.py)
+        write_ctrl.set_tau(gumbel_tau_for_epoch(ext, epoch))
 
     def _maybe_update_write_sparsity_lambda(self, epoch: int) -> None:
         """Warm up write sparsity lambda. Holds lambda=0 for warmup_epochs, then ramps."""
         ext = self.config.external
         if not (ext.enabled and ext.learned_gate):
             return
-        warmup = getattr(ext, "write_sparsity_warmup_epochs", 0)
-        target_lambda = ext.write_sparsity_lambda
-        if warmup <= 0 or epoch >= warmup:
-            self.loss_fn.current_write_sparsity_lambda = target_lambda
-        else:
-            self.loss_fn.current_write_sparsity_lambda = 0.0
+        # Shared with Trainer — see src/training/schedules.py
+        self.loss_fn.current_write_sparsity_lambda = write_sparsity_lambda_for_epoch(ext, epoch)
 
     def _maybe_save_checkpoints(self, epoch: int, val_metrics: dict[str, float]) -> None:
+
         """Save best.pt and last.pt checkpoints."""
         val_acc = val_metrics.get("acc", 0.0)
 

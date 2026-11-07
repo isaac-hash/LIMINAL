@@ -1,0 +1,2 @@
+epoch,lr,train_loss,train_acc,train_loss_total,train_loss_answer,val_loss,val_acc
+0,1e-05,0.6961832141876221,0.4985,0.6961832141876221,0.6961832141876221,0.6935234006245931,0.48

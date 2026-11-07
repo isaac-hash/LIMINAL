@@ -1,0 +1,50 @@
+{
+  "source": "configs/base.yaml",
+  "n_examples": 500,
+  "encoder_routing": "positional",
+  "relation_edges": true,
+  "latent_slots": 8,
+  "latent_dim": 32,
+  "reasoning_steps": 4,
+  "accuracy": 0.48,
+  "majority_baseline": 0.52,
+  "prediction_counts": {
+    "0": 8,
+    "1": 492
+  },
+  "n_unique_predictions": 2,
+  "margin_between_std": 0.06551416675909356,
+  "margin_mean_abs": 0.026557906500995158,
+  "input_dependence": 2.466842285051296,
+  "effective_rank_logits": 1.000411778940684,
+  "effective_rank_h_final": 1.0042459131412946,
+  "effective_rank_V_0": 30.241942486625547,
+  "stages": [
+    {
+      "stage": "V_0",
+      "between_example_std": 0.020751184965182443,
+      "within_example_std": 0.19451985370344388,
+      "snr": 9.373915466987583,
+      "feature_scale": 0.15844087384789834
+    },
+    {
+      "stage": "h_final",
+      "between_example_std": 0.09580959860316025,
+      "within_example_std": 0.29714678675180795,
+      "snr": 3.1014302437752477,
+      "feature_scale": 0.2361296522953562
+    },
+    {
+      "stage": "logits",
+      "between_example_std": 0.03276081283907974,
+      "within_example_std": 0.018779275780971973,
+      "snr": 0.5732237436603079,
+      "feature_scale": 0.017380374785512687
+    }
+  ],
+  "oracle": {
+    "decided": 500,
+    "ambiguous": 0,
+    "oracle_accuracy": 1.0
+  }
+}

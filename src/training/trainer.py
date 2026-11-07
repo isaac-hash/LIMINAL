@@ -8,6 +8,8 @@ from torch.utils.data import DataLoader
 from src.utils.config import Config
 from src.utils.checkpoint import save_checkpoint, load_checkpoint
 from src.training.losses import LossComputer
+from src.training.schedules import gumbel_tau_for_epoch, write_sparsity_lambda_for_epoch
+from src.models.externaliser import LearnedWriteController
 
 
 class Trainer:
@@ -61,7 +63,15 @@ class Trainer:
 
     def train(self) -> list[dict[str, Any]]:
         """Run full training loop across all epochs."""
+        # metrics.csv is written in append mode within an epoch loop, so a stale
+        # file from a previous run would silently concatenate two runs' rows and
+        # make per-epoch comparisons meaningless.  Start each run from a clean log.
+        stale_csv = self.checkpoint_dir / "metrics.csv"
+        if stale_csv.exists():
+            stale_csv.unlink()
+
         for epoch in range(self.config.training.epochs):
+            self._update_schedules(epoch)
             train_metrics = self._train_epoch(epoch)
 
             val_metrics = {}
@@ -153,6 +163,24 @@ class Trainer:
             "loss": total_loss / max(1, total_samples),
             "acc": correct / max(1, total_samples),
         }
+
+    def _update_schedules(self, epoch: int) -> None:
+        """Apply per-epoch external-workspace schedules (Phase 7/9).
+
+        Mirrors ``SequentialTrainer``: the Gumbel temperature is annealed and the
+        write-sparsity penalty is held at zero for ``write_sparsity_warmup_epochs``.
+        Without this, Condition E applies the full L1 penalty from epoch 0 and the
+        write gate collapses to ~1e-4 before task loss has dropped below ln(2).
+        """
+        ext = self.config.external
+        if not (ext.enabled and ext.learned_gate):
+            return
+
+        write_ctrl = getattr(getattr(self.model, "workspace", None), "write_controller", None)
+        if isinstance(write_ctrl, LearnedWriteController):
+            write_ctrl.set_tau(gumbel_tau_for_epoch(ext, epoch))
+
+        self.loss_fn.current_write_sparsity_lambda = write_sparsity_lambda_for_epoch(ext, epoch)
 
     def _maybe_save_checkpoints(self, epoch: int, val_metrics: dict[str, float]) -> None:
         """Save best.pt and last.pt checkpoints."""

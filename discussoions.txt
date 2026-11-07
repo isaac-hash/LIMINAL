@@ -3,7 +3,7 @@ evaluate the external workspace alone
 setup the external ws as a decision tree [could perform worse] - you can extract the rules of a dt
 add a threshold on the rules, if it passess the threshold, it should be encoded with the ;latent space
 
-ry secod order derivative to determine task complexity
+try secod order derivative to determine task complexity
 
 fisher information matrix [states, parametrs, could serve as input]
 

@@ -20,6 +20,31 @@ class ModelConfig:
     max_reasoning_steps: int = 16
     decoder_hidden_dim: int = 64
     num_classes: int = 2
+    # --- Encoder structure (Phase 9 diagnostics) -------------------------
+    # "positional": fact i is pooled into slot (i mod N)  [original behaviour]
+    # "entity":     fact is pooled into slot (entity_id mod N)
+    # "key":        fact is pooled into slot (key_id mod N)
+    # Identity-based routing keeps the same concept in the same slot across
+    # every example, so slots stop converging to the global fact centroid.
+    encoder_routing: str = "positional"
+    # Build the initial edge tensor E_0 directly from the input's relation
+    # facts (src_slot -> dst_slot) instead of using a learned edge prior.
+    relation_edges: bool = False
+    # "invariant": permutation-invariant activity-weighted mean over slots
+    #              (original behaviour; discards slot identity at readout).
+    # "flatten":   concatenate the final slot states, preserving slot identity.
+    #              Required for concept-indexed slots to be usable by the
+    #              decoder: a permutation-invariant mean cannot tell "slot c4 is
+    #              active" from "slot c5 is active".
+    readout_mode: str = "invariant"
+    # Scale every message by a learned gate on the edge-strength channel so
+    # only asserted src -> dst relations propagate (edge-conditioned aggregation).
+    edge_gating: bool = False
+    # Read out the slots named by the query (root, option A, option B) instead of
+    # pooling all slots.  Multi-hop questions are about three *specific* concepts,
+    # so the readout must be able to name them.  Requires encoder_routing
+    # != "positional" for slot identity to mean anything.
+    query_readout: bool = False
 
 
 @dataclass(frozen=True)

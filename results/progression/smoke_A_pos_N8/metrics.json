@@ -1,0 +1,12 @@
+[
+  {
+    "epoch": 0,
+    "lr": 1e-05,
+    "train_loss": 0.6961832141876221,
+    "train_acc": 0.4985,
+    "train_loss_total": 0.6961832141876221,
+    "train_loss_answer": 0.6961832141876221,
+    "val_loss": 0.6935234006245931,
+    "val_acc": 0.48
+  }
+]
