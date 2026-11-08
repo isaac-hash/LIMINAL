@@ -158,6 +158,7 @@ class ProntoQAAdapter:
         path: str | Path,
         max_hops: int | None = None,
         task_family: str = TASK_PRONTOQA,
+        clean: bool = False,
     ) -> list[dict[str, Any]]:
         """Load ProntoQA examples from the official generator's JSON output.
 
@@ -208,7 +209,7 @@ class ProntoQAAdapter:
             if max_hops is not None and num_hops is not None and num_hops > max_hops:
                 continue
 
-            facts, proof_trace = self._example_to_facts(ex)
+            facts, proof_trace = self._example_to_facts(ex, clean=clean)
             
             # Resolve ground truth label
             if task_family == self.TASK_PROSQA and "target" in ex and "idx_to_symbol" in ex:
@@ -252,6 +253,7 @@ class ProntoQAAdapter:
         self,
         path: str | Path,
         max_hops: int | None = None,
+        clean: bool = False,
     ) -> list[dict[str, Any]]:
         """Load ProsQA examples from the Coconut repo data/ directory.
 
@@ -261,9 +263,143 @@ class ProntoQAAdapter:
         Args:
             path:     Path to the JSON file (e.g. data/prosqa_test.json).
             max_hops: If set, filter to examples with depth <= max_hops.
+            clean:    If True, use deduplicated symbolic parsing without fallback keys.
         """
         return self.load_from_json(path, max_hops=max_hops,
-                                   task_family=self.TASK_PROSQA)
+                                   task_family=self.TASK_PROSQA,
+                                   clean=clean)
+
+    def load_prosqa_curriculum(
+        self,
+        path: str | Path,
+        depth: int = 1,
+        max_samples: int | None = None,
+        seed: int = 42,
+        bidirectional: bool = True,
+        dag_filtered: bool = True,
+    ) -> list[dict[str, Any]]:
+        """Load ProsQA examples sliced to a specific hop depth curriculum stage.
+
+        For each example with proof steps >= depth:
+          - Extract intermediate target from steps[depth - 1].
+          - Root entity: root of deduction.
+          - Distractor: provably unreachable neg_target.
+          - Options: balanced 50/50 across samples.
+          - Subgraph filtering: isolates the forward DAG rooted at the question subject,
+            filtering out disjoint distractor individuals while preserving the target proof.
+          - Relation edges: injects bidirectional adjacency for slot-graph message passing.
+        """
+        path = Path(path)
+        with open(path, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+
+        if isinstance(raw, dict):
+            items = list(raw.items())
+        else:
+            items = [(str(i), ex) for i, ex in enumerate(raw)]
+
+        records: list[dict[str, Any]] = []
+        count = 0
+        for ex_id, ex in items:
+            steps = ex.get("steps", [])
+            if len(steps) < depth:
+                continue
+
+            symbols = [s.lower() for s in ex.get("idx_to_symbol", [])]
+            if not symbols:
+                continue
+
+            root_idx = ex.get("root", 0)
+            neg_idx = ex.get("neg_target", 0)
+            root_name = symbols[root_idx] if root_idx < len(symbols) else str(root_idx)
+            neg_target_name = symbols[neg_idx] if neg_idx < len(symbols) else str(neg_idx)
+
+            step_sent = steps[depth - 1]
+            m_step = _IS_A_RE.match(step_sent)
+            if m_step:
+                target_name = m_step.group(2).lower()
+            else:
+                target_name = step_sent.split()[-1].rstrip(".").lower()
+
+            context = ex.get("question", ex.get("context", ex.get("story", "")))
+            if isinstance(context, list):
+                raw_sentences = context
+            elif isinstance(context, str):
+                raw_sentences = [s.strip() for s in re.split(r"(?<=[.?!])\s+", context) if s.strip()]
+            else:
+                raw_sentences = []
+
+            # Parse ontology statements
+            parsed_stmts: list[tuple[str, str]] = []
+            fwd_adj: dict[str, list[str]] = {}
+            for sent in raw_sentences:
+                if re.match(r"^Is\s+[A-Za-z]+\s+a\s+[A-Za-z]+\s+or\s+[A-Za-z]+\?", sent, re.IGNORECASE):
+                    continue
+                m = _IS_A_RE.match(sent)
+                if m:
+                    subj, obj = m.group(1).lower(), m.group(2).lower()
+                    fwd_adj.setdefault(subj, []).append(obj)
+                    parsed_stmts.append((subj, obj))
+
+            if dag_filtered:
+                # Forward reachability from root entity in the DAG
+                visited = {root_name}
+                q = [root_name]
+                while q:
+                    curr = q.pop(0)
+                    for nbr in fwd_adj.get(curr, []):
+                        if nbr not in visited:
+                            visited.add(nbr)
+                            q.append(nbr)
+                relevant = visited | {neg_target_name}
+            else:
+                relevant = None
+
+            facts: list[dict[str, Any]] = []
+            seen = set()
+            for subj, obj in parsed_stmts:
+                if relevant is not None and (subj not in relevant or obj not in relevant):
+                    continue
+                stmt_facts = [
+                    {"type": "entity",    "entity": subj, "key": "concept", "value": 1, "op": "none"},
+                    {"type": "attribute", "entity": subj, "key": "is_a",    "value": 1, "op": "none"},
+                    {"type": "entity",    "entity": obj,  "key": "concept", "value": 1, "op": "none"},
+                    {"type": "relation",  "entity": subj, "key": obj,       "value": 1, "op": "none"},
+                ]
+                if bidirectional:
+                    stmt_facts.append({"type": "relation", "entity": obj, "key": subj, "value": 1, "op": "none"})
+                for f in stmt_facts:
+                    f_tuple = (f["type"], f["entity"], f["key"], f["value"], f["op"])
+                    if f_tuple not in seen:
+                        seen.add(f_tuple)
+                        facts.append(f)
+
+            # Balanced 50/50 option order across all curriculum stages
+            if count % 2 == 0:
+                opt0, opt1 = target_name, neg_target_name
+                ground_truth = 0
+            else:
+                opt0, opt1 = neg_target_name, target_name
+                ground_truth = 1
+
+            facts.append({"type": "attribute", "entity": root_name, "key": "query_opt0", "value": 1, "op": opt0[:16]})
+            facts.append({"type": "attribute", "entity": root_name, "key": "query_opt1", "value": 1, "op": opt1[:16]})
+            cur_trace = list(steps[:depth])
+            cur_trace.append(f"Query: Is {root_name} a {opt0} (0) or {opt1} (1)? Target={target_name}")
+
+            records.append({
+                "id": f"{ex_id}_d{depth}",
+                "task_family": self.TASK_PROSQA,
+                "ground_truth": ground_truth,
+                "difficulty": {"num_hops": depth, "dataset": self.TASK_PROSQA},
+                "proof_trace": cur_trace,
+                "input_facts": facts,
+            })
+            count += 1
+            if max_samples is not None and count >= max_samples:
+                break
+
+        return records
 
     # ------------------------------------------------------------------
     # HuggingFace loader (tasksource/prontoqa mirror)
@@ -303,7 +439,7 @@ class ProntoQAAdapter:
             if max_hops is not None and num_hops is not None and num_hops > max_hops:
                 continue
 
-            facts, proof_trace = self._example_to_facts(ex)
+            facts, proof_trace = self._example_to_facts(ex, clean=clean)
             label_str = str(ex.get("answer", ex.get("label", "False"))).strip().lower()
             ground_truth = 1 if label_str in {"true", "1", "yes"} else 0
 
@@ -323,13 +459,58 @@ class ProntoQAAdapter:
     # ------------------------------------------------------------------
 
     def _example_to_facts(
-        self, ex: dict[str, Any]
+        self, ex: dict[str, Any], clean: bool = False
     ) -> tuple[list[dict[str, Any]], list[str]]:
         """Extract and encode all sentences in one example to fact tuples.
 
         Returns:
             (facts, proof_trace) where proof_trace is the raw sentence list.
         """
+        # ProsQA with explicit ontology symbols: use clean symbolic parsing when clean=True
+        if clean and "idx_to_symbol" in ex:
+            context = ex.get("question", ex.get("context", ex.get("story", "")))
+            if isinstance(context, list):
+                raw_sentences = context
+            elif isinstance(context, str):
+                raw_sentences = [s.strip() for s in re.split(r"(?<=[.?!])\s+", context) if s.strip()]
+            else:
+                raw_sentences = []
+
+            facts: list[dict[str, Any]] = []
+            proof_trace: list[str] = []
+            seen = set()
+
+            for sent in raw_sentences:
+                if not sent:
+                    continue
+                # Skip the two-alternative question sentence to avoid vocabulary pollution
+                if re.match(r"^Is\s+[A-Za-z]+\s+a\s+[A-Za-z]+\s+or\s+[A-Za-z]+\?", sent, re.IGNORECASE):
+                    continue
+                m = _IS_A_RE.match(sent)
+                if m:
+                    subj, obj = m.group(1).lower(), m.group(2).lower()
+                    stmt_facts = [
+                        {"type": "entity",    "entity": subj, "key": "concept", "value": 1, "op": "none"},
+                        {"type": "attribute", "entity": subj, "key": "is_a",    "value": 1, "op": "none"},
+                        {"type": "entity",    "entity": obj,  "key": "concept", "value": 1, "op": "none"},
+                        {"type": "relation",  "entity": subj, "key": obj,       "value": 1, "op": "none"},
+                    ]
+                    proof_trace.append(sent)
+                    for f in stmt_facts:
+                        f_tuple = (f["type"], f["entity"], f["key"], f["value"], f["op"])
+                        if f_tuple not in seen:
+                            seen.add(f_tuple)
+                            facts.append(f)
+                else:
+                    proof_trace.append(sent)
+                    for f in _parse_statement(sent):
+                        f_tuple = (f["type"], f["entity"], f["key"], f["value"], f["op"])
+                        if f_tuple not in seen:
+                            seen.add(f_tuple)
+                            facts.append(f)
+
+            return facts, proof_trace
+
         sentences: list[str] = []
 
         # Extract context/question text — field names vary by generator version

@@ -1,0 +1,50 @@
+{
+  "checkpoint": "results\\iteration_1",
+  "target_passed": false,
+  "max_flip_rate": 0.0,
+  "samples_evaluated": 500,
+  "pass_criteria": {
+    "target_metric": "max(flip_rate[zero], flip_rate[noise]) > 0.10",
+    "zero_flip_rate": 0.0,
+    "noise_flip_rate": 0.0,
+    "primary_flip_rate": 0.0,
+    "passed": false
+  },
+  "interventions": {
+    "clean": {
+      "accuracy": 0.48,
+      "prediction_flips": 0,
+      "flip_rate": 0.0,
+      "mean_logit_shift": 0.0,
+      "max_logit_shift": 0.0
+    },
+    "zero": {
+      "accuracy": 0.48,
+      "prediction_flips": 0,
+      "flip_rate": 0.0,
+      "mean_logit_shift": 0.0,
+      "max_logit_shift": 0.0
+    },
+    "shuffle": {
+      "accuracy": 0.48,
+      "prediction_flips": 0,
+      "flip_rate": 0.0,
+      "mean_logit_shift": 0.0,
+      "max_logit_shift": 0.0
+    },
+    "noise": {
+      "accuracy": 0.48,
+      "prediction_flips": 0,
+      "flip_rate": 0.0,
+      "mean_logit_shift": 0.0018282089149579406,
+      "max_logit_shift": 0.009792037308216095
+    },
+    "block_read": {
+      "accuracy": 0.48,
+      "prediction_flips": 0,
+      "flip_rate": 0.0,
+      "mean_logit_shift": 0.005834861658513546,
+      "max_logit_shift": 0.010830380022525787
+    }
+  }
+}

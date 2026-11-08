@@ -1,0 +1,44 @@
+[
+  {
+    "epoch": 0,
+    "lr": 0.0007525,
+    "train_loss": 0.8576210021972657,
+    "train_acc": 0.48,
+    "train_loss_total": 0.8576210021972657,
+    "train_loss_answer": 0.6952706170082092,
+    "train_loss_rate": 0.06682696461677551,
+    "train_write_gate_mean": 0.45388724327087404,
+    "train_loss_entropy": 0.024652592688798904,
+    "train_loss_probe": 0.07087082654237747,
+    "val_loss": 0.7446946194094997,
+    "val_acc": 0.5
+  },
+  {
+    "epoch": 1,
+    "lr": 0.00025750000000000013,
+    "train_loss": 0.792519462108612,
+    "train_acc": 0.5325,
+    "train_loss_total": 0.792519462108612,
+    "train_loss_answer": 0.6925828862190246,
+    "train_loss_rate": 0.009012936037033797,
+    "train_write_gate_mean": 0.2863497734069824,
+    "train_loss_entropy": 0.021011473834514616,
+    "train_loss_probe": 0.06991216599941254,
+    "val_loss": 0.7334149306820285,
+    "val_acc": 0.5
+  },
+  {
+    "epoch": 2,
+    "lr": 1e-05,
+    "train_loss": 0.7859482049942017,
+    "train_acc": 0.4825,
+    "train_loss_total": 0.7859482049942017,
+    "train_loss_answer": 0.6990047264099121,
+    "train_loss_rate": 0.00016311701338054264,
+    "train_write_gate_mean": 0.20643977224826812,
+    "train_loss_entropy": 0.01738741010427475,
+    "train_loss_probe": 0.06939294904470444,
+    "val_loss": 0.7403600119775341,
+    "val_acc": 0.5
+  }
+]

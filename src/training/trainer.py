@@ -28,7 +28,10 @@ class Trainer:
         self.model = model.to(device)
         self.train_loader = train_loader
         self.val_loader = val_loader
-        self.loss_fn = loss_fn
+        if isinstance(loss_fn, nn.Module):
+            self.loss_fn = loss_fn.to(device)
+        else:
+            self.loss_fn = loss_fn
         self.config = config
         self.device = device
         self.drive_path = drive_path
@@ -36,8 +39,13 @@ class Trainer:
         self.checkpoint_dir = Path(config.training.checkpoint_dir)
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
+        params = list(self.model.parameters())
+        if hasattr(self.loss_fn, "parameters"):
+            params += list(self.loss_fn.parameters())
+        self.params = params
+
         self.optimizer = torch.optim.Adam(
-            self.model.parameters(),
+            self.params,
             lr=config.training.lr,
             weight_decay=config.training.weight_decay,
         )
@@ -114,7 +122,7 @@ class Trainer:
             loss.backward()
             if self.config.training.grad_clip > 0:
                 torch.nn.utils.clip_grad_norm_(
-                    self.model.parameters(),
+                    self.params,
                     self.config.training.grad_clip,
                 )
             self.optimizer.step()

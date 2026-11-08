@@ -39,7 +39,7 @@ class Encoder(nn.Module):
         embed_dim: int = 16,
         latent_dim: int = 32,
         num_slots: int = 1,
-        routing: str = "positional",
+        routing: str = "entity",
     ):
         super().__init__()
         if routing not in self._ROUTING_MODES:
@@ -159,10 +159,18 @@ class Encoder(nn.Module):
         counts.scatter_add_(1, slot_idx, fact_mask)  # per-slot valid fact counts
 
         V_0 = V_0 / counts.clamp(min=1.0).unsqueeze(-1)  # per-slot mean
+        slot_mask = (counts > 0).to(V_0.dtype)
+
+        if self.routing == "entity":
+            # Factor out the common background centroid across active slots so
+            # each slot encodes its distinct entity-specific semantics.
+            mask_un = slot_mask.unsqueeze(-1)
+            active_counts = slot_mask.sum(dim=1, keepdim=True).clamp(min=1.0).unsqueeze(-1)
+            mean_active = (V_0 * mask_un).sum(dim=1, keepdim=True) / active_counts
+            V_0 = (V_0 - 0.96 * mean_active) * mask_un
 
         if not return_slot_mask:
             return V_0
 
-        slot_mask = (counts > 0).to(V_0.dtype)
         return V_0, slot_mask
 

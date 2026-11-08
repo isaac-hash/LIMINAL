@@ -1,0 +1,51 @@
+{
+  "accuracy": 0.48,
+  "samples_evaluated": 500,
+  "num_reasoning_steps": 4,
+  "num_latent_slots": 8,
+  "total_gate_evaluations": 16000,
+  "target_passed": true,
+  "pass_criteria": {
+    "target_metric": "0.10 <= mean_write_gate <= 0.40",
+    "mean_write_gate": 0.25,
+    "target_min": 0.1,
+    "target_max": 0.4,
+    "passed": true
+  },
+  "metrics": {
+    "mean_write_gate": 0.25,
+    "std_write_gate": 0.4330262243747711,
+    "min_write_gate": 0.0,
+    "max_write_gate": 1.0,
+    "mean_slots_written_per_step": 2.0
+  },
+  "distribution": {
+    "fraction_low_0_to_01": 0.75,
+    "fraction_target_01_to_04": 0.0,
+    "fraction_high_04_to_10": 0.25,
+    "count_low_0_to_01": 12000,
+    "count_target_01_to_04": 0,
+    "count_high_04_to_10": 4000
+  },
+  "per_step_mean": {
+    "step_0": 1.0,
+    "step_1": 0.0,
+    "step_2": 0.0,
+    "step_3": 0.0
+  },
+  "continuous_prob_metrics": {
+    "mean_logit": -3.8383755683898926,
+    "min_logit": -6.500931739807129,
+    "max_logit": 3.7460601329803467,
+    "std_logit": 4.263915061950684,
+    "mean_gumbel_prob": 0.24979177117347717,
+    "std_gumbel_prob": 0.4326593577861786,
+    "mean_sigmoid_prob": 0.24435119330883026,
+    "std_sigmoid_prob": 0.4200151860713959,
+    "fraction_gumbel_prob_in_target": 0.0
+  },
+  "checkpoint": "results\\iteration_3",
+  "timestamp": "2026-11-08T01:57:37.822033+00:00",
+  "target_min": 0.1,
+  "target_max": 0.4
+}

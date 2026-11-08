@@ -1,0 +1,47 @@
+external:
+  detach_workspace_between_turns: true
+  edge_adaptation: true
+  edge_hidden_dim: 32
+  enabled: true
+  gumbel_anneal_epochs: 30
+  gumbel_tau_end: 0.1
+  gumbel_tau_start: 1.0
+  learned_gate: true
+  num_slots: 16
+  num_types: 7
+  read_gate: true
+  read_heads: 2
+  record_dim: 32
+  write_dedup: true
+  write_gate_bias_init: 0.0
+  write_sparsity_lambda: 0.01
+  write_sparsity_warmup_epochs: 5
+  write_top_k: 2
+model:
+  decoder_hidden_dim: 64
+  edge_dim: 1
+  edge_gating: false
+  encoder_routing: entity
+  latent_dim: 32
+  latent_slots: 8
+  max_reasoning_steps: 16
+  msg_hidden_dim: 64
+  num_classes: 2
+  num_msg_layers: 1
+  query_readout: false
+  readout_mode: invariant
+  reasoning_steps: 4
+  relation_edges: true
+  type: graph
+  update_hidden_dim: 64
+seed: 42
+training:
+  batch_size: 16
+  checkpoint_dir: results\iteration_2
+  epochs: 10
+  eval_every: 1
+  grad_clip: 1.0
+  log_every: 10
+  lr: 0.001
+  scheduler: cosine
+  weight_decay: 1.0e-05

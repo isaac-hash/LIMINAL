@@ -5,15 +5,21 @@ from torch import Tensor
 from src.utils.config import Config
 
 
-class LossComputer:
+class LossComputer(nn.Module):
     """Computes total composite loss with modular loss breakdown."""
 
     def __init__(self, config: Config):
+        super().__init__()
         self.config = config
         self.ce = nn.CrossEntropyLoss()
         self.current_write_sparsity_lambda: float = config.external.write_sparsity_lambda
 
-    def __call__(
+        # Approach C: auxiliary workspace prediction probe
+        record_dim = getattr(config.external, "record_dim", 32)
+        num_classes = getattr(config.model, "num_classes", 2)
+        self.probe = nn.Linear(record_dim, num_classes)
+
+    def forward(
         self,
         logits: Tensor,
         labels: Tensor,
@@ -76,19 +82,92 @@ class LossComputer:
             breakdown["mean_steps"] = n_steps.mean().item()
             breakdown["loss_total"] = total_loss.item()
 
-        # Phase 7: write sparsity penalty (LearnedWriteController only)
-        # Applied when external workspace is enabled and write_gate_mean is present.
+        # Approach C: Anchored Write Gate & Auxiliary Probe (Condition E)
         if (
             self.config.external.enabled
             and self.config.external.learned_gate
             and info is not None
-            and info.get("write_gate_mean") is not None
         ):
-            gate_mean = info["write_gate_mean"]
-            loss_write_sparse = self.current_write_sparsity_lambda * gate_mean
-            total_loss = total_loss + loss_write_sparse
-            breakdown["loss_write_sparse"] = loss_write_sparse.item()
-            breakdown["write_gate_mean"] = gate_mean.item()
+            # Target Rate Penalty: (mean(g) - 0.20)^2
+            g = None
+            g_bar = None
+            if "write_gate" in info and info["write_gate"] is not None:
+                g = info["write_gate"]  # [B, T, N] or [B, N]
+                g_bar = g.mean()
+            elif "write_gate_mean" in info and info["write_gate_mean"] is not None:
+                # write_gate_mean is sum over N slots; divide by num_slots to get fractional rate
+                num_slots = (
+                    info["V_final"].shape[1]
+                    if ("V_final" in info and info["V_final"] is not None)
+                    else getattr(self.config.model, "latent_slots", 8)
+                )
+                g_bar = info["write_gate_mean"] / max(num_slots, 1)
+                g = g_bar
+
+            if g_bar is not None:
+                r_target = getattr(self.config.external, "write_rate_target", 0.20)
+                lambda_rate = getattr(self.config.external, "write_rate_weight", 1.0)
+                loss_rate = lambda_rate * ((g_bar - r_target) ** 2)
+                total_loss = total_loss + loss_rate
+                breakdown["loss_rate"] = loss_rate.item()
+                breakdown["write_gate_mean"] = g_bar.item()
+
+            if g is not None:
+                eps = 1e-7
+                p = g.clamp(eps, 1.0 - eps)
+                h = -(p * torch.log(p) + (1.0 - p) * torch.log(1.0 - p))
+                lambda_entropy = getattr(self.config.external, "write_entropy_weight", 0.01)
+                loss_entropy = lambda_entropy * h.mean()
+                total_loss = total_loss + loss_entropy
+                breakdown["loss_entropy"] = loss_entropy.item()
+
+            # Auxiliary Workspace Prediction Probe
+            lambda_probe = getattr(self.config.external, "write_probe_weight", 0.1)
+            if (
+                "workspace_records" in info
+                and info["workspace_records"] is not None
+                and lambda_probe > 0.0
+            ):
+                records = info["workspace_records"]  # [B, M, d_ext]
+                mask = info.get("workspace_mask")     # [B, M] (bool)
+                if mask is not None:
+                    mask_f = mask.unsqueeze(-1).float()
+                    counts = mask_f.sum(dim=1).clamp(min=1.0)
+                    r_pooled = (records * mask_f).sum(dim=1) / counts  # [B, d_ext]
+                    has_records = mask.any(dim=1)
+                else:
+                    r_pooled = records.mean(dim=1)
+                    has_records = torch.ones(records.shape[0], dtype=torch.bool, device=records.device)
+
+                if self.probe.weight.device != records.device:
+                    self.probe = self.probe.to(records.device)
+                if self.probe.out_features != logits.shape[-1]:
+                    self.probe = nn.Linear(records.shape[-1], logits.shape[-1]).to(records.device)
+
+                if has_records.any():
+                    probe_logits = self.probe(r_pooled)
+                    loss_probe = lambda_probe * nn.functional.cross_entropy(
+                        probe_logits[has_records], labels[has_records]
+                    )
+                else:
+                    loss_probe = 0.0 * self.probe(r_pooled).sum()
+
+                total_loss = total_loss + loss_probe
+                breakdown["loss_probe"] = loss_probe.item()
+            else:
+                breakdown["loss_probe"] = 0.0
+
+            # Legacy Phase 7 write sparsity penalty (if explicitly configured > 0.0)
+            if (
+                self.current_write_sparsity_lambda > 0.0
+                and "write_gate_mean" in info
+                and info["write_gate_mean"] is not None
+            ):
+                gate_mean = info["write_gate_mean"]
+                loss_write_sparse = self.current_write_sparsity_lambda * gate_mean
+                total_loss = total_loss + loss_write_sparse
+                breakdown["loss_write_sparse"] = loss_write_sparse.item()
+
             breakdown["loss_total"] = total_loss.item()
 
         return total_loss, breakdown

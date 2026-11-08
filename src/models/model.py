@@ -7,6 +7,7 @@ from src.data.dataset import Vocabulary
 from src.models.encoder import Encoder
 from src.models.latent_workspace import LatentWorkspace
 from src.models.decoder import Decoder
+from src.models.external_workspace import ExternalWorkspaceState
 
 
 class ReasoningModel(nn.Module):
@@ -47,8 +48,13 @@ class ReasoningModel(nn.Module):
 
         num_slots = 1 if config.type == "vector" else config.latent_slots
 
-        self.encoder_routing = getattr(config, "encoder_routing", "positional")
-        self.relation_edges = bool(getattr(config, "relation_edges", False))
+        self.encoder_routing = getattr(config, "encoder_routing", "entity")
+        # Enable relation edges by default for graph models; vector models have no graph adjacency
+        rel_edges_cfg = getattr(config, "relation_edges", None)
+        if rel_edges_cfg is not None:
+            self.relation_edges = bool(rel_edges_cfg)
+        else:
+            self.relation_edges = (config.type != "vector")
         self.readout_mode = getattr(config, "readout_mode", "invariant")
         if self.readout_mode not in ("invariant", "flatten"):
             raise ValueError(
@@ -91,6 +97,19 @@ class ReasoningModel(nn.Module):
             num_classes=config.num_classes,
             input_dim=self._decoder_input_dim(num_slots),
         )
+
+        # Backward-compatibility hook for legacy checkpoints (e.g. Iteration 1)
+        # where readout was unparameterized InvariantReadout.
+        def _compat_load_state_dict_hook(module, incompatible_keys):
+            readout_keys = [k for k in incompatible_keys.missing_keys if k.startswith("workspace.readout.")]
+            if hasattr(module.workspace, "readout"):
+                total_readout_params = len(list(module.workspace.readout.parameters()))
+                if total_readout_params > 0 and len(readout_keys) >= total_readout_params:
+                    incompatible_keys.missing_keys[:] = [
+                        k for k in incompatible_keys.missing_keys if not k.startswith("workspace.readout.")
+                    ]
+
+        self.register_load_state_dict_post_hook(_compat_load_state_dict_hook)
 
         # Relation-fact type id (used to build E_0).  Falls back to -1 so the
         # edge builder becomes a no-op for datasets without relation facts.
@@ -210,7 +229,8 @@ class ReasoningModel(nn.Module):
         src_slot = torch.where(valid, src_slot, torch.zeros_like(src_slot))
         dst_slot = torch.where(valid, dst_slot, torch.zeros_like(dst_slot))
 
-        flat_index = (src_slot * N + dst_slot).reshape(-1)
+        batch_offset = (torch.arange(B, device=device) * (N * N)).unsqueeze(-1)
+        flat_index = (src_slot * N + dst_slot + batch_offset).reshape(-1)
         weights = valid.reshape(-1).to(dtype)
 
         counts = torch.zeros(B * N * N, device=device, dtype=dtype)
@@ -222,11 +242,17 @@ class ReasoningModel(nn.Module):
         padding = torch.zeros(B, N, N, edge_dim - 1, device=device, dtype=dtype)
         return torch.cat([counts, padding], dim=-1)
 
-    def forward(self, facts: Tensor, fact_mask: Tensor) -> tuple[Tensor, dict[str, Any]]:
+    def forward(
+        self,
+        facts: Tensor,
+        fact_mask: Tensor,
+        workspace: ExternalWorkspaceState | None = None,
+    ) -> tuple[Tensor, dict[str, Any]]:
         """
         Args:
             facts: Tensor[B, max_facts, 5]
             fact_mask: Tensor[B, max_facts]
+            workspace: Optional ExternalWorkspaceState (Phase 5/6)
 
         Returns:
             logits: Tensor[B, num_classes]
@@ -242,7 +268,7 @@ class ReasoningModel(nn.Module):
         if self.relation_edges:
             E_0 = self._build_relation_edges(facts, fact_mask, V_0.dtype)
 
-        h_final, info = self.workspace(V_0, E_0=E_0, A_0=slot_mask)
+        h_final, info = self.workspace(V_0, E_0=E_0, A_0=slot_mask, workspace=workspace)
 
         if self.query_readout:
             # Read the three slots the question is about: root, option A, option B.

@@ -4,7 +4,7 @@ import torch.nn as nn
 from torch import Tensor
 from src.utils.config import ModelConfig, ActivityConfig, ResolutionConfig, ExternalConfig
 from src.models.message_passing import MessagePassingLayer
-from src.models.readout import InvariantReadout
+from src.models.readout import InvariantReadout, WorkspaceConditionedReadout
 from src.models.activity import ActivityGate
 from src.models.resolution import HaltGate
 from src.models.external_workspace import ExternalWorkspaceState
@@ -100,7 +100,16 @@ class LatentWorkspace(nn.Module):
                 )
                 for _ in range(config.num_msg_layers)
             ])
-            self.readout = InvariantReadout()
+            # Approach D: WorkspaceConditionedReadout when external workspace is enabled
+            ext = external_config
+            if ext is not None and ext.enabled:
+                self.readout = WorkspaceConditionedReadout(
+                    latent_dim=config.latent_dim,
+                    record_dim=ext.record_dim,
+                    num_heads=getattr(ext, "read_heads", 1),
+                )
+            else:
+                self.readout = InvariantReadout()
             # Learnable edge parameter prior
             self.edge_prior = nn.Parameter(
                 torch.zeros((config.latent_slots, config.latent_slots, config.edge_dim))
@@ -292,6 +301,7 @@ class LatentWorkspace(nn.Module):
         W_at_step: list[ExternalWorkspaceState | None] = []
 
         # Phase 7: accumulate write gate means and gates for selectivity analysis
+        write_gates: list[Tensor] = []
         write_gate_means: list[Tensor] = []
         write_gate_trajectory: list[Tensor] = []
 
@@ -328,6 +338,8 @@ class LatentWorkspace(nn.Module):
                 workspace, write_info = self.write_controller(workspace, V, A, step=_t)
                 assert workspace is not None
                 workspace_trajectory.append(workspace.clone(detach=True))
+                if "write_gate" in write_info:
+                    write_gates.append(write_info["write_gate"])
                 if "write_gate_mean" in write_info:
                     write_gate_means.append(write_info["write_gate_mean"])
                 if "write_gate_hard" in write_info:
@@ -349,7 +361,14 @@ class LatentWorkspace(nn.Module):
             A = self.activity_gate(V)
         assert A is not None
 
-        h_final = self.readout(V, A)
+        # Approach D: pass workspace records and mask into readout
+        ws_records = workspace.records if (use_external and workspace is not None) else None
+        ws_mask = workspace.mask if (use_external and workspace is not None) else None
+
+        if isinstance(self.readout, WorkspaceConditionedReadout):
+            h_final = self.readout(V, A, ws_records, ws_mask)
+        else:
+            h_final = self.readout(V, A)
 
         # Mean write gate over all steps (for sparsity loss in Phase 7)
         write_gate_mean_total: Tensor | None = (
@@ -369,9 +388,14 @@ class LatentWorkspace(nn.Module):
             "V_at_step": V_at_step,
             "E_at_step": E_at_step,
             "W_at_step": W_at_step,
-            # Phase 7
+            # Phase 7 / Approach C
+            "write_gate": torch.stack(write_gates, dim=1) if write_gates else None,
             "write_gate_mean": write_gate_mean_total,
             "write_gate_trajectory": write_gate_trajectory,
+            # Approach D: expose final workspace records and mask
+            "workspace": workspace if use_external else None,
+            "workspace_records": ws_records,
+            "workspace_mask": ws_mask,
         }
         return h_final, info
 
@@ -455,6 +479,7 @@ class LatentWorkspace(nn.Module):
         A_current: Tensor = torch.ones((B, N), device=device, dtype=dtype)
 
         # Phase 7: accumulate write gate means and gates for selectivity analysis
+        write_gates_adapt: list[Tensor] = []
         write_gate_means_adapt: list[Tensor] = []
         write_gate_trajectory_adapt: list[Tensor] = []
 
@@ -486,6 +511,8 @@ class LatentWorkspace(nn.Module):
                 workspace, write_info = self.write_controller(workspace, V, A_current, step=_t)
                 assert workspace is not None
                 workspace_trajectory.append(workspace.clone(detach=True))
+                if "write_gate" in write_info:
+                    write_gates_adapt.append(write_info["write_gate"])
                 if "write_gate_mean" in write_info:
                     write_gate_means_adapt.append(write_info["write_gate_mean"])
                 if "write_gate_hard" in write_info:
@@ -517,8 +544,13 @@ class LatentWorkspace(nn.Module):
                 torch.where(not_halted, h_t, torch.zeros_like(h_t))
             )
 
-            # Accumulate weighted readout
-            h_step = self.readout(V, A_current)   # [B, d]
+            # Accumulate weighted readout (Approach D)
+            ws_records = workspace.records if (use_external and workspace is not None) else None
+            ws_mask = workspace.mask if (use_external and workspace is not None) else None
+            if isinstance(self.readout, WorkspaceConditionedReadout):
+                h_step = self.readout(V, A_current, ws_records, ws_mask)
+            else:
+                h_step = self.readout(V, A_current)
             h_acc = h_acc + weight.unsqueeze(-1) * h_step
 
             # Update cumulative halt probability for not-yet-halted examples
@@ -540,7 +572,10 @@ class LatentWorkspace(nn.Module):
         not_fully_halted = ~halted
         if not_fully_halted.any():
             remaining = (1.0 - cumulative_h).clamp(min=0.0)
-            h_step = self.readout(V, A_current)
+            if isinstance(self.readout, WorkspaceConditionedReadout):
+                h_step = self.readout(V, A_current, ws_records, ws_mask)
+            else:
+                h_step = self.readout(V, A_current)
             h_acc = h_acc + (remaining * not_fully_halted.float()).unsqueeze(-1) * h_step
 
         # Final activity for info dict
@@ -579,9 +614,14 @@ class LatentWorkspace(nn.Module):
             "V_at_step": V_at_step,
             "E_at_step": E_at_step,
             "W_at_step": W_at_step,
-            # Phase 7
+            # Phase 7 / Approach C
+            "write_gate": torch.stack(write_gates_adapt, dim=1) if write_gates_adapt else None,
             "write_gate_mean": write_gate_mean_total_adapt,
             "write_gate_trajectory": write_gate_trajectory_adapt,
+            # Approach D: expose final workspace records and mask
+            "workspace": workspace if use_external else None,
+            "workspace_records": ws_records,
+            "workspace_mask": ws_mask,
         }
         return h_acc, info
 

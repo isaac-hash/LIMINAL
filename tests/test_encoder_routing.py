@@ -315,9 +315,28 @@ def test_positional_model_has_no_slot_mask():
     N = 8
     encoded, fact_mask, vocab = _encode_record()
 
-    model = ReasoningModel(ModelConfig(type="graph", latent_slots=N, latent_dim=16), vocab)
+    model = ReasoningModel(
+        ModelConfig(type="graph", latent_slots=N, latent_dim=16, encoder_routing="positional", relation_edges=False),
+        vocab,
+    )
     _, info = model(encoded, fact_mask)
     assert info["A_0"] is None and info["E_0"] is None
+
+
+def test_relation_edges_multi_batch():
+    """Verify that relation edges for batch item 1 do not accumulate into batch item 0."""
+    N = 8
+    encoded, fact_mask, vocab = _encode_record()
+    enc2 = torch.cat([encoded, encoded], dim=0)
+    mask2 = torch.cat([fact_mask, fact_mask], dim=0)
+    model = ReasoningModel(
+        ModelConfig(type="graph", latent_slots=N, latent_dim=16, relation_edges=True),
+        vocab,
+    )
+    E_0 = model._build_relation_edges(enc2, mask2, torch.float32)
+    assert E_0.shape == (2, N, N, 1)
+    assert E_0[0].sum().item() == 2.0
+    assert E_0[1].sum().item() == 2.0
 
 
 

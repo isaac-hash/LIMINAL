@@ -1,0 +1,58 @@
+{
+  "checkpoint": "results\\prosqa_cond_B",
+  "timestamp": "2026-11-07T23:42:33.953117+00:00",
+  "encoder_routing": "positional",
+  "relation_edges": false,
+  "latent_slots": 8,
+  "latent_dim": 32,
+  "samples_evaluated": 100,
+  "metrics": {
+    "inter_slot_cosine_similarity": 0.9998747532708304,
+    "assigned_fact_cosine_similarity": 0.9984606968047528,
+    "fact_contrast": -0.00021729793241656893,
+    "top1_retrieval_accuracy": 0.2431956827780385,
+    "slot_mask_active_ratio": 1.0
+  },
+  "pass_criteria": {
+    "target_metric": "inter_slot_cosine_similarity < 0.50",
+    "passed": false
+  },
+  "capacity_sweep": {
+    "8": {
+      "mean_assigned_cos": 0.9984606968047528,
+      "mean_contrast": -0.00021729793241656893,
+      "top1_retrieval_acc": 0.2431956827780385,
+      "query_contrast": -0.0003855514526367187,
+      "inter_slot_cosine_similarity": 0.9998747532708304,
+      "slot_mask_active_ratio": 1.0,
+      "facts_per_slot": 47.75
+    },
+    "16": {
+      "mean_assigned_cos": 0.9984681341157876,
+      "mean_contrast": -0.0003316407236865703,
+      "top1_retrieval_acc": 0.12200844673862037,
+      "query_contrast": -0.0005150826772054037,
+      "inter_slot_cosine_similarity": 0.9998670768092076,
+      "slot_mask_active_ratio": 1.0,
+      "facts_per_slot": 23.875
+    },
+    "32": {
+      "mean_assigned_cos": 0.9984868101212745,
+      "mean_contrast": -0.00047857141515262507,
+      "top1_retrieval_acc": 0.06929454090411387,
+      "query_contrast": -0.0004019854466120402,
+      "inter_slot_cosine_similarity": 0.9998340087780548,
+      "slot_mask_active_ratio": 1.0,
+      "facts_per_slot": 11.9375
+    },
+    "64": {
+      "mean_assigned_cos": 0.9986577225569621,
+      "mean_contrast": -0.0007500924122234698,
+      "top1_retrieval_acc": 0.037814797434694195,
+      "query_contrast": -0.0013160814841588339,
+      "inter_slot_cosine_similarity": 0.9994613627604549,
+      "slot_mask_active_ratio": 1.0,
+      "facts_per_slot": 5.96875
+    }
+  }
+}

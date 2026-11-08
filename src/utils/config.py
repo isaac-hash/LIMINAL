@@ -26,10 +26,10 @@ class ModelConfig:
     # "key":        fact is pooled into slot (key_id mod N)
     # Identity-based routing keeps the same concept in the same slot across
     # every example, so slots stop converging to the global fact centroid.
-    encoder_routing: str = "positional"
+    encoder_routing: str = "entity"
     # Build the initial edge tensor E_0 directly from the input's relation
     # facts (src_slot -> dst_slot) instead of using a learned edge prior.
-    relation_edges: bool = False
+    relation_edges: bool | None = None
     # "invariant": permutation-invariant activity-weighted mean over slots
     #              (original behaviour; discards slot identity at readout).
     # "flatten":   concatenate the final slot states, preserving slot identity.
@@ -82,9 +82,14 @@ class ExternalConfig:
     gumbel_tau_start: float = 1.0            # Initial Gumbel temperature (high = soft/uniform)
     gumbel_tau_end: float = 0.1             # Final Gumbel temperature (low = near-discrete)
     gumbel_anneal_epochs: int = 30          # Epochs over which tau is annealed from start to end
-    write_sparsity_lambda: float = 0.01     # L1 coefficient on write gate to encourage selectivity
+    write_sparsity_lambda: float = 0.0      # L1 coefficient on write gate to encourage selectivity (0.0 for Approach C)
     write_gate_bias_init: float = 0.0       # Initial bias of write gate MLP (0.0 = neutral, -1.0 = conservative)
     write_sparsity_warmup_epochs: int = 5   # Epochs with lambda_write = 0 before sparsity penalty kicks in
+    # Approach C: Anchored Write Gate & Probe configuration
+    write_rate_target: float = 0.20          # Target active write rate per slot (r_target = 0.20)
+    write_rate_weight: float = 1.0           # Weight lambda_rate for target rate penalty (g_bar - r_target)^2
+    write_entropy_weight: float = 0.05       # Weight lambda_entropy for binary entropy penalty (0.05 for 20% discrete separation)
+    write_probe_weight: float = 0.1          # Weight lambda_probe for auxiliary workspace prediction probe
 
 
 

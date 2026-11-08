@@ -38,9 +38,14 @@ class SequentialTrainer:
         self.device = device
         self.drive_path = drive_path
 
-        self.loss_fn = LossComputer(config)
+        self.loss_fn = LossComputer(config).to(device)
+        params = list(self.model.parameters())
+        if hasattr(self.loss_fn, "parameters"):
+            params += list(self.loss_fn.parameters())
+        self.params = params
+
         self.optimizer = torch.optim.AdamW(
-            self.model.parameters(),
+            self.params,
             lr=config.training.lr,
             weight_decay=config.training.weight_decay,
         )
@@ -149,7 +154,7 @@ class SequentialTrainer:
 
                 if self.config.training.grad_clip > 0:
                     torch.nn.utils.clip_grad_norm_(
-                        self.model.parameters(),
+                        self.params,
                         self.config.training.grad_clip,
                     )
                 self.optimizer.step()
