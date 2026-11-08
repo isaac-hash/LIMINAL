@@ -1,0 +1,25 @@
+{
+  "fact_count_comparison": {
+    "depth_3_filtered_mean": 64.57,
+    "depth_3_unfiltered_mean": 111.942,
+    "depth_3_unfiltered_min": 58,
+    "depth_3_unfiltered_max": 155
+  },
+  "active_slots": {
+    "depth_1": 13.61,
+    "depth_2": 13.61,
+    "depth_3": 13.61,
+    "depth_4": 13.61744966442953,
+    "depth_5": 13.876543209876543
+  },
+  "inter_slot_cosine": {
+    "depth_1": -0.028092324211727828,
+    "depth_2": -0.028029321992595214,
+    "depth_3": -0.028108755388180726
+  },
+  "mean_write_gate": {
+    "depth_1": 0.07278533279895782,
+    "depth_2": 0.07278531044721603,
+    "depth_3": 0.07278531789779663
+  }
+}

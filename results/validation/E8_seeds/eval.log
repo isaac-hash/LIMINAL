@@ -1,0 +1,21 @@
+============================================================
+  E8: CROSS-SEED RELIABILITY CAMPAIGN
+  Timestamp: 2026-11-08T22:54:04.456397+00:00
+============================================================
+
+--- Running Training & Evaluation for Seed 42 ---
+  Seed 42 Depth 3 Accuracy: 88.20% (Exact 202: 83.17%, Trunc 298: 91.61%)
+
+--- Running Training & Evaluation for Seed 123 ---
+  Seed 123 Depth 3 Accuracy: 87.60% (Exact 202: 83.17%, Trunc 298: 90.60%)
+
+--- Running Training & Evaluation for Seed 777 ---
+  Seed 777 Depth 3 Accuracy: 86.20% (Exact 202: 81.68%, Trunc 298: 89.26%)
+
+============================================================
+  E8 CONSOLIDATED SUMMARY ACROSS SEEDS: [42, 123, 777]
+  Mean Depth 3 Accuracy: 87.33% +/- 0.84%
+  Mean Exact 202 Acc:    82.67% +/- 0.70%
+  Mean Trunc 298 Acc:    90.49% +/- 0.96%
+  Gate Criterion (std < 3.0pp): PASSED (Actual std: 0.84pp)
+============================================================

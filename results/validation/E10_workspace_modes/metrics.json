@@ -1,0 +1,35 @@
+{
+  "condition_A_internal_only": {
+    "accuracy": 0.514,
+    "ci_95": {
+      "mean": 0.513404,
+      "ci_lower": 0.46795000000000003,
+      "ci_upper": 0.558
+    },
+    "workspace_flip_rate": 0.0,
+    "mean_write_gate": 0.0
+  },
+  "condition_B_always_on": {
+    "accuracy": 0.566,
+    "ci_95": {
+      "mean": 0.566106,
+      "ci_lower": 0.52395,
+      "ci_upper": 0.60805
+    },
+    "workspace_flip_rate": 0.566,
+    "mean_write_gate": 0.0
+  },
+  "condition_E_learned": {
+    "accuracy": 0.5,
+    "ci_95": {
+      "mean": 0.5002340000000001,
+      "ci_lower": 0.458,
+      "ci_upper": 0.546
+    },
+    "workspace_flip_rate": 0.0,
+    "mean_write_gate": 0.17561200261116028
+  },
+  "learned_vs_internal_advantage": -0.014000000000000012,
+  "learned_vs_always_on_advantage": -0.06599999999999995,
+  "causal_flip_rate_condition_E": 0.0
+}

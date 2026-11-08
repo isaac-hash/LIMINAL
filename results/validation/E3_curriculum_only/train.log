@@ -1,0 +1,6 @@
+Stage 1 Ep 01: train_loss=0.7799, train_acc=50.43% | val_acc=50.00%, test_d3=50.00%
+Stage 1 Ep 02: train_loss=0.7656, train_acc=50.30% | val_acc=50.00%, test_d3=50.00%
+Stage 2 Ep 01: train_loss=0.7637, train_acc=49.68% | val_acc=50.00%, test_d3=50.00%
+Stage 2 Ep 02: train_loss=0.7658, train_acc=49.53% | val_acc=50.00%, test_d3=50.00%
+Stage 3 Ep 01: train_loss=0.7634, train_acc=50.32% | val_acc=50.00%, test_d3=50.00%
+Stage 3 Ep 02: train_loss=0.7632, train_acc=49.08% | val_acc=45.67%, test_d3=51.20%

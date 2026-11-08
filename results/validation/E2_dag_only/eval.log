@@ -1,0 +1,20 @@
+============================================================
+  E2: E2_DAG_ONLY
+  dag_filtered=True | curriculum=False | bidir=False | query_readout=False
+  Timestamp: 2026-11-08T22:10:35.122099+00:00
+============================================================
+
+--- Direct Training on Depth 3 (6 epochs, 4000 samples) ---
+Ep 01/06: train_loss=0.7770, train_acc=49.38% | val_acc=50.00%, test_d3=50.00%
+Ep 02/06: train_loss=0.7633, train_acc=50.82% | val_acc=50.00%, test_d3=50.00%
+Ep 03/06: train_loss=0.7633, train_acc=50.25% | val_acc=47.67%, test_d3=48.60%
+Ep 04/06: train_loss=0.7641, train_acc=50.48% | val_acc=50.00%, test_d3=49.80%
+Ep 05/06: train_loss=0.7637, train_acc=51.28% | val_acc=50.00%, test_d3=50.00%
+Ep 06/06: train_loss=0.7632, train_acc=51.05% | val_acc=50.00%, test_d3=50.00%
+
+--- Final Best Evaluation ---
+  Test Depth 3 All (500 samples):   acc=50.00% (95% CI: [45.80%, 54.60%])
+  Test Depth 3 Exact (202 samples): acc=49.01% (95% CI: [42.08%, 55.94%])
+  Test Depth 3 Trunc (298 samples): acc=50.67% (95% CI: [45.30%, 56.05%])
+  Mean Write Gate:                  0.1841
+  Inter-Slot Cosine:                -0.0082

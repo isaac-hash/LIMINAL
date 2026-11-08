@@ -1,0 +1,11 @@
+{
+  "experiment_id": "E8",
+  "description": "Cross-seed reliability across 3 random seeds (42, 123, 777)",
+  "seeds": [
+    42,
+    123,
+    777
+  ],
+  "gate_threshold_std": 0.03,
+  "device": "cpu"
+}

@@ -93,6 +93,10 @@ def parse_args():
                         help="Read out the root / option-A / option-B slots instead of pooling all slots.")
     parser.add_argument("--curriculum", action=argparse.BooleanOptionalAction, default=True,
                         help="Enable staged depth curriculum training (Depth 1 -> Depth 2 -> Depth 3).")
+    parser.add_argument("--dag_filtered", action=argparse.BooleanOptionalAction, default=True,
+                        help="Enable BFS forward reachability filtering on ProsQA stories.")
+    parser.add_argument("--bidirectional", action=argparse.BooleanOptionalAction, default=True,
+                        help="Inject bidirectional relation edges in curriculum adapter.")
     parser.add_argument("--stage_epochs", type=int, nargs="+", default=[3, 3, 6],
                         help="Epoch budget per curriculum stage (e.g. 3 3 6).")
     parser.add_argument("--samples_per_stage", type=int, default=4000,
@@ -171,17 +175,17 @@ def main():
             d2_samples = min(args.samples_per_stage, 3500)
             d3_samples = args.samples_per_stage
 
-            train_d1 = adapter.load_prosqa_curriculum(train_path, depth=1, max_samples=d1_samples, seed=args.seed)
-            train_d2 = adapter.load_prosqa_curriculum(train_path, depth=2, max_samples=d2_samples, seed=args.seed)
-            train_d3 = adapter.load_prosqa_curriculum(train_path, depth=3, max_samples=d3_samples, seed=args.seed)
+            train_d1 = adapter.load_prosqa_curriculum(train_path, depth=1, max_samples=d1_samples, seed=args.seed, dag_filtered=args.dag_filtered, bidirectional=args.bidirectional)
+            train_d2 = adapter.load_prosqa_curriculum(train_path, depth=2, max_samples=d2_samples, seed=args.seed, dag_filtered=args.dag_filtered, bidirectional=args.bidirectional)
+            train_d3 = adapter.load_prosqa_curriculum(train_path, depth=3, max_samples=d3_samples, seed=args.seed, dag_filtered=args.dag_filtered, bidirectional=args.bidirectional)
 
-            val_d1 = adapter.load_prosqa_curriculum(val_path, depth=1, max_samples=300, seed=args.seed)
-            val_d2 = adapter.load_prosqa_curriculum(val_path, depth=2, max_samples=300, seed=args.seed)
-            val_d3 = adapter.load_prosqa_curriculum(val_path, depth=3, max_samples=300, seed=args.seed)
+            val_d1 = adapter.load_prosqa_curriculum(val_path, depth=1, max_samples=300, seed=args.seed, dag_filtered=args.dag_filtered, bidirectional=args.bidirectional)
+            val_d2 = adapter.load_prosqa_curriculum(val_path, depth=2, max_samples=300, seed=args.seed, dag_filtered=args.dag_filtered, bidirectional=args.bidirectional)
+            val_d3 = adapter.load_prosqa_curriculum(val_path, depth=3, max_samples=300, seed=args.seed, dag_filtered=args.dag_filtered, bidirectional=args.bidirectional)
 
-            test_d1 = adapter.load_prosqa_curriculum(test_path, depth=1, max_samples=500, seed=args.seed)
-            test_d2 = adapter.load_prosqa_curriculum(test_path, depth=2, max_samples=500, seed=args.seed)
-            test_d3 = adapter.load_prosqa_curriculum(test_path, depth=3, max_samples=500, seed=args.seed)
+            test_d1 = adapter.load_prosqa_curriculum(test_path, depth=1, max_samples=500, seed=args.seed, dag_filtered=args.dag_filtered, bidirectional=args.bidirectional)
+            test_d2 = adapter.load_prosqa_curriculum(test_path, depth=2, max_samples=500, seed=args.seed, dag_filtered=args.dag_filtered, bidirectional=args.bidirectional)
+            test_d3 = adapter.load_prosqa_curriculum(test_path, depth=3, max_samples=500, seed=args.seed, dag_filtered=args.dag_filtered, bidirectional=args.bidirectional)
 
             print(f"      Curriculum Slices: D1={len(train_d1)}, D2={len(train_d2)}, D3={len(train_d3)} | "
                   f"Val: D1={len(val_d1)}, D2={len(val_d2)}, D3={len(val_d3)} | "
@@ -272,6 +276,8 @@ def main():
             "model": model_cfg.__dict__,
             "external": ext_cfg.__dict__,
             "training": train_cfg.__dict__,
+            "dag_filtered": args.dag_filtered,
+            "bidirectional": args.bidirectional,
             "seed": args.seed,
         }, f)
 

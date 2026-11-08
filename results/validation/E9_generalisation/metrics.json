@@ -1,0 +1,94 @@
+{
+  "experiment": "E9_generalisation",
+  "checkpoint": "results\\iteration_4\\best.pt",
+  "gate_criterion_target": "> 0.60 on Depth 4",
+  "gate_passed": true,
+  "depth_4_sliced": {
+    "samples": 298,
+    "accuracy": 0.8758389261744967,
+    "balanced_accuracy": 0.8758389261744967,
+    "tpr": 0.8993288590604027,
+    "tnr": 0.8523489932885906,
+    "confusion_matrix": {
+      "tn": 127,
+      "fp": 22,
+      "fn": 15,
+      "tp": 134
+    },
+    "ci_95": {
+      "mean": 0.875520134228188,
+      "ci_lower": 0.8388422818791946,
+      "ci_upper": 0.912751677852349
+    },
+    "mean_write_gate": 0.17434489727020264,
+    "std_write_gate": 0.3721862733364105,
+    "inter_slot_cosine": -0.026662824622702305,
+    "workspace_flip_rate": 0.0
+  },
+  "depth_5_sliced": {
+    "samples": 81,
+    "accuracy": 0.8271604938271605,
+    "balanced_accuracy": 0.8271341463414634,
+    "tpr": 0.825,
+    "tnr": 0.8292682926829268,
+    "confusion_matrix": {
+      "tn": 34,
+      "fp": 7,
+      "fn": 7,
+      "tp": 33
+    },
+    "ci_95": {
+      "mean": 0.8279259259259258,
+      "ci_lower": 0.7407407407407407,
+      "ci_upper": 0.9135802469135802
+    },
+    "mean_write_gate": 0.15264704823493958,
+    "std_write_gate": 0.35300493240356445,
+    "inter_slot_cosine": -0.027211981082484585,
+    "workspace_flip_rate": 0.0
+  },
+  "pure_exact_depth_4": {
+    "samples": 217,
+    "accuracy": 0.8525345622119815,
+    "balanced_accuracy": 0.8543871628542165,
+    "tpr": 0.8811881188118812,
+    "tnr": 0.8275862068965517,
+    "confusion_matrix": {
+      "tn": 96,
+      "fp": 20,
+      "fn": 12,
+      "tp": 89
+    },
+    "ci_95": {
+      "mean": 0.8522165898617511,
+      "ci_lower": 0.8063364055299539,
+      "ci_upper": 0.8986175115207373
+    },
+    "mean_write_gate": 0.18244406580924988,
+    "std_write_gate": 0.37879133224487305,
+    "inter_slot_cosine": -0.0264611308975789,
+    "workspace_flip_rate": 0.0
+  },
+  "pure_exact_depth_5": {
+    "samples": 69,
+    "accuracy": 0.8405797101449275,
+    "balanced_accuracy": 0.8409090909090909,
+    "tpr": 0.8484848484848485,
+    "tnr": 0.8333333333333334,
+    "confusion_matrix": {
+      "tn": 30,
+      "fp": 6,
+      "fn": 5,
+      "tp": 28
+    },
+    "ci_95": {
+      "mean": 0.8376811594202898,
+      "ci_lower": 0.7536231884057971,
+      "ci_upper": 0.9130434782608695
+    },
+    "mean_write_gate": 0.15447790920734406,
+    "std_write_gate": 0.3547230064868927,
+    "inter_slot_cosine": -0.027481402167578,
+    "workspace_flip_rate": 0.0
+  }
+}

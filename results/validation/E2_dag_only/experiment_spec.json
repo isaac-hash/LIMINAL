@@ -1,0 +1,10 @@
+{
+  "experiment_id": "E2",
+  "name": "E2_dag_only",
+  "dag_filtered": true,
+  "curriculum": false,
+  "bidirectional": false,
+  "query_readout": false,
+  "seed": 42,
+  "device": "cpu"
+}

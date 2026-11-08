@@ -1,0 +1,6 @@
+{
+  "experiment_id": "E10",
+  "description": "Workspace modes comparison with connected prediction path (query_readout=False, WorkspaceConditionedReadout -> Decoder)",
+  "device": "cpu",
+  "seed": 42
+}

@@ -1,0 +1,23 @@
+============================================================
+  E6: WRITE SELECTIVITY & ADAPTIVE EXTERNALISATION TEST
+  Timestamp: 2026-11-08T22:53:26.236894+00:00
+============================================================
+
+[1/3] Loading evaluation splits across Depths 1 to 5...
+
+[2/3] Measuring write gate scaling across depths (Learned Write Gate)...
+  Depth 1: mean_gate=0.1824 +/- 0.3787 | acc=85.60%
+  Depth 2: mean_gate=0.1824 +/- 0.3787 | acc=91.60%
+  Depth 3: mean_gate=0.1824 +/- 0.3787 | acc=89.00%
+  Depth 4: mean_gate=0.1743 +/- 0.3722 | acc=87.58%
+  Depth 5: mean_gate=0.1526 +/- 0.3530 | acc=82.72%
+
+  Depth 3 minus Depth 1 Write Gate Delta: -0.0000
+  Criterion (Delta > 0.05): FAIL (gate does not scale with depth)
+
+[3/3] Evaluating policy ablations on Depth 3 (Learned vs Fixed 25% vs Zero)...
+  Condition E (Learned Gate ~0.18): acc=89.00% (95% CI: [86.40%, 91.80%])
+  Condition B (Fixed Gate @ 0.25):             acc=88.80% (95% CI: [86.19%, 91.60%])
+  Condition A (Zero Gate / Internal Only):     acc=88.80% (95% CI: [86.19%, 91.60%])
+
+  Learned vs. Fixed Gate Advantage: +0.20%

@@ -1,0 +1,24 @@
+============================================================
+  E1a: FROZEN CHECKPOINT UNFILTERED EVALUATION
+  Timestamp: 2026-11-08T21:46:42.748651+00:00
+============================================================
+
+[1/4] Running source-code leakage audit on src/data/prontoqa_adapter.py...
+  Check 1 (BFS seeds only from root_name):             PASS
+  Check 2 (target_name strictly isolated from BFS):    PASS
+  Check 3 (neg_target unconditionally included):       PASS
+  Check 4 (Label strictly independent of BFS visited): PASS
+  Overall Leakage Audit:                               PASS (NO LEAKAGE IN SOURCE)
+
+[2/4] Loading Iteration 4 checkpoint: results\iteration_4\best.pt
+
+[3/4] Loading unfiltered test datasets (dag_filtered=False)...
+
+[4/4] Evaluating frozen checkpoint on unfiltered data...
+  Unfiltered Depth 1 (500 samples):      acc=55.6000% (95% CI: [51.0000%, 59.8000%]) | facts=111.9
+  Unfiltered Depth 2 (500 samples):      acc=66.2000% (95% CI: [61.8000%, 70.0000%]) | facts=111.9
+  Unfiltered Depth 3 All (500 samples):  acc=60.6000% (95% CI: [56.4000%, 64.8000%]) | facts=111.9
+  Unfiltered Depth 3 Exact (202 samples):acc=56.9307% (95% CI: [50.4950%, 63.8738%]) | facts=113.2
+  Unfiltered Depth 3 Trunc (298 samples):acc=63.0872% (95% CI: [57.0470%, 68.7919%]) | facts=111.1
+  Unfiltered Depth 4 (298 samples):      acc=60.7383% (95% CI: [55.3691%, 65.7718%]) | facts=111.1
+  Unfiltered Depth 5 (81 samples):       acc=54.3210% (95% CI: [43.2099%, 64.1975%]) | facts=111.7

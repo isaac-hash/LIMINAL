@@ -1,0 +1,20 @@
+{
+  "total_test_instances": 500,
+  "proof_step_counts": {
+    "3": 202,
+    "4": 217,
+    "5": 69,
+    "6": 12
+  },
+  "d3_500_sample_composition": {
+    "3": 202,
+    "4": 217,
+    "5": 69,
+    "6": 12
+  },
+  "exact_d3_in_d3_sample": 202,
+  "truncated_d3_in_d3_sample": 298,
+  "total_exact_d1_in_test_file": 0,
+  "total_exact_d2_in_test_file": 0,
+  "total_exact_d3_in_test_file": 202
+}

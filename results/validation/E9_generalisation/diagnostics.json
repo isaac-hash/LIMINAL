@@ -1,0 +1,14 @@
+{
+  "inter_slot_cosine": {
+    "depth_4": -0.026662824622702305,
+    "depth_5": -0.027211981082484585
+  },
+  "mean_write_gate": {
+    "depth_4": 0.17434489727020264,
+    "depth_5": 0.15264704823493958
+  },
+  "workspace_corruption_flip_rate": {
+    "depth_4": 0.0,
+    "depth_5": 0.0
+  }
+}

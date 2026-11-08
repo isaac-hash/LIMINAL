@@ -1,0 +1,24 @@
+============================================================
+  E3: E3_CURRICULUM_ONLY
+  dag_filtered=False | curriculum=True | bidir=False | query_readout=False
+  Timestamp: 2026-11-08T22:12:57.009674+00:00
+============================================================
+
+--- Starting Stage 1 (2 epochs, 3000 samples) ---
+Stage 1 Ep 01: train_loss=0.7799, train_acc=50.43% | val_acc=50.00%, test_d3=50.00%
+Stage 1 Ep 02: train_loss=0.7656, train_acc=50.30% | val_acc=50.00%, test_d3=50.00%
+
+--- Starting Stage 2 (2 epochs, 4000 samples) ---
+Stage 2 Ep 01: train_loss=0.7637, train_acc=49.68% | val_acc=50.00%, test_d3=50.00%
+Stage 2 Ep 02: train_loss=0.7658, train_acc=49.53% | val_acc=50.00%, test_d3=50.00%
+
+--- Starting Stage 3 (2 epochs, 5000 samples) ---
+Stage 3 Ep 01: train_loss=0.7634, train_acc=50.32% | val_acc=50.00%, test_d3=50.00%
+Stage 3 Ep 02: train_loss=0.7632, train_acc=49.08% | val_acc=45.67%, test_d3=51.20%
+
+--- Final Best Evaluation ---
+  Test Depth 3 All (500 samples):   acc=51.20% (95% CI: [46.60%, 56.01%])
+  Test Depth 3 Exact (202 samples): acc=48.02% (95% CI: [41.57%, 54.95%])
+  Test Depth 3 Trunc (298 samples): acc=53.36% (95% CI: [47.65%, 59.06%])
+  Mean Write Gate:                  0.2058
+  Inter-Slot Cosine:                0.0430

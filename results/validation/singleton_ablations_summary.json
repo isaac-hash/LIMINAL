@@ -1,0 +1,26 @@
+{
+  "E2": {
+    "name": "E2_dag_only",
+    "accuracy": 0.5,
+    "exact_202_accuracy": 0.4900990099009901,
+    "truncated_298_accuracy": 0.5067114093959731
+  },
+  "E3": {
+    "name": "E3_curriculum_only",
+    "accuracy": 0.512,
+    "exact_202_accuracy": 0.4801980198019802,
+    "truncated_298_accuracy": 0.5335570469798657
+  },
+  "E4": {
+    "name": "E4_bidir_only",
+    "accuracy": 0.5,
+    "exact_202_accuracy": 0.5099009900990099,
+    "truncated_298_accuracy": 0.49328859060402686
+  },
+  "E5": {
+    "name": "E5_query_readout_only",
+    "accuracy": 0.764,
+    "exact_202_accuracy": 0.5544554455445545,
+    "truncated_298_accuracy": 0.9060402684563759
+  }
+}

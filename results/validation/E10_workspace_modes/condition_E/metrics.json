@@ -1,0 +1,13 @@
+{
+  "condition": "E",
+  "results": {
+    "accuracy": 0.5,
+    "ci_95": {
+      "mean": 0.5002340000000001,
+      "ci_lower": 0.458,
+      "ci_upper": 0.546
+    },
+    "workspace_flip_rate": 0.0,
+    "mean_write_gate": 0.17561200261116028
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "iteration": 4,
+  "condition": "E",
+  "target_benchmark": "prosqa_depth_3",
+  "target_threshold": 0.85,
+  "target_passed": false,
+  "test": {
+    "depth_1": {
+      "samples": 500,
+      "accuracy": 0.916
+    },
+    "depth_2": {
+      "samples": 500,
+      "accuracy": 0.918
+    },
+    "depth_3": {
+      "samples": 500,
+      "accuracy": 0.792,
+      "exact_202_samples": 202,
+      "exact_202_accuracy": 0.6039603960396039,
+      "rem_298_samples": 298,
+      "rem_298_accuracy": 0.9194630872483222
+    }
+  },
+  "val": {
+    "depth_1": {
+      "samples": 300,
+      "accuracy": 0.8933333333333333
+    },
+    "depth_2": {
+      "samples": 300,
+      "accuracy": 0.9466666666666667
+    },
+    "depth_3": {
+      "samples": 300,
+      "accuracy": 0.7633333333333333
+    }
+  },
+  "train": {
+    "depth_1": {
+      "samples": 500,
+      "accuracy": 0.9
+    },
+    "depth_2": {
+      "samples": 500,
+      "accuracy": 0.92
+    },
+    "depth_3": {
+      "samples": 500,
+      "accuracy": 0.81
+    }
+  },
+  "summary": {
+    "best_stage1_val_acc": 0.96,
+    "best_stage2_val_acc": 0.95,
+    "best_stage3_test_acc": 0.792,
+    "final_depth_3_test_acc": 0.792
+  }
+}

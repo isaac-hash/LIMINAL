@@ -1,0 +1,6 @@
+Ep 01/06: train_loss=0.5582, train_acc=72.62% | val_acc=73.67%, test_d3=75.60%
+Ep 02/06: train_loss=0.4941, train_acc=74.22% | val_acc=72.67%, test_d3=74.60%
+Ep 03/06: train_loss=0.4790, train_acc=74.12% | val_acc=72.33%, test_d3=74.20%
+Ep 04/06: train_loss=0.4838, train_acc=75.12% | val_acc=73.33%, test_d3=74.20%
+Ep 05/06: train_loss=0.4681, train_acc=75.50% | val_acc=75.33%, test_d3=76.40%
+Ep 06/06: train_loss=0.4640, train_acc=75.48% | val_acc=77.67%, test_d3=75.60%

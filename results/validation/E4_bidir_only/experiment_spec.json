@@ -1,0 +1,10 @@
+{
+  "experiment_id": "E4",
+  "name": "E4_bidir_only",
+  "dag_filtered": false,
+  "curriculum": false,
+  "bidirectional": true,
+  "query_readout": false,
+  "seed": 42,
+  "device": "cpu"
+}

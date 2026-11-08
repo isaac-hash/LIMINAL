@@ -1,0 +1,27 @@
+{
+  "iteration": 3,
+  "benchmark": "prosqa",
+  "condition": "E",
+  "target_metric": "depth_3_accuracy",
+  "target_threshold": 0.85,
+  "target_passed": false,
+  "results": {
+    "depth_3_accuracy": 0.5247524752475248,
+    "total_samples": 202,
+    "correct_samples": 106,
+    "confusion_matrix": {
+      "tn": 0,
+      "fp": 96,
+      "fn": 0,
+      "tp": 106
+    },
+    "prediction_distribution": {
+      "1": 202
+    },
+    "label_distribution": {
+      "1": 106,
+      "0": 96
+    },
+    "notes": "Baseline model from Iteration 3 collapsed into predicting constant Class 1 for all samples due to distractor aliasing and shortcut edges."
+  }
+}

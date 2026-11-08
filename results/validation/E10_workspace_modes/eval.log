@@ -1,0 +1,22 @@
+============================================================
+  E10: WORKSPACE MODES WITH CONNECTED PREDICTION PATH
+  Timestamp: 2026-11-08T23:03:26.097043+00:00
+============================================================
+
+--- Running Training for Condition A ---
+  Condition A: Depth 3 Accuracy = 51.40% | Flip Rate = 0.00% | Mean Gate = 0.0000
+
+--- Running Training for Condition B ---
+  Condition B: Depth 3 Accuracy = 56.60% | Flip Rate = 56.60% | Mean Gate = 0.0000
+
+--- Running Training for Condition E ---
+  Condition E: Depth 3 Accuracy = 50.00% | Flip Rate = 0.00% | Mean Gate = 0.1756
+
+============================================================
+  E10 FINAL SUMMARY (CONNECTED PREDICTION PATH)
+  Condition A (Internal Only):  acc=51.40%
+  Condition B (Always-on 25%):  acc=56.60% (Flip=56.60%)
+  Condition E (Learned Gate):   acc=50.00% (Flip=0.00%)
+  Learned vs. Internal Advantage: -1.40%
+  Learned vs. Always-on Advantage: -6.60%
+============================================================

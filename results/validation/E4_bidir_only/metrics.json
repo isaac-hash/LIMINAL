@@ -1,0 +1,68 @@
+{
+  "experiment": "E4",
+  "name": "E4_bidir_only",
+  "dag_filtered": false,
+  "curriculum": false,
+  "bidirectional": true,
+  "query_readout": false,
+  "final_depth_3": {
+    "samples": 500,
+    "accuracy": 0.5,
+    "balanced_accuracy": 0.5,
+    "tpr": 0.0,
+    "tnr": 1.0,
+    "confusion_matrix": {
+      "tn": 250,
+      "fp": 0,
+      "fn": 250,
+      "tp": 0
+    },
+    "ci_95": {
+      "mean": 0.499766,
+      "ci_lower": 0.454,
+      "ci_upper": 0.542
+    },
+    "mean_write_gate": 0.20203763246536255,
+    "inter_slot_cosine": 0.044839659511373614
+  },
+  "final_exact_202": {
+    "samples": 202,
+    "accuracy": 0.5099009900990099,
+    "balanced_accuracy": 0.5,
+    "tpr": 0.0,
+    "tnr": 1.0,
+    "confusion_matrix": {
+      "tn": 103,
+      "fp": 0,
+      "fn": 99,
+      "tp": 0
+    },
+    "ci_95": {
+      "mean": 0.5117079207920793,
+      "ci_lower": 0.4405940594059406,
+      "ci_upper": 0.5792079207920792
+    },
+    "mean_write_gate": 0.20206676423549652,
+    "inter_slot_cosine": 0.04525746673542665
+  },
+  "final_truncated_298": {
+    "samples": 298,
+    "accuracy": 0.49328859060402686,
+    "balanced_accuracy": 0.5,
+    "tpr": 0.0,
+    "tnr": 1.0,
+    "confusion_matrix": {
+      "tn": 147,
+      "fp": 0,
+      "fn": 151,
+      "tp": 0
+    },
+    "ci_95": {
+      "mean": 0.4933422818791946,
+      "ci_lower": 0.4395134228187919,
+      "ci_upper": 0.5469798657718121
+    },
+    "mean_write_gate": 0.2020178735256195,
+    "inter_slot_cosine": 0.044556447907810756
+  }
+}

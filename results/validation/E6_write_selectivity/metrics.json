@@ -1,0 +1,138 @@
+{
+  "experiment": "E6_write_selectivity",
+  "gate_scaling_across_depths": {
+    "depth_1": {
+      "samples": 500,
+      "accuracy": 0.856,
+      "balanced_accuracy": 0.856,
+      "tpr": 0.868,
+      "tnr": 0.844,
+      "ci_95": {
+        "mean": 0.8557639999999999,
+        "ci_lower": 0.82195,
+        "ci_upper": 0.88405
+      },
+      "mean_gate": 0.18235941231250763,
+      "std_gate": 0.378710001707077,
+      "min_gate": 2.7540862172679416e-20,
+      "max_gate": 0.9983640313148499
+    },
+    "depth_2": {
+      "samples": 500,
+      "accuracy": 0.916,
+      "balanced_accuracy": 0.916,
+      "tpr": 0.928,
+      "tnr": 0.904,
+      "ci_95": {
+        "mean": 0.915832,
+        "ci_lower": 0.89195,
+        "ci_upper": 0.94
+      },
+      "mean_gate": 0.18235935270786285,
+      "std_gate": 0.3787100315093994,
+      "min_gate": 2.740713033208432e-20,
+      "max_gate": 0.9983640313148499
+    },
+    "depth_3": {
+      "samples": 500,
+      "accuracy": 0.89,
+      "balanced_accuracy": 0.89,
+      "tpr": 0.912,
+      "tnr": 0.868,
+      "ci_95": {
+        "mean": 0.8899920000000001,
+        "ci_lower": 0.864,
+        "ci_upper": 0.918
+      },
+      "mean_gate": 0.18235936760902405,
+      "std_gate": 0.3787100315093994,
+      "min_gate": 2.5903252970564694e-20,
+      "max_gate": 0.9983640313148499
+    },
+    "depth_4": {
+      "samples": 298,
+      "accuracy": 0.8758389261744967,
+      "balanced_accuracy": 0.8758389261744967,
+      "tpr": 0.8993288590604027,
+      "tnr": 0.8523489932885906,
+      "ci_95": {
+        "mean": 0.875520134228188,
+        "ci_lower": 0.8388422818791946,
+        "ci_upper": 0.912751677852349
+      },
+      "mean_gate": 0.17434489727020264,
+      "std_gate": 0.37217649817466736,
+      "min_gate": 2.579970837556638e-20,
+      "max_gate": 0.9983640313148499
+    },
+    "depth_5": {
+      "samples": 81,
+      "accuracy": 0.8271604938271605,
+      "balanced_accuracy": 0.8271341463414634,
+      "tpr": 0.825,
+      "tnr": 0.8292682926829268,
+      "ci_95": {
+        "mean": 0.8279259259259258,
+        "ci_lower": 0.7407407407407407,
+        "ci_upper": 0.9135802469135802
+      },
+      "mean_gate": 0.15264703333377838,
+      "std_gate": 0.3529708981513977,
+      "min_gate": 3.1782156446536907e-20,
+      "max_gate": 0.9983640313148499
+    },
+    "delta_d3_d1": -4.470348358154297e-08,
+    "scaling_criterion_passed": false
+  },
+  "policy_ablation_depth_3": {
+    "learned_gate": {
+      "samples": 500,
+      "accuracy": 0.89,
+      "balanced_accuracy": 0.89,
+      "tpr": 0.912,
+      "tnr": 0.868,
+      "ci_95": {
+        "mean": 0.8899920000000001,
+        "ci_lower": 0.864,
+        "ci_upper": 0.918
+      },
+      "mean_gate": 0.18235936760902405,
+      "std_gate": 0.3787100315093994,
+      "min_gate": 2.5903252970564694e-20,
+      "max_gate": 0.9983640313148499
+    },
+    "fixed_gate_25": {
+      "samples": 500,
+      "accuracy": 0.888,
+      "balanced_accuracy": 0.888,
+      "tpr": 0.908,
+      "tnr": 0.868,
+      "ci_95": {
+        "mean": 0.8879960000000001,
+        "ci_lower": 0.86195,
+        "ci_upper": 0.916
+      },
+      "mean_gate": 0.25,
+      "std_gate": 0.0,
+      "min_gate": 0.25,
+      "max_gate": 0.25
+    },
+    "zero_gate": {
+      "samples": 500,
+      "accuracy": 0.888,
+      "balanced_accuracy": 0.888,
+      "tpr": 0.908,
+      "tnr": 0.868,
+      "ci_95": {
+        "mean": 0.8879960000000001,
+        "ci_lower": 0.86195,
+        "ci_upper": 0.916
+      },
+      "mean_gate": 0.0,
+      "std_gate": 0.0,
+      "min_gate": 0.0,
+      "max_gate": 0.0
+    },
+    "learned_vs_fixed_advantage": 0.0020000000000000018
+  }
+}

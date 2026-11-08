@@ -1,0 +1,46 @@
+
+============================================================
+  LIMINAL Benchmark Training
+  Dataset:    PROSQA
+  Condition:  E (learned external workspace)
+  Epochs:     12 | Batch size: 16 | LR: 0.002
+  Structure:  N=16 d=64 T=4 layers=1
+  Encoder:    routing=entity relation_edges=True
+  Readout:    invariant (query_readout=True)
+  Gating:     edge_gating=True
+  External:   M=16 d_ext=32 lambda_write=0.0 warmup=5
+  Output:     results\validation\E1b_retrain_unfiltered
+============================================================
+
+[1/4] Loading dataset splits...
+      Curriculum Mode Enabled: Staged Depth 1 -> Depth 2 -> Depth 3
+      Curriculum Slices: D1=3000, D2=3500, D3=4000 | Val: D1=300, D2=300, D3=300 | Test: D1=500, D2=500, D3=500
+      Stage Datasets: Stage 1=3000, Stage 2=4000, Stage 3=5000
+      Unified Vocab: 57 entities, 61 keys, 43 ops.
+[2/4] Configuring condition E...
+[2.5/4] Evaluating and generating baseline diagnostic_before.json...
+      Diagnostic Before: Depth 3 Accuracy = 52.4752% (target_passed=False)
+
+[3/4] Initialising DataLoaders and Trainer...
+[4/4] Starting Staged Curriculum Training Loop...
+Epoch 01/12 (Stage 1): Train loss=0.2648, acc=91.0000% | Val D1=96.0000%, D2=90.3333%, D3=69.0000%, Test D3=76.4000%
+Epoch 02/12 (Stage 1): Train loss=0.1538, acc=96.1667% | Val D1=95.3333%, D2=85.6667%, D3=67.6667%, Test D3=71.4000%
+Epoch 03/12 (Stage 1): Train loss=0.1397, acc=96.9000% | Val D1=94.6667%, D2=80.0000%, D3=67.3333%, Test D3=68.6000%
+
+>>> Transitioning to Curriculum Stage 2: Depth 2 (D2 + D1 rehearsal) <<<
+Epoch 04/12 (Stage 2): Train loss=0.2167, acc=92.7500% | Val D1=92.6667%, D2=93.6667%, D3=73.6667%, Test D3=77.6000%
+Epoch 05/12 (Stage 2): Train loss=0.1937, acc=92.9250% | Val D1=92.0000%, D2=94.6667%, D3=73.3333%, Test D3=77.6000%
+Epoch 06/12 (Stage 2): Train loss=0.1911, acc=93.6000% | Val D1=91.3333%, D2=95.0000%, D3=72.0000%, Test D3=78.8000%
+
+>>> Transitioning to Curriculum Stage 3: Depth 3 (D3 + D2/D1 rehearsal) <<<
+Epoch 07/12 (Stage 3): Train loss=0.4446, acc=78.2000% | Val D1=90.0000%, D2=95.3333%, D3=72.6667%, Test D3=78.2000%
+Epoch 08/12 (Stage 3): Train loss=0.4316, acc=79.5000% | Val D1=89.3333%, D2=94.6667%, D3=76.3333%, Test D3=79.2000%
+Epoch 09/12 (Stage 3): Train loss=0.4180, acc=80.6400% | Val D1=90.0000%, D2=93.0000%, D3=74.0000%, Test D3=78.6000%
+Epoch 10/12 (Stage 3): Train loss=0.4202, acc=80.4000% | Val D1=88.6667%, D2=93.6667%, D3=76.0000%, Test D3=78.4000%
+Epoch 11/12 (Stage 3): Train loss=0.4074, acc=81.2000% | Val D1=90.6667%, D2=94.3333%, D3=76.0000%, Test D3=75.8000%
+Epoch 12/12 (Stage 3): Train loss=0.4230, acc=80.7200% | Val D1=83.6667%, D2=91.3333%, D3=78.3333%, Test D3=75.2000%
+
+[4/4] Generating final diagnostic reports from best.pt...
+      Diagnostic After: Depth 3 Accuracy = 79.2000% (target_passed=False)
+
+Training and diagnostics complete. Deliverables saved to: results\validation\E1b_retrain_unfiltered
