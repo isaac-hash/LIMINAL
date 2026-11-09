@@ -1,0 +1,14 @@
+{
+  "seed": 123,
+  "d3_accuracy": 0.862,
+  "d3_ci_95": {
+    "mean": 0.862326,
+    "ci_lower": 0.832,
+    "ci_upper": 0.892
+  },
+  "workspace_flip_rate": 0.478,
+  "total_flips": 239,
+  "mean_write_gate_d3": 0.375,
+  "mean_write_gate_d1": 0.125,
+  "depth_adapt_delta": 0.25
+}

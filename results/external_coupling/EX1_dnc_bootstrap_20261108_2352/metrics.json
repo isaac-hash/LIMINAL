@@ -1,0 +1,15 @@
+{
+  "experiment": "EX1_dnc_bootstrap",
+  "seed": 42,
+  "d3_accuracy": 0.9,
+  "d3_ci_95": {
+    "mean": 0.49932,
+    "ci_lower": 0.456,
+    "ci_upper": 0.544
+  },
+  "workspace_flip_rate": 0.002,
+  "mean_write_gate_d3": 0.18731141090393066,
+  "mean_write_gate_d1": 0.18925081193447113,
+  "depth_adapt_delta": -0.0019394010305404663,
+  "coupling_gate_val": 0.1922191083431244
+}

@@ -1,0 +1,8 @@
+active_slot_masking: true
+experiment: EX3_ponder_uncertainty
+lambda_entropy: 0.05
+lambda_unc: 0.5
+reader: PerSlotEntityReadController (Henaff17)
+readout: WorkspaceCoupledQueryReadout
+seed: 42
+writer: UncertaintyLearnedWriteController (PonderNet)

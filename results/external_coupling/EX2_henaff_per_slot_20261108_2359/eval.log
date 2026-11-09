@@ -1,0 +1,22 @@
+=================================================================
+  EX2: ENTITY NETWORKS PER-SLOT READ QUERIES (SEED 42)
+  Timestamp: 2026-11-08T23:59:09.277221+00:00
+=================================================================
+[Phase 1 Checkpoint Verified] Loaded results/iteration_4/best.pt with strict=True.
+
+--- Phase 2: Per-Slot Read Training (4 Epochs, Frozen Backbone) ---
+Phase 2 Epoch 0 | Train Loss: 0.2713 | Test Acc: 88.40% | Flip Rate: 0.40% | Mean Gate: 0.0944
+Phase 2 Epoch 1 | Train Loss: 0.1967 | Test Acc: 88.20% | Flip Rate: 0.00% | Mean Gate: 0.0938
+Phase 2 Epoch 2 | Train Loss: 0.1938 | Test Acc: 88.60% | Flip Rate: 0.40% | Mean Gate: 0.0938
+Phase 2 Epoch 3 | Train Loss: 0.1918 | Test Acc: 88.80% | Flip Rate: 0.20% | Mean Gate: 0.0936
+
+--- Phase 3: Joint Fine-tuning (2 Epochs) ---
+Phase 3 Epoch 4 | Train Loss: 0.1968 | Test Acc: 89.40% | Flip Rate: 0.20% | Mean Gate: 0.0938
+Phase 3 Epoch 5 | Train Loss: 0.1882 | Test Acc: 89.40% | Flip Rate: 0.20% | Mean Gate: 0.0935
+
+--- Final Metric Gate Battery Evaluation ---
+Final D3 Accuracy: 89.40% (95% CI: [86.59%, 92.00%])
+Workspace Causal Flip Rate: 0.20%
+Mean Write Gate D3: 0.0938
+Mean Write Gate D1: 0.0947
+Depth Adaptation Delta: -0.0010

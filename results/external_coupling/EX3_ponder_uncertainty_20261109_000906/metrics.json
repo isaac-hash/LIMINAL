@@ -1,0 +1,15 @@
+{
+  "experiment": "EX3_ponder_uncertainty",
+  "seed": 42,
+  "d3_accuracy": 0.896,
+  "d3_ci_95": {
+    "mean": 0.8961760000000001,
+    "ci_lower": 0.868,
+    "ci_upper": 0.922
+  },
+  "workspace_flip_rate": 0.0,
+  "mean_write_gate_d3": 0.0,
+  "mean_write_gate_d1": 0.0,
+  "depth_adapt_delta": 0.0,
+  "coupling_gate_val": 0.5001000165939331
+}

@@ -1,0 +1,15 @@
+{
+  "experiment": "EX2_henaff_per_slot",
+  "seed": 42,
+  "d3_accuracy": 0.894,
+  "d3_ci_95": {
+    "mean": 0.8941,
+    "ci_lower": 0.86595,
+    "ci_upper": 0.92
+  },
+  "workspace_flip_rate": 0.002,
+  "mean_write_gate_d3": 0.09376456588506699,
+  "mean_write_gate_d1": 0.09473516047000885,
+  "depth_adapt_delta": -0.000970594584941864,
+  "coupling_gate_val": 0.19300028681755066
+}

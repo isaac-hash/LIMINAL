@@ -1,0 +1,22 @@
+=================================================================
+  EX1: DNC / MANN TWO-PHASE BOOTSTRAP TRAINING (SEED 42)
+  Timestamp: 2026-11-08T23:52:12.825887+00:00
+=================================================================
+[Phase 1 Checkpoint Verified] Loaded results/iteration_4/best.pt with strict=True.
+
+--- Phase 2: Coupled Memory Training (4 Epochs, Frozen Backbone) ---
+Phase 2 Epoch 0 | Train Loss: 0.2505 | Test Acc: 89.00% | Flip Rate: 1.20% | Mean Gate: 0.2674 | Gate Val: 0.2011
+Phase 2 Epoch 1 | Train Loss: 0.1819 | Test Acc: 88.00% | Flip Rate: 1.00% | Mean Gate: 0.1872 | Gate Val: 0.1964
+Phase 2 Epoch 2 | Train Loss: 0.2013 | Test Acc: 88.60% | Flip Rate: 0.20% | Mean Gate: 0.1871 | Gate Val: 0.1933
+Phase 2 Epoch 3 | Train Loss: 0.1903 | Test Acc: 89.00% | Flip Rate: 0.40% | Mean Gate: 0.1874 | Gate Val: 0.1923
+
+--- Phase 3: Joint Fine-tuning (2 Epochs, Gentle LR) ---
+Phase 3 Epoch 4 | Train Loss: 0.1953 | Test Acc: 90.00% | Flip Rate: 0.20% | Mean Gate: 0.1873 | Gate Val: 0.1922
+Phase 3 Epoch 5 | Train Loss: 0.1871 | Test Acc: 89.60% | Flip Rate: 0.40% | Mean Gate: 0.1872 | Gate Val: 0.1938
+
+--- Final Metric Gate Battery Evaluation ---
+Final D3 Accuracy: 90.00% (95% CI: [45.60%, 54.40%])
+Workspace Causal Flip Rate: 0.20%
+Mean Write Gate D3: 0.1873
+Mean Write Gate D1: 0.1893
+Depth Adaptation Delta: -0.0019

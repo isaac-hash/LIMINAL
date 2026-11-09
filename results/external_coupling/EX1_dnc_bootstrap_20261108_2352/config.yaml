@@ -1,0 +1,8 @@
+coupling: WorkspaceCoupledQueryReadout
+experiment: EX1_dnc_bootstrap
+phase1_checkpoint: results/iteration_4/best.pt
+phase2_epochs: 4
+phase3_epochs: 2
+seed: 42
+write_entropy_weight: 0.05
+write_rate_weight: 0.0

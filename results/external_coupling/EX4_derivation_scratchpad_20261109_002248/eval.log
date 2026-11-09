@@ -1,0 +1,22 @@
+=================================================================
+  EX4: INTERMEDIATE DERIVATION SCRATCHPAD (SEED 42)
+  Timestamp: 2026-11-09T00:22:48.700116+00:00
+=================================================================
+[Phase 1 Checkpoint Verified] Loaded results/iteration_4/best.pt with strict=True.
+
+--- Phase 2: Scratchpad Verification Training (4 Epochs, Frozen Backbone) ---
+Phase 2 Epoch 0 | Train Loss: 0.2489 | Test Acc: 85.60% | Flip Rate: 5.00% | Mean Gate: 0.3210
+Phase 2 Epoch 1 | Train Loss: 0.1869 | Test Acc: 87.60% | Flip Rate: 2.60% | Mean Gate: 0.3176
+Phase 2 Epoch 2 | Train Loss: 0.1973 | Test Acc: 88.60% | Flip Rate: 1.20% | Mean Gate: 0.2288
+Phase 2 Epoch 3 | Train Loss: 0.1891 | Test Acc: 89.00% | Flip Rate: 1.20% | Mean Gate: 0.2025
+
+--- Phase 3: Joint Fine-tuning (2 Epochs) ---
+Phase 3 Epoch 4 | Train Loss: 0.1943 | Test Acc: 89.00% | Flip Rate: 0.80% | Mean Gate: 0.2038
+Phase 3 Epoch 5 | Train Loss: 0.1861 | Test Acc: 89.20% | Flip Rate: 0.60% | Mean Gate: 0.2080
+
+--- Final Metric Gate Battery Evaluation ---
+Final D3 Accuracy: 89.20% (95% CI: [86.40%, 91.80%])
+Workspace Causal Flip Rate: 0.60%
+Mean Write Gate D3: 0.2080
+Mean Write Gate D1: 0.2067
+Depth Adaptation Delta: 0.0013

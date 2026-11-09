@@ -1,0 +1,14 @@
+{
+  "experiment": "EX4_derivation_scratchpad",
+  "seed": 42,
+  "d3_accuracy": 0.892,
+  "d3_ci_95": {
+    "mean": 0.8921800000000001,
+    "ci_lower": 0.864,
+    "ci_upper": 0.918
+  },
+  "workspace_flip_rate": 0.006,
+  "mean_write_gate_d3": 0.20800347805023192,
+  "mean_write_gate_d1": 0.20668071905771893,
+  "depth_adapt_delta": 0.0013227589925129957
+}

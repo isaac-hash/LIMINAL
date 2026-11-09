@@ -1,0 +1,6 @@
+architecture: IntermediateDerivationModel
+experiment: EX4_derivation_scratchpad
+phase2_epochs: 4
+phase3_epochs: 2
+scratchpad_slots: 16
+seed: 42

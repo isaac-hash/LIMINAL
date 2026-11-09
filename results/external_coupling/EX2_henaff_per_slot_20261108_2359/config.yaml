@@ -1,0 +1,8 @@
+experiment: EX2_henaff_per_slot
+phase2_epochs: 4
+phase3_epochs: 2
+reader: PerSlotEntityReadController (Henaff17)
+readout: WorkspaceCoupledQueryReadout
+seed: 42
+write_entropy_weight: 0.05
+write_rate_weight: 0.0
