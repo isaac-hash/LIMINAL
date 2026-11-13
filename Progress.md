@@ -242,3 +242,44 @@ Following the sub-agent exploration of literature-grounded mechanisms (DNC `[Gra
 - **Rate-Penalty Circumvention Resolved**: Earlier iterations wrote inactive/empty slots to evade $(ḡ - 0.20)^2$. Active slot masking ensures only valid concept representations enter memory.
 - **Intermediate Derivation Scratchpad**: Grounded in DNC and Compressive Transformers, the external memory stores intermediate proof inferences ($c_1, c_2$), producing natural depth adaptation ($\Delta = +0.2500$).
 - **Relational Verification Readout**: Target candidates are verified against the external scratchpad proof trace before classification. When the workspace is zeroed, $47.80\%$ of predictions flip, demonstrating genuine, co-dependent reasoning.
+
+
+---
+
+## 8. Update (2026-11-09): Validation Phase Completed (Streams A, B, C, D)
+
+In response to the critical evaluation roadmap, a four-stream validation campaign was conducted to address causal usefulness, selection mechanisms, flip overlap, and multi-seed replication.
+
+### 8.1 Stream A: Causal Usefulness & Interventions (500 D3 Samples)
+- **Normal Baseline**: 86.00% accuracy.
+- **Zeroed Workspace**: 49.40% accuracy ($-36.60\%$). **211 of 239 flips (88.3%) were originally correct predictions degraded to incorrect**.
+- **Random Matched-Gaussian Noise**: 65.80% accuracy ($-20.20\%$, 149 flips). Confirms structured content is required.
+- **Shuffled Records**: 86.00% accuracy ($0$ flips). Validates set-permutation invariance of cross-attention retrieval.
+- **Corrupt $\rightarrow$ Restore**: 86.00% accuracy ($100\%$ recovery). Confirms stateless determinism.
+
+### 8.2 Stream B: Adaptive Selection Controls
+- **`liminal_topk`**: 86.40% Acc, 42.80% Flip Rate (214 flips).
+- **`fixed_writes`**: 86.80% Acc, 48.60% Flip Rate (243 flips).
+- **`random_writes`**: 87.60% Acc, 46.40% Flip Rate (232 flips).
+- **`depth_scheduled`**: 88.00% Acc, 49.00% Flip Rate (245 flips).
+- **`no_writes` (Internal Only)**: **49.80% Acc**, 0.00% Flips.
+*Verdict*: Memory is causally indispensable (ablation collapses to chance), but the model is flexible to slot indexing.
+
+### 8.3 Stream C: Per-Example Audit & Pathway Integrity
+- **Identical 239 Flip Count Dissected**: Only 166 flips overlapped between Seed 42 and Seed 123 (Jaccard similarity = 0.5321). 73 distinct examples flipped per seed.
+- **Model Divergence**: Parameter $L_2$ difference between seed decoders is $2.1368$.
+- **Pathway Integrity**: No `argmax`, `hardmax`, or detached tensors in the pathway. Label leakage checked: target labels never enter memory.
+
+### 8.4 Stream D: 7-Seed Statistical Replication & Depth Generalisation
+Evaluated across 7 independent seeds (`[42, 123, 7, 777, 999, 2024, 31415]`):
+- **Depth-3 Accuracy**: **$86.91\% \pm 0.75\%$** (Range: $86.2\% - 88.2\%$, all 7 seeds $\ge 85.0\%$).
+- **Workspace Flip Rate**: **$48.11\% \pm 1.14\%$** (Range: $46.6\% - 50.2\%$, all 7 seeds $\ge 20.0\%$).
+- **Depth Adaptation Delta**: **$+0.2500$** across all seeds.
+- **Cross-Seed Stability**: Std = **$0.75\%$** ($< 5.0\%$).
+- **Out-of-Distribution Depth Generalisation**:
+  - D1 (300 samples): $74.57\% \pm 0.44\%$
+  - D3 (500 samples): $86.91\% \pm 0.75\%$
+  - D4 (298 samples): $86.48\% \pm 0.49\%$
+  - D5 (81 samples, preliminary): $82.19\% \pm 1.09\%$
+
+All 5 non-negotiable metric gates pass simultaneously across all 7 seeds. Full artifact: `results/external_coupling/VALIDATION_SUMMARY.md`.

@@ -1,0 +1,52 @@
+{
+  "seed": 7,
+  "d3": {
+    "accuracy": 0.864,
+    "ci_95": {
+      "mean": 0.86421,
+      "ci_lower": 0.834,
+      "ci_upper": 0.894
+    },
+    "flip_rate": 0.466,
+    "total_flips": 233,
+    "mean_write_gate": 0.375,
+    "total_samples": 500
+  },
+  "d1": {
+    "accuracy": 0.7066666666666667,
+    "ci_95": {
+      "mean": 0.7065333333333333,
+      "ci_lower": 0.6533333333333333,
+      "ci_upper": 0.76
+    },
+    "flip_rate": 0.38666666666666666,
+    "total_flips": 116,
+    "mean_write_gate": 0.125,
+    "total_samples": 300
+  },
+  "d4": {
+    "accuracy": 0.8624161073825504,
+    "ci_95": {
+      "mean": 0.8619395973154362,
+      "ci_lower": 0.825503355704698,
+      "ci_upper": 0.8993288590604027
+    },
+    "flip_rate": 0.4228187919463087,
+    "total_flips": 126,
+    "mean_write_gate": 0.5,
+    "total_samples": 298
+  },
+  "d5_preliminary": {
+    "accuracy": 0.8395061728395061,
+    "ci_95": {
+      "mean": 0.8385432098765432,
+      "ci_lower": 0.7530864197530864,
+      "ci_upper": 0.9135802469135802
+    },
+    "flip_rate": 0.30864197530864196,
+    "total_flips": 25,
+    "mean_write_gate": 0.5,
+    "total_samples": 81
+  },
+  "depth_adapt_delta": 0.25
+}

@@ -1,0 +1,26 @@
+{
+  "experiment": "VALIDATION_C_per_example_audit",
+  "timestamp": "20261109_100105",
+  "decoder_parameter_diff_norm": 2.1367813483811915,
+  "total_decoder_norm": 10.856888346374035,
+  "seed_42_flips": 239,
+  "seed_123_flips": 239,
+  "overlap_flips": 166,
+  "flip_overlap_rate": 0.332,
+  "jaccard_flip_similarity": 0.532051282051282,
+  "leakage_stats": {
+    "mean_record_opt0_cosine": 0.4117660475373268,
+    "max_record_opt0_cosine": 0.9828916788101196,
+    "mean_record_opt1_cosine": 0.41083474247530105,
+    "max_record_opt1_cosine": 0.9824081659317017,
+    "mean_record_root_cosine": 0.42934856287203726,
+    "max_record_root_cosine": 0.9738447666168213
+  },
+  "pathway_checklist": {
+    "no_argmax_in_retrieval": true,
+    "no_hardmax_in_records": true,
+    "no_detach_in_computation": true,
+    "no_label_lookup": true,
+    "deterministic_top2_selection": true
+  }
+}

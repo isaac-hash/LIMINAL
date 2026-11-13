@@ -1,0 +1,51 @@
+{
+  "experiment": "VALIDATION_B_adaptive_selection",
+  "timestamp": "20261109_100154",
+  "conditions": {
+    "liminal_topk": {
+      "mode": "liminal_topk",
+      "d3_accuracy": 0.864,
+      "workspace_flip_rate": 0.428,
+      "total_flips": 214,
+      "mean_write_gate_d3": 0.375,
+      "mean_write_gate_d1": 0.125,
+      "depth_adapt_delta": 0.25
+    },
+    "fixed_writes": {
+      "mode": "fixed_writes",
+      "d3_accuracy": 0.868,
+      "workspace_flip_rate": 0.486,
+      "total_flips": 243,
+      "mean_write_gate_d3": 0.375,
+      "mean_write_gate_d1": 0.125,
+      "depth_adapt_delta": 0.25
+    },
+    "random_writes": {
+      "mode": "random_writes",
+      "d3_accuracy": 0.876,
+      "workspace_flip_rate": 0.464,
+      "total_flips": 232,
+      "mean_write_gate_d3": 0.375,
+      "mean_write_gate_d1": 0.125,
+      "depth_adapt_delta": 0.25
+    },
+    "depth_scheduled": {
+      "mode": "depth_scheduled",
+      "d3_accuracy": 0.88,
+      "workspace_flip_rate": 0.49,
+      "total_flips": 245,
+      "mean_write_gate_d3": 0.375,
+      "mean_write_gate_d1": 0.125,
+      "depth_adapt_delta": 0.25
+    },
+    "no_writes": {
+      "mode": "no_writes",
+      "d3_accuracy": 0.498,
+      "workspace_flip_rate": 0.0,
+      "total_flips": 0,
+      "mean_write_gate_d3": 0.0,
+      "mean_write_gate_d1": 0.0,
+      "depth_adapt_delta": 0.0
+    }
+  }
+}

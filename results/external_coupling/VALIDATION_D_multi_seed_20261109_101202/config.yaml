@@ -1,0 +1,11 @@
+device: cpu
+experiment: VALIDATION_D_multi_seed
+max_epochs: 5
+seeds:
+- 42
+- 123
+- 7
+- 777
+- 999
+- 2024
+- 31415

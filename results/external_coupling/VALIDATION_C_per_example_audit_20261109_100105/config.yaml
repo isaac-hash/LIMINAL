@@ -1,0 +1,5 @@
+ckpt_123: results\external_coupling\EX_FINAL_adaptive_coupling_20261109_003234\seed_123\best.pt
+ckpt_42: results\external_coupling\EX_FINAL_adaptive_coupling_20261109_003234\seed_42\best.pt
+device: cpu
+experiment: VALIDATION_C_per_example_audit
+n_samples: 500

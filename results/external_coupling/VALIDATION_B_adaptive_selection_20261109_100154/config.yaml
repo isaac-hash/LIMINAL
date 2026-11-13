@@ -1,0 +1,11 @@
+conditions:
+- liminal_topk
+- fixed_writes
+- random_writes
+- depth_scheduled
+- no_writes
+device: cpu
+experiment: VALIDATION_B_adaptive_selection
+test_d1_samples: 300
+test_d3_samples: 500
+train_samples: 2500

@@ -1,0 +1,57 @@
+{
+  "experiment": "VALIDATION_A_causal_usefulness",
+  "timestamp": "20261109_095829",
+  "n_test_samples": 500,
+  "baseline_accuracy": 0.86,
+  "conditions": {
+    "normal": {
+      "accuracy": 0.86,
+      "net_acc_delta": 0.0,
+      "correct_to_incorrect": 0,
+      "incorrect_to_correct": 0,
+      "total_flips_vs_baseline": 0,
+      "flip_rate_vs_baseline": 0.0
+    },
+    "zeroed": {
+      "accuracy": 0.494,
+      "net_acc_delta": -0.366,
+      "correct_to_incorrect": 211,
+      "incorrect_to_correct": 28,
+      "total_flips_vs_baseline": 239,
+      "flip_rate_vs_baseline": 0.478
+    },
+    "shuffled": {
+      "accuracy": 0.86,
+      "net_acc_delta": 0.0,
+      "correct_to_incorrect": 0,
+      "incorrect_to_correct": 0,
+      "total_flips_vs_baseline": 0,
+      "flip_rate_vs_baseline": 0.0
+    },
+    "random_matched": {
+      "accuracy": 0.658,
+      "net_acc_delta": -0.20199999999999996,
+      "correct_to_incorrect": 125,
+      "incorrect_to_correct": 24,
+      "total_flips_vs_baseline": 149,
+      "flip_rate_vs_baseline": 0.298
+    },
+    "incorrect_trace": {
+      "accuracy": 0.872,
+      "net_acc_delta": 0.01200000000000001,
+      "correct_to_incorrect": 6,
+      "incorrect_to_correct": 12,
+      "total_flips_vs_baseline": 18,
+      "flip_rate_vs_baseline": 0.036
+    },
+    "corrupt_restore": {
+      "accuracy": 0.86,
+      "net_acc_delta": 0.0,
+      "correct_to_incorrect": 0,
+      "incorrect_to_correct": 0,
+      "total_flips_vs_baseline": 0,
+      "flip_rate_vs_baseline": 0.0
+    }
+  },
+  "interpretation": "MIXED: Partial causal relationship. See per-condition details."
+}

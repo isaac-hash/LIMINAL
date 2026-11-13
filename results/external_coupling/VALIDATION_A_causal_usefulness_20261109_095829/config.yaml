@@ -1,0 +1,7 @@
+base_checkpoint: results/iteration_4/best.pt
+coupled_checkpoint: results/external_coupling/EX_FINAL_adaptive_coupling_20261109_003234/seed_42/best.pt
+depth: 3
+device: cpu
+experiment: VALIDATION_A_causal_usefulness
+n_conditions: 6
+n_test_samples: 500

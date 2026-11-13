@@ -1,5 +1,5 @@
 # Codebase map: LIMINAL
-_324 files · ~20837.0k tokens of source in scope · this map ≈ 8.3k tokens (0% of reading everything)_
+_765 files · ~21348.9k tokens of source in scope · this map ≈ 8.6k tokens (0% of reading everything)_
 
 ## How to use this map
 - Use it for orientation, then open only the files the task needs. Grep for specifics instead of reading whole directories.
@@ -10,10 +10,10 @@ _324 files · ~20837.0k tokens of source in scope · this map ≈ 8.3k tokens (0
 > *"Don't just use latent space to represent the answer. Make the latent space itself the place where the computation happens."*
 
 ## Languages
-- JSON: 172 files, ~20514.3k tok (98%)
-- Python: 81 files, ~204.9k tok (0%)
-- Markdown: 25 files, ~101.9k tok (0%)
-- YAML: 45 files, ~15.7k tok (0%)
+- JSON: 259 files, ~20566.0k tok (96%)
+- Python: 185 files, ~383.2k tok (1%)
+- Markdown: 252 files, ~379.1k tok (1%)
+- YAML: 68 files, ~20.5k tok (0%)
 - TOML: 1 file, ~127 tok (0%)
 
 ## Build/deps manifests
@@ -36,7 +36,9 @@ _324 files · ~20837.0k tokens of source in scope · this map ≈ 8.3k tokens (0
 DATA/ — 82 files, ~20219.2k tok, mostly JSON
   generated_ood_data/ — 79 files, ~12157.3k tok, mostly JSON
   PROSQA/ — 3 files, ~8061.9k tok, mostly JSON
-results/ — 104 files, ~299.1k tok, mostly JSON
+results/ — 238 files, ~381.3k tok, mostly JSON
+  external_coupling/ — 37 files, ~33.9k tok, mostly JSON
+  validation/ — 66 files, ~24.1k tok, mostly JSON
   progression/ — 27 files, ~18.0k tok, mostly YAML
   fair_hard_n3/ — 1 file, ~16.4k tok, mostly JSON
   fair_hard_n3_lam005/ — 1 file, ~16.3k tok, mostly JSON
@@ -47,44 +49,43 @@ results/ — 104 files, ~299.1k tok, mostly JSON
   fair_hard_n8_lam001/ — 1 file, ~16.2k tok, mostly JSON
   capacity_starvation_seed43/ — 1 file, ~16.1k tok, mostly JSON
   capacity_starvation/ — 1 file, ~16.1k tok, mostly JSON
-  fair_hard_n8_lam002/ — 1 file, ~16.1k tok, mostly JSON
-  hard_task_n8_seed42/ — 1 file, ~15.2k tok, mostly JSON
-  … +25 more dirs
-src/ — 42 files, ~82.8k tok, mostly Python
-  data/ — 10 files, ~31.1k tok, mostly Python
-  models/ — 15 files, ~24.3k tok, mostly Python
+  … +36 more dirs
+.agents/ — 281 files, ~316.4k tok, mostly Markdown
+  teamwork/ — 279 files, ~307.3k tok, mostly Markdown
+  skills/ — 2 files, ~9.1k tok, mostly Markdown
+scripts/ — 43 files, ~154.6k tok, mostly Python
+src/ — 42 files, ~88.7k tok, mostly Python
+  data/ — 10 files, ~33.2k tok, mostly Python
+  models/ — 15 files, ~26.9k tok, mostly Python
   evaluation/ — 7 files, ~16.5k tok, mostly Python
-  training/ — 5 files, ~7.1k tok, mostly Python
-  utils/ — 4 files, ~3.8k tok, mostly Python
-scripts/ — 25 files, ~70.9k tok, mostly Python
-tests/ — 12 files, ~35.2k tok, mostly Python
+  training/ — 5 files, ~8.2k tok, mostly Python
+  utils/ — 4 files, ~3.9k tok, mostly Python
+tests/ — 21 files, ~65.1k tok, mostly Python
 configs/ — 27 files, ~11.4k tok, mostly YAML
   experiments/ — 18 files, ~9.4k tok, mostly YAML
   baselines/ — 2 files, ~178 tok, mostly YAML
-.agents/ — 2 files, ~9.1k tok, mostly Markdown
-  skills/ — 2 files, ~9.1k tok, mostly Markdown
 agent-scripts/ — 1 file, ~8.1k tok, mostly Python
 LIMINAL_results/ — 2 files, ~261 tok, mostly JSON
   phase_7_selectivity/ — 1 file, ~155 tok, mostly JSON
   phase_4_persistence/ — 1 file, ~106 tok, mostly JSON
 notebooks/ — 2 files, ~260 tok, mostly JSON
-root files: Adaptive_Internal_External_Latent_Workspace_Full_Project_Report.md, CODEBASE_MAP.md, Latent_External_Workspace_MVP_Build_Specification_v3.md, Participant_Information_Sheet_LIMINAL.md, README.md, benchmark_evaluation_challenges_and_fixes_report.md, capacity_starvation_results_report.md, current_implementation.md, deepsk.md, evalution_strategy.md, hypothesis.md, implementation_plan.md (+13)
+root files: Adaptive_Internal_External_Latent_Workspace_Full_Project_Report.md, CODEBASE_MAP.md, Latent_External_Workspace_MVP_Build_Specification_v3.md, Participant_Information_Sheet_LIMINAL.md, Progress.md, README.md, benchmark_evaluation_challenges_and_fixes_report.md, capacity_starvation_results_report.md, current_implementation.md, deepsk.md, evalution_strategy.md, hypothesis.md (+14)
 ```
 
 ## Hub files (most imported — read these to learn the core abstractions)
-- src/utils/config.py — imported by 31 — ModelConfig, ActivityConfig, ResolutionConfig, ExternalConfig
-- src/data/dataset.py — imported by 23 — Vocabulary, ReasoningDataset, collate_reasoning_batch
-- src/utils/checkpoint.py — imported by 18 — save_checkpoint, load_checkpoint, resolve_checkpoint_path
+- src/data/dataset.py — imported by 71 — Vocabulary, ReasoningDataset, collate_reasoning_batch
+- src/utils/config.py — imported by 70 — ModelConfig, ActivityConfig, ResolutionConfig, ExternalConfig
+- src/data/prontoqa_adapter.py — imported by 63 — ProntoQA & ProsQA → LIMINAL fact-tuple adapter.
+- src/models/model.py — imported by 54 — ReasoningModel
+- src/utils/checkpoint.py — imported by 27 — save_checkpoint, load_checkpoint, resolve_checkpoint_path
+- src/training/losses.py — imported by 18 — LossComputer
 - src/data/arithmetic.py — imported by 14 — ArithmeticGenerator
 - src/utils/device.py — imported by 14 — get_device, print_hardware_info
 - src/models/sequential_model.py — imported by 12 — SequentialReasoningModel
-- src/data/sequence_dataset.py — imported by 10 — SequenceReasoningDataset, collate_sequence_batch
-- src/models/model.py — imported by 10 — ReasoningModel
-- src/models/external_workspace.py — imported by 7 — Phase 5 — External Workspace: structured, inspectable scratchpad.
-- src/data/prontoqa_adapter.py — imported by 6 — ProntoQA & ProsQA → LIMINAL fact-tuple adapter.
+- src/training/trainer.py — imported by 12 — Trainer
 
 ## Tests
-- 12 test files: tests/ (12)
+- 46 test files: .agents/teamwork/ (25), tests/ (21)
 
 ## TODO/FIXME/HACK markers
 - 18 total; most in: .agents/skills/codebase-map/scripts/map_codebase.py (7), agent-scripts/map_codebase.py (7), CODEBASE_MAP.md (3), .agents/skills/codebase-map/SKILL.md (1)
@@ -93,17 +94,21 @@ root files: Adaptive_Internal_External_Latent_Workspace_Full_Project_Report.md, 
 1. agent-scripts/map_codebase.py
 2. scripts/ablate_zero_write.py
 3. scripts/analyze_activity.py
-4. src/utils/config.py
-5. src/data/dataset.py
-6. src/utils/checkpoint.py
-7. src/data/arithmetic.py
-8. src/utils/device.py
-9. src/models/sequential_model.py
-10. src/models/model.py
-11. src/data/sequence_dataset.py
+4. src/data/dataset.py
+5. src/utils/config.py
+6. src/data/prontoqa_adapter.py
+7. src/models/model.py
+8. src/utils/checkpoint.py
+9. src/training/losses.py
+10. src/data/arithmetic.py
+11. src/utils/device.py
 
 ## Key files (ordered by importance: entry points, import-hubs, size)
-- **src/utils/config.py** (Python, 205L, ~2.3k tok, imported by 31)
+- **src/data/dataset.py** (Python, 168L, ~1.6k tok, imported by 71)
+  - `class Vocabulary` — Vocabulary mapping string tokens to integer indices across all fact fields. [__init__, build_from_records, total_vocab_size, encode_fact, decode_fact]
+  - `class ReasoningDataset(Dataset)` — PyTorch Dataset for synthetic multi-step reasoning tasks. [__init__]
+  - `def collate_reasoning_batch(batch)` — Collate variable-length fact sequences into padded batch tensors.
+- **src/utils/config.py** (Python, 210L, ~2.4k tok, imported by 70)
   - `class ModelConfig`
   - `class ActivityConfig`
   - `class ResolutionConfig`
@@ -115,51 +120,64 @@ root files: Adaptive_Internal_External_Latent_Workspace_Full_Project_Report.md, 
   - `def _deep_update(base, overrides)` — Recursively update nested dictionaries.
   - `def load_config(path, overrides)` — Load YAML config file, apply optional dictionary overrides, and return a frozen Config.
   - `def set_seed(seed)` — Set random seed across standard library, NumPy, and PyTorch for deterministic replay.
-- **src/data/dataset.py** (Python, 168L, ~1.6k tok, imported by 23)
-  - `class Vocabulary` — Vocabulary mapping string tokens to integer indices across all fact fields. [__init__, build_from_records, total_vocab_size, encode_fact, decode_fact]
-  - `class ReasoningDataset(Dataset)` — PyTorch Dataset for synthetic multi-step reasoning tasks. [__init__]
-  - `def collate_reasoning_batch(batch)` — Collate variable-length fact sequences into padded batch tensors.
-- **src/utils/checkpoint.py** (Python, 137L, ~1.2k tok, imported by 18)
+- **src/data/prontoqa_adapter.py** (Python, 632L, ~6.5k tok, imported by 63) — ProntoQA & ProsQA → LIMINAL fact-tuple adapter.
+  - `def _parse_statement(sentence)` — Convert one controlled-English sentence to ≥1 LIMINAL fact dicts.
+  - `def _parse_query(query_text)` — Return a single query fact encoding the query subject and property.
+  - `class ProntoQAAdapter` — Convert ProntoQA / ProsQA data to LIMINAL's internal fact-tuple format. [load_from_json, load_prosqa_from_json, load_prosqa_curriculum, load_from_huggingface]
+  - `def load_prontoqa(data_dir, split, max_hops, use_huggingface)` — Top-level convenience wrapper for ProntoQA.
+  - `def load_prosqa(data_dir, split, max_hops)` — Top-level convenience wrapper for ProsQA (Coconut repo format).
+- **src/models/model.py** (Python, 293L, ~3.4k tok, imported by 54)
+  - imports: src/data/dataset.py, src/models/decoder.py, src/models/encoder.py, src/models/external_workspace.py, src/models/latent_workspace.py, src/utils/config.py
+  - `class ReasoningModel(nn.Module)` — End-to-end reasoning model composing Encoder -> LatentWorkspace -> Decoder. [__init__, forward]
+- **src/utils/checkpoint.py** (Python, 137L, ~1.2k tok, imported by 27)
   - `def save_checkpoint(model, optimizer, epoch, metrics, path)` — Save model checkpoint. Optionally copy to Google Drive / external storage path.
   - `def load_checkpoint(path, model, optimizer, device, strict)` — Load checkpoint into model and optimizer.
   - `def resolve_checkpoint_path(path, drive_path)` — Resolve a checkpoint path across local directory, Colab paths, and Drive.
+- **src/training/losses.py** (Python, 175L, ~2.0k tok, imported by 18)
+  - imports: src/utils/config.py
+  - `class LossComputer(nn.Module)` — Computes total composite loss with modular loss breakdown. [__init__, forward]
 - **src/data/arithmetic.py** (Python, 436L, ~4.8k tok, imported by 14)
   - imports: src/data/ext_sensitive_hard.py, src/data/externalisation_sensitive.py, src/utils/config.py
   - `class ArithmeticGenerator` — Synthetic dataset generator for relational and multi-step arithmetic tasks. [__init__, generate_dataset, generate_sequence_dataset, save_jsonl, load_jsonl]
 - **src/utils/device.py** (Python, 24L, ~180 tok, imported by 14)
   - `def get_device()` — Return best available device (cuda if available, otherwise cpu).
   - `def print_hardware_info()` — Print runtime hardware detection — call at start of every run.
+- **src/training/trainer.py** (Python, 249L, ~2.4k tok, imported by 12)
+  - imports: src/models/externaliser.py, src/training/losses.py, src/training/schedules.py, src/utils/checkpoint.py, src/utils/config.py
+  - `class Trainer` — Trainer managing training/eval loops, optimization, checkpointing, and metric logging. [__init__, train, evaluate, resume_from]
 - **src/models/sequential_model.py** (Python, 152L, ~1.6k tok, imported by 12)
   - imports: src/data/dataset.py, src/models/external_workspace.py, src/models/model.py, src/models/persistence.py, src/utils/config.py
   - `class SequentialReasoningModel(nn.Module)` — Multi-turn sequential reasoning wrapper supporting persistent latent state [__init__, forward]
-- **src/models/model.py** (Python, 267L, ~3.0k tok, imported by 10)
-  - imports: src/data/dataset.py, src/models/decoder.py, src/models/encoder.py, src/models/latent_workspace.py, src/utils/config.py
-  - `class ReasoningModel(nn.Module)` — End-to-end reasoning model composing Encoder -> LatentWorkspace -> Decoder. [__init__, forward]
+- **src/models/external_workspace.py** (Python, 205L, ~2.2k tok, imported by 10) — Phase 5 — External Workspace: structured, inspectable scratchpad.
+  - `class ExternalRecordType(IntEnum)`
+  - `class ExternalWorkspaceState` — Mutable data container for a batch of external workspace scratchpads. [init_empty, clone, reset_pass_flags, to_dict, to_json, from_dict, from_json, corrupt_swap_value, corrupt_zero_record, corrupt_noise_record]
 - **src/data/sequence_dataset.py** (Python, 107L, ~983 tok, imported by 10)
   - imports: src/data/dataset.py
   - `class SequenceReasoningDataset(Dataset)` — PyTorch Dataset for multi-turn sequence reasoning tasks (Phase 4). [__init__]
   - `def collate_sequence_batch(batch)` — Collate variable-turn and variable-fact sequences into padded batch tensors.
-- **src/models/external_workspace.py** (Python, 205L, ~2.2k tok, imported by 7) — Phase 5 — External Workspace: structured, inspectable scratchpad.
-  - `class ExternalRecordType(IntEnum)`
-  - `class ExternalWorkspaceState` — Mutable data container for a batch of external workspace scratchpads. [init_empty, clone, reset_pass_flags, to_dict, to_json, from_dict, from_json, corrupt_swap_value, corrupt_zero_record, corrupt_noise_record]
-- **src/data/prontoqa_adapter.py** (Python, 451L, ~4.5k tok, imported by 6) — ProntoQA & ProsQA → LIMINAL fact-tuple adapter.
-  - `def _parse_statement(sentence)` — Convert one controlled-English sentence to ≥1 LIMINAL fact dicts.
-  - `def _parse_query(query_text)` — Return a single query fact encoding the query subject and property.
-  - `class ProntoQAAdapter` — Convert ProntoQA / ProsQA data to LIMINAL's internal fact-tuple format. [load_from_json, load_prosqa_from_json, load_from_huggingface]
-  - `def load_prontoqa(data_dir, split, max_hops, use_huggingface)` — Top-level convenience wrapper for ProntoQA.
-  - `def load_prosqa(data_dir, split, max_hops)` — Top-level convenience wrapper for ProsQA (Coconut repo format).
-- **src/training/losses.py** (Python, 96L, ~1.1k tok, imported by 5)
-  - imports: src/utils/config.py
-  - `class LossComputer` — Computes total composite loss with modular loss breakdown. [__init__]
+- **scripts/run_external_coupling_EX1.py** (Python, 498L, ~5.6k tok, entry point, imported by 2) — EX1: DNC / MANN Two-Phase Bootstrap Training for LIMINAL External Workspace Coupling.
+  - imports: src/data/dataset.py, src/data/prontoqa_adapter.py, src/models/model.py, src/models/readout.py, src/training/losses.py, src/utils/checkpoint.py (+1)
+  - `class WorkspaceCoupledQueryReadout(nn.Module)` — Fuses query-conditioned entity slots with external workspace records. [__init__, forward]
+  - `class CoupledReasoningModel(nn.Module)` — Wraps ReasoningModel with WorkspaceCoupledQueryReadout on the prediction path. [__init__, config, workspace, decoder, forward]
+  - `def compute_bootstrap_ci(preds, labels, n_bootstraps, seed)`
+  - `def evaluate_coupled_model(model, dl, device)`
+  - `def run_experiment(seed, parent_dir)`
+- **src/models/encoder.py** (Python, 177L, ~1.8k tok, imported by 4)
+  - `class Encoder(nn.Module)` — Encodes input facts into an initial latent workspace representation. [__init__, slot_index, forward]
+- **scripts/run_external_coupling_EX2.py** (Python, 514L, ~5.7k tok, entry point, imported by 1) — EX2: Recurrent Entity Networks Per-Slot Read Queries for LIMINAL External Coupling.
+  - imports: scripts/run_external_coupling_EX1.py, src/data/dataset.py, src/data/prontoqa_adapter.py, src/models/model.py, src/training/losses.py, src/utils/checkpoint.py (+1)
+  - `class PerSlotEntityReadController(nn.Module)` — Recurrent Entity Networks (Henaff17) style per-slot cross-attention read controller. [__init__, forward]
+  - `class HenaffCoupledReasoningModel(nn.Module)` — Wraps ReasoningModel with PerSlotEntityReadController and WorkspaceCoupledQueryReadout. [__init__, config, workspace, decoder, forward]
+  - `def compute_bootstrap_ci(preds, labels, n_bootstraps, seed)`
+  - `def evaluate_henaff_model(model, dl, device)`
+  - `def run_experiment(seed, parent_dir)`
 - **src/models/externaliser.py** (Python, 329L, ~3.7k tok, imported by 3) — Phase 5/7 — Write controllers for the external workspace.
   - imports: src/models/external_workspace.py, src/utils/config.py
   - `class WriteController(nn.Module)` — Deterministic top-K write controller. [__init__, forward]
   - `class LearnedWriteController(nn.Module)` — Differentiable write controller using a Gumbel-softmax write gate. [__init__, set_tau, forward]
-- **src/training/trainer.py** (Python, 241L, ~2.3k tok, imported by 3)
-  - imports: src/models/externaliser.py, src/training/losses.py, src/training/schedules.py, src/utils/checkpoint.py, src/utils/config.py
-  - `class Trainer` — Trainer managing training/eval loops, optimization, checkpointing, and metric logging. [__init__, train, evaluate, resume_from]
-- **src/models/encoder.py** (Python, 169L, ~1.7k tok, imported by 3)
-  - `class Encoder(nn.Module)` — Encodes input facts into an initial latent workspace representation. [__init__, slot_index, forward]
+- **src/models/readout.py** (Python, 186L, ~1.8k tok, imported by 3)
+  - `class InvariantReadout(nn.Module)` — Permutation-invariant aggregation of slot states. [__init__, forward]
+  - `class WorkspaceConditionedReadout(nn.Module)` — Approach D: Workspace-Conditioned Readout. [__init__, fuse_proj, forward]
 - **.agents/skills/codebase-map/scripts/map_codebase.py** (Python, 805L, ~7.9k tok, entry point) — Build a compact, token-budgeted map of a codebase for an LLM agent.
   - `class FileInfo`
   - `def fmt_tok(n)`
@@ -261,9 +279,9 @@ root files: Adaptive_Internal_External_Latent_Workspace_Full_Project_Report.md, 
   - `def plot_results(analysis, out_path)`
   - `def parse_args()`
   - `def main()`
-- **scripts/diagnose_encoding_preservation.py** (Python, 178L, ~2.0k tok, entry point) — Test 2: Encoding Preservation & Information Bottleneck Diagnostics.
-  - imports: src/data/dataset.py, src/data/prontoqa_adapter.py, src/models/encoder.py, src/utils/checkpoint.py, src/utils/config.py
-  - `def evaluate_encoding_capacity(records, vocab, slot_counts, latent_dim, device)`
+- **scripts/diagnose_encoding_preservation.py** (Python, 276L, ~2.9k tok, entry point) — Test 2: Encoding Preservation & Information Bottleneck Diagnostics.
+  - imports: src/data/dataset.py, src/data/prontoqa_adapter.py, src/models/encoder.py
+  - `def evaluate_encoding_capacity(records, vocab, ckpt_dir, slot_counts, latent_dim)`
   - `def main()`
 - **scripts/diagnose_signal_propagation.py** (Python, 383L, ~4.0k tok, entry point) — Phase 9 — Signal-propagation diagnostic (the test the earlier report was missing).
   - imports: src/data/dataset.py, src/data/prontoqa_adapter.py, src/models/model.py, src/utils/checkpoint.py, src/utils/config.py
@@ -272,111 +290,79 @@ root files: Adaptive_Internal_External_Latent_Workspace_Full_Project_Report.md, 
   - `def oracle_reachability(records)` — Solve ProsQA by BFS over the *same* fact tuples the model receives.
   - `def _build_model(args)` — Resolve (model_cfg, ext_cfg, vocab_or_None, source_label).
   - `def main()`
-- **scripts/diagnose_workspace_intervention.py** (Python, 212L, ~2.2k tok, entry point) — Test 1: Workspace Intervention Diagnostics on Condition B.
+- **scripts/diagnose_workspace_intervention.py** (Python, 293L, ~3.2k tok, entry point) — Test 1: Workspace Intervention Diagnostics on Condition B / Iteration Models.
   - imports: src/data/dataset.py, src/data/prontoqa_adapter.py, src/models/external_workspace.py, src/models/model.py, src/utils/checkpoint.py, src/utils/config.py
   - `def evaluate_with_intervention(model, dataloader, intervention_type, device)`
   - `def main()`
-- **scripts/generate_pis_document.py** (Python, 282L, ~5.1k tok, entry point) — Generates the Sheffield Hallam University Participant Information Sheet (PIS)
-  - `def create_element(name)`
-  - `def make_run(text, bold, italic)`
-  - `def make_para(runs, style, space_before, space_after, bullet)`
-  - `def build_pis_document()`
-- **scripts/plot_eval_curves.py** (Python, 242L, ~2.2k tok, entry point) — Plot the four diagnostic curves from run_eval_benchmarks.py output.
-  - `def _load_results(path)`
-  - `def plot_accuracy_vs_hop(results_list, out_dir)` — Curve 1 & 3: accuracy vs. hop depth, one line per condition.
-  - `def plot_summary_bars(results_list, out_dir)` — Curve 2: per-condition mean accuracy bar chart.
-  - `def plot_coconut_comparison(results_list, out_dir)` — Curve 4: LIMINAL vs. Coconut reference lines on ProntoQA / ProsQA.
-  - `def main()`
-- **scripts/run_causal_experiment.py** (Python, 476L, ~4.6k tok, entry point) — Phase 6 — Causal Intervention Experiment Runner.
-  - imports: src/data/arithmetic.py, src/data/dataset.py, src/data/sequence_dataset.py, src/evaluation/causal_intervention.py, src/models/sequential_model.py, src/utils/checkpoint.py (+2)
-  - `def parse_args()`
-  - `def _find_occupied_slots_batch0(W_at_step, step)` — Return indices of occupied external workspace slots at a given step (batch item 0).
-  - `def _maybe_copy_to_drive(src, drive_path)`
-  - `def main()`
-- **scripts/run_eval_benchmarks.py** (Python, 522L, ~4.8k tok, entry point) — Evaluation runner for the new benchmark suite.
-  - imports: src/data/clutrr_adapter.py, src/data/dataset.py, src/data/prontoqa_adapter.py, src/models/sequential_model.py, src/utils/checkpoint.py, src/utils/config.py (+1)
-  - `class ConditionResult`
-  - `class EvalResults` [as_curve]
-  - `def _patch_config(base_config, condition_key)` — Return a new Config with external settings overridden for this condition.
-  - `def _load_model_for_condition(checkpoint_dir, config, vocab, condition_key, device)` — Load checkpoint weights into a model configured for condition_key.
-  - `def _evaluate_records(records, model, vocab, batch_size, device)` — Run inference on records; return (n_correct, n_total).
-  - `def _evaluate_by_hop(all_records, model, vocab, config, condition_key)` — Evaluate accuracy broken down by hop/proof depth.
-  - `def _load_dataset(dataset_name, split, data_dir, min_hops, max_hops)`
-  - `def main()`
-- **scripts/run_phase8a_benchmark.py** (Python, 449L, ~3.8k tok, entry point) — Phase 8A Benchmark Runner — CLI entry point.
-  - imports: src/evaluation/phase8a_benchmark.py
-  - `def _parse_args()`
-  - `def _save_json(results, out_dir)` — Serialise full results to JSON (numpy scalars → native Python).
-  - `def _save_csv(results, out_dir)` — Export a flat CSV with one row per model.
-  - `def _save_markdown_table(results, out_dir)` — Write a Markdown comparison table suitable for the Phase 8 report.
-  - `def _save_plots(results, out_dir)` — Generate and save publication-quality comparison plots.
-  - `def main()`
-- **scripts/train_benchmark.py** (Python, 232L, ~2.4k tok, entry point) — Train LIMINAL models on benchmark datasets (ProsQA, CLUTRR).
-  - imports: src/data/clutrr_adapter.py, src/data/dataset.py, src/data/prontoqa_adapter.py, src/models/model.py, src/training/losses.py, src/training/trainer.py (+2)
-  - `def parse_args()`
-  - `def main()`
-- **scripts/compare_baselines.py** (Python, 185L, ~1.7k tok, entry point) — Phase 1E: Baseline comparison analysis script.
-  - imports: src/data/arithmetic.py, src/data/dataset.py, src/evaluation/metrics.py, src/models/model.py, src/utils/config.py
-  - `def load_metrics(run_dir)` — Load metrics CSV, deduplicate in case of double-writes.
-  - `def build_model_for_config(config_path)` — Instantiate a fresh model from config to count params.
-  - `def plot_comparison(metrics_dict, output_dir)` — Generate side-by-side comparison plots.
-  - `def main()`
-- **scripts/analyze_activity.py** (Python, 187L, ~1.7k tok, entry point) — Phase 2B: Activity Gate Analysis Script.
-  - imports: src/data/arithmetic.py, src/data/dataset.py, src/evaluation/activity_analysis.py, src/models/model.py, src/utils/checkpoint.py, src/utils/config.py
-  - `def parse_args()`
-  - `def main()`
-- **scripts/train_sequential.py** (Python, 147L, ~1.5k tok, entry point)
-  - imports: src/data/arithmetic.py, src/data/dataset.py, src/data/sequence_dataset.py, src/models/sequential_model.py, src/training/sequential_trainer.py, src/utils/config.py (+1)
-  - `def parse_args()`
-  - `def main()`
-- **scripts/train.py** (Python, 132L, ~1.2k tok, entry point)
-  - imports: src/data/arithmetic.py, src/data/dataset.py, src/models/model.py, src/training/losses.py, src/training/trainer.py, src/utils/config.py (+1)
-  - `def parse_args()`
-  - `def main()`
-- **src/data/clutrr_adapter.py** (Python, 411L, ~4.1k tok, imported by 2) — CLUTRR → LIMINAL fact-tuple adapter.
-  - `def _parse_story(story)` — Parse a CLUTRR story string into LIMINAL fact dicts.
-  - `def _encode_query(query, entity1, entity2)` — Encode the query target pair as a single LIMINAL fact.
-  - `class CLUTRRAdapter` — Convert CLUTRR data to LIMINAL's internal fact-tuple format. [load_from_huggingface, load_from_csv]
-  - `def load_clutrr(data_dir, split, min_hops, max_hops, include_distractors)` — Top-level convenience loader for CLUTRR.
-- **src/models/latent_workspace.py** (Python, 588L, ~6.3k tok, imported by 2)
-  - imports: src/models/activity.py, src/models/external_workspace.py, src/models/externaliser.py, src/models/message_passing.py, src/models/reader.py, src/models/readout.py (+3)
-  - `class WorkspaceSnapshot` — Lightweight container holding a detached mid-trajectory state capture. [__init__]
-  - `class LatentWorkspace(nn.Module)` — Unified Latent Workspace supporting Vector, Graph, and Adaptive Resolution modes. [__init__, snapshot, restore, clear_snapshot, forward]
-- **scripts/diagnose_reasoning_horizon.py** (Python, 120L, ~1.1k tok, entry point) — Test 3: Reasoning Horizon Diagnostics.
+- **scripts/diagnose_write_gate.py** (Python, 305L, ~3.1k tok, entry point) — Diagnostic Script for Iteration 3: Anchored Write Gate Evaluation.
   - imports: src/data/dataset.py, src/data/prontoqa_adapter.py, src/models/model.py, src/utils/checkpoint.py, src/utils/config.py
-  - `def evaluate_horizon(model, dataloader, steps, device)`
+  - `def evaluate_write_gates(model, dataloader, device, target_min, target_max)` — Evaluate write gate statistics across the dataloader.
   - `def main()`
-- **src/evaluation/metrics.py** (Python, 77L, ~646 tok, imported by 3)
-  - `def compute_accuracy(logits, labels)` — Compute top-1 classification accuracy.
-  - `def count_parameters(model)` — Count total and trainable parameters in a PyTorch model.
-  - `def evaluate_model_detailed(model, loader, device)` — Run comprehensive evaluation returning per-family and overall accuracy and loss.
-- **scripts/evaluate.py** (Python, 57L, ~469 tok, entry point)
-  - `def parse_args()`
-  - `def main()`
-- **src/models/message_passing.py** (Python, 113L, ~1.1k tok, imported by 2)
-  - `class MessagePassingLayer(nn.Module)` — Equivariant relational message-passing layer for small slot graphs (N <= 32). [__init__, forward]
-- **src/models/persistence.py** (Python, 97L, ~920 tok, imported by 2) — Phase 4 — Persistence: Carry latent state across related sequence turns.
-  - `class PersistenceGate(nn.Module)` — Per-slot gating module for blending prior latent state with fresh encoding. [__init__, compute_gate, forward]
-- **src/data/ext_sensitive_hard.py** (Python, 289L, ~2.7k tok, imported by 1) — Stage 2 Capacity-Starvation Task — ``ext_sensitive_hard``.
-  - `class ExtSensitiveHardGenerator` — Generate 7-turn high-entity-load sequences for capacity-starvation tests. [__init__, generate_dataset]
+- scripts/finalize_e1b.py (Python, ~3.7k tok): compute_bootstrap_ci, evaluate_detailed, main
+- scripts/generate_pis_document.py (Python, ~5.1k tok): create_element, make_run, make_para, build_pis_document
+- scripts/plot_eval_curves.py (Python, ~2.2k tok): _load_results, plot_accuracy_vs_hop, plot_summary_bars, plot_coconut_comparison, main
+- scripts/run_ablations_e2_e5.py (Python, ~4.9k tok): compute_bootstrap_ci, evaluate_model_detailed, run_single_ablation, main
+- scripts/run_causal_experiment.py (Python, ~4.6k tok): parse_args, _find_occupied_slots_batch0, _maybe_copy_to_drive, main
+- scripts/run_eval_benchmarks.py (Python, ~4.8k tok): ConditionResult, EvalResults, _patch_config, _load_model_for_condition, _evaluate_records, _evaluate_by_hop, _load_dataset, main
+- scripts/run_external_coupling_EX3.py (Python, ~6.9k tok): UncertaintyLearnedWriteController, PonderReasoningModel, PonderLossComputer, compute_bootstrap_ci, evaluate_ponder_model, run_experiment
+- scripts/run_external_coupling_EX4.py (Python, ~5.2k tok): IntermediateDerivationModel, compute_bootstrap_ci, evaluate_scratchpad_model, run_experiment
+- scripts/run_external_coupling_FINAL.py (Python, ~3.0k tok): FinalCoupledModel, compute_bootstrap_ci, evaluate_model, train_seed, main
+- scripts/run_phase8a_benchmark.py (Python, ~3.8k tok): _parse_args, _save_json, _save_csv, _save_markdown_table, _save_plots, main
+- scripts/run_validation_A.py (Python, ~4.3k tok): FinalCoupledModel, load_model, condition_name, run_all_conditions, compute_condition_metrics, main
+- scripts/run_validation_B.py (Python, ~3.4k tok): ControllableCoupledModel, evaluate_condition, train_and_eval_mode, main
+- scripts/run_validation_C.py (Python, ~3.8k tok): FinalCoupledModel, load_coupled, main
+- scripts/run_validation_D.py (Python, ~3.9k tok): FinalCoupledModel, compute_bootstrap_ci, evaluate_split, train_seed, main
+- scripts/run_validation_e10.py (Python, ~3.8k tok): compute_bootstrap_ci, eval_with_intervention, train_condition, main
+- scripts/run_validation_e1a.py (Python, ~4.7k tok): compute_bootstrap_ci, evaluate_unfiltered_records, audit_adapter_leakage, main
+- scripts/run_validation_e6.py (Python, ~3.6k tok): compute_bootstrap_ci, evaluate_gate_mode, main
+- scripts/run_validation_e7.py (Python, ~3.4k tok): compute_bootstrap_ci, evaluate_records, main
+- scripts/run_validation_e8.py (Python, ~3.2k tok): compute_bootstrap_ci, eval_model, train_seed, main
+- scripts/run_validation_e9.py (Python, ~4.3k tok): compute_bootstrap_ci, evaluate_records_detailed, main
+- scripts/train_benchmark.py (Python, ~7.7k tok): _TeeLogger, parse_args, main
+- scripts/compare_baselines.py (Python, ~1.7k tok): load_metrics, build_model_for_config, plot_comparison, main
+- scripts/analyze_activity.py (Python, ~1.7k tok): parse_args, main
+- scripts/train_sequential.py (Python, ~1.5k tok): parse_args, main
+- scripts/train.py (Python, ~1.2k tok): parse_args, main
+- src/data/clutrr_adapter.py (Python, ~4.1k tok): _parse_story, _encode_query, CLUTRRAdapter, load_clutrr
+- src/models/latent_workspace.py (Python, ~6.9k tok): WorkspaceSnapshot, LatentWorkspace
+- scripts/diagnose_reasoning_horizon.py (Python, ~1.1k tok): evaluate_horizon, main
+- src/evaluation/metrics.py (Python, ~646 tok): compute_accuracy, count_parameters, evaluate_model_detailed
+- scripts/evaluate.py (Python, ~469 tok): parse_args, main
+- src/models/message_passing.py (Python, ~1.1k tok): MessagePassingLayer
+- src/models/persistence.py (Python, ~920 tok): PersistenceGate
+- src/data/ext_sensitive_hard.py (Python, ~2.7k tok): ExtSensitiveHardGenerator
 - src/data/externalisation_sensitive.py (Python, ~2.3k tok): ExternalisationSensitiveGenerator
 - src/evaluation/activity_analysis.py (Python, ~2.6k tok): collect_activity_data, compute_activity_stats, plot_activity_heatmap, plot_per_class_activity, plot_activity_over_steps
 - src/evaluation/causal_intervention.py (Python, ~4.2k tok): CorruptionType, InterventionConfig, InterventionResult, _apply_corruption, _compute_trajectory_distance, _compute_answer_kl, _accuracy_from_logits, run_causal_intervention, run_all_corruption_types, print_intervention_summary
 - src/evaluation/phase8a_benchmark.py (Python, ~5.7k tok): build_canonical_vocab, _build_model_vocab, build_eval_dataset, _remap_state_dict_to_sequential, load_model, _extract_batch_metrics, evaluate_model, measure_latency, Phase8Evaluator, _log_result
 - src/evaluation/selectivity_analysis.py (Python, ~2.0k tok): compute_gate_stats, SelectivityAnalyser, save_selectivity_report
-- src/training/sequential_trainer.py (Python, ~3.3k tok): SequentialTrainer
+- src/training/sequential_trainer.py (Python, ~3.4k tok): SequentialTrainer
 - src/models/resolution.py (Python, ~692 tok): HaltGate
 - src/training/schedules.py (Python, ~411 tok): gumbel_tau_for_epoch, write_sparsity_lambda_for_epoch
 - src/models/activity.py (Python, ~379 tok): ActivityGate
 - src/models/reader.py (Python, ~1.5k tok): ReadController
-- src/models/readout.py (Python, ~263 tok): InvariantReadout
 - src/models/decoder.py (Python, ~206 tok): Decoder
 - src/data/obligation_network.py (Python, ~4.5k tok): ObligationNetworkGenerator, make_obligation_network_generator
 - src/data/relational_graph.py (Python, ~5.5k tok): _RelationalGraph, RelationalGraphGenerator, make_relational_graph_generator
 - src/models/relationships.py (Python, ~577 tok): EdgeAdapter
+- .agents/teamwork/teamwork_worker_m4_2/tune_m4.py (Python, ~1.7k tok): load_bidi_curriculum
+- .agents/teamwork/teamwork_worker_m4_2/check_preds_distribution.py (Python, ~1.6k tok): build_records
+- .agents/teamwork/teamwork_worker_m4_2/compare_edge_directions.py (Python, ~1.6k tok): load_data
+- .agents/teamwork/teamwork_worker_m4_2/eval_depth_splits.py (Python, ~1.5k tok): build_records
+- .agents/teamwork/teamwork_worker_m4_1/diag_d3.py (Python, ~1.4k tok): eval_and_report
 - src/evaluation/workspace_analysis.py (Python, ~1.1k tok): compute_workspace_occupancy, compute_type_distribution, extract_read_write_heatmap, export_workspace_trajectory_json
 - scripts/run_automated_pipeline.py (Python, ~1.1k tok): run_step
 - scripts/run_pipeline_condition_B.py (Python, ~859 tok): run_step
+- .agents/teamwork/teamwork_worker_m4_1/trace_diff.py (Python, ~841 tok): trace_sample
+- .agents/teamwork/teamwork_worker_m4_2/compare_e0_details.py (Python, ~695 tok): inspect_e0
+- .agents/teamwork/teamwork_worker_m4_2/check_aliasing_rate.py (Python, ~559 tok): check_aliasing
+- .agents/teamwork/teamwork_worker_m4_2/analyze_sets.py (Python, ~545 tok): analyze_set
+- .agents/teamwork/teamwork_worker_m4_2/eval_ckpt.py (Python, ~457 tok): eval_records
+- .agents/teamwork/teamwork_worker_m4_2/eval_train_splits.py (Python, ~420 tok): eval_split
+- .agents/teamwork/teamwork_worker_m4_2/compare_edges_exact_more.py (Python, ~404 tok): inspect_graph
+- .agents/teamwork/teamwork_worker_m4_2/check_target_symbols.py (Python, ~401 tok): get_targets
+- .agents/teamwork/teamwork_worker_m4_2/compare_graph_context.py (Python, ~388 tok): inspect_ex
+- .agents/teamwork/teamwork_worker_m4_2/check_fell_through.py (Python, ~234 tok): check_fell_through
 - src/models/__init__.py (Python, ~201 tok): 
 - src/utils/__init__.py (Python, ~102 tok): 
 - src/evaluation/__init__.py (Python, ~65 tok): 
@@ -386,30 +372,30 @@ root files: Adaptive_Internal_External_Latent_Workspace_Full_Project_Report.md, 
 
 ## Other files
 - DATA/generated_ood_data/: 1hop_AndElim_2testhops_random_noadj.json, 1hop_AndElim_3testhops_random_noadj.json, 1hop_AndElim_random_noadj.json, 1hop_AndIntro_2testhops_random_noadj.json, 1hop_AndIntro_3testhops_random_noadj.json, 1hop_AndIntro_random_noadj.json, 1hop_OOD_OrElim_3proofwidth_random_noadj.json, 1hop_OOD_ProofByContra_random_noadj.json, +71 more
-- (root)/: Adaptive_Internal_External_Latent_Workspace_Full_Project_Report.md, CODEBASE_MAP.md, Latent_External_Workspace_MVP_Build_Specification_v3.md, Participant_Information_Sheet_LIMINAL.md, README.md, benchmark_evaluation_challenges_and_fixes_report.md, capacity_starvation_results_report.md, current_implementation.md, +17 more
+- .agents/teamwork/teamwork_worker_m4_1/: BRIEFING.md, DISPATCH.md, check_labels.py, check_native.py, compare_exact3.py, debug_exact3.py, debug_mispredictions.py, debug_steps.py, +28 more
+- .agents/teamwork/teamwork_worker_m4_2/: BRIEFING.md, DISPATCH.md, check_collisions.py, check_graph_paths.py, check_labels_split.py, check_orig_labels.py, check_tr_exact_cm.py, check_v0_gt1.py, +19 more
+- (root)/: Adaptive_Internal_External_Latent_Workspace_Full_Project_Report.md, CODEBASE_MAP.md, Latent_External_Workspace_MVP_Build_Specification_v3.md, Participant_Information_Sheet_LIMINAL.md, Progress.md, README.md, benchmark_evaluation_challenges_and_fixes_report.md, capacity_starvation_results_report.md, +18 more
+- tests/: __init__.py, test_activity.py, test_adversarial_m1.py, test_adversarial_m2.py, test_adversarial_m3.py, test_adversarial_m4.py, test_approach_c_loss.py, test_causal_intervention.py, +13 more
 - configs/experiments/: capacity_starvation.yaml, capacity_starvation_seed43.yaml, causal_intervention.yaml, disentangled_n3_seed42.yaml, disentangled_n3_seed43.yaml, external_ablation.yaml, externalisation_comparison.yaml, fair_hard_n3.yaml, +10 more
 - results/diagnostics/: V6_signal.json, condA_N8_entity.json, condA_N8_key.json, condA_N8_positional.json, condA_final_check.json, fit_G2_signal.json, fresh_N32_entity.json, fresh_N32_entity_rel.json, +7 more
-- tests/: __init__.py, test_activity.py, test_causal_intervention.py, test_data.py, test_encoder_routing.py, test_external_workspace.py, test_learned_externalisation.py, test_persistence.py, +4 more
+- results/iteration_4/: config.yaml, diagnostic_after.json, diagnostic_before.json, encoding_preservation.json, encoding_preservation_reviewer.json, eval_benchmarks.json, iteration_report.md, metrics.json, +3 more
+- .agents/teamwork/victory_auditor/: BRIEFING.md, DISPATCH.md, audit_checkpoints.py, check_patterns.py, evaluate_m4_causal.py, handoff.md, independent_benchmark_eval.py, progress.md, +1 more
+- results/validation/E1b_retrain_unfiltered/: config.yaml, diagnostic_after.json, diagnostic_before.json, diagnostics.json, eval_benchmarks.json, experiment_spec.json, iteration_report.md, metrics.json
+- .agents/teamwork/orchestrator_m4_resumed/: BRIEFING.md, DISPATCH.md, EXPLORER_SYNTHESIS.md, GATE_STATUS.md, PROJECT.md, handoff.md, progress.md
 - configs/: activity_graph.yaml, base.yaml, persistence_graph.yaml, persistence_incremental.yaml, persistence_incremental_reset.yaml, persistence_reset.yaml, resolution_graph.yaml
-- DATA/PROSQA/: prosqa_test.json, prosqa_train.json, prosqa_valid.json
-- configs/baselines/: static_graph.yaml, vector_baseline.yaml
-- notebooks/: persistence_summary.json, selectivity_report.json
-- results/activity_graph/: activity_stats.json, metrics.json
-- results/demand_sensitivity/fair_hard_n3_lam001/: demand_sensitivity.json, write_mattered_tags.json
-- results/demand_sensitivity/fair_hard_n8_lam001/: demand_sensitivity.json, write_mattered_tags.json
-- results/phase8a/: phase8a_comparison_table.md, phase8a_metrics.json
-- results/progression/fit_A2_pos_N8_d32/: config.yaml, metrics.json
-- results/progression/fit_A_pos_N8_d32/: config.yaml, metrics.json
-- results/progression/fit_F_entity_N32_d64_rel/: config.yaml, metrics.json
-- results/progression/fit_G2_entity_N32_d64_rel_flat/: config.yaml, metrics.json
-- results/progression/fit_G_entity_N32_d64_rel_flat/: config.yaml, metrics.json
-- results/progression/fit_H_T0/: config.yaml, metrics.json
-- results/progression/fit_V1_structure_only_N8_d32/: config.yaml, metrics.json
-- results/progression/fit_V2_no_flatten/: config.yaml, metrics.json
-- results/progression/fit_V4_edge_gating/: config.yaml, metrics.json
-- results/progression/fit_V4b_gate_mask/: config.yaml, metrics.json
-- results/progression/fit_V5_query_readout/: config.yaml, metrics.json
-- results/progression/fit_V6_query_plus_gate/: config.yaml, metrics.json
-- … +54 more directories
+- .agents/teamwork/m2_auditor/: BRIEFING.md, DISPATCH.md, diagnostic_check_iteration_1.json, diagnostic_check_iteration_2.json, handoff.md, progress.md
+- .agents/teamwork/m3_auditor/: BRIEFING.md, DISPATCH.md, diagnostic_check_iteration_3.json, handoff.md, inspect_checkpoint.py, progress.md
+- .agents/teamwork/orchestrator/: BRIEFING.md, DISPATCH.md, GATE_STATUS.md, PROJECT.md, handoff.md, progress.md
+- .agents/teamwork/orchestrator_m4/: BRIEFING.md, DISPATCH.md, EXPLORER_SYNTHESIS.md, GATE_STATUS.md, PROJECT.md, progress.md
+- .agents/teamwork/m1_auditor/: BRIEFING.md, DISPATCH.md, handoff.md, progress.md, reproduced_diagnostic.json
+- results/iteration_1/: config.yaml, diagnostic_after.json, diagnostic_before.json, iteration_report.md, metrics.json
+- results/iteration_2/: config.yaml, diagnostic_after.json, diagnostic_before.json, iteration_report.md, metrics.json
+- results/iteration_3/: config.yaml, diagnostic_after.json, diagnostic_before.json, iteration_report.md, metrics.json
+- results/validation/E2_dag_only/: config.yaml, diagnostics.json, experiment_spec.json, iteration_report.md, metrics.json
+- results/validation/E3_curriculum_only/: config.yaml, diagnostics.json, experiment_spec.json, iteration_report.md, metrics.json
+- results/validation/E4_bidir_only/: config.yaml, diagnostics.json, experiment_spec.json, iteration_report.md, metrics.json
+- results/validation/E5_query_readout_only/: config.yaml, diagnostics.json, experiment_spec.json, iteration_report.md, metrics.json
+- .agents/teamwork/m1_challenger_1/: BRIEFING.md, DISPATCH.md, handoff.md, progress.md
+- … +151 more directories
 
-_Skipped: 50 other file types; 58 lock/minified/binary; 3 too large to parse (listed only)_
+_Skipped: 95 other file types; 58 lock/minified/binary; 3 too large to parse (listed only)_
