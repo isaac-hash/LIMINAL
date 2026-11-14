@@ -1,8 +1,8 @@
 # Stage 4 — Harder Evaluation (longer proofs, larger graphs)
 
-**Date:** 2026-11-13
-**Status:** 4a, 4b and 4c complete. 4c (max aggregation) solves depth extrapolation up to 16 hops and gets 86–89% at 24 hops, from training on ≤ 6 hops. Single seed so far; official test not yet scored for the 4c model.
-**Official test split:** not touched in this stage.
+**Date:** 2026-11-13 (4a–4c), 2026-11-14 (4d)
+**Status:** 4a–4d complete. The 4c recipe (max aggregation) scores **500/500 on the official test for all 3 seeds**. Trained on ≤ 6 hops, it answers 7–16-hop questions at ≥ 0.91 on every seed **when T = 3× the hop count**. At T = 2H, seed 0's results do not replicate on seeds 1–2 past 12 hops. 24 hops: 0.79–0.89.
+**Official test split:** scored once per 4c seed in 4d (seed 0 by `final_test_checkpoint.py`; seeds 1–2 by `--final-test`). Not used in 4a–4c.
 
 ## Purpose
 
@@ -194,15 +194,71 @@ The criterion was 8–24 hops ≥ 0.90 at T ≥ hops, with valid 1.000.
 3. The model doesn't decide on its own how many steps to run. T = nodes works here, and confidence halting doesn't.
 4. Stability is limited at very long horizons (T ≫ 24, the longest training depth).
 
+## 4d — 3 seeds of the 4c recipe + official test
+
+Seeds 1 and 2 were trained with the same command as seed 0 (above) plus `--final-test`. Seed 0's checkpoint was scored on test once with `scripts/final_test_checkpoint.py`. Grid results: `stage4c_max_seed0_ood_results.json` (seed 0) and `stage4c_max_seed12_ood_results.json` (seeds 1–2).
+
+### Training and official test
+
+| Seed | Run | Best epoch (NLL tie-break) | Valid | **Official test (n = 500)** | Per hop 3 / 4 / 5 / 6 |
+|---|---|---|---|---|---|
+| 0 | `max_rand4-24_seed0_20261113T210042Z` | 3 | 1.000 | **1.000** | 1.0 / 1.0 / 1.0 / 1.0 |
+| 1 | `max_rand4-24_seed1_20261113T224702Z` | 2 (early stop at 5) | 1.000 | **1.000** | 1.0 / 1.0 / 1.0 / 1.0 |
+| 2 | `max_rand4-24_seed2_20261113T234106Z` | 2 (early stop at 5) | 1.000 | **1.000** | 1.0 / 1.0 / 1.0 / 1.0 |
+
+So 1,500 / 1,500 test questions are correct across seeds (mean 1.000 ± 0). Per-run 95% Clopper–Pearson lower bound: 0.9926. Switching to max aggregation costs nothing on ProsQA itself.
+
+Ablations on valid (all seeds pass):
+
+| Seed | Normal | No relation facts | Edges rewired | Options swapped |
+|---|---|---|---|---|
+| 0 | 1.000 | 0.500 | 0.507 | 0.000 |
+| 1 | 1.000 | 0.497 | 0.527 | 0.000 |
+| 2 | 1.000 | 0.523 | 0.513 | 0.000 |
+
+### Harder grid, 3 seeds (300 questions per cell; seed 0 / 1 / 2, then mean ± sd)
+
+| Hops (nodes) | T = 2H | T = 3H |
+|---|---|---|
+| 6 (23), T = 8 | 1.000 / 0.980 / 0.990 — 0.990 ± 0.010 | — |
+| 7 (32) | 1.000 / 0.997 / 0.993 — 0.997 ± 0.003 | 1.000 / 0.997 / 0.990 — 0.996 ± 0.005 |
+| 8 (32) | 1.000 / 0.997 / 0.993 — 0.997 ± 0.003 | 1.000 / 0.990 / 0.993 — 0.994 ± 0.005 |
+| 10 (32) | 1.000 / 0.977 / 0.983 — 0.987 ± 0.012 | 0.997 / 0.980 / 0.983 — 0.987 ± 0.009 |
+| 12 (32) | 0.990 / 0.923 / 0.907 — 0.940 ± 0.044 | 0.990 / 0.973 / 0.967 — **0.977 ± 0.012** |
+| 14 (32) | 0.957 / **0.650** / **0.577** — 0.728 ± 0.202 | 0.927 / 0.910 / 0.907 — **0.914 ± 0.011** |
+| 16 (64) | 0.977 / **0.493** / **0.400** — 0.623 ± 0.310 | 0.963 / 0.977 / 0.960 — **0.967 ± 0.009** |
+| 24 (64) | 0.863 / **0.343** / **0.367** — 0.524 ± 0.294 | 0.887 / 0.870 / 0.787 — 0.848 ± 0.054 |
+| 6, 48–128 nodes, T = 8 | 0.990–1.000 on every seed | — |
+
+Fixed T with T < H stays near chance on every seed (0.24–0.49), as expected.
+
+### What 4d shows
+
+1. **The official-test result replicates:** 500/500 on 3 of 3 seeds, with clean ablations.
+2. **Depth extrapolation replicates, but needs more steps than seed 0 suggested.** At T = 3H, every seed scores ≥ 0.907 from 7 to 16 hops (sd ≤ 0.012). At T = 2H, seeds 1–2 fall to 0.34–0.65 from 14 hops. Seed 0's 2H numbers in 4c were the lucky case, and **the 4c claim "96–100% at T = 2H" is withdrawn in favour of "≥ 0.91 at T = 3H".**
+3. **How fast information travels per step varies by seed.** Seeds 1–2 need about 3 steps per hop at long range, seed 0 about 2. Nothing in training fixes this rate: training proofs are ≤ 6 hops and T ≥ 4, so a slower rate is never penalised. One hypothesis: the NLL tie-break picked an earlier epoch (2 vs 3) for seeds 1–2. It is not tested.
+4. **Graph size still generalises** on all seeds (≥ 0.990 up to 128 nodes).
+
+### Against the criterion set before 4c (8–24 hops ≥ 0.90 at T ≥ H)
+
+- 8–16 hops: **met on all 3 seeds at T = 3H** (minimum 0.907). Not met at T = 2H.
+- 24 hops: **not met** (0.787–0.887 at T = 3H).
+
+### Limitations of 4d
+
+1. Confidence halting and the T = nodes rule were run on seed 0 only.
+2. The step count still has to be chosen from outside the model (3H needs the hop count; T = nodes needs only the graph size, measured on seed 0).
+3. 300 questions per cell: 95% CI about ±0.03 near 0.91.
+
 ## Next step (proposed, not started)
 
-- **4d:** seeds 1 and 2 of the 4c recipe. Then score the official test once per seed at the training-time T = 8 (ProsQA has ≤ 6 hops), plus the grid for each seed. About 1 hour of training per seed on this CPU.
-- **Stability and halting:** train with T up to about 48, or add a penalty on state change after convergence, so that very long T stops drifting and a convergence-based halting rule becomes possible.
-- **Stage 5**, still open: a learned text encoder, for a like-for-like comparison with Coconut.
+- **Make the step rate robust:** train with proofs longer than ProsQA's, using synthetic data from `prosqa_synth.py`, or put a loss on intermediate steps so every seed propagates one hop per step. Re-check T = 2H and T = nodes on 3 seeds.
+- **Stability and halting:** train with T up to about 48, or add a penalty on state change after convergence, so long T stops drifting and convergence-based halting becomes possible.
+- **Stage 5:** a learned text encoder, for a like-for-like comparison with Coconut (which reads raw text).
 
 ## Limitations
 
 1. The synthetic generator follows ProsQA's statistics but is not ProsQA's generator. The 96% at 6 hops (vs 100% on official test) partly reflects this shift and partly the missing in-degree hint.
 2. For graphs larger than 32 nodes, some nodes share a name embedding. Accuracy in C stays high, so this doesn't hurt much here, but it isn't proven to be harmless in general.
 3. 300 examples per cell: 95% CI about ±0.05 near 0.5 and ±0.02 near 0.97.
-4. 4a evaluates only the Stage 3 recipe. 4b runs are single-seed diagnostics with no test evaluation.
+4. 4a evaluates only the Stage 3 recipe. 4b runs are single-seed diagnostics with no test evaluation. 4c is single-seed; 4d replicates it on 3 seeds.

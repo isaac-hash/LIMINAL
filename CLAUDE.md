@@ -33,8 +33,8 @@ Config: `configs/experiments/official_n32.yaml`. Trainer: `scripts/train_officia
 | 3 | Sum aggregation, 3 seeds: official test **500/500 each** | `results/official/stage3_full_runs/SUMMARY.md` |
 | 4a | Sum model generalises in size (to 128 nodes), not in depth (fails past 6–7 hops) | `results/official/stage4_harder/SUMMARY.md` |
 | 4b | Hop-split and random-T training: modest gains | same file |
-| 4c | `max` + random T 4–24 + NLL tie-break: ≥0.96 up to 16 hops at T=2H (seed 0) | same file |
-| 4d | Seeds 0–2: official test 1.000 each; harder-graph grid shows seed variance on deep proofs | same file |
+| 4c | `max` + random T 4–24 + NLL tie-break: extrapolates in depth (seed 0) | same file |
+| 4d | 3 seeds: official test **500/500 each**; 7–16 hops ≥0.91 on every seed at T=3H; T=2H holds only for seed 0 past 12 hops; 24 hops 0.79–0.89 | same file |
 
 Harder synthetic graphs come from `src/data/prosqa_synth.py`. Option in-degrees are equal, so the in-degree shortcut is removed. The evaluation grid is `scripts/stage4_ood_eval.py` (cells A–E).
 
@@ -42,7 +42,7 @@ Harder synthetic graphs come from `src/data/prosqa_synth.py`. Option in-degrees 
 - a hop-agnostic stopping rule (T = number of nodes works; confidence halting doesn't);
 - drift at very long T;
 - 24-hop accuracy below 0.90;
-- seed variance on deep proofs.
+- seed variance in the per-step propagation rate (some seeds need ~3 steps per hop).
 
 **Next:** Stage 5, a text encoder. Coconut reads raw text, while LIMINAL currently gets pre-parsed facts, and that is the main caveat when comparing the two.
 

@@ -82,3 +82,6 @@ max_rand4-24_seed2_2 E h=14 nodes= 32 N= 32 T=28 acc=0.577  [764s]
 max_rand4-24_seed2_2 E h=14 nodes= 32 N= 32 T=42 acc=0.907  [777s]
 max_rand4-24_seed2_2 E h=16 nodes= 64 N= 64 T=32 acc=0.400  [802s]
 max_rand4-24_seed2_2 E h=16 nodes= 64 N= 64 T=48 acc=0.960  [844s]
+max_rand4-24_seed2_2 E h=24 nodes= 64 N= 64 T=48 acc=0.367  [902s]
+max_rand4-24_seed2_2 E h=24 nodes= 64 N= 64 T=72 acc=0.787  [965s]
+wrote C:\Users\user\Desktop\LIMINAL\results\official\stage4_harder\stage4c_max_seed12_ood_results.json
