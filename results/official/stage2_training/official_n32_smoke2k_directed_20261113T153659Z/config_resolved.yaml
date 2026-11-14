@@ -1,0 +1,74 @@
+seed: 0
+model:
+  type: graph
+  latent_slots: 32
+  latent_dim: 64
+  edge_dim: 1
+  msg_hidden_dim: 64
+  update_hidden_dim: 64
+  num_msg_layers: 1
+  reasoning_steps: 8
+  max_reasoning_steps: 16
+  decoder_hidden_dim: 64
+  num_classes: 2
+  encoder_routing: entity
+  relation_edges: true
+  readout_mode: invariant
+  edge_gating: true
+  query_readout: true
+external:
+  enabled: false
+  num_slots: 16
+  record_dim: 32
+  num_types: 7
+  write_top_k: 2
+  write_dedup: true
+  read_heads: 2
+  read_gate: true
+  edge_adaptation: true
+  edge_hidden_dim: 32
+  detach_workspace_between_turns: true
+  learned_gate: false
+  gumbel_tau_start: 1.0
+  gumbel_tau_end: 0.1
+  gumbel_anneal_epochs: 30
+  write_sparsity_lambda: 0.0
+  write_gate_bias_init: 0.0
+  write_sparsity_warmup_epochs: 5
+  write_rate_target: 0.2
+  write_rate_weight: 1.0
+  write_entropy_weight: 0.05
+  write_probe_weight: 0.1
+activity:
+  enabled: false
+  gate_hidden_dim: 32
+  sparsity_lambda: 0.01
+  entropy_lambda: 0.001
+resolution:
+  enabled: false
+  halt_hidden_dim: 32
+  halt_threshold: 1.0
+  ponder_lambda: 0.01
+  max_reasoning_steps: 16
+training:
+  epochs: 2
+  batch_size: 32
+  lr: 0.001
+  weight_decay: 0.01
+  grad_clip: 1.0
+  scheduler: cosine
+  log_every: 50
+  eval_every: 1
+  checkpoint_dir: results/official/stage2_training
+official:
+  data_dir: DATA/PROSQA
+  train_file: prosqa_train.json
+  valid_file: prosqa_valid.json
+  test_file: prosqa_test.json
+  bidirectional: false
+  run_name: official_n32
+  warmup_epochs: 1
+  min_lr_ratio: 0.05
+  patience: 8
+  min_delta: 0.0
+  eval_batch_size: 64

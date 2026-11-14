@@ -97,6 +97,8 @@ class LatentWorkspace(nn.Module):
                     edge_dim=config.edge_dim,
                     hidden_dim=config.msg_hidden_dim,
                     edge_gating=getattr(config, "edge_gating", False),
+                    aggregation=getattr(config, "aggregation", "sum"),
+                    input_injection=getattr(config, "input_injection", False),
                 )
                 for _ in range(config.num_msg_layers)
             ])
@@ -291,6 +293,7 @@ class LatentWorkspace(nn.Module):
                 )
             workspace.reset_pass_flags()
 
+        V_input = V
         trajectory = [V.detach()]
         activity_trajectory: list[Tensor] = []
         workspace_trajectory: list[ExternalWorkspaceState] = []
@@ -330,7 +333,7 @@ class LatentWorkspace(nn.Module):
 
             # 4. Message passing update
             for layer in self.msg_layers:
-                V = layer(V, E, A)
+                V = layer(V, E, A, V0=V_input)
             trajectory.append(V.detach())
 
             # 5. Write to external workspace
@@ -468,6 +471,7 @@ class LatentWorkspace(nn.Module):
         halt_probs: list[Tensor] = []
         ponder_weights_list: list[Tensor] = []  # per-step weight [B]
 
+        V_input = V
         trajectory = [V.detach()]
         activity_trajectory: list[Tensor] = []
         workspace_trajectory: list[ExternalWorkspaceState] = []
@@ -503,7 +507,7 @@ class LatentWorkspace(nn.Module):
 
             # 4. Message passing update
             for layer in self.msg_layers:
-                V = layer(V, E, A_current)
+                V = layer(V, E, A_current, V0=V_input)
             trajectory.append(V.detach())
 
             # 5. Write to external workspace

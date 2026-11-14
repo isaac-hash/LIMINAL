@@ -45,6 +45,14 @@ class ModelConfig:
     # so the readout must be able to name them.  Requires encoder_routing
     # != "positional" for slot identity to mean anything.
     query_readout: bool = False
+    # Stage 4c (algorithm-aligned message passing). Defaults reproduce Stage 3.
+    # "sum": sum of incoming messages (original). "max": element-wise max over
+    # the senders that have an asserted edge (0 when there is none) -- matches
+    # the OR-over-paths structure of reachability.
+    aggregation: str = "sum"
+    # Add a learned projection of the initial slot state V_0 to every step's
+    # aggregated message, so the input stays visible however many steps run.
+    input_injection: bool = False
 
 
 @dataclass(frozen=True)

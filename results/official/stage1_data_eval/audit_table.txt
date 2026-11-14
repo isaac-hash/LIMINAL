@@ -1,0 +1,77 @@
+[audit] loaded train: 17886 records
+[audit] loaded valid: 300 records
+[audit] loaded test: 500 records
+
+=== Dataset statistics ===
+train n=17886  nodes {'min': 14, 'mean': 22.85, 'median': 23.0, 'max': 28}  facts {'min': 54, 'mean': 112.74, 'median': 113.0, 'max': 176}  hops {3: 7140, 4: 7645, 5: 2541, 6: 560}  >16 nodes: 17840  label=1 frac 0.5
+      consistency mismatches: 0/17886
+valid n=  300  nodes {'min': 17, 'mean': 22.82, 'median': 23.0, 'max': 28}  facts {'min': 76, 'mean': 112.74, 'median': 113.0, 'max': 157}  hops {3: 124, 4: 133, 5: 36, 6: 7}  >16 nodes: 300  label=1 frac 0.5
+      consistency mismatches: 0/300
+test  n=  500  nodes {'min': 14, 'mean': 22.8, 'median': 23.0, 'max': 28}  facts {'min': 58, 'mean': 111.94, 'median': 111.0, 'max': 155}  hops {3: 202, 4: 217, 5: 69, 6: 12}  >16 nodes: 499  label=1 frac 0.5
+      consistency mismatches: 0/500
+
+=== Leakage probes (bidirectional facts) ===
+probe                                                         train                              valid                               test
+majority_class                    0.500 [0.493, 0.507] tie0.00   ok  0.500 [0.444, 0.556] tie0.00   ok  0.500 [0.456, 0.544] tie0.00   ok
+option_in_relation                0.500 [0.493, 0.507] tie1.00   ok  0.500 [0.444, 0.556] tie1.00   ok  0.500 [0.456, 0.544] tie1.00   ok
+option_in_degree                  0.322 [0.315, 0.329] tie0.34 FLAG  0.333 [0.282, 0.388] tie0.33 FLAG  0.338 [0.298, 0.381] tie0.32 FLAG
+option_out_degree                 0.322 [0.315, 0.329] tie0.34 FLAG  0.333 [0.282, 0.388] tie0.33 FLAG  0.338 [0.298, 0.381] tie0.32 FLAG
+option_total_fact_count           0.322 [0.315, 0.329] tie0.34 FLAG  0.333 [0.282, 0.388] tie0.33 FLAG  0.338 [0.298, 0.381] tie0.32 FLAG
+option_has_is_a                   0.500 [0.493, 0.507] tie1.00   ok  0.500 [0.444, 0.556] tie1.00   ok  0.500 [0.456, 0.544] tie1.00   ok
+option_earlier_in_fact_list       0.436 [0.429, 0.443] tie0.00 FLAG  0.470 [0.414, 0.526] tie0.00   ok  0.448 [0.405, 0.492] tie0.00 FLAG
+option_larger_local_index         0.499 [0.492, 0.507] tie0.00   ok  0.473 [0.418, 0.530] tie0.00   ok  0.474 [0.431, 0.518] tie0.00   ok
+position_given_equal_mentions     0.496 [0.484, 0.509] tie0.00   ok  0.531 [0.433, 0.626] tie0.00   ok  0.550 [0.473, 0.625] tie0.00   ok
+undirected_closer_to_root         0.863 [0.858, 0.868] tie0.14 info  0.878 [0.836, 0.911] tie0.13 info  0.866 [0.833, 0.893] tie0.14 info
+
+=== Leakage probes (forward_only facts) ===
+probe                                                         train                              valid                               test
+majority_class                    0.500 [0.493, 0.507] tie0.00   ok  0.500 [0.444, 0.556] tie0.00   ok  0.500 [0.456, 0.544] tie0.00   ok
+option_in_relation                0.500 [0.493, 0.507] tie1.00   ok  0.500 [0.444, 0.556] tie1.00   ok  0.500 [0.456, 0.544] tie1.00   ok
+option_in_degree                  0.322 [0.315, 0.329] tie0.34 FLAG  0.333 [0.282, 0.388] tie0.33 FLAG  0.338 [0.298, 0.381] tie0.32 FLAG
+option_out_degree                 0.500 [0.493, 0.507] tie1.00   ok  0.500 [0.444, 0.556] tie1.00   ok  0.500 [0.456, 0.544] tie1.00   ok
+option_total_fact_count           0.322 [0.315, 0.329] tie0.34 FLAG  0.333 [0.282, 0.388] tie0.33 FLAG  0.338 [0.298, 0.381] tie0.32 FLAG
+option_has_is_a                   0.500 [0.493, 0.507] tie1.00   ok  0.500 [0.444, 0.556] tie1.00   ok  0.500 [0.456, 0.544] tie1.00   ok
+option_earlier_in_fact_list       0.448 [0.441, 0.455] tie0.00 FLAG  0.460 [0.404, 0.517] tie0.00   ok  0.458 [0.415, 0.502] tie0.00   ok
+option_larger_local_index         0.499 [0.492, 0.507] tie0.00   ok  0.473 [0.418, 0.530] tie0.00   ok  0.474 [0.431, 0.518] tie0.00   ok
+position_given_equal_mentions     0.499 [0.486, 0.512] tie0.00   ok  0.500 [0.403, 0.597] tie0.00   ok  0.506 [0.430, 0.583] tie0.00   ok
+undirected_closer_to_root         0.863 [0.858, 0.868] tie0.14 info  0.878 [0.836, 0.911] tie0.13 info  0.866 [0.833, 0.893] tie0.14 info
+
+=== BFS oracles over facts ===
+train directed_forward_only: acc=1.0000 ambiguous=0 errors=0  undirected_forward_only: acc=0.6555 ambiguous=12322 errors=0  directed_on_bidirectional_facts: acc=0.6555 ambiguous=12322 errors=0  is_a_oriented_on_bidirectional_facts: acc=0.9419 ambiguous=2078 errors=0
+valid directed_forward_only: acc=1.0000 ambiguous=0 errors=0  undirected_forward_only: acc=0.6533 ambiguous=208 errors=0  directed_on_bidirectional_facts: acc=0.6533 ambiguous=208 errors=0  is_a_oriented_on_bidirectional_facts: acc=0.9450 ambiguous=33 errors=0
+test  directed_forward_only: acc=1.0000 ambiguous=0 errors=0  undirected_forward_only: acc=0.6470 ambiguous=353 errors=0  directed_on_bidirectional_facts: acc=0.6470 ambiguous=353 errors=0  is_a_oriented_on_bidirectional_facts: acc=0.9510 ambiguous=49 errors=0
+
+=== Source-data in-degree (raw JSON edges): target vs neg_target ===
+train {'target_lower_in_degree': 9127, 'equal': 6005, 'target_higher_in_degree': 2754, 'n': 17886, 'pick_higher_in_degree_acc_ties_half': 0.3218}
+valid {'target_lower_in_degree': 151, 'equal': 98, 'target_higher_in_degree': 51, 'n': 300, 'pick_higher_in_degree_acc_ties_half': 0.3333}
+test  {'target_lower_in_degree': 251, 'equal': 160, 'target_higher_in_degree': 89, 'n': 500, 'pick_higher_in_degree_acc_ties_half': 0.338}
+
+=== Flag attribution ===
+train/bidirectional/option_in_degree: source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218
+train/bidirectional/option_out_degree: source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218
+train/bidirectional/option_total_fact_count: source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218
+train/bidirectional/option_earlier_in_fact_list: follows from mention counts (more facts -> earlier first mention under a uniform shuffle); equal-mention subset acc 0.496, n=6005, within band
+train/forward_only/option_in_degree: source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218
+train/forward_only/option_total_fact_count: source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218
+train/forward_only/option_earlier_in_fact_list: follows from mention counts (more facts -> earlier first mention under a uniform shuffle); equal-mention subset acc 0.499, n=6005, within band
+valid/bidirectional/option_in_degree: source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333
+valid/bidirectional/option_out_degree: source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333
+valid/bidirectional/option_total_fact_count: source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333
+valid/forward_only/option_in_degree: source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333
+valid/forward_only/option_total_fact_count: source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333
+test/bidirectional/option_in_degree: source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380
+test/bidirectional/option_out_degree: source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380
+test/bidirectional/option_total_fact_count: source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380
+test/bidirectional/option_earlier_in_fact_list: follows from mention counts (more facts -> earlier first mention under a uniform shuffle); equal-mention subset acc 0.550, n=160, within band
+test/forward_only/option_in_degree: source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380
+test/forward_only/option_total_fact_count: source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380
+
+=== Duplicate questions ===
+{"within": {"train": {"exact": 0, "normalised": 0}, "valid": {"exact": 0, "normalised": 0}, "test": {"exact": 0, "normalised": 0}}, "across": {"train-valid": {"exact": 0, "normalised": 0}, "train-test": {"exact": 0, "normalised": 0}, "valid-test": {"exact": 0, "normalised": 0}}}
+
+=== Slot check (ReasoningModel) ===
+{'n': 32, 'query_slots_match': 32, 'occupied_slots_match_nodes': 32, 'nodes_in_distinct_slots': 32, 'all_ok': True, 'latent_slots': 32, 'logits_shape': [32, 2]}
+
+!!! FLAGGED PROBES: train/bidirectional/option_in_degree, train/bidirectional/option_out_degree, train/bidirectional/option_total_fact_count, train/bidirectional/option_earlier_in_fact_list, train/forward_only/option_in_degree, train/forward_only/option_total_fact_count, train/forward_only/option_earlier_in_fact_list, valid/bidirectional/option_in_degree, valid/bidirectional/option_out_degree, valid/bidirectional/option_total_fact_count, valid/forward_only/option_in_degree, valid/forward_only/option_total_fact_count, test/bidirectional/option_in_degree, test/bidirectional/option_out_degree, test/bidirectional/option_total_fact_count, test/bidirectional/option_earlier_in_fact_list, test/forward_only/option_in_degree, test/forward_only/option_total_fact_count
+
+[audit] wrote C:\Users\user\Desktop\LIMINAL\results\official\stage1_data_eval\audit.json

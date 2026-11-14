@@ -1,0 +1,75 @@
+{
+  "argv": [
+    "scripts/train_official.py",
+    "--seed",
+    "1",
+    "--final-test",
+    "--run-name",
+    "full_seed1",
+    "--out-root",
+    "results/official/stage3_full_runs"
+  ],
+  "args": {
+    "config": "C:\\Users\\user\\Desktop\\LIMINAL\\configs\\experiments\\official_n32.yaml",
+    "overrides": "[]",
+    "max_train_samples": "None",
+    "max_valid_samples": "None",
+    "epochs": "None",
+    "seed": "1",
+    "run_name": "full_seed1",
+    "out_root": "results\\official\\stage3_full_runs",
+    "smoke": "False",
+    "final_test": "True",
+    "time_only_steps": "None"
+  },
+  "seed": 1,
+  "git": {
+    "commit": "7c681caa0a57a1ce0ac3ca45c7aeda6ff7e737fc",
+    "branch": "agent-branch",
+    "dirty": true
+  },
+  "env": {
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "cpu_count": 8,
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.4",
+    "torch_num_threads": 4,
+    "cuda_available": false
+  },
+  "n_params": 70484,
+  "n_train": 17886,
+  "n_valid": 300,
+  "n_test_loaded": 500,
+  "slot_guards": {
+    "vocab": {
+      "num_entities": 32,
+      "num_slots": 32,
+      "is_bijection": true
+    },
+    "train": {
+      "num_records": 17886,
+      "max_concepts_per_record": 28,
+      "query_slots_checked": 17886
+    },
+    "valid": {
+      "num_records": 300,
+      "max_concepts_per_record": 28,
+      "query_slots_checked": 300
+    },
+    "test": {
+      "num_records": 500,
+      "max_concepts_per_record": 28,
+      "query_slots_checked": 500
+    }
+  },
+  "valid_indegree_shortcut": {
+    "n": 300,
+    "n_tied": 98,
+    "acc_untied": 0.7475247524752475,
+    "acc_overall_ties_half": 0.6666666666666666
+  },
+  "started_utc": "2026-11-13T17:56:04.361227+00:00",
+  "loss": "plain cross-entropy (LossComputer reduces to CE with external/activity/resolution off)"
+}

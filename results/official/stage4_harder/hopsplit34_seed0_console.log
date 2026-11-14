@@ -1,0 +1,10 @@
+[data] train=17886 valid=300 test=500 (7.3s)
+[hops] train hops [3, 4]: train=14785 valid_select=257 valid_ood=43 (OOD never used for selection)
+[indeg] valid shortcut baseline: {'n': 257, 'n_tied': 80, 'acc_untied': 0.711864406779661, 'acc_overall_ties_half': 0.6459143968871596}
+[guard] ok: {'vocab': {'num_entities': 32, 'num_slots': 32, 'is_bijection': True}, 'train': {'num_records': 14785, 'max_concepts_per_record': 28, 'query_slots_checked': 14785}, 'valid': {'num_records': 257, 'max_concepts_per_record': 28, 'query_slots_checked': 257}, 'test': {'num_records': 500, 'max_concepts_per_record': 28, 'query_slots_checked': 500}}
+[train] hopsplit34_seed0_20261113T192826Z: params=70484 epochs=5 steps/epoch=463
+epoch 000 loss=0.2252 train_acc=0.8722 valid_acc=1.0000 ood_acc=1.0000 tied_acc=1.0 best=1.0000@0 gn=0.238 lr=2.16e-06 t=211.9s
+epoch 001 loss=0.0000 train_acc=1.0000 valid_acc=1.0000 ood_acc=1.0000 tied_acc=1.0 best=1.0000@0 gn=0.001 lr=1.00e-03 t=311.5s
+epoch 002 loss=0.0000 train_acc=1.0000 valid_acc=1.0000 ood_acc=1.0000 tied_acc=1.0 best=1.0000@0 gn=0.000 lr=8.61e-04 t=333.8s
+epoch 003 loss=0.0000 train_acc=1.0000 valid_acc=1.0000 ood_acc=1.0000 tied_acc=1.0 best=1.0000@0 gn=0.000 lr=5.25e-04 t=273.6s
+[done] early_stopped_at_epoch_3; best valid 1.0000 at epoch 0; dir=results\official\stage4_harder\hopsplit34_seed0_20261113T192826Z

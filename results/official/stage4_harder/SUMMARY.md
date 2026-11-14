@@ -1,0 +1,208 @@
+# Stage 4 — Harder Evaluation (longer proofs, larger graphs)
+
+**Date:** 2026-11-13
+**Status:** 4a, 4b and 4c complete. 4c (max aggregation) solves depth extrapolation up to 16 hops and gets 86–89% at 24 hops, from training on ≤ 6 hops. Single seed so far; official test not yet scored for the 4c model.
+**Official test split:** not touched in this stage.
+
+## Purpose
+
+Stage 3 saturated ProsQA at 500/500, so ProsQA can no longer show differences between models. This stage builds harder test sets on which the model is *not* saturated, and measures two kinds of generalisation:
+1. **Proof length.** Questions needing more hops than any seen in training (ProsQA tops out at 6).
+2. **Graph size.** Graphs with more nodes than the 32 slots the model was trained with.
+
+## What was built
+
+| File | Contents |
+|---|---|
+| `src/data/prosqa_synth.py` | Generator for ProsQA-style questions in the **official JSON format**, so they go through the same leak-free loader and question-text consistency check as the real data |
+| `src/evaluation/ood.py` | `load_for_ood(ckpt, vocab, num_slots, reasoning_steps)` changes slot count and step count at inference; `expanded_equivalence_check` is the control |
+| `scripts/stage4_ood_eval.py` | The evaluation grid below. Writes `<tag>_ood_results.json` |
+| `scripts/train_official.py` | New options `--train-hops` (hop-split training) and `--random-steps LO,HI` (random-depth training) for 4b |
+| `tests/test_prosqa_synth.py` | 11 tests: generator invariants, text consistency, determinism, BFS oracle = 1.0 through the official loader, slot-expansion equivariance |
+| `tests/test_train_official.py` | +1 test for the step-count override |
+
+### Generator design
+
+It matches the statistics of the official train split: the root has no parents, about 58% of nodes are reachable from it, and the negative option's ancestors are all unreachable from the root.
+- **Reachable region:** layers 0..H below the root. Each node has 1–2 parents in the layer above, so every proof is exactly H hops.
+- **Distractor region:** a second layered DAG of the same depth, ending in the negative option. Some of its nodes point *into* the reachable region, as in ProsQA.
+- **No in-degree shortcut:** both options always have the same number of parents, so every example is "in-degree tied". The shortcut that scores about 67% on ProsQA gives exactly 50% here.
+- **Checks on every example** (generation aborts otherwise): target reachable in exactly H hops, negative unreachable, acyclic, no duplicate edges, both options sinks, equal in-degree, and the sentences agree with the JSON graph. The BFS oracle scores 1.000 on every cell; the eval script asserts it.
+
+### Changing slots and steps at inference
+
+- The latent workspace uses the same message-passing weights at every step and is equivariant to the number of slots. So the step count T and the slot count N can both be changed without retraining.
+- New local names `e32..e127` copy the embedding of `e{k mod 32}`. Names are assigned by a random permutation, so they carry no task information. However, two nodes of a large graph can now start from the same name embedding (see Limitations).
+- **Control:** the seed-0 model with N = 64 instead of 32 on the real valid split. Max logit difference 9.5e-7, 100% identical predictions. Empty slots change nothing.
+
+## 4a results — Stage 3 checkpoints, 3 seeds
+
+300 examples per cell, generator seed 1234, all in-degree tied, chance = 0.50. The models were trained with T = 8 on ≤ 6 hops and ≤ 28 nodes. Mean ± std over seeds 0/1/2.
+
+### A. In-distribution sanity (23 nodes, T = 8)
+
+| Hops | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|
+| Acc | 1.000 ± 0 | 1.000 ± 0 | 0.990 ± 0.003 | 0.964 ± 0.005 |
+
+The models transfer to the new generator, with a small drop at 5–6 hops. Unlike the official test (500/500), these examples give no in-degree hint.
+
+### B. Longer proofs (32 nodes, N = 32)
+
+| Hops | T = 8 | T = 12 | T = 16 |
+|---|---|---|---|
+| 7 | 0.811 ± 0.037 | 0.436 ± 0.140 | **0.158 ± 0.033** |
+| 8 | 0.608 ± 0.037 | 0.390 ± 0.045 | 0.288 ± 0.038 |
+| 10 | 0.592 ± 0.022 | 0.553 ± 0.057 | 0.603 ± 0.029 |
+| 12 | 0.611 ± 0.013 | 0.557 ± 0.038 | 0.669 ± 0.010 |
+| 14 | 0.586 ± 0.011 | 0.559 ± 0.053 | 0.711 ± 0.013 |
+
+### C. More nodes than trained slots (6 hops, T = 8)
+
+| Nodes (slots) | 48 (64) | 64 (64) | 96 (128) | 128 (128) |
+|---|---|---|---|---|
+| Acc | 0.972 ± 0.004 | 0.973 ± 0.009 | 0.983 ± 0.009 | 0.977 ± 0.015 |
+
+### D. Long and large (64 nodes, N = 64)
+
+| Hops | T = 8 | T = 16 | T = 32 |
+|---|---|---|---|
+| 16 | 0.576 ± 0.045 | 0.708 ± 0.005 | 0.450 ± 0.052 |
+| 24 | 0.640 ± 0.015 | 0.673 ± 0.037 | 0.789 ± 0.044 |
+
+### What 4a shows
+
+1. **Graph size generalises.** With up to 128 nodes, 4.6× the largest training graph, and slots grown at inference, accuracy stays at 97–98%, about the same as at 23 nodes. The latent graph's size scaling works as designed.
+2. **Proof length doesn't generalise.** At 7 hops the model is at 81%, and from 8 hops on it is near chance.
+3. **More steps make it worse, not better.** At 7 hops, going from T = 8 to T = 16 drops accuracy from 0.81 to **0.16**, far *below* chance. The model then systematically picks the wrong option. The trained dynamics are not a stable "spread reachability until settled" process. Run past the 8 steps it was trained with, the state drifts, and the signal it reads at the options inverts. The non-monotone pattern (e.g. 24 hops at T = 32: 0.79) is consistent with this kind of drift, not with real path-following.
+4. **The seeds agree** (std ≤ 0.05 except one cell), so these are properties of the method, not of one bad run.
+
+This is the gap to close if LIMINAL is to claim *more* than ProsQA: Coconut also has to reason deeper than it was trained on to generalise. The next step targets the step dynamics directly.
+
+## 4b — training changes (diagnostic, seed 0)
+
+Both runs: seed 0, valid-only selection, at most 5 epochs, patience 3. Both stopped after epoch 3. As in Stage 3, the selected checkpoint is epoch 0, the first to reach valid 1.000. Grid results are in `stage4b_ood_results.json` and the console log is `stage4b_console.log`.
+
+| Run | What changed | Train set |
+|---|---|---|
+| `hopsplit34_seed0_20261113T192826Z` | Train only on 3–4-hop questions | 14,785 questions (463 steps/epoch) |
+| `randsteps4-16_seed0_20261113T194819Z` | T drawn uniformly from 4..16 for each training batch; evaluated at the T shown | full 17,886 |
+
+### Hop split: official valid
+
+Trained only on 3–4 hops. The **5–6-hop valid questions (n = 72) score 1.000**; they were never used for selection. So within ProsQA's range, the model extrapolates 2 hops beyond training on the official data.
+
+### Grid (single seed; the Stage 3 mean is shown for reference)
+
+| Cell | Stage 3 (3-seed mean) | Hop split 3–4 | Random T 4–16 |
+|---|---|---|---|
+| A 6 hops, T=8 | 0.964 | 0.903 | 0.853 |
+| B 7 hops, T=8 / 12 / 16 | 0.81 / 0.44 / **0.16** | 0.78 / 0.29 / 0.18 | 0.72 / 0.84 / **0.88** |
+| B 8 hops, T=8 / 12 / 16 | 0.61 / 0.39 / 0.29 | 0.73 / 0.44 / 0.29 | 0.34 / 0.52 / 0.61 |
+| B 10 hops, T=8 / 12 / 16 | 0.59 / 0.55 / 0.60 | 0.77 / 0.64 / 0.46 | 0.36 / 0.36 / 0.36 |
+| B 14 hops, T=8 / 12 / 16 | 0.59 / 0.56 / 0.71 | 0.75 / 0.65 / 0.54 | 0.44 / 0.43 / 0.49 |
+| C 6 hops, 128 nodes | 0.977 | 0.960 | 0.947 |
+| D 24 hops, 64 nodes, T=8 / 16 / 32 | 0.64 / 0.67 / 0.79 | 0.79 / 0.46 / 0.65 | 0.47 / 0.55 / 0.56 |
+
+### What 4b shows
+
+1. **Random-depth training fixes the "more steps hurt" failure, but only near the training range.** At 7 hops, extra steps now help (0.72 → 0.84 → 0.88) where the Stage 3 model collapsed (0.81 → 0.16). This matches the hypothesis about unstable dynamics.
+2. **It does not give real length extrapolation.** From 8 hops on, the random-T model is at or below chance whatever T is. More steps can't help if the "reached from the root" signal fades with distance: by 8+ hops it no longer separates reached from unreached options. Its sub-chance scores (0.34–0.44) show it reads distance-dependent features that point the wrong way.
+3. **The hop-split model generalises 3–4 → 5–6 on ProsQA** but has the Stage 3 failure pattern beyond that. Its 0.73–0.79 on long proofs at T = 8 is above chance, but T = 8 is fewer steps than hops, so the target can't actually be reached. These scores must come from structural cues of the generator, not from path-following.
+4. **Size generalisation holds for every recipe** (0.95–0.98 at 128 nodes).
+5. Single seed each. The Stage 3 seed spread (std ≤ 0.05) suggests the large differences are real, but 4b has not been replicated.
+
+### Diagnosis
+
+The learned update behaves like a **decaying diffusion**, not a **reachability flag**. Reachability is an OR over paths. An update that can saturate ("once reached, stay reached") carries the signal at full strength to any depth. A sum/mean-style update that the model is free to scale loses it gradually. The literature on neural algorithmic reasoning (e.g. Xu et al., 2021, *How Neural Networks Extrapolate*) reports the same thing: graph networks extrapolate on BFS-like tasks when the aggregation is aligned with the algorithm (max), and not otherwise.
+
+## 4c — algorithm-aligned message passing
+
+### What changed
+
+| File | Change |
+|---|---|
+| `src/utils/config.py` | `ModelConfig.aggregation` (`"sum"` default, or `"max"`) and `ModelConfig.input_injection` (default `False`). With the defaults the model is the Stage 3 model; the Stage 3 checkpoints load with `strict=True` and still give valid 1.000 with identical ablations |
+| `src/models/message_passing.py` | `aggregation="max"`: element-wise max over the senders that have an asserted edge and are active, 0 when there are none. It requires `edge_gating=True`, which defines who is a neighbour. `input_injection`: adds `Linear(V_0)` to every step's message |
+| `src/models/latent_workspace.py` | Passes `V_0` to the layers |
+| `src/evaluation/official_eval.py` | Also reports mean NLL |
+| `scripts/train_official.py` | `official.nll_tie_rel`: on an exact valid-accuracy tie, a checkpoint whose valid NLL is ≥ 10% lower wins. Default off (−1), which keeps Stage 3 behaviour. Needed because valid saturates at 1.000 in epoch 0, so plain selection always keeps the least-trained checkpoint |
+| `src/evaluation/ood.py` | `evaluate_confidence_halting`: stop at the first step with max softmax ≥ 0.99. Uses no labels and no hop count |
+| `scripts/stage4_ood_eval.py` | Cell group E (T = 2H and 3H) and `--halting` |
+| `tests/test_message_passing_4c.py` | 8 tests: invalid options rejected; isolated slots get a zero message; non-neighbours ignored; permutation equivariance; injection; default layer unchanged; Stage 3 checkpoint loads strictly; halting reduces to fixed-T evaluation when the threshold can't be reached |
+
+### Smoke comparison (4,000 training questions, 3 epochs, random T 4–16, seed 0)
+
+| Cell | max | max + injection | sum + injection |
+|---|---|---|---|
+| 7 hops, T = 16 | **1.000** | 0.373 | 0.900 |
+| 8 hops, T = 16 | **0.980** | 0.340 | 0.740 |
+| 10–14 hops, T ≤ 16 | 0.50 (too few steps) | ≤ 0.45 | ≤ 0.55 |
+
+Max aggregation is the only variant that extrapolates. Input injection breaks it. With more steps, the smoke max model reached 0.997 at 10 hops (T = 24) and 0.897 at 24 hops (T = 64). Only max aggregation went on to a full run.
+
+### Full run: `max_rand4-24_seed0_20261113T210042Z`
+
+Command:
+```
+python scripts/train_official.py --seed 0 --random-steps 4,24 --epochs 6   --set model.aggregation=max --set model.max_reasoning_steps=64   --set official.patience=3 --set official.nll_tie_rel=0.1
+```
+
+- Full 17,886-question training split, T drawn from 4..24 for each batch, 70,484 parameters (as in Stage 3: max aggregation adds none).
+- About 9.5 minutes per epoch.
+- Valid 1.000 at every epoch. Epoch 3 selected by the NLL tie-break (valid NLL 5.5e-7).
+- Ablations on valid: normal 1.000; no relation facts 0.500; rewired edges 0.507; options swapped 0.000.
+- Official test: **not scored**. It is reserved for the final 3-seed runs.
+
+Grid, 300 questions per cell, seed 0 (`stage4c_max_seed0_ood_results.json`). The Stage 3 column is the 3-seed mean at the same T:
+
+| Hops (nodes) | Stage 3 at best T ≤ 16/32 | **4c, T = 2H** | 4c, T = 3H | 4c, T = nodes *(hop-agnostic)* |
+|---|---|---|---|---|
+| 3 (23) | 1.000 | — | — | 1.000 |
+| 6 (23) | 0.964 | 1.000 (T = 8) | — | 1.000 |
+| 7 (32) | 0.811 | **1.000** | 1.000 | 1.000 |
+| 8 (32) | 0.608 | **1.000** | 1.000 | — |
+| 10 (32) | 0.603 | **1.000** | 0.997 | 0.993 |
+| 12 (32) | 0.669 | **0.990** | 0.990 | — |
+| 14 (32) | 0.711 | **0.957** | 0.927 | 0.943 |
+| 16 (64) | 0.708 | **0.977** | 0.963 | 0.960 |
+| 24 (64) | 0.789 | **0.863** | 0.887 | 0.870 |
+| 6, 48–128 nodes | 0.97–0.98 | 0.997–1.000 at T = 8 | — | 0.973 (64 nodes) |
+
+The table shows three things:
+1. **Long proofs now work.** Trained only on ProsQA (≤ 6 hops), the model answers 7–16-hop questions at 96–100% and 24-hop questions at 86–89%, given enough steps. With the Stage 3 model these were near chance.
+2. **More steps now help instead of hurting**, up to about 2–3× the hop count. Too few steps gives the expected failure: with T < H the target can't be reached, and those cells score 0.24–0.68.
+3. **Graph size is still fine**, and better than Stage 3 (1.000 at 128 nodes).
+
+### Choosing T without knowing the proof length
+
+- **T = number of nodes.** The longest possible proof has fewer hops than there are nodes. This uses only the graph size and gives 0.87–1.000 across every cell tested (last column).
+- **Too many steps still drift.** T = 2× nodes drops 64-node graphs to 0.51–0.57. The dynamics are stable to about 3× the hop count, not indefinitely.
+- **Confidence halting fails on this model.** Accuracy is 0.51–0.94. It becomes confident at a step close to the hop count but is often wrong there, so the confidence is premature. (It worked better on the less-trained smoke model: 0.85–0.93.)
+
+### Against the criterion set before 4c
+
+The criterion was 8–24 hops ≥ 0.90 at T ≥ hops, with valid 1.000.
+- **Met** for 8–16 hops: 0.957–1.000 at T = 2H.
+- **Not met** at 24 hops: 0.863–0.887.
+- Valid 1.000: met.
+
+### Limitations of 4c
+
+1. Single seed. It has to be replicated before it's a result.
+2. The official test hasn't been scored for this model.
+3. The model doesn't decide on its own how many steps to run. T = nodes works here, and confidence halting doesn't.
+4. Stability is limited at very long horizons (T ≫ 24, the longest training depth).
+
+## Next step (proposed, not started)
+
+- **4d:** seeds 1 and 2 of the 4c recipe. Then score the official test once per seed at the training-time T = 8 (ProsQA has ≤ 6 hops), plus the grid for each seed. About 1 hour of training per seed on this CPU.
+- **Stability and halting:** train with T up to about 48, or add a penalty on state change after convergence, so that very long T stops drifting and a convergence-based halting rule becomes possible.
+- **Stage 5**, still open: a learned text encoder, for a like-for-like comparison with Coconut.
+
+## Limitations
+
+1. The synthetic generator follows ProsQA's statistics but is not ProsQA's generator. The 96% at 6 hops (vs 100% on official test) partly reflects this shift and partly the missing in-degree hint.
+2. For graphs larger than 32 nodes, some nodes share a name embedding. Accuracy in C stays high, so this doesn't hurt much here, but it isn't proven to be harmless in general.
+3. 300 examples per cell: 95% CI about ±0.05 near 0.5 and ±0.02 near 0.97.
+4. 4a evaluates only the Stage 3 recipe. 4b runs are single-seed diagnostics with no test evaluation.

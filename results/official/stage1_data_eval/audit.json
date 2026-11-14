@@ -1,0 +1,1328 @@
+{
+  "seed": 0,
+  "num_slots": 32,
+  "splits": {
+    "train": {
+      "consistency": {
+        "mismatches": 0,
+        "n": 17886,
+        "examples": []
+      },
+      "stats": {
+        "n": 17886,
+        "nodes_per_graph": {
+          "min": 14,
+          "mean": 22.85,
+          "median": 23.0,
+          "max": 28
+        },
+        "edges_per_graph": {
+          "min": 15,
+          "mean": 36.19,
+          "median": 36.0,
+          "max": 63
+        },
+        "facts_per_example": {
+          "min": 54,
+          "mean": 112.74,
+          "median": 113.0,
+          "max": 176
+        },
+        "graphs_over_16_nodes": 17840,
+        "graphs_over_32_nodes": 0,
+        "hop_distribution": {
+          "3": 7140,
+          "4": 7645,
+          "5": 2541,
+          "6": 560
+        },
+        "label_fraction_1": 0.5
+      },
+      "stats_forward_only_facts": {
+        "min": 39,
+        "mean": 76.55,
+        "median": 77.0,
+        "max": 113
+      },
+      "probes": {
+        "bidirectional": {
+          "majority_class": {
+            "acc": 0.5,
+            "n": 17886,
+            "ci95_wilson": [
+              0.4926731913505212,
+              0.5073268086494789
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false,
+            "majority_label": 0
+          },
+          "option_in_relation": {
+            "acc": 0.5,
+            "n": 17886,
+            "ci95_wilson": [
+              0.4926731913505212,
+              0.5073268086494789
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_in_degree": {
+            "acc": 0.3218439002571844,
+            "n": 17886,
+            "ci95_wilson": [
+              0.3150361206381524,
+              0.3287281902603237
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.33573744828357377,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_out_degree": {
+            "acc": 0.3218439002571844,
+            "n": 17886,
+            "ci95_wilson": [
+              0.3150361206381524,
+              0.3287281902603237
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.33573744828357377,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_total_fact_count": {
+            "acc": 0.3218439002571844,
+            "n": 17886,
+            "ci95_wilson": [
+              0.3150361206381524,
+              0.3287281902603237
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.33573744828357377,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_has_is_a": {
+            "acc": 0.5,
+            "n": 17886,
+            "ci95_wilson": [
+              0.4926731913505212,
+              0.5073268086494789
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_earlier_in_fact_list": {
+            "acc": 0.4360393603936039,
+            "n": 17886,
+            "ci95_wilson": [
+              0.42878646761959754,
+              0.44331972151200655
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_larger_local_index": {
+            "acc": 0.4993290841999329,
+            "n": 17886,
+            "ci95_wilson": [
+              0.49200242620978757,
+              0.5066560303195649
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "position_given_equal_mentions": {
+            "acc": 0.4962531223980017,
+            "n": 6005,
+            "ci95_wilson": [
+              0.4836136706068985,
+              0.5088973649548831
+            ],
+            "chance_band95": [
+              0.4873537550526043,
+              0.5126462449473956
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "undirected_closer_to_root": {
+            "acc": 0.8630213574863022,
+            "n": 17886,
+            "ci95_wilson": [
+              0.8579045264143154,
+              0.8679822864952073
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.14469417421446942,
+            "within_chance_band": false,
+            "flagged": false,
+            "informational": true
+          }
+        },
+        "forward_only": {
+          "majority_class": {
+            "acc": 0.5,
+            "n": 17886,
+            "ci95_wilson": [
+              0.4926731913505212,
+              0.5073268086494789
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false,
+            "majority_label": 0
+          },
+          "option_in_relation": {
+            "acc": 0.5,
+            "n": 17886,
+            "ci95_wilson": [
+              0.4926731913505212,
+              0.5073268086494789
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_in_degree": {
+            "acc": 0.3218439002571844,
+            "n": 17886,
+            "ci95_wilson": [
+              0.3150361206381524,
+              0.3287281902603237
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.33573744828357377,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_out_degree": {
+            "acc": 0.5,
+            "n": 17886,
+            "ci95_wilson": [
+              0.4926731913505212,
+              0.5073268086494789
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_total_fact_count": {
+            "acc": 0.3218439002571844,
+            "n": 17886,
+            "ci95_wilson": [
+              0.3150361206381524,
+              0.3287281902603237
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.33573744828357377,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_has_is_a": {
+            "acc": 0.5,
+            "n": 17886,
+            "ci95_wilson": [
+              0.4926731913505212,
+              0.5073268086494789
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_earlier_in_fact_list": {
+            "acc": 0.4481158447948116,
+            "n": 17886,
+            "ci95_wilson": [
+              0.4408397224345474,
+              0.45541424916871187
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_larger_local_index": {
+            "acc": 0.4993290841999329,
+            "n": 17886,
+            "ci95_wilson": [
+              0.49200242620978757,
+              0.5066560303195649
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "position_given_equal_mentions": {
+            "acc": 0.4990840965861782,
+            "n": 6005,
+            "ci95_wilson": [
+              0.4864425013991301,
+              0.5117268628493055
+            ],
+            "chance_band95": [
+              0.4873537550526043,
+              0.5126462449473956
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "undirected_closer_to_root": {
+            "acc": 0.8630213574863022,
+            "n": 17886,
+            "ci95_wilson": [
+              0.8579045264143154,
+              0.8679822864952073
+            ],
+            "chance_band95": [
+              0.4926724045864981,
+              0.5073275954135019
+            ],
+            "tie_rate": 0.14469417421446942,
+            "within_chance_band": false,
+            "flagged": false,
+            "informational": true
+          }
+        }
+      },
+      "oracles": {
+        "directed_forward_only": {
+          "acc": 1.0,
+          "n": 17886,
+          "ambiguous": 0,
+          "strict_errors": 0,
+          "directed": true,
+          "orient_with_is_a": false
+        },
+        "undirected_forward_only": {
+          "acc": 0.6555406463155541,
+          "n": 17886,
+          "ambiguous": 12322,
+          "strict_errors": 0,
+          "directed": false,
+          "orient_with_is_a": false
+        },
+        "directed_on_bidirectional_facts": {
+          "acc": 0.6555406463155541,
+          "n": 17886,
+          "ambiguous": 12322,
+          "strict_errors": 0,
+          "directed": true,
+          "orient_with_is_a": false
+        },
+        "is_a_oriented_on_bidirectional_facts": {
+          "acc": 0.941909873644191,
+          "n": 17886,
+          "ambiguous": 2078,
+          "strict_errors": 0,
+          "directed": true,
+          "orient_with_is_a": true
+        }
+      },
+      "source_in_degree": {
+        "target_lower_in_degree": 9127,
+        "equal": 6005,
+        "target_higher_in_degree": 2754,
+        "n": 17886,
+        "pick_higher_in_degree_acc_ties_half": 0.3218
+      }
+    },
+    "valid": {
+      "consistency": {
+        "mismatches": 0,
+        "n": 300,
+        "examples": []
+      },
+      "stats": {
+        "n": 300,
+        "nodes_per_graph": {
+          "min": 17,
+          "mean": 22.82,
+          "median": 23.0,
+          "max": 28
+        },
+        "edges_per_graph": {
+          "min": 22,
+          "mean": 36.26,
+          "median": 36.0,
+          "max": 53
+        },
+        "facts_per_example": {
+          "min": 76,
+          "mean": 112.74,
+          "median": 113.0,
+          "max": 157
+        },
+        "graphs_over_16_nodes": 300,
+        "graphs_over_32_nodes": 0,
+        "hop_distribution": {
+          "3": 124,
+          "4": 133,
+          "5": 36,
+          "6": 7
+        },
+        "label_fraction_1": 0.5
+      },
+      "stats_forward_only_facts": {
+        "min": 54,
+        "mean": 76.48,
+        "median": 77.0,
+        "max": 104
+      },
+      "probes": {
+        "bidirectional": {
+          "majority_class": {
+            "acc": 0.5,
+            "n": 300,
+            "ci95_wilson": [
+              0.4437795161339169,
+              0.5562204838660831
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false,
+            "majority_label": 0
+          },
+          "option_in_relation": {
+            "acc": 0.5,
+            "n": 300,
+            "ci95_wilson": [
+              0.4437795161339169,
+              0.5562204838660831
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_in_degree": {
+            "acc": 0.3333333333333333,
+            "n": 300,
+            "ci95_wilson": [
+              0.2823934472922627,
+              0.38848754311591926
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.32666666666666666,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_out_degree": {
+            "acc": 0.3333333333333333,
+            "n": 300,
+            "ci95_wilson": [
+              0.2823934472922627,
+              0.38848754311591926
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.32666666666666666,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_total_fact_count": {
+            "acc": 0.3333333333333333,
+            "n": 300,
+            "ci95_wilson": [
+              0.2823934472922627,
+              0.38848754311591926
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.32666666666666666,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_has_is_a": {
+            "acc": 0.5,
+            "n": 300,
+            "ci95_wilson": [
+              0.4437795161339169,
+              0.5562204838660831
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_earlier_in_fact_list": {
+            "acc": 0.47,
+            "n": 300,
+            "ci95_wilson": [
+              0.4142588116594049,
+              0.5264997666140677
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_larger_local_index": {
+            "acc": 0.47333333333333333,
+            "n": 300,
+            "ci95_wilson": [
+              0.4175289979894712,
+              0.5298119604758378
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "position_given_equal_mentions": {
+            "acc": 0.5306122448979592,
+            "n": 98,
+            "ci95_wilson": [
+              0.43252467204457545,
+              0.6263904306010359
+            ],
+            "chance_band95": [
+              0.40100686968930876,
+              0.5989931303106912
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "undirected_closer_to_root": {
+            "acc": 0.8783333333333333,
+            "n": 300,
+            "ci95_wilson": [
+              0.8364831550007542,
+              0.9106169967726724
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.13,
+            "within_chance_band": false,
+            "flagged": false,
+            "informational": true
+          }
+        },
+        "forward_only": {
+          "majority_class": {
+            "acc": 0.5,
+            "n": 300,
+            "ci95_wilson": [
+              0.4437795161339169,
+              0.5562204838660831
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false,
+            "majority_label": 0
+          },
+          "option_in_relation": {
+            "acc": 0.5,
+            "n": 300,
+            "ci95_wilson": [
+              0.4437795161339169,
+              0.5562204838660831
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_in_degree": {
+            "acc": 0.3333333333333333,
+            "n": 300,
+            "ci95_wilson": [
+              0.2823934472922627,
+              0.38848754311591926
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.32666666666666666,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_out_degree": {
+            "acc": 0.5,
+            "n": 300,
+            "ci95_wilson": [
+              0.4437795161339169,
+              0.5562204838660831
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_total_fact_count": {
+            "acc": 0.3333333333333333,
+            "n": 300,
+            "ci95_wilson": [
+              0.2823934472922627,
+              0.38848754311591926
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.32666666666666666,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_has_is_a": {
+            "acc": 0.5,
+            "n": 300,
+            "ci95_wilson": [
+              0.4437795161339169,
+              0.5562204838660831
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_earlier_in_fact_list": {
+            "acc": 0.46,
+            "n": 300,
+            "ci95_wilson": [
+              0.4044631474970939,
+              0.5165482902008698
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_larger_local_index": {
+            "acc": 0.47333333333333333,
+            "n": 300,
+            "ci95_wilson": [
+              0.4175289979894712,
+              0.5298119604758378
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "position_given_equal_mentions": {
+            "acc": 0.5,
+            "n": 98,
+            "ci95_wilson": [
+              0.40289182562513004,
+              0.59710817437487
+            ],
+            "chance_band95": [
+              0.40100686968930876,
+              0.5989931303106912
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "undirected_closer_to_root": {
+            "acc": 0.8783333333333333,
+            "n": 300,
+            "ci95_wilson": [
+              0.8364831550007542,
+              0.9106169967726724
+            ],
+            "chance_band95": [
+              0.4434207132961914,
+              0.5565792867038086
+            ],
+            "tie_rate": 0.13,
+            "within_chance_band": false,
+            "flagged": false,
+            "informational": true
+          }
+        }
+      },
+      "oracles": {
+        "directed_forward_only": {
+          "acc": 1.0,
+          "n": 300,
+          "ambiguous": 0,
+          "strict_errors": 0,
+          "directed": true,
+          "orient_with_is_a": false
+        },
+        "undirected_forward_only": {
+          "acc": 0.6533333333333333,
+          "n": 300,
+          "ambiguous": 208,
+          "strict_errors": 0,
+          "directed": false,
+          "orient_with_is_a": false
+        },
+        "directed_on_bidirectional_facts": {
+          "acc": 0.6533333333333333,
+          "n": 300,
+          "ambiguous": 208,
+          "strict_errors": 0,
+          "directed": true,
+          "orient_with_is_a": false
+        },
+        "is_a_oriented_on_bidirectional_facts": {
+          "acc": 0.945,
+          "n": 300,
+          "ambiguous": 33,
+          "strict_errors": 0,
+          "directed": true,
+          "orient_with_is_a": true
+        }
+      },
+      "source_in_degree": {
+        "target_lower_in_degree": 151,
+        "equal": 98,
+        "target_higher_in_degree": 51,
+        "n": 300,
+        "pick_higher_in_degree_acc_ties_half": 0.3333
+      }
+    },
+    "test": {
+      "consistency": {
+        "mismatches": 0,
+        "n": 500,
+        "examples": []
+      },
+      "stats": {
+        "n": 500,
+        "nodes_per_graph": {
+          "min": 14,
+          "mean": 22.8,
+          "median": 23.0,
+          "max": 28
+        },
+        "edges_per_graph": {
+          "min": 16,
+          "mean": 35.84,
+          "median": 35.0,
+          "max": 54
+        },
+        "facts_per_example": {
+          "min": 58,
+          "mean": 111.94,
+          "median": 111.0,
+          "max": 155
+        },
+        "graphs_over_16_nodes": 499,
+        "graphs_over_32_nodes": 0,
+        "hop_distribution": {
+          "3": 202,
+          "4": 217,
+          "5": 69,
+          "6": 12
+        },
+        "label_fraction_1": 0.5
+      },
+      "stats_forward_only_facts": {
+        "min": 42,
+        "mean": 76.1,
+        "median": 76.0,
+        "max": 101
+      },
+      "probes": {
+        "bidirectional": {
+          "majority_class": {
+            "acc": 0.5,
+            "n": 500,
+            "ci95_wilson": [
+              0.4563412653024843,
+              0.5436587346975157
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false,
+            "majority_label": 0
+          },
+          "option_in_relation": {
+            "acc": 0.5,
+            "n": 500,
+            "ci95_wilson": [
+              0.4563412653024843,
+              0.5436587346975157
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_in_degree": {
+            "acc": 0.338,
+            "n": 500,
+            "ci95_wilson": [
+              0.29791302434501227,
+              0.3805572619645308
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.32,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_out_degree": {
+            "acc": 0.338,
+            "n": 500,
+            "ci95_wilson": [
+              0.29791302434501227,
+              0.3805572619645308
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.32,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_total_fact_count": {
+            "acc": 0.338,
+            "n": 500,
+            "ci95_wilson": [
+              0.29791302434501227,
+              0.3805572619645308
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.32,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_has_is_a": {
+            "acc": 0.5,
+            "n": 500,
+            "ci95_wilson": [
+              0.4563412653024843,
+              0.5436587346975157
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_earlier_in_fact_list": {
+            "acc": 0.448,
+            "n": 500,
+            "ci95_wilson": [
+              0.4049726694186174,
+              0.4918202619893841
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_larger_local_index": {
+            "acc": 0.474,
+            "n": 500,
+            "ci95_wilson": [
+              0.43059811407349635,
+              0.5177983516305045
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "position_given_equal_mentions": {
+            "acc": 0.55,
+            "n": 160,
+            "ci95_wilson": [
+              0.47264168355307296,
+              0.6250136969297766
+            ],
+            "chance_band95": [
+              0.4225256209619298,
+              0.5774743790380702
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "undirected_closer_to_root": {
+            "acc": 0.866,
+            "n": 500,
+            "ci95_wilson": [
+              0.8333339846536646,
+              0.8930849981284793
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.136,
+            "within_chance_band": false,
+            "flagged": false,
+            "informational": true
+          }
+        },
+        "forward_only": {
+          "majority_class": {
+            "acc": 0.5,
+            "n": 500,
+            "ci95_wilson": [
+              0.4563412653024843,
+              0.5436587346975157
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false,
+            "majority_label": 0
+          },
+          "option_in_relation": {
+            "acc": 0.5,
+            "n": 500,
+            "ci95_wilson": [
+              0.4563412653024843,
+              0.5436587346975157
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_in_degree": {
+            "acc": 0.338,
+            "n": 500,
+            "ci95_wilson": [
+              0.29791302434501227,
+              0.3805572619645308
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.32,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_out_degree": {
+            "acc": 0.5,
+            "n": 500,
+            "ci95_wilson": [
+              0.4563412653024843,
+              0.5436587346975157
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_total_fact_count": {
+            "acc": 0.338,
+            "n": 500,
+            "ci95_wilson": [
+              0.29791302434501227,
+              0.3805572619645308
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.32,
+            "within_chance_band": false,
+            "flagged": true,
+            "informational": false
+          },
+          "option_has_is_a": {
+            "acc": 0.5,
+            "n": 500,
+            "ci95_wilson": [
+              0.4563412653024843,
+              0.5436587346975157
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 1.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_earlier_in_fact_list": {
+            "acc": 0.458,
+            "n": 500,
+            "ci95_wilson": [
+              0.4148146097748511,
+              0.5018258348239194
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "option_larger_local_index": {
+            "acc": 0.474,
+            "n": 500,
+            "ci95_wilson": [
+              0.43059811407349635,
+              0.5177983516305045
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "position_given_equal_mentions": {
+            "acc": 0.50625,
+            "n": 160,
+            "ci95_wilson": [
+              0.4295485502719754,
+              0.5826583722883806
+            ],
+            "chance_band95": [
+              0.4225256209619298,
+              0.5774743790380702
+            ],
+            "tie_rate": 0.0,
+            "within_chance_band": true,
+            "flagged": false,
+            "informational": false
+          },
+          "undirected_closer_to_root": {
+            "acc": 0.866,
+            "n": 500,
+            "ci95_wilson": [
+              0.8333339846536646,
+              0.8930849981284793
+            ],
+            "chance_band95": [
+              0.4561738729711709,
+              0.543826127028829
+            ],
+            "tie_rate": 0.136,
+            "within_chance_band": false,
+            "flagged": false,
+            "informational": true
+          }
+        }
+      },
+      "oracles": {
+        "directed_forward_only": {
+          "acc": 1.0,
+          "n": 500,
+          "ambiguous": 0,
+          "strict_errors": 0,
+          "directed": true,
+          "orient_with_is_a": false
+        },
+        "undirected_forward_only": {
+          "acc": 0.647,
+          "n": 500,
+          "ambiguous": 353,
+          "strict_errors": 0,
+          "directed": false,
+          "orient_with_is_a": false
+        },
+        "directed_on_bidirectional_facts": {
+          "acc": 0.647,
+          "n": 500,
+          "ambiguous": 353,
+          "strict_errors": 0,
+          "directed": true,
+          "orient_with_is_a": false
+        },
+        "is_a_oriented_on_bidirectional_facts": {
+          "acc": 0.951,
+          "n": 500,
+          "ambiguous": 49,
+          "strict_errors": 0,
+          "directed": true,
+          "orient_with_is_a": true
+        }
+      },
+      "source_in_degree": {
+        "target_lower_in_degree": 251,
+        "equal": 160,
+        "target_higher_in_degree": 89,
+        "n": 500,
+        "pick_higher_in_degree_acc_ties_half": 0.338
+      }
+    }
+  },
+  "flagged_probes": [
+    "train/bidirectional/option_in_degree",
+    "train/bidirectional/option_out_degree",
+    "train/bidirectional/option_total_fact_count",
+    "train/bidirectional/option_earlier_in_fact_list",
+    "train/forward_only/option_in_degree",
+    "train/forward_only/option_total_fact_count",
+    "train/forward_only/option_earlier_in_fact_list",
+    "valid/bidirectional/option_in_degree",
+    "valid/bidirectional/option_out_degree",
+    "valid/bidirectional/option_total_fact_count",
+    "valid/forward_only/option_in_degree",
+    "valid/forward_only/option_total_fact_count",
+    "test/bidirectional/option_in_degree",
+    "test/bidirectional/option_out_degree",
+    "test/bidirectional/option_total_fact_count",
+    "test/bidirectional/option_earlier_in_fact_list",
+    "test/forward_only/option_in_degree",
+    "test/forward_only/option_total_fact_count"
+  ],
+  "flag_attribution": {
+    "train/bidirectional/option_in_degree": "source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218",
+    "train/bidirectional/option_out_degree": "source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218",
+    "train/bidirectional/option_total_fact_count": "source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218",
+    "train/bidirectional/option_earlier_in_fact_list": "follows from mention counts (more facts -> earlier first mention under a uniform shuffle); equal-mention subset acc 0.496, n=6005, within band",
+    "train/forward_only/option_in_degree": "source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218",
+    "train/forward_only/option_total_fact_count": "source-data structure: raw-JSON in-degree heuristic gives 0.3218 vs probe 0.3218",
+    "train/forward_only/option_earlier_in_fact_list": "follows from mention counts (more facts -> earlier first mention under a uniform shuffle); equal-mention subset acc 0.499, n=6005, within band",
+    "valid/bidirectional/option_in_degree": "source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333",
+    "valid/bidirectional/option_out_degree": "source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333",
+    "valid/bidirectional/option_total_fact_count": "source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333",
+    "valid/forward_only/option_in_degree": "source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333",
+    "valid/forward_only/option_total_fact_count": "source-data structure: raw-JSON in-degree heuristic gives 0.3333 vs probe 0.3333",
+    "test/bidirectional/option_in_degree": "source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380",
+    "test/bidirectional/option_out_degree": "source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380",
+    "test/bidirectional/option_total_fact_count": "source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380",
+    "test/bidirectional/option_earlier_in_fact_list": "follows from mention counts (more facts -> earlier first mention under a uniform shuffle); equal-mention subset acc 0.550, n=160, within band",
+    "test/forward_only/option_in_degree": "source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380",
+    "test/forward_only/option_total_fact_count": "source-data structure: raw-JSON in-degree heuristic gives 0.3380 vs probe 0.3380"
+  },
+  "duplicates": {
+    "within": {
+      "train": {
+        "exact": 0,
+        "normalised": 0
+      },
+      "valid": {
+        "exact": 0,
+        "normalised": 0
+      },
+      "test": {
+        "exact": 0,
+        "normalised": 0
+      }
+    },
+    "across": {
+      "train-valid": {
+        "exact": 0,
+        "normalised": 0
+      },
+      "train-test": {
+        "exact": 0,
+        "normalised": 0
+      },
+      "valid-test": {
+        "exact": 0,
+        "normalised": 0
+      }
+    }
+  },
+  "slot_check": {
+    "n": 32,
+    "query_slots_match": 32,
+    "occupied_slots_match_nodes": 32,
+    "nodes_in_distinct_slots": 32,
+    "logits_shape": [
+      32,
+      2
+    ],
+    "mismatches": [],
+    "all_ok": true,
+    "config": "results\\iteration_4\\config.yaml",
+    "latent_slots": 32,
+    "query_readout": true,
+    "encoder_routing": "entity"
+  }
+}

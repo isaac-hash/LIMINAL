@@ -39,12 +39,20 @@ class MessagePassingLayer(nn.Module):
         edge_dim: int = 1,
         hidden_dim: int = 64,
         edge_gating: bool = False,
+        aggregation: str = "sum",
+        input_injection: bool = False,
     ):
         super().__init__()
         self.latent_dim = latent_dim
         self.edge_dim = edge_dim
         self.hidden_dim = hidden_dim
         self.edge_gating = edge_gating
+        if aggregation not in ("sum", "max"):
+            raise ValueError(f"aggregation must be 'sum' or 'max', got {aggregation!r}")
+        if aggregation == "max" and not edge_gating:
+            raise ValueError("aggregation='max' needs edge_gating=True to know which senders are neighbours")
+        self.aggregation = aggregation
+        self.input_injection = input_injection
 
         # φ_θ(v_i, v_j, e_ij) -> m_ij
         self.msg_mlp = nn.Sequential(
@@ -61,7 +69,11 @@ class MessagePassingLayer(nn.Module):
             self.edge_gate_scale = nn.Parameter(torch.zeros(1))
             self.edge_gate_bias = nn.Parameter(torch.zeros(1))
 
-    def forward(self, V: Tensor, E: Tensor | None = None, A: Tensor | None = None) -> Tensor:
+        if input_injection:
+            self.inject = nn.Linear(latent_dim, latent_dim)
+
+    def forward(self, V: Tensor, E: Tensor | None = None, A: Tensor | None = None,
+                V0: Tensor | None = None) -> Tensor:
         """
         Args:
             V: Tensor[B, N, d]      Node/slot states
@@ -100,8 +112,21 @@ class MessagePassingLayer(nn.Module):
             scale = F.softplus(self.edge_gate_scale) + F.softplus(self.edge_gate_bias)
             messages = messages * weight * scale
 
-        # Aggregate incoming messages: sum_j m_ij -> [B, N, d]
-        m_aggregated = messages.sum(dim=2)
+        if self.aggregation == "max":
+            # Max over the senders j that have an asserted edge and are active.
+            neighbour = (weight > 0) & (a_j > 0)                 # [B, N, N, 1]
+            masked = messages.masked_fill(~neighbour, float("-inf"))
+            m_aggregated = masked.max(dim=2).values               # [B, N, d]
+            has_any = neighbour.any(dim=2)                        # [B, N, 1]
+            m_aggregated = torch.where(has_any, m_aggregated, torch.zeros_like(m_aggregated))
+        else:
+            # Aggregate incoming messages: sum_j m_ij -> [B, N, d]
+            m_aggregated = messages.sum(dim=2)
+
+        if self.input_injection:
+            if V0 is None:
+                raise ValueError("input_injection=True requires V0")
+            m_aggregated = m_aggregated + self.inject(V0)
 
         # GRU update: reshape to [B*N, d]
         V_flat = V.reshape(B * N, d)

@@ -1,0 +1,98 @@
+# Stage 2: internal-only latent graph model on the OFFICIAL ProsQA splits.
+# Used by scripts/train_official.py. Sections model/external/training/seed are
+# parsed by src.utils.config.load_config; the `official` section is read only
+# by train_official.py (load_config ignores unknown top-level keys).
+seed: 0
+
+model:
+  type: graph
+  # 32 slots: official ProsQA graphs have 14-28 nodes. The official loader
+  # renames nodes to local names e0..e31 and build_official_vocab pre-seeds
+  # them, so entity_id % 32 is a bijection (no two nodes share a slot).
+  # The old 16-slot config collided entities via vocab_id % 16.
+  latent_slots: 32
+  latent_dim: 64
+  edge_dim: 1
+  msg_hidden_dim: 64
+  update_hidden_dim: 64
+  num_msg_layers: 1
+  # 8 message-passing steps >= 6, the largest hop count in the official test
+  # set (hops 3:202, 4:217, 5:69, 6:12), with slack for bidirectional edges.
+  # The fixed-step path (LatentWorkspace._forward_graph) loops exactly
+  # `reasoning_steps` times; max_reasoning_steps is only read by the adaptive
+  # (resolution/ACT) path, which is disabled here. Kept >= reasoning_steps
+  # and asserted by the script anyway.
+  reasoning_steps: 8
+  max_reasoning_steps: 16
+  decoder_hidden_dim: 64
+  num_classes: 2
+  # Facts routed into slot entity_id % N, so each node owns a fixed slot.
+  encoder_routing: entity
+  # E_0 built from the relation facts (true adjacency), not a learned prior.
+  relation_edges: true
+  # Messages flow only along asserted edges (w_ij = a * E/(1+E)).
+  edge_gating: true
+  # Decoder reads [root, opt0, opt1, root-opt0, root-opt1] slot states.
+  query_readout: true
+  # Unused when query_readout is true (kept for parity with iteration_4).
+  readout_mode: invariant
+
+# Goal: the internal latent graph alone. enabled: false makes the script pass
+# external_config=None to ReasoningModel, so LatentWorkspace builds no
+# read/write controllers or EdgeAdapter and uses InvariantReadout; E stays the
+# input adjacency for all steps. LossComputer's write-gate/probe terms are
+# gated on external.enabled, so with this off it reduces to plain CE.
+external:
+  enabled: false
+
+# Activity gate and ACT halting stay at their defaults (disabled).
+activity:
+  enabled: false
+resolution:
+  enabled: false
+
+training:
+  epochs: 40
+  batch_size: 32
+  # AdamW peak LR; linear warmup then cosine decay to min_lr_ratio * lr.
+  lr: 0.001
+  weight_decay: 0.01
+  grad_clip: 1.0
+  # Informational: the schedule is implemented in train_official.py.
+  scheduler: cosine
+  log_every: 50
+  eval_every: 1
+  checkpoint_dir: results/official/stage2_training
+
+official:
+  data_dir: DATA/PROSQA
+  train_file: prosqa_train.json
+  valid_file: prosqa_valid.json
+  test_file: prosqa_test.json
+  # Forward-only relation facts. With bidirectional=true the reverse fact is
+  # indistinguishable from the forward one, so edge direction is lost: the
+  # negative option is undirected-reachable from the root in 12322/17886 train,
+  # 208/300 valid, 353/500 test examples (0 directed-reachable). Also required
+  # for the in-degree-tied valid subset logged by the script.
+  bidirectional: false
+  # How forward facts are presented to the model.
+  #   forward : as loaded (src -> dst). ReasoningModel's message passing sends
+  #             messages dst -> src (receiver i aggregates E_0[i, j] where
+  #             E_0[src, dst] = 1), i.e. child -> parent: the root never sends
+  #             information to the option slots (verified: d V_final[target] /
+  #             d V_0[root] = 0 on a chain).
+  #   reversed: train_official.py swaps subject/object of every relation fact
+  #             after loading (train/valid/test alike), so messages flow
+  #             root -> descendants and can reach the option slots read out by
+  #             query_readout. Default here. 2k-sample/2-epoch smoke: forward
+  #             0.520 valid, reversed 0.990 valid (see stage2 SUMMARY.md).
+  #             Any external evaluation of a checkpoint trained this way must
+  #             apply the same transform (recorded in config_resolved.yaml).
+  relation_direction: reversed
+  run_name: official_n32
+  warmup_epochs: 1
+  min_lr_ratio: 0.05
+  # Early stopping on valid accuracy (valid has 300 examples; 1 example = 0.33%).
+  patience: 8
+  min_delta: 0.0
+  eval_batch_size: 64
