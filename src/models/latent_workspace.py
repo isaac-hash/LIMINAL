@@ -300,6 +300,7 @@ class LatentWorkspace(nn.Module):
         read_weights_trajectory: list[Tensor] = []
         # Phase 6: per-step state snapshots for causal branching
         V_at_step: list[Tensor] = []
+        V_steps: list[Tensor] = []  # post-step states, NOT detached (Stage 4e reach probe)
         E_at_step: list[Tensor | None] = []
         W_at_step: list[ExternalWorkspaceState | None] = []
 
@@ -335,6 +336,7 @@ class LatentWorkspace(nn.Module):
             for layer in self.msg_layers:
                 V = layer(V, E, A, V0=V_input)
             trajectory.append(V.detach())
+            V_steps.append(V)
 
             # 5. Write to external workspace
             if use_external and workspace is not None and self.write_controller is not None:
@@ -389,6 +391,7 @@ class LatentWorkspace(nn.Module):
             "read_weights_trajectory": read_weights_trajectory,
             # Phase 6
             "V_at_step": V_at_step,
+            "V_steps": V_steps,
             "E_at_step": E_at_step,
             "W_at_step": W_at_step,
             # Phase 7 / Approach C
@@ -478,6 +481,7 @@ class LatentWorkspace(nn.Module):
         read_weights_trajectory: list[Tensor] = []
         # Phase 6: per-step state for causal branching
         V_at_step: list[Tensor] = []
+        V_steps: list[Tensor] = []  # post-step states, NOT detached (Stage 4e reach probe)
         E_at_step: list[Tensor | None] = []
         W_at_step: list[ExternalWorkspaceState | None] = []
         A_current: Tensor = torch.ones((B, N), device=device, dtype=dtype)
@@ -509,6 +513,7 @@ class LatentWorkspace(nn.Module):
             for layer in self.msg_layers:
                 V = layer(V, E, A_current, V0=V_input)
             trajectory.append(V.detach())
+            V_steps.append(V)
 
             # 5. Write to external workspace
             if use_external and workspace is not None and self.write_controller is not None:
@@ -616,6 +621,7 @@ class LatentWorkspace(nn.Module):
             "read_weights_trajectory": read_weights_trajectory,
             # Phase 6
             "V_at_step": V_at_step,
+            "V_steps": V_steps,
             "E_at_step": E_at_step,
             "W_at_step": W_at_step,
             # Phase 7 / Approach C

@@ -1,0 +1,8 @@
+[data] train=4000 valid=300 test=500 (2.1s)
+[indeg] valid shortcut baseline: {'n': 300, 'n_tied': 98, 'acc_untied': 0.7475247524752475, 'acc_overall_ties_half': 0.6666666666666666}
+[guard] ok: {'vocab': {'num_entities': 32, 'num_slots': 32, 'is_bijection': True}, 'train': {'num_records': 4000, 'max_concepts_per_record': 28, 'query_slots_checked': 4000}, 'valid': {'num_records': 300, 'max_concepts_per_record': 28, 'query_slots_checked': 300}, 'test': {'num_records': 500, 'max_concepts_per_record': 28, 'query_slots_checked': 500}}
+[train] smoke4e_reach1_seed1_20261114T013810Z: params=70549 epochs=3 steps/epoch=125
+epoch 000 loss=0.8928 train_acc=0.7013 valid_acc=1.0000 nll=5.27e-07 tied_acc=1.0 best=1.0000@0 reach=0.4520 va_reach=0.0091 gn=0.294 lr=8.00e-06 t=125.8s
+epoch 001 loss=0.0139 train_acc=0.9958 valid_acc=1.0000 nll=3.62e-05 tied_acc=1.0 best=1.0000@1 reach=0.0024 va_reach=0.0013 gn=0.073 lr=1.00e-03 t=117.8s
+epoch 002 loss=0.0129 train_acc=0.9922 valid_acc=1.0000 nll=3.67e-05 tied_acc=1.0 best=1.0000@2 reach=0.0009 va_reach=0.0010 gn=0.064 lr=5.25e-04 t=129.9s
+[done] completed; best valid 1.0000 at epoch 2; dir=results\official\stage4_harder\stage4e_smoke\smoke4e_reach1_seed1_20261114T013810Z

@@ -26,7 +26,7 @@ Config: `configs/experiments/official_n32.yaml`. Trainer: `scripts/train_officia
 - Every stage or iteration gets a detailed `SUMMARY.md` plus a row in `results/official/README.md`.
 - Get the user's OK before multi-hour runs. Don't commit unless asked.
 
-## Status (2026-11-14)
+## Status (2026-11-14, after Stage 4e)
 
 | Stage | Result | Summary file |
 |---|---|---|
@@ -35,16 +35,24 @@ Config: `configs/experiments/official_n32.yaml`. Trainer: `scripts/train_officia
 | 4b | Hop-split and random-T training: modest gains | same file |
 | 4c | `max` + random T 4–24 + NLL tie-break: extrapolates in depth (seed 0) | same file |
 | 4d | 3 seeds: official test **500/500 each**; 7–16 hops ≥0.91 on every seed at T=3H; T=2H holds only for seed 0 past 12 hops; 24 hops 0.79–0.89 | same file |
+| 4e | + reachability probe (`model.reach_probe`, `official.reach_weight=1.0`): 3 seeds, official test **500/500 each**; 1.000 on every harder cell with T ≥ hops (to 48 hops / 128 nodes), chance when T < hops, no drift at T=128. Current best recipe (`results/official/stage4_harder/run_4e_full.sh`) | same file |
 
 Harder synthetic graphs come from `src/data/prosqa_synth.py`. Option in-degrees are equal, so the in-degree shortcut is removed. The evaluation grid is `scripts/stage4_ood_eval.py` (cells A–E).
 
 **Open problems:**
-- a hop-agnostic stopping rule (T = number of nodes works; confidence halting doesn't);
-- drift at very long T;
-- 24-hop accuracy below 0.90;
-- seed variance in the per-step propagation rate (some seeds need ~3 steps per hop).
+- Stage 4 depth/drift/step-rate problems are closed by 4e; the probe is process supervision (labels from the input graph) and must be reported as such;
+- the main remaining caveat is input format: facts are pre-parsed, while Coconut reads text.
 
 **Next:** Stage 5, a text encoder. Coconut reads raw text, while LIMINAL currently gets pre-parsed facts, and that is the main caveat when comparing the two.
+
+## Model copies (2026-11-14)
+
+- `models/frozen/liminal-4e-reach-s1/`: **frozen** Stage 4e seed-1 model, used for knowledge-graph testing.
+  - Load it only with `src.models.frozen.load_frozen(name, num_slots=…, reasoning_steps=…)`. The loader checks every file's SHA-256 against `MANIFEST.json`, sets `requires_grad=False` and makes `train()` raise.
+  - The files are read-only, and the weights are tracked in git (a `.gitignore` exception).
+  - Never train, fine-tune or overwrite it. The input format is described under `input_contract` in the manifest.
+- `models/dev/liminal-text-encoder/`: editable twin with the same weights at copy time, the starting point for Stage 5 (text encoder). Provenance is in `ORIGIN.json`.
+  - New runs go to `results/official/stage5_*/`.
 
 ## Commands
 

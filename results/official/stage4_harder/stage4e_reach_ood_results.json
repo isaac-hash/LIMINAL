@@ -1,0 +1,1301 @@
+{
+ "generator_seed": 1234,
+ "n_per_cell": 300,
+ "runs": [
+  "results\\official\\stage4_harder\\reach_seed0_20261114T044658Z",
+  "results\\official\\stage4_harder\\reach_seed1_20261114T054313Z",
+  "results\\official\\stage4_harder\\reach_seed2_20261114T063830Z"
+ ],
+ "results": [
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "A",
+   "hops": 3,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "A",
+   "hops": 4,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "A",
+   "hops": 5,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "A",
+   "hops": 6,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.41
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.41333333333333333
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.39
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 0.39
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "B",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 48,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 96,
+   "slots": 128,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 128,
+   "slots": 128,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "D",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.4666666666666667
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "D",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "D",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 32,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "D",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.4033333333333333
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "D",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 16,
+   "n": 300,
+   "acc": 0.4
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "D",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 32,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 14,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 21,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 24,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 20,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 30,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 24,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 36,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 28,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 42,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 32,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 48,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 48,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed0_20261114T044658Z",
+   "group": "E",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 72,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "A",
+   "hops": 3,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "A",
+   "hops": 4,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "A",
+   "hops": 5,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "A",
+   "hops": 6,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.47333333333333333
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.49333333333333335
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.4866666666666667
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 0.49
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "B",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 48,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 96,
+   "slots": 128,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 128,
+   "slots": 128,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "D",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.47
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "D",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "D",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 32,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "D",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.49
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "D",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 16,
+   "n": 300,
+   "acc": 0.49333333333333335
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "D",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 32,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 14,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 21,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 24,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 20,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 30,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 24,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 36,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 28,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 42,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 32,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 48,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 48,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed1_20261114T054313Z",
+   "group": "E",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 72,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "A",
+   "hops": 3,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "A",
+   "hops": 4,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "A",
+   "hops": 5,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "A",
+   "hops": 6,
+   "nodes": 23,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.47
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.47333333333333333
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.45
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 12,
+   "n": 300,
+   "acc": 0.45
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "B",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 48,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 96,
+   "slots": 128,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "C",
+   "hops": 6,
+   "nodes": 128,
+   "slots": 128,
+   "steps": 8,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "D",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.4533333333333333
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "D",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "D",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 32,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "D",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 8,
+   "n": 300,
+   "acc": 0.4766666666666667
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "D",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 16,
+   "n": 300,
+   "acc": 0.4766666666666667
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "D",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 32,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 14,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 7,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 21,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 16,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 8,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 24,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 20,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 10,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 30,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 24,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 12,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 36,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 28,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 14,
+   "nodes": 32,
+   "slots": 32,
+   "steps": 42,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 32,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 16,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 48,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 48,
+   "n": 300,
+   "acc": 1.0
+  },
+  {
+   "run": "reach_seed2_20261114T063830Z",
+   "group": "E",
+   "hops": 24,
+   "nodes": 64,
+   "slots": 64,
+   "steps": 72,
+   "n": 300,
+   "acc": 1.0
+  }
+ ]
+}

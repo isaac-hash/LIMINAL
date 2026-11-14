@@ -44,3 +44,6 @@ Thumbs.db
 
 # Antigravity IDE
 .gemini/
+
+# Frozen reference models are versioned (small, immutable)
+!models/frozen/**/*.pt

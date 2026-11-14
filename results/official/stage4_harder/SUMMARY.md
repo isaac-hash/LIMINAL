@@ -1,8 +1,9 @@
 # Stage 4 — Harder Evaluation (longer proofs, larger graphs)
 
-**Date:** 2026-11-13 (4a–4c), 2026-11-14 (4d)
-**Status:** 4a–4d complete. The 4c recipe (max aggregation) scores **500/500 on the official test for all 3 seeds**. Trained on ≤ 6 hops, it answers 7–16-hop questions at ≥ 0.91 on every seed **when T = 3× the hop count**. At T = 2H, seed 0's results do not replicate on seeds 1–2 past 12 hops. 24 hops: 0.79–0.89.
-**Official test split:** scored once per 4c seed in 4d (seed 0 by `final_test_checkpoint.py`; seeds 1–2 by `--final-test`). Not used in 4a–4c.
+**Date:** 2026-11-13 (4a–4c), 2026-11-14 (4d, 4e)
+**Status:** 4a–4e complete. **4e (max aggregation + per-step reachability probe), 3 seeds: official test 500/500 on every seed, and 1.000 on every harder cell with T ≥ hops — up to 48-hop proofs on 128-node graphs — while T < hops is at chance.** Trained on ≤ 6-hop ProsQA only.
+**4d status:** The 4c recipe (max aggregation) scores **500/500 on the official test for all 3 seeds**. Trained on ≤ 6 hops, it answers 7–16-hop questions at ≥ 0.91 on every seed **when T = 3× the hop count**. At T = 2H, seed 0's results do not replicate on seeds 1–2 past 12 hops. 24 hops: 0.79–0.89.
+**Official test split:** scored once per seed in 4d (4c recipe) and once per seed in 4e (probe recipe, `--final-test`). Not used in 4a–4c or the 4e smoke.
 
 ## Purpose
 
@@ -250,10 +251,100 @@ Fixed T with T < H stays near chance on every seed (0.24–0.49), as expected.
 2. The step count still has to be chosen from outside the model (3H needs the hop count; T = nodes needs only the graph size, measured on seed 0).
 3. 300 questions per cell: 95% CI about ±0.03 near 0.91.
 
+## 4e — fixing the step rate: per-step reachability probe
+
+**Problem (from 4d).** How many steps each hop takes differed by seed (about 2 for seed 0, about 3 for seeds 1–2). Nothing in training fixed it, because ProsQA proofs are ≤ 6 hops and T ≥ 4.
+
+**Change.** A linear head `reach_head` (65 parameters) reads every slot after every step t. It predicts whether the root's information can have reached that slot within t steps.
+- **Labels** come from the input relation facts only, by a BFS run in the same direction as the messages (`ReasoningModel.reach_targets`). They use no answers.
+- **Training loss:** CE + `reach_weight` × mean BCE over node slots and steps.
+- **Inference:** the head is not used; the answer still comes from the decoder.
+- **Flags:** `model.reach_probe=true` and `official.reach_weight=1.0` (both off by default).
+- **Model selection:** on a saturated valid, the tie-break now uses valid NLL + `reach_weight` × valid reach loss. This still uses valid only, and the reach labels need no answers. Without it, selection picked epoch 0, before the probe had trained. Those two runs are kept in `stage4e_smoke/superseded_epoch0_selection/`.
+- **Checkpoints:** `last.pt` is now saved for diagnostics. It is never used for selection or test.
+- **Tests:** `tests/test_reach_probe.py` (4 tests). On real ProsQA valid, the positive option is first reached at exactly step = hops, never one step early, and the negative option is never reached. Full suite: 305 passed, 10 skipped (before the selection test was added).
+
+### Smoke (2 seeds)
+
+**Setup.** 4,000 training questions, 3 epochs, max aggregation, random T 4–24, seeds 0 and 1, probe on/off. Valid is 1.000 for all runs.
+
+### Grid E (T = 2H / 3H), 300 questions per cell
+
+| Hops (nodes), T | No probe s0 / s1 | **Probe s0 / s1** | Probe, epoch-0 checkpoint s0 / s1 |
+|---|---|---|---|
+| 7 (32), 14 / 21 | 0.960 / 0.993, 0.903 / 0.993 | **1.000 / 1.000** both | 1.000 / 1.000 |
+| 10 (32), 20 / 30 | 0.767 / 0.973, 0.703 / 0.920 | **1.000 / 1.000** both | 1.000 / 1.000 |
+| 14 (32), 28 / 42 | 0.363 / 0.820, 0.480 / 0.763 | **1.000 / 1.000** both | 1.000 / 1.000 |
+| 16 (64), 32 / 48 | 0.383 / 0.843, 0.520 / 0.877 | **1.000 / 1.000** both | 0.980 / 0.997 |
+| 24 (64), 48 / 72 | 0.140 / 0.603, 0.403 / 0.813 | **1.000 / 1.000** both | 0.997–1.000 |
+
+### Stress tests (`stage4e_smoke/stress_results.json`)
+
+| Hops (nodes) | T = H − 1 | **T = H** | T = 2H | T = 128 | No probe s1, T = H / 128 |
+|---|---|---|---|---|---|
+| 8 (32) | 0.497 / 0.493 | **1.000 / 1.000** | — | 1.000 / 1.000 | 0.657 / 0.883 |
+| 14 (32) | 0.500 / 0.507 | **0.963 / 0.970** | — | 1.000 / 1.000 | 0.480 / 0.640 |
+| 24 (64) | 0.500 / 0.537 | **0.950 / 0.957** | — | 1.000 / 1.000 | 0.470 / 0.650 |
+| 32 (96) | — | **0.967 / 0.947** | 1.000 / 1.000 | — | 0.483 / 0.537 (T = 2H) |
+| 48 (128) | — | **0.900 / 0.850** | 1.000 / 1.000 | — | 0.433 (T = 2H) |
+
+Ablations on valid, probe runs (seed 0 / 1): no relation facts 0.500 / 0.500; rewired edges 0.490 / 0.520; options swapped 0.000 / 0.000.
+
+### What 4e shows
+
+1. **The step rate is now fixed at one hop per step, on both seeds.** With one step too few, accuracy is exactly chance (the target can't have been reached). With T = H it is 0.85–1.000, and with T = 2H it is 1.000.
+2. **Depth extrapolation is now complete in this range.** Trained on ≤ 6-hop ProsQA, the model answers 7–48-hop questions on graphs up to 128 nodes at 1.000 with T = 2H, on both seeds. Without the probe, the same short training gives 0.14–0.99 at 24 hops.
+3. **No drift at long T.** T = 128 gives 1.000 where 4c drifted (T = 2× nodes: 0.51–0.57). So a hop-agnostic rule is easy now: run "enough" steps (e.g. T ≥ number of nodes). No halting is needed for accuracy.
+4. **It is learned quickly.** The epoch-0 checkpoint (125 batches) already scores 0.98–1.000.
+
+### Limitations of 4e
+
+1. Smoke scale only (4k questions, 3 epochs, 2 seeds). The full runs below supersede it.
+2. The probe is **process supervision**: the training loss is told *what* each step should compute (graph reachability from the root). The labels come from the input graph alone and use no answers or extra data, but this is a stronger inductive signal than answer-only training. Coconut is supervised with language chain-of-thought steps, so the comparison is "supervision of intermediate steps" on both sides. This should be stated whenever the result is reported.
+3. The probe encodes ProsQA's specific algorithm (reachability). On a task with a different algorithm, the probe labels would have to change.
+
+### 4e full runs — 3 seeds, official test
+
+Script: `run_4e_full.sh`. It is the 4d command plus `--set model.reach_probe=true --set official.reach_weight=1.0 --final-test`, on the full 17,886-question train split for 6 epochs.
+
+| Seed | Run | Best epoch | Valid | Valid reach BCE | **Official test (n = 500)** | Per hop 3 / 4 / 5 / 6 |
+|---|---|---|---|---|---|---|
+| 0 | `reach_seed0_20261114T044658Z` | 5 | 1.000 | 1e-4 | **1.000** | 1.0 / 1.0 / 1.0 / 1.0 |
+| 1 | `reach_seed1_20261114T054313Z` | 5 | 1.000 | 1e-4 | **1.000** | 1.0 / 1.0 / 1.0 / 1.0 |
+| 2 | `reach_seed2_20261114T063830Z` | 4 | 1.000 | 1e-4 | **1.000** | 1.0 / 1.0 / 1.0 / 1.0 |
+
+1,500 / 1,500 test questions are correct. Ablations on valid (seed 0 / 1 / 2): no relation facts 0.503 / 0.500 / 0.500; rewired edges 0.533 / 0.507 / 0.537; options swapped 0.000 on all.
+
+**Harder grid A–E** (`stage4e_reach_ood_results.json`, 300 questions per cell, 3 seeds):
+- **Every cell with T ≥ H scores 1.000 on all 3 seeds.** That is 34 cells: hops 3–24, graphs of 23–128 nodes, T from H to 3H.
+- **Every cell with T < H scores 0.39–0.49** (chance): 10 cells, e.g. 14 hops at T = 8 or 12, and 24 hops at T = 8 or 16.
+
+**Stress cells** (`stage4e_reach_stress_results.json`):
+
+| Hops (nodes) | T = H − 1 | **T = H** | T = 2H | T = 128 |
+|---|---|---|---|---|
+| 8 (32) | 0.400 / 0.460 / 0.487 | **1.000 × 3** | — | 1.000 × 3 |
+| 14 (32) | 0.390 / 0.490 / 0.450 | **1.000 × 3** | — | 1.000 × 3 |
+| 24 (64) | 0.403 / 0.493 / 0.473 | **1.000 × 3** | — | 1.000 × 3 |
+| 32 (96) | — | **1.000 × 3** | 1.000 × 3 | — |
+| 48 (128) | — | **1.000 × 3** | 1.000 × 3 | — |
+
+### What the full 4e runs show
+
+1. **On every input tested, the trained model matches graph reachability exactly.** It is right on every question whose proof fits in the steps it is given (T ≥ H), at chance on every question whose proof doesn't (T < H), and stable for at least 128 steps. This holds on all 3 seeds, up to 8× the training proof length and 4× the training slot count. (The full-scale models are sharper than the smoke models, which got 0.85–0.97 at T = H.)
+2. **The official ProsQA result is unchanged:** 500/500 on every seed, with clean ablations.
+3. **Hop-agnostic inference is solved for this task:** any T ≥ the number of nodes is enough, because a proof can't be longer than the graph, and long T doesn't drift.
+4. **Every Stage 4 open problem is closed:** step-rate variance (4d), long-T drift (4c) and 24-hop accuracy below 0.90 (4c/4d).
+5. Below-chance values at T < H (as low as 0.39) are within about 2 sd of 0.5 at n = 300. They are consistent with a mild bias toward one option when neither is reached; they are not a signal.
+
+### Limitations
+
+1. The probe is **process supervision**, with labels computed from the input graph (no answers, no extra data). It is specific to reachability. Report it alongside the answer-only result (4d) when comparing with Coconut, which is supervised with language chain-of-thought steps.
+2. The inputs are still pre-parsed facts. Coconut reads raw text, so the like-for-like comparison needs Stage 5.
+3. The harder graphs are synthetic (`prosqa_synth.py`), not ProsQA's own generator.
+
 ## Next step (proposed, not started)
 
-- **Make the step rate robust:** train with proofs longer than ProsQA's, using synthetic data from `prosqa_synth.py`, or put a loss on intermediate steps so every seed propagates one hop per step. Re-check T = 2H and T = nodes on 3 seeds.
-- **Stability and halting:** train with T up to about 48, or add a penalty on state change after convergence, so long T stops drifting and convergence-based halting becomes possible.
 - **Stage 5:** a learned text encoder, for a like-for-like comparison with Coconut (which reads raw text).
 
 ## Limitations

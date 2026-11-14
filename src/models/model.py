@@ -1,6 +1,7 @@
 from typing import Any
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 from torch import Tensor
 from src.utils.config import ModelConfig, ActivityConfig, ResolutionConfig, ExternalConfig
 from src.data.dataset import Vocabulary
@@ -72,6 +73,12 @@ class ReasoningModel(nn.Module):
         # The slot mask is only meaningful when slot assignment is a stable
         # function of concept identity.
         self.use_slot_mask = self.encoder_routing != "positional"
+        # Stage 4e: per-slot "reached from the root within t steps" probe.
+        self.reach_probe = bool(getattr(config, "reach_probe", False))
+        if self.reach_probe:
+            if not self.query_readout:
+                raise ValueError("reach_probe needs query_readout (to know the root slot)")
+            self.reach_head = nn.Linear(config.latent_dim, 1)
 
         self.encoder = Encoder(
             type_vocab_size=len(vocab.fact_types) + 2,
@@ -205,6 +212,42 @@ class ReasoningModel(nn.Module):
         return torch.cat(
             [h_root, h_opt0, h_opt1, h_root - h_opt0, h_root - h_opt1], dim=-1
         )
+
+    @torch.no_grad()
+    def reach_targets(self, E_0: Tensor, root_slot: Tensor, steps: int) -> tuple[Tensor, Tensor]:
+        """Reachability labels for every step, from the input adjacency only.
+
+        Mirrors the message direction of :class:`MessagePassingLayer`: receiver
+        ``i`` aggregates from sender ``j`` where ``E_0[b, i, j] > 0``. So the set
+        of slots the root's information can have reached after ``t`` steps is
+        ``r_t[i] = r_{t-1}[i] or any_j(E_0[i, j] > 0 and r_{t-1}[j])``, with
+        ``r_0`` = the root. Returns ``targets [T, B, N]`` (for the states after
+        steps 1..T) and ``node_mask [B, N]`` (slots that occur in an edge, or the root).
+        """
+        adj = E_0[..., 0] > 0                                   # [B, N, N]
+        B, N = adj.shape[:2]
+        rows = torch.arange(B, device=adj.device)
+        r = torch.zeros(B, N, dtype=torch.bool, device=adj.device)
+        r[rows, root_slot] = True
+        out = []
+        for _ in range(steps):
+            r = r | (adj & r.unsqueeze(1)).any(dim=2)
+            out.append(r)
+        node = adj.any(dim=2) | adj.any(dim=1)
+        node[rows, root_slot] = True
+        return torch.stack(out).float(), node
+
+    def reach_loss(self, info: dict[str, Any], facts: Tensor, fact_mask: Tensor) -> Tensor:
+        """Mean BCE of the reach probe over node slots and all steps."""
+        if not self.reach_probe:
+            raise ValueError("model was built without reach_probe")
+        V_steps = info["V_steps"]
+        root_slot = self._query_slots(facts, fact_mask)[0]
+        targets, node = self.reach_targets(info["E_0"], root_slot, len(V_steps))
+        logits = self.reach_head(torch.stack(V_steps)).squeeze(-1)   # [T, B, N]
+        w = node.unsqueeze(0).expand_as(logits).float()
+        bce = F.binary_cross_entropy_with_logits(logits, targets, reduction="none")
+        return (bce * w).sum() / w.sum().clamp(min=1.0)
 
     def _build_relation_edges(self, facts: Tensor, fact_mask: Tensor, dtype: torch.dtype) -> Tensor:
         """Build ``E_0`` [B, N, N, edge_dim] from the input's relation facts.

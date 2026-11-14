@@ -62,6 +62,9 @@ OFFICIAL_DEFAULTS: dict[str, Any] = {
     # Relative NLL improvement needed to win an accuracy tie; < 0 disables the
     # tie-break (Stage 3 behaviour: first epoch to reach the best accuracy).
     "nll_tie_rel": -1.0,
+    # Stage 4e: weight of the per-step reachability probe loss (needs
+    # model.reach_probe=true); 0 = plain cross-entropy.
+    "reach_weight": 0.0,
     "min_delta": 0.0,
     "eval_batch_size": 64,
 }
@@ -158,17 +161,22 @@ def set_reasoning_steps(model, steps: int) -> None:
 
 def run_epoch(model, loader, optimizer, scheduler, grad_clip: float,
               device: str = "cpu", max_steps: int | None = None,
-              step_sampler: Callable[[], int] | None = None) -> dict[str, Any]:
+              step_sampler: Callable[[], int] | None = None,
+              reach_weight: float = 0.0) -> dict[str, Any]:
     """One pass of training with plain cross-entropy; aborts on non-finite loss.
 
     ``step_sampler`` (optional) returns the number of reasoning steps to use for
     each batch (random-depth training, Stage 4b). The configured value is
     restored afterwards, so evaluation always uses ``model.reasoning_steps``.
+    ``reach_weight`` > 0 adds ``reach_weight * model.reach_loss`` (Stage 4e).
     """
+    if reach_weight > 0 and not getattr(model, "reach_probe", False):
+        raise ValueError("reach_weight > 0 needs model.reach_probe=true")
     model.train()
     base_steps = model.config.reasoning_steps
     total_loss, correct, n = 0.0, 0, 0
     step_losses: list[float] = []
+    reach_losses: list[float] = []
     grad_norms: list[float] = []
     for step, batch in enumerate(loader):
         if max_steps is not None and step >= max_steps:
@@ -179,10 +187,14 @@ def run_epoch(model, loader, optimizer, scheduler, grad_clip: float,
         if step_sampler is not None:
             set_reasoning_steps(model, step_sampler())
         try:
-            logits, _ = model(facts, mask)
+            logits, info = model(facts, mask)
         finally:
             set_reasoning_steps(model, base_steps)
         loss = F.cross_entropy(logits, labels)
+        if reach_weight > 0:
+            rl = model.reach_loss(info, facts, mask)
+            reach_losses.append(rl.item())
+            loss = loss + reach_weight * rl
         if not torch.isfinite(loss):
             raise NonFiniteLossError(f"Non-finite loss {loss.item()} at step {step}")
         optimizer.zero_grad(set_to_none=True)
@@ -205,6 +217,7 @@ def run_epoch(model, loader, optimizer, scheduler, grad_clip: float,
         "n": n,
         "steps": len(step_losses),
         "step_losses": step_losses,
+        "reach_loss": float(np.mean(reach_losses)) if reach_losses else None,
         "grad_norm_mean": float(np.mean(grad_norms)) if grad_norms else float("nan"),
         "grad_norm_max": float(np.max(grad_norms)) if grad_norms else float("nan"),
     }
@@ -286,6 +299,21 @@ def make_run_dir(out_root: Path, run_name: str) -> Path:
     run_dir = Path(out_root) / f"{run_name}_{ts}"
     run_dir.mkdir(parents=True, exist_ok=False)
     return run_dir
+
+
+@torch.no_grad()
+def valid_reach_loss(model, records, vocab, batch_size: int) -> float:
+    """Mean reach-probe BCE on a split at the model's configured step count (Stage 4e).
+
+    Labels come from the input relation facts, so this uses no answer labels.
+    """
+    model.eval()
+    tot, n = 0.0, 0
+    for b in make_loader(records, vocab, batch_size, False):
+        _, info = model(b["facts"], b["fact_mask"])
+        tot += float(model.reach_loss(info, b["facts"], b["fact_mask"])) * len(b["label"])
+        n += len(b["label"])
+    return tot / max(1, n)
 
 
 def save_best(path: Path, model, cfg_dict: dict, epoch: int, metrics: dict, seed: int) -> None:
@@ -572,7 +600,8 @@ def main(argv=None) -> int:
         lr_start = opt.param_groups[0]["lr"]
         try:
             tr = run_epoch(model, train_loader, opt, sched, cfg.training.grad_clip,
-                           step_sampler=step_sampler)
+                           step_sampler=step_sampler,
+                           reach_weight=float(official.get("reach_weight", 0.0)))
         except NonFiniteLossError as e:
             status = f"aborted_nonfinite: {e}"
             print(f"[abort] {e}", file=sys.stderr)
@@ -585,6 +614,14 @@ def main(argv=None) -> int:
         if valid_indeg is not None:
             va["indegree"] = indegree_subset_metrics(va_full["ids"], va_full["predictions"],
                                                      va_full["labels"], valid_indeg)
+        reach_w = float(official.get("reach_weight", 0.0))
+        if reach_w > 0:
+            va["reach_nll"] = valid_reach_loss(model, valid_recs, vocab, eval_bs)
+        # Tie-break score: valid NLL, plus the weighted reach-probe loss when that
+        # loss is trained (otherwise a saturated valid accuracy picks an epoch
+        # whose probe has barely trained).
+        va["select_loss"] = (va.get("nll", float("inf"))
+                             + reach_w * va.get("reach_nll", 0.0))
         if valid_ood:
             vo = evaluate_official(model, valid_ood, vocab, device="cpu", batch_size=eval_bs,
                                    allow_test=False, split_name="valid")
@@ -600,11 +637,11 @@ def main(argv=None) -> int:
         # (e.g. valid saturated at 1.000) the lower mean valid NLL wins, so a
         # later, better-calibrated epoch can replace the first one to saturate.
         acc_gain = va["accuracy"] > best_acc + official["min_delta"]
-        nll_tie_win = (va["accuracy"] == best_acc and va.get("nll") is not None
-                       and va["nll"] < best_nll * (1.0 - official["nll_tie_rel"]))
+        nll_tie_win = (va["accuracy"] == best_acc
+                       and va["select_loss"] < best_nll * (1.0 - official["nll_tie_rel"]))
         improved = acc_gain or (official["nll_tie_rel"] >= 0 and nll_tie_win)
         if improved:
-            best_acc, best_epoch, best_nll, bad = va["accuracy"], epoch, va.get("nll", float("inf")), 0
+            best_acc, best_epoch, best_nll, bad = va["accuracy"], epoch, va["select_loss"], 0
             save_best(run_dir / "best.pt", model, resolved, epoch, _jsonable(va), seed)
             with open(run_dir / "valid_predictions_best.json", "w", encoding="utf-8") as f:
                 json.dump(_jsonable({"epoch": epoch, "ids": va_full["ids"],
@@ -612,6 +649,8 @@ def main(argv=None) -> int:
                                      "labels": va_full["labels"]}), f)
         else:
             bad += 1
+        # Last-epoch checkpoint for diagnostics only; never used for selection or test.
+        save_best(run_dir / "last.pt", model, resolved, epoch, _jsonable(va), seed)
         entry["is_best"] = improved
         with open(log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(_jsonable(entry)) + "\n")
@@ -620,7 +659,9 @@ def main(argv=None) -> int:
               f"valid_acc={va['accuracy']:.4f} nll={va.get('nll', float('nan')):.2e} "
               + (f"ood_acc={va['ood']['accuracy']:.4f} " if valid_ood else "")
               + f"tied_acc={tied if tied is None else round(tied, 4)} best={best_acc:.4f}@{best_epoch} "
-              f"gn={tr['grad_norm_mean']:.3f} lr={lr_start:.2e} t={entry['epoch_time_s']:.1f}s", flush=True)
+              + (f"reach={tr['reach_loss']:.4f} va_reach={va['reach_nll']:.4f} "
+                 if tr.get('reach_loss') is not None else "")
+              + f"gn={tr['grad_norm_mean']:.3f} lr={lr_start:.2e} t={entry['epoch_time_s']:.1f}s", flush=True)
         if bad >= official["patience"]:
             status = f"early_stopped_at_epoch_{epoch}"
             break

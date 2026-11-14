@@ -53,6 +53,11 @@ class ModelConfig:
     # Add a learned projection of the initial slot state V_0 to every step's
     # aggregated message, so the input stays visible however many steps run.
     input_injection: bool = False
+    # Stage 4e: a linear head on every step's slot states predicts whether that
+    # slot is reachable from the query root within t steps (labels derived from
+    # the input relation facts). Trained via official.reach_weight; unused at
+    # inference. Ties the propagation rate to one hop per step.
+    reach_probe: bool = False
 
 
 @dataclass(frozen=True)

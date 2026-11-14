@@ -1,0 +1,275 @@
+[
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 8,
+  "nodes": 32,
+  "steps": 7,
+  "acc": 0.4
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 8,
+  "nodes": 32,
+  "steps": 8,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 8,
+  "nodes": 32,
+  "steps": 128,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 14,
+  "nodes": 32,
+  "steps": 13,
+  "acc": 0.39
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 14,
+  "nodes": 32,
+  "steps": 14,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 14,
+  "nodes": 32,
+  "steps": 128,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 24,
+  "nodes": 64,
+  "steps": 23,
+  "acc": 0.4033333333333333
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 24,
+  "nodes": 64,
+  "steps": 24,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 24,
+  "nodes": 64,
+  "steps": 128,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 32,
+  "nodes": 96,
+  "steps": 32,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 32,
+  "nodes": 96,
+  "steps": 64,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 48,
+  "nodes": 128,
+  "steps": 48,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed0_20261114T044658Z",
+  "hops": 48,
+  "nodes": 128,
+  "steps": 96,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 8,
+  "nodes": 32,
+  "steps": 7,
+  "acc": 0.46
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 8,
+  "nodes": 32,
+  "steps": 8,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 8,
+  "nodes": 32,
+  "steps": 128,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 14,
+  "nodes": 32,
+  "steps": 13,
+  "acc": 0.49
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 14,
+  "nodes": 32,
+  "steps": 14,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 14,
+  "nodes": 32,
+  "steps": 128,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 24,
+  "nodes": 64,
+  "steps": 23,
+  "acc": 0.49333333333333335
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 24,
+  "nodes": 64,
+  "steps": 24,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 24,
+  "nodes": 64,
+  "steps": 128,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 32,
+  "nodes": 96,
+  "steps": 32,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 32,
+  "nodes": 96,
+  "steps": 64,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 48,
+  "nodes": 128,
+  "steps": 48,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed1_20261114T054313Z",
+  "hops": 48,
+  "nodes": 128,
+  "steps": 96,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 8,
+  "nodes": 32,
+  "steps": 7,
+  "acc": 0.4866666666666667
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 8,
+  "nodes": 32,
+  "steps": 8,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 8,
+  "nodes": 32,
+  "steps": 128,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 14,
+  "nodes": 32,
+  "steps": 13,
+  "acc": 0.45
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 14,
+  "nodes": 32,
+  "steps": 14,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 14,
+  "nodes": 32,
+  "steps": 128,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 24,
+  "nodes": 64,
+  "steps": 23,
+  "acc": 0.47333333333333333
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 24,
+  "nodes": 64,
+  "steps": 24,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 24,
+  "nodes": 64,
+  "steps": 128,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 32,
+  "nodes": 96,
+  "steps": 32,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 32,
+  "nodes": 96,
+  "steps": 64,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 48,
+  "nodes": 128,
+  "steps": 48,
+  "acc": 1.0
+ },
+ {
+  "run": "reach_seed2_20261114T063830Z",
+  "hops": 48,
+  "nodes": 128,
+  "steps": 96,
+  "acc": 1.0
+ }
+]

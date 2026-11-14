@@ -1,0 +1,21 @@
+smoke4e_reach1_seed0_2 h=8 n=32 T=7 acc=0.497 [2s]
+smoke4e_reach1_seed0_2 h=8 n=32 T=8 acc=1.000 [4s]
+smoke4e_reach1_seed0_2 h=8 n=32 T=128 acc=1.000 [33s]
+smoke4e_reach1_seed0_2 h=14 n=32 T=13 acc=0.500 [36s]
+smoke4e_reach1_seed0_2 h=14 n=32 T=14 acc=0.963 [39s]
+smoke4e_reach1_seed0_2 h=14 n=32 T=128 acc=1.000 [65s]
+smoke4e_reach1_seed0_2 h=24 n=64 T=23 acc=0.500 [85s]
+smoke4e_reach1_seed0_2 h=24 n=64 T=24 acc=0.950 [105s]
+smoke4e_reach1_seed0_2 h=24 n=64 T=128 acc=1.000 [207s]
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\LIMINAL\results\official\stage4_harder\stage4e_smoke\stress_eval.py", line 16, in <module>
+    recs = cell_records(h, n)
+  File "C:\Users\user\Desktop\LIMINAL\scripts\stage4_ood_eval.py", line 58, in cell_records
+    write_split(path, generate_split(hops, nodes, N_PER_CELL, seed=GEN_SEED))
+                      ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\LIMINAL\src\data\prosqa_synth.py", line 235, in generate_split
+    return [generate_example(hops, num_nodes, rng) for _ in range(n)]
+            ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\LIMINAL\src\data\prosqa_synth.py", line 87, in generate_example
+    raise ValueError(f"num_nodes={num_nodes} < {min_nodes} needed for hops={hops}")
+ValueError: num_nodes=64 < 66 needed for hops=32
