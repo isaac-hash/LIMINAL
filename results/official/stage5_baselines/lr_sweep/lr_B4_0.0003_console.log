@@ -1,0 +1,8 @@
+[data] train=4000 valid=300 test=500 (2.1s)
+[indeg] valid shortcut baseline: {'n': 300, 'n_tied': 98, 'acc_untied': 0.7475247524752475, 'acc_overall_ties_half': 0.6666666666666666}
+[guard] ok: {'vocab': {'num_entities': 32, 'num_slots': 32, 'is_bijection': True}, 'train': {'num_records': 4000, 'max_concepts_per_record': 28, 'query_slots_checked': 4000}, 'valid': {'num_records': 300, 'max_concepts_per_record': 28, 'query_slots_checked': 300}, 'test': {'num_records': 500, 'max_concepts_per_record': 28, 'query_slots_checked': 500}}
+[train] lr_B4_0.0003_20261114T095432Z: params=70395 epochs=3 steps/epoch=125
+epoch 000 loss=0.4542 train_acc=0.7498 valid_acc=0.9800 nll=8.52e-02 tied_acc=0.949 best=0.9800@0 gn=2.530 lr=2.40e-06 t=28.5s
+epoch 001 loss=0.0435 train_acc=0.9832 valid_acc=1.0000 nll=1.66e-02 tied_acc=1.0 best=1.0000@1 gn=1.461 lr=3.00e-04 t=28.0s
+epoch 002 loss=0.0262 train_acc=0.9895 valid_acc=0.9967 nll=4.02e-03 tied_acc=0.9898 best=1.0000@1 gn=0.764 lr=1.57e-04 t=27.9s
+[done] completed; best valid 1.0000 at epoch 1; dir=results\official\stage5_baselines\lr_sweep\lr_B4_0.0003_20261114T095432Z

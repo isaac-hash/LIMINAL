@@ -3,6 +3,6 @@
   "source_checkpoint_sha256": "a4b586496b9995849ed2c378c051946085aa7e7c6f429bb6875cb6348d2cfdb9",
   "copied_on": "2026-11-14",
   "frozen_twin": "models/frozen/liminal-4e-reach-s1",
-  "purpose": "Starting point for Stage 5 (text encoder). Editable; write new training runs to results/official/stage5_*/, not here.",
+  "purpose": "Starting point for Stage 6 (learn the graph from text; renumbered by the Stages 0-4 review). Editable; write new training runs to results/official/stage6_*/, not here.",
   "note": "Same weights as the frozen twin at copy time. The facts encoder will be replaced or augmented by a text encoder; the message-passing workspace and decoder can be initialised from model.pt."
 }

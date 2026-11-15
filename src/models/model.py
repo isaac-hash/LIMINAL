@@ -91,12 +91,20 @@ class ReasoningModel(nn.Module):
             routing=self.encoder_routing,
         )
 
-        self.workspace = LatentWorkspace(
-            config,
-            activity_config=activity_config,
-            resolution_config=resolution_config,
-            external_config=external_config,
-        )
+        processor = getattr(config, "processor", "liminal")
+        if processor == "liminal":
+            self.workspace = LatentWorkspace(
+                config,
+                activity_config=activity_config,
+                resolution_config=resolution_config,
+                external_config=external_config,
+            )
+        else:
+            # Stage 5 baseline: replace only the processor (see src/models/baselines.py).
+            from src.models.baselines import BaselineProcessor
+            if config.type != "graph" or external_config is not None or resolution_config is not None:
+                raise ValueError("baseline processors support graph models without external/resolution")
+            self.workspace = BaselineProcessor(config)
 
         self.decoder = Decoder(
             latent_dim=config.latent_dim,

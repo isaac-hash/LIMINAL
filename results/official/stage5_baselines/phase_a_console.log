@@ -1,0 +1,75 @@
+[sweep] lr_B1_0.0003
+  exit=0 44s  log=results\official\stage5_baselines\lr_sweep\lr_B1_0.0003_console.log
+[sweep] lr_B1_0.001
+  exit=0 38s  log=results\official\stage5_baselines\lr_sweep\lr_B1_0.001_console.log
+[sweep] lr_B1_0.003
+  exit=0 36s  log=results\official\stage5_baselines\lr_sweep\lr_B1_0.003_console.log
+[sweep] lr_B2_0.0003
+  exit=0 57s  log=results\official\stage5_baselines\lr_sweep\lr_B2_0.0003_console.log
+[sweep] lr_B2_0.001
+  exit=0 58s  log=results\official\stage5_baselines\lr_sweep\lr_B2_0.001_console.log
+[sweep] lr_B2_0.003
+  exit=0 68s  log=results\official\stage5_baselines\lr_sweep\lr_B2_0.003_console.log
+[sweep] lr_B3_0.0003
+  exit=0 45s  log=results\official\stage5_baselines\lr_sweep\lr_B3_0.0003_console.log
+[sweep] lr_B3_0.001
+  exit=0 46s  log=results\official\stage5_baselines\lr_sweep\lr_B3_0.001_console.log
+[sweep] lr_B3_0.003
+  exit=0 45s  log=results\official\stage5_baselines\lr_sweep\lr_B3_0.003_console.log
+[sweep] lr_B4_0.0003
+  exit=0 97s  log=results\official\stage5_baselines\lr_sweep\lr_B4_0.0003_console.log
+[sweep] lr_B4_0.001
+  exit=0 97s  log=results\official\stage5_baselines\lr_sweep\lr_B4_0.001_console.log
+[sweep] lr_B4_0.003
+  exit=0 98s  log=results\official\stage5_baselines\lr_sweep\lr_B4_0.003_console.log
+[sweep] lr_B5_0.0003
+  exit=0 133s  log=results\official\stage5_baselines\lr_sweep\lr_B5_0.0003_console.log
+[sweep] lr_B5_0.001
+  exit=0 116s  log=results\official\stage5_baselines\lr_sweep\lr_B5_0.001_console.log
+[sweep] lr_B5_0.003
+  exit=0 114s  log=results\official\stage5_baselines\lr_sweep\lr_B5_0.003_console.log
+[sweep] lr_B6_0.0003
+  exit=0 71s  log=results\official\stage5_baselines\lr_sweep\lr_B6_0.0003_console.log
+[sweep] lr_B6_0.001
+  exit=0 73s  log=results\official\stage5_baselines\lr_sweep\lr_B6_0.001_console.log
+[sweep] lr_B6_0.003
+  exit=0 75s  log=results\official\stage5_baselines\lr_sweep\lr_B6_0.003_console.log
+[sweep] lr_B7_0.0003
+  exit=0 40s  log=results\official\stage5_baselines\lr_sweep\lr_B7_0.0003_console.log
+[sweep] lr_B7_0.001
+  exit=0 41s  log=results\official\stage5_baselines\lr_sweep\lr_B7_0.001_console.log
+[sweep] lr_B7_0.003
+  exit=0 41s  log=results\official\stage5_baselines\lr_sweep\lr_B7_0.003_console.log
+[sweep] lr_B8_0.0003
+  exit=0 88s  log=results\official\stage5_baselines\lr_sweep\lr_B8_0.0003_console.log
+[sweep] lr_B8_0.001
+  exit=0 89s  log=results\official\stage5_baselines\lr_sweep\lr_B8_0.001_console.log
+[sweep] lr_B8_0.003
+  exit=0 88s  log=results\official\stage5_baselines\lr_sweep\lr_B8_0.003_console.log
+[pick] B1: lr=0.0003 acc=1.0000 sel=2.50e-03  lr=0.001 acc=1.0000 sel=5.84e-05  lr=0.003 acc=1.0000 sel=7.14e-05  -> 0.001
+[pick] B2: lr=0.0003 acc=1.0000 sel=2.26e-03  lr=0.001 acc=1.0000 sel=2.32e-04  lr=0.003 acc=1.0000 sel=2.41e-05  -> 0.003
+[pick] B3: lr=0.0003 acc=0.9967 sel=6.36e-03  lr=0.001 acc=1.0000 sel=5.86e-05  lr=0.003 acc=1.0000 sel=5.94e-06  -> 0.003
+[pick] B4: lr=0.0003 acc=1.0000 sel=1.66e-02  lr=0.001 acc=1.0000 sel=8.73e-04  lr=0.003 acc=1.0000 sel=4.47e-07  -> 0.003
+[pick] B5: lr=0.0003 acc=1.0000 sel=3.72e-02  lr=0.001 acc=1.0000 sel=1.57e-03  lr=0.003 acc=1.0000 sel=3.99e-04  -> 0.003
+[pick] B6: lr=0.0003 acc=1.0000 sel=7.00e-02  lr=0.001 acc=1.0000 sel=2.90e-03  lr=0.003 acc=1.0000 sel=5.92e-04  -> 0.003
+[pick] B7: lr=0.0003 acc=0.6633 sel=6.22e-01  lr=0.001 acc=0.6600 sel=6.30e-01  lr=0.003 acc=0.6500 sel=6.34e-01  -> 0.0003
+[pick] B8: lr=0.0003 acc=0.6833 sel=1.23e+00  lr=0.001 acc=0.7000 sel=1.21e+00  lr=0.003 acc=0.6800 sel=1.17e+00  -> 0.001
+[screen] screen_B1_seed0 lr=0.001
+  exit=0 298s  log=results\official\stage5_baselines\screen\screen_B1_seed0_console.log
+[screen] screen_B2_seed0 lr=0.003
+  exit=0 505s  log=results\official\stage5_baselines\screen\screen_B2_seed0_console.log
+[screen] screen_B3_seed0 lr=0.003
+  exit=0 366s  log=results\official\stage5_baselines\screen\screen_B3_seed0_console.log
+[screen] screen_B4_seed0 lr=0.003
+  exit=0 589s  log=results\official\stage5_baselines\screen\screen_B4_seed0_console.log
+[screen] screen_B5_seed0 lr=0.003
+  exit=0 892s  log=results\official\stage5_baselines\screen\screen_B5_seed0_console.log
+[screen] screen_B6_seed0 lr=0.003
+  exit=0 504s  log=results\official\stage5_baselines\screen\screen_B6_seed0_console.log
+[screen] screen_B7_seed0 lr=0.0003
+  exit=0 225s  log=results\official\stage5_baselines\screen\screen_B7_seed0_console.log
+[screen] screen_B8_seed0 lr=0.001
+  exit=0 615s  log=results\official\stage5_baselines\screen\screen_B8_seed0_console.log
+  exit=0 796s  log=results\official\stage5_baselines\screening_eval_console.log
+[eval] wrote results\official\stage5_baselines\screening_ood_results.json and results\official\stage5_baselines\screening_ablations.log
+[phase A] all finished in 1.82 h

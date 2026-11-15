@@ -1,0 +1,42 @@
+== final_B4_seed1_20261114T184138Z
+loaded in 0.2s
+normal 1.0
+no relation facts (expect ~0.5) 0.5
+edges randomly rewired (expect ~0.5) 0.49
+options swapped (expect ~1 - normal) 0.0
+total 2.8s
+== final_B4_seed2_20261114T185435Z
+loaded in 0.2s
+normal 1.0
+no relation facts (expect ~0.5) 0.5
+edges randomly rewired (expect ~0.5) 0.523
+options swapped (expect ~1 - normal) 0.0
+total 2.8s
+== final_B5_seed1_20261114T190732Z
+loaded in 0.2s
+normal 1.0
+no relation facts (expect ~0.5) 0.5
+edges randomly rewired (expect ~0.5) 0.47
+options swapped (expect ~1 - normal) 0.0
+total 2.8s
+== final_B5_seed2_20261114T192055Z
+loaded in 0.2s
+normal 1.0
+no relation facts (expect ~0.5) 0.497
+edges randomly rewired (expect ~0.5) 0.49
+options swapped (expect ~1 - normal) 0.0
+total 2.6s
+== final_B7_seed1_20261114T193434Z
+loaded in 0.2s
+normal 0.647
+no relation facts (expect ~0.5) 0.5
+edges randomly rewired (expect ~0.5) 0.647
+options swapped (expect ~1 - normal) 0.337
+total 1.3s
+== final_B7_seed2_20261114T193720Z
+loaded in 0.2s
+normal 0.673
+no relation facts (expect ~0.5) 0.497
+edges randomly rewired (expect ~0.5) 0.677
+options swapped (expect ~1 - normal) 0.323
+total 1.6s

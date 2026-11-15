@@ -343,9 +343,21 @@ Script: `run_4e_full.sh`. It is the 4d command plus `--set model.reach_probe=tru
 2. The inputs are still pre-parsed facts. Coconut reads raw text, so the like-for-like comparison needs Stage 5.
 3. The harder graphs are synthetic (`prosqa_synth.py`), not ProsQA's own generator.
 
-## Next step (proposed, not started)
+## Related work (added after the Stages 0–4 review)
 
-- **Stage 5:** a learned text encoder, for a like-for-like comparison with Coconut (which reads raw text).
+The 4c–4e findings largely confirm known results in the graph-network literature, and should be read that way:
+- *Algorithmic alignment*: networks whose structure matches the algorithm learn it more easily (Xu et al., 2020).
+- Max aggregation helps GNNs extrapolate on path and reachability problems (Xu et al., 2021).
+- Step-by-step supervision of BFS-style algorithms (Veličković et al., 2020; the CLRS benchmark, 2022).
+
+See [the review](../review_stage0-4/SUMMARY.md) for what this means for the project's claims.
+
+## Next step
+
+Superseded by [the Stages 0–4 review](../review_stage0-4/SUMMARY.md):
+- **Stage 5:** learned baselines (GIN/GAT/transformer) on the same fact inputs.
+- **Stage 6:** learn the graph from paraphrased text, without given edges or entity mapping.
+- **Stage 7:** a benchmark beyond reachability.
 
 ## Limitations
 

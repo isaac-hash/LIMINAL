@@ -58,6 +58,13 @@ class ModelConfig:
     # the input relation facts). Trained via official.reach_weight; unused at
     # inference. Ties the propagation rate to one hop per step.
     reach_probe: bool = False
+    # Stage 5 baselines (src/models/baselines.py). "liminal" = the original
+    # LatentWorkspace; "gin" / "gat" / "slot_transformer" replace only the processor.
+    processor: str = "liminal"
+    processor_tied: bool = True      # one layer reused for reasoning_steps steps
+    processor_layers: int = 8        # used when processor_tied is False
+    processor_width: int = 0         # hidden width; 0 = unset (required for baselines)
+    processor_heads: int = 4         # GAT / transformer heads
 
 
 @dataclass(frozen=True)

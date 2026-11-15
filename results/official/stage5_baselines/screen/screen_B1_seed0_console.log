@@ -1,0 +1,11 @@
+[data] train=17886 valid=300 test=500 (10.4s)
+[indeg] valid shortcut baseline: {'n': 300, 'n_tied': 98, 'acc_untied': 0.7475247524752475, 'acc_overall_ties_half': 0.6666666666666666}
+[guard] ok: {'vocab': {'num_entities': 32, 'num_slots': 32, 'is_bijection': True}, 'train': {'num_records': 17886, 'max_concepts_per_record': 28, 'query_slots_checked': 17886}, 'valid': {'num_records': 300, 'max_concepts_per_record': 28, 'query_slots_checked': 300}, 'test': {'num_records': 500, 'max_concepts_per_record': 28, 'query_slots_checked': 500}}
+[train] screen_B1_seed0_20261114T101553Z: params=70714 epochs=6 steps/epoch=559
+epoch 000 loss=0.1212 train_acc=0.9355 valid_acc=1.0000 nll=7.34e-05 tied_acc=1.0 best=1.0000@0 gn=0.521 lr=1.79e-06 t=40.7s
+epoch 001 loss=0.0008 train_acc=0.9998 valid_acc=1.0000 nll=6.91e-04 tied_acc=1.0 best=1.0000@0 gn=0.038 lr=1.00e-03 t=41.5s
+epoch 002 loss=0.0003 train_acc=0.9998 valid_acc=1.0000 nll=2.50e-06 tied_acc=1.0 best=1.0000@2 gn=0.022 lr=9.09e-04 t=55.4s
+epoch 003 loss=0.0000 train_acc=1.0000 valid_acc=1.0000 nll=1.25e-06 tied_acc=1.0 best=1.0000@3 gn=0.000 lr=6.72e-04 t=42.4s
+epoch 004 loss=0.0000 train_acc=1.0000 valid_acc=1.0000 nll=7.49e-07 tied_acc=1.0 best=1.0000@4 gn=0.000 lr=3.78e-04 t=41.8s
+epoch 005 loss=0.0000 train_acc=1.0000 valid_acc=1.0000 nll=7.12e-07 tied_acc=1.0 best=1.0000@4 gn=0.000 lr=1.41e-04 t=42.8s
+[done] completed; best valid 1.0000 at epoch 4; dir=results\official\stage5_baselines\screen\screen_B1_seed0_20261114T101553Z

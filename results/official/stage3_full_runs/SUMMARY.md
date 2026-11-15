@@ -100,6 +100,8 @@ Coconut figures are as reported in the Coconut paper and have not been reproduce
 
 What it doesn't show: that LIMINAL reasons better than Coconut from the same text input.
 
+*Update 2026-11-14:* the [Stages 0–4 review](../review_stage0-4/SUMMARY.md) concludes that the input format is the main difference between the two tasks, not a side caveat.
+
 ## Limitations
 
 1. ~~One seed~~ Resolved in 3b: three seeds, all 500/500.

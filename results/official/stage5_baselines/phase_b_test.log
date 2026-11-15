@@ -1,0 +1,9 @@
+[test] screen_B4_seed0_20261114T103522Z: accuracy=1.0000 (n=500) per_hop={3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0}
+[test] final_B4_seed1_20261114T184138Z: accuracy=1.0000 (n=500) per_hop={3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0}
+[test] final_B4_seed2_20261114T185435Z: accuracy=1.0000 (n=500) per_hop={3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0}
+[test] screen_B5_seed0_20261114T104507Z: accuracy=1.0000 (n=500) per_hop={3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0}
+[test] final_B5_seed1_20261114T190732Z: accuracy=1.0000 (n=500) per_hop={3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0}
+[test] final_B5_seed2_20261114T192055Z: accuracy=1.0000 (n=500) per_hop={3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0}
+[test] screen_B7_seed0_20261114T110824Z: accuracy=0.6680 (n=500) per_hop={3: 0.6188, 4: 0.6866, 5: 0.7246, 6: 0.8333}
+[test] final_B7_seed1_20261114T193434Z: accuracy=0.6760 (n=500) per_hop={3: 0.6238, 4: 0.7005, 5: 0.7101, 6: 0.9167}
+[test] final_B7_seed2_20261114T193720Z: accuracy=0.6680 (n=500) per_hop={3: 0.604, 4: 0.7097, 5: 0.6812, 6: 0.9167}

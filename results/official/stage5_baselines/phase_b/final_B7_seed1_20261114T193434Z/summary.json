@@ -1,0 +1,6 @@
+{
+  "status": "early_stopped_at_epoch_4",
+  "best_valid_acc": 0.6833333333333333,
+  "best_epoch": 1,
+  "finished_utc": "2026-11-14T19:36:58.113214+00:00"
+}

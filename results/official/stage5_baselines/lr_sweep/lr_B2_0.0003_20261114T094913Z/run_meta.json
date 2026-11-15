@@ -1,0 +1,96 @@
+{
+  "argv": [
+    "scripts/train_official.py",
+    "--seed",
+    "0",
+    "--run-name",
+    "lr_B2_0.0003",
+    "--out-root",
+    "results\\official\\stage5_baselines\\lr_sweep",
+    "--set",
+    "model.processor=gin",
+    "--set",
+    "model.processor_tied=false",
+    "--set",
+    "model.processor_layers=8",
+    "--set",
+    "model.processor_width=36",
+    "--set",
+    "model.aggregation=max",
+    "--set",
+    "model.max_reasoning_steps=64",
+    "--set",
+    "training.lr=0.0003",
+    "--set",
+    "official.nll_tie_rel=0.1",
+    "--max-train-samples",
+    "4000",
+    "--epochs",
+    "3"
+  ],
+  "args": {
+    "config": "C:\\Users\\user\\Desktop\\LIMINAL\\configs\\experiments\\official_n32.yaml",
+    "overrides": "['model.processor=gin', 'model.processor_tied=false', 'model.processor_layers=8', 'model.processor_width=36', 'model.aggregation=max', 'model.max_reasoning_steps=64', 'training.lr=0.0003', 'official.nll_tie_rel=0.1']",
+    "max_train_samples": "4000",
+    "max_valid_samples": "None",
+    "epochs": "3",
+    "seed": "0",
+    "run_name": "lr_B2_0.0003",
+    "out_root": "results\\official\\stage5_baselines\\lr_sweep",
+    "smoke": "False",
+    "final_test": "False",
+    "train_hops": "None",
+    "random_steps": "None",
+    "time_only_steps": "None"
+  },
+  "seed": 0,
+  "git": {
+    "commit": "210119bb3762bff9b582e917df760ec875d4907b",
+    "branch": "agent-branch",
+    "dirty": true
+  },
+  "env": {
+    "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "cpu_count": 8,
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.4",
+    "torch_num_threads": 4,
+    "cuda_available": false
+  },
+  "n_params": 70714,
+  "n_train": 4000,
+  "n_valid": 300,
+  "n_test_loaded": 500,
+  "slot_guards": {
+    "vocab": {
+      "num_entities": 32,
+      "num_slots": 32,
+      "is_bijection": true
+    },
+    "train": {
+      "num_records": 4000,
+      "max_concepts_per_record": 28,
+      "query_slots_checked": 4000
+    },
+    "valid": {
+      "num_records": 300,
+      "max_concepts_per_record": 28,
+      "query_slots_checked": 300
+    },
+    "test": {
+      "num_records": 500,
+      "max_concepts_per_record": 28,
+      "query_slots_checked": 500
+    }
+  },
+  "valid_indegree_shortcut": {
+    "n": 300,
+    "n_tied": 98,
+    "acc_untied": 0.7475247524752475,
+    "acc_overall_ties_half": 0.6666666666666666
+  },
+  "started_utc": "2026-11-14T09:49:13.824803+00:00",
+  "loss": "plain cross-entropy (LossComputer reduces to CE with external/activity/resolution off)"
+}
