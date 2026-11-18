@@ -1,0 +1,25 @@
+{
+ "args": {
+  "arch": "transformer",
+  "keys": "ids",
+  "n_train": 12000,
+  "n_valid": 600,
+  "k_range": "2,4",
+  "h_range": "1,8",
+  "lr": 0.003,
+  "weight_decay": 0.01,
+  "epochs": 8,
+  "patience": 4,
+  "batch_size": 32,
+  "random_steps": "4,24",
+  "eval_steps": 12,
+  "warmup_epochs": 1.0,
+  "min_lr_ratio": 0.05,
+  "grad_clip": 1.0,
+  "seed": 0,
+  "run_name": "7D_ids_transformer_lr0.003",
+  "out_root": "results/official/stage7_workspace/phase_d/sweep2"
+ },
+ "params": 152833,
+ "started_utc": "2026-11-16T22:50:11.795294+00:00"
+}

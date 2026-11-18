@@ -1,0 +1,9 @@
+[data] train 1500 episodes, valid 100 (1s)
+[train] smoke_W2_20261116T150424Z: params=76183 {'role': 256, 'processor': 38466, 'store_io': 10448, 'readout': 20739, 'total': 76183, 'control': 6274} steps/epoch=49
+  ep0 step 0/49 ce=0.6980 reach=0.7025 halt=0.7050 gate=2.0360 acc=0.482 [1s]
+epoch 00 train_acc=0.4984 free=0.5018 (span>=1 0.4514, sel P/R 0.24324324324324326/0.0975609756097561, steps x0.46) budget=0.5018 (steps x0.46) best=0.5018@0 gn=1.489 t=29s
+  ep1 step 0/49 ce=0.6916 reach=0.6213 halt=0.4765 gate=0.4530 acc=0.483 [0s]
+epoch 01 train_acc=0.5397 free=0.6364 (span>=1 0.6229, sel P/R 0.7531645569620253/0.6449864498644986, steps x0.82) budget=0.6218 (steps x0.81) best=0.6291@1 gn=0.835 t=47s
+  ep2 step 0/49 ce=0.6587 reach=0.4837 halt=0.3146 gate=0.1640 acc=0.540 [1s]
+epoch 02 train_acc=0.9362 free=0.7091 (span>=1 0.6971, sel P/R 0.8888888888888888/0.8238482384823849, steps x0.85) budget=0.6982 (steps x0.84) best=0.7036@2 gn=1.171 t=41s
+[done] completed; best select score 0.7036 at epoch 2; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_b\smokes\smoke_W2_20261116T150424Z

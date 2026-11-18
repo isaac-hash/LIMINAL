@@ -1,0 +1,37 @@
+LIMINAL_s0 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.999}, 10: {'free': 0.997, 'gold_halt': 1.0, 'fixed:24': 1.0}, 11: {'free': 0.981, 'gold_halt': 0.997, 'fixed:24': 0.997}, 12: {'free': 0.97, 'gold_halt': 0.999, 'fixed:24': 0.999}, 13: {'free': 0.986, 'gold_halt': 0.998, 'fixed:24': 0.998}} [53s]
+LIMINAL_s1 {8: {'free': 1.0, 'gold_halt': 0.999, 'fixed:24': 0.997}, 10: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.997}, 11: {'free': 0.995, 'gold_halt': 0.997, 'fixed:24': 0.981}, 12: {'free': 0.963, 'gold_halt': 0.999, 'fixed:24': 0.967}, 13: {'free': 0.669, 'gold_halt': 0.998, 'fixed:24': 0.906}} [195s]
+LIMINAL_s2 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.999}, 10: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.999}, 11: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.999}, 12: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.998}, 13: {'free': 0.998, 'gold_halt': 0.998, 'fixed:24': 0.998}} [379s]
+LIMINAL_s3 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.955}, 10: {'free': 0.994, 'gold_halt': 0.999, 'fixed:24': 0.957}, 11: {'free': 0.816, 'gold_halt': 0.998, 'fixed:24': 0.959}, 12: {'free': 0.738, 'gold_halt': 0.999, 'fixed:24': 0.968}, 13: {'free': 0.708, 'gold_halt': 0.998, 'fixed:24': 0.965}} [562s]
+LIMINAL_s4 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.976}, 10: {'free': 0.81, 'gold_halt': 1.0, 'fixed:24': 0.975}, 11: {'free': 0.754, 'gold_halt': 0.997, 'fixed:24': 0.973}, 12: {'free': 0.749, 'gold_halt': 0.999, 'fixed:24': 0.981}, 13: {'free': 0.728, 'gold_halt': 0.998, 'fixed:24': 0.976}} [787s]
+LIMINAL_s5 {8: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.999}, 10: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 1.0}, 11: {'free': 0.994, 'gold_halt': 0.998, 'fixed:24': 0.999}, 12: {'free': 0.992, 'gold_halt': 1.0, 'fixed:24': 0.999}, 13: {'free': 0.998, 'gold_halt': 1.0, 'fixed:24': 0.999}} [999s]
+LIMINAL_s6 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.98}, 10: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.981}, 11: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.977}, 12: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.989}, 13: {'free': 0.998, 'gold_halt': 0.998, 'fixed:24': 0.984}} [1236s]
+LIMINAL_s7 {8: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.967}, 10: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.972}, 11: {'free': 0.991, 'gold_halt': 0.996, 'fixed:24': 0.977}, 12: {'free': 0.989, 'gold_halt': 0.999, 'fixed:24': 0.991}, 13: {'free': 0.992, 'gold_halt': 0.999, 'fixed:24': 0.973}} [1484s]
+LIMINAL_s8 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.994}, 10: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.99}, 11: {'free': 0.995, 'gold_halt': 0.999, 'fixed:24': 0.989}, 12: {'free': 0.996, 'gold_halt': 0.998, 'fixed:24': 0.992}, 13: {'free': 0.994, 'gold_halt': 0.998, 'fixed:24': 0.998}} [1656s]
+LIMINAL_s9 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 1.0}, 10: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 1.0}, 11: {'free': 0.956, 'gold_halt': 0.997, 'fixed:24': 0.997}, 12: {'free': 0.838, 'gold_halt': 0.999, 'fixed:24': 0.999}, 13: {'free': 0.683, 'gold_halt': 0.998, 'fixed:24': 0.998}} [2171s]
+GIN_s0 {8: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.66}, 10: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.681}, 11: {'free': 0.995, 'gold_halt': 0.997, 'fixed:24': 0.678}, 12: {'free': 0.916, 'gold_halt': 0.999, 'fixed:24': 0.687}, 13: {'free': 0.484, 'gold_halt': 0.998, 'fixed:24': 0.718}} [2399s]
+GIN_s1 {8: {'free': 0.999, 'gold_halt': 1.0, 'fixed:24': 0.992}, 10: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.99}, 11: {'free': 0.98, 'gold_halt': 0.997, 'fixed:24': 0.991}, 12: {'free': 0.688, 'gold_halt': 0.999, 'fixed:24': 0.991}, 13: {'free': 0.492, 'gold_halt': 0.998, 'fixed:24': 0.995}} [2661s]
+GIN_s2 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.754}, 10: {'free': 0.996, 'gold_halt': 0.996, 'fixed:24': 0.723}, 11: {'free': 0.992, 'gold_halt': 0.992, 'fixed:24': 0.718}, 12: {'free': 0.957, 'gold_halt': 0.988, 'fixed:24': 0.704}, 13: {'free': 0.688, 'gold_halt': 0.942, 'fixed:24': 0.694}} [2913s]
+GIN_s3 {8: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.97}, 10: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.967}, 11: {'free': 0.995, 'gold_halt': 0.998, 'fixed:24': 0.971}, 12: {'free': 0.933, 'gold_halt': 0.999, 'fixed:24': 0.967}, 13: {'free': 0.49, 'gold_halt': 0.997, 'fixed:24': 0.99}} [3173s]
+GIN_s4 {8: {'free': 0.995, 'gold_halt': 0.992, 'fixed:24': 0.914}, 10: {'free': 0.95, 'gold_halt': 0.971, 'fixed:24': 0.894}, 11: {'free': 0.679, 'gold_halt': 0.863, 'fixed:24': 0.854}, 12: {'free': 0.513, 'gold_halt': 0.673, 'fixed:24': 0.856}, 13: {'free': 0.484, 'gold_halt': 0.484, 'fixed:24': 0.875}} [3426s]
+GIN_s5 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.859}, 10: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.853}, 11: {'free': 0.996, 'gold_halt': 0.996, 'fixed:24': 0.841}, 12: {'free': 0.992, 'gold_halt': 0.997, 'fixed:24': 0.846}, 13: {'free': 0.943, 'gold_halt': 0.989, 'fixed:24': 0.863}} [3648s]
+GIN_s6 {8: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.62}, 10: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.612}, 11: {'free': 0.99, 'gold_halt': 0.996, 'fixed:24': 0.64}, 12: {'free': 0.765, 'gold_halt': 0.999, 'fixed:24': 0.608}, 13: {'free': 0.524, 'gold_halt': 0.994, 'fixed:24': 0.638}} [3857s]
+GIN_s7 {8: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.662}, 10: {'free': 0.998, 'gold_halt': 0.999, 'fixed:24': 0.661}, 11: {'free': 0.903, 'gold_halt': 0.996, 'fixed:24': 0.652}, 12: {'free': 0.513, 'gold_halt': 0.978, 'fixed:24': 0.648}, 13: {'free': 0.484, 'gold_halt': 0.866, 'fixed:24': 0.637}} [4081s]
+GIN_s8 {8: {'free': 0.999, 'gold_halt': 0.999, 'fixed:24': 0.783}, 10: {'free': 1.0, 'gold_halt': 1.0, 'fixed:24': 0.79}, 11: {'free': 0.995, 'gold_halt': 0.995, 'fixed:24': 0.796}, 12: {'free': 0.988, 'gold_halt': 0.99, 'fixed:24': 0.785}, 13: {'free': 0.922, 'gold_halt': 0.982, 'fixed:24': 0.819}} [4309s]
+GIN_s9 {8: {'free': 0.998, 'gold_halt': 0.998, 'fixed:24': 0.823}, 10: {'free': 0.999, 'gold_halt': 1.0, 'fixed:24': 0.788}, 11: {'free': 0.977, 'gold_halt': 0.999, 'fixed:24': 0.755}, 12: {'free': 0.838, 'gold_halt': 0.996, 'fixed:24': 0.769}, 13: {'free': 0.741, 'gold_halt': 0.987, 'fixed:24': 0.78}} [4511s]
+
+H | cond | LIMINAL mean (sd) | GIN mean (sd) | LIMINAL-GIN | seeds L>G
+H= 8 free      | 0.999 (0.000) | 0.999 (0.001) | +0.000 | 4/10
+H= 8 gold_halt | 0.999 (0.000) | 0.999 (0.002) | +0.000 | 3/10
+H= 8 fixed:24  | 0.987 (0.015) | 0.804 (0.125) | +0.183 | 9/10
+H=10 free      | 0.980 (0.057) | 0.994 (0.015) | -0.014 | 4/10
+H=10 gold_halt | 1.000 (0.000) | 0.996 (0.009) | +0.003 | 4/10
+H=10 fixed:24  | 0.987 (0.014) | 0.796 (0.122) | +0.191 | 9/10
+H=11 free      | 0.948 (0.084) | 0.950 (0.094) | -0.002 | 5/10
+H=11 gold_halt | 0.998 (0.001) | 0.983 (0.040) | +0.015 | 5/10
+H=11 fixed:24  | 0.985 (0.013) | 0.790 (0.119) | +0.195 | 8/10
+H=12 free      | 0.923 (0.101) | 0.810 (0.175) | +0.113 | 7/10
+H=12 gold_halt | 0.999 (0.000) | 0.962 (0.097) | +0.037 | 6/10
+H=12 fixed:24  | 0.988 (0.012) | 0.786 (0.123) | +0.202 | 9/10
+H=13 free      | 0.875 (0.146) | 0.625 (0.177) | +0.250 | 9/10
+H=13 gold_halt | 0.998 (0.001) | 0.924 (0.152) | +0.075 | 8/10
+H=13 fixed:24  | 0.980 (0.027) | 0.801 (0.125) | +0.179 | 8/10

@@ -1,0 +1,54 @@
+[data] train 32466 questions, valid 1645 (23s)
+[train] 7D_B_gru_s0_20261116T184918Z: params=75433 steps/epoch=1015
+C:\Users\user\Desktop\LIMINAL\scripts\train_stream.py:123: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  loss_sum += float(loss)
+  ep0 step 0/1015 ce=0.6980 acc=0.375 [0s]
+  ep0 step 100/1015 ce=0.6937 acc=0.490 [17s]
+  ep0 step 200/1015 ce=0.6934 acc=0.497 [36s]
+  ep0 step 300/1015 ce=0.6933 acc=0.502 [56s]
+  ep0 step 400/1015 ce=0.6934 acc=0.502 [73s]
+  ep0 step 500/1015 ce=0.6935 acc=0.502 [89s]
+  ep0 step 600/1015 ce=0.6936 acc=0.500 [103s]
+  ep0 step 700/1015 ce=0.6936 acc=0.501 [120s]
+  ep0 step 800/1015 ce=0.6936 acc=0.503 [136s]
+  ep0 step 900/1015 ce=0.6936 acc=0.502 [153s]
+  ep0 step 1000/1015 ce=0.6936 acc=0.503 [169s]
+epoch 00 train_acc=0.5035 valid=0.5046 span>=1=0.48708133971291867 best=0.5046@0 t=174s
+  ep1 step 0/1015 ce=0.6925 acc=0.469 [0s]
+  ep1 step 100/1015 ce=0.6931 acc=0.503 [17s]
+  ep1 step 200/1015 ce=0.6934 acc=0.502 [33s]
+  ep1 step 300/1015 ce=0.6935 acc=0.496 [48s]
+  ep1 step 400/1015 ce=0.6934 acc=0.497 [63s]
+  ep1 step 500/1015 ce=0.6934 acc=0.497 [79s]
+  ep1 step 600/1015 ce=0.6934 acc=0.496 [94s]
+  ep1 step 700/1015 ce=0.6934 acc=0.496 [107s]
+  ep1 step 800/1015 ce=0.6934 acc=0.497 [122s]
+  ep1 step 900/1015 ce=0.6934 acc=0.497 [135s]
+  ep1 step 1000/1015 ce=0.6934 acc=0.498 [148s]
+epoch 01 train_acc=0.4978 valid=0.4723 span>=1=0.47464114832535886 best=0.5046@0 t=152s
+  ep2 step 0/1015 ce=0.6919 acc=0.562 [0s]
+  ep2 step 100/1015 ce=0.6933 acc=0.495 [13s]
+  ep2 step 200/1015 ce=0.6935 acc=0.489 [27s]
+  ep2 step 300/1015 ce=0.6933 acc=0.493 [41s]
+  ep2 step 400/1015 ce=0.6933 acc=0.497 [55s]
+  ep2 step 500/1015 ce=0.6933 acc=0.499 [68s]
+  ep2 step 600/1015 ce=0.6933 acc=0.499 [81s]
+  ep2 step 700/1015 ce=0.6933 acc=0.498 [95s]
+  ep2 step 800/1015 ce=0.6933 acc=0.498 [111s]
+  ep2 step 900/1015 ce=0.6933 acc=0.497 [127s]
+  ep2 step 1000/1015 ce=0.6933 acc=0.498 [142s]
+epoch 02 train_acc=0.4976 valid=0.5033 span>=1=0.4995215311004785 best=0.5046@0 t=147s
+  ep3 step 0/1015 ce=0.6953 acc=0.406 [0s]
+  ep3 step 100/1015 ce=0.6930 acc=0.508 [17s]
+  ep3 step 200/1015 ce=0.6932 acc=0.501 [33s]
+  ep3 step 300/1015 ce=0.6932 acc=0.501 [49s]
+  ep3 step 400/1015 ce=0.6932 acc=0.501 [63s]
+  ep3 step 500/1015 ce=0.6932 acc=0.500 [75s]
+  ep3 step 600/1015 ce=0.6932 acc=0.500 [89s]
+  ep3 step 700/1015 ce=0.6932 acc=0.500 [103s]
+  ep3 step 800/1015 ce=0.6932 acc=0.501 [115s]
+  ep3 step 900/1015 ce=0.6932 acc=0.502 [131s]
+  ep3 step 1000/1015 ce=0.6932 acc=0.502 [146s]
+epoch 03 train_acc=0.5019 valid=0.5009 span>=1=0.508133971291866 best=0.5046@0 t=150s
+[done] early_stopped_at_epoch_3; best 0.5046 at epoch 0; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_d\7D_B_gru_s0_20261116T184918Z

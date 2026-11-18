@@ -1,0 +1,10 @@
+valid K2-4 H1-8 {'free': (0.7319, 0.7292, 0.88), 'budget': (0.7234, 0.7158, 0.86), 'budget_fixed': (0.831, 0.8182, 1.2)} oracle(reached_exits/all) 0.999 0.666 [68s]
+K8 {'free': (0.7054, 0.6956, 0.86), 'budget': (0.7035, 0.6934, 0.86), 'budget_fixed': (0.7342, 0.7209, 1.15)} oracle(reached_exits/all) 0.986 0.591 [147s]
+K16 {'free': (0.6675, 0.6582, 0.83), 'budget': (0.6675, 0.6582, 0.83), 'budget_fixed': (0.6583, 0.6478, 1.13)} oracle(reached_exits/all) 0.956 0.544 [246s]
+K32 chain {'free': (0.5975, 0.5918, 0.76), 'budget': (0.5975, 0.5918, 0.76), 'budget_fixed': (0.6521, 0.6465, 1.14)} oracle(reached_exits/all) 0.995 0.517 [354s]
+K4 H12 {'free': (0.5437, 0.5439, 0.32), 'budget': (0.5437, 0.5439, 0.32), 'budget_fixed': (0.7985, 0.8072, 1.23)} oracle(reached_exits/all) 0.999 0.578 [401s]
+ablations {'no_edges': 0.4833, 'rewired': 0.5003, 'options_swapped': 0.2438}
+controls valid K2-4 H1-8 {'baseline': 0.7292, 'sel_random': 0.4957, 'sel_gold': 0.7636, 'sel_topm': 0.6392, 'record_budget_2': 0.7196, 'record_budget_8': 0.7292, 'empty_store': 0.4909, 'other_episode_store': 0.4909, 'read_off': 0.4909, 'write_off': 0.4909} flip {'n': 1045, 'n_correct_before': 762, 'flip_rate_of_correct': 0.6548556430446194, 'accuracy_after_swap': 0.2516746411483254} [749s]
+controls K8 {'baseline': 0.6956, 'sel_random': 0.5028, 'sel_gold': 0.7635, 'sel_topm': 0.6138, 'record_budget_2': 0.6811, 'record_budget_8': 0.7001, 'empty_store': 0.5045, 'other_episode_store': 0.5045, 'read_off': 0.5045, 'write_off': 0.5045} flip {'n': 1784, 'n_correct_before': 1241, 'flip_rate_of_correct': 0.5729250604351329, 'accuracy_after_swap': 0.29876681614349776} [1129s]
+official valid as K=1: {'accuracy': 0.9066666666666666, 'n': 300}
+wrote results\official\stage7_workspace\phase_b\smokes\smoke_W2_20261116T150424Z\stage7b_eval.json [1132s]

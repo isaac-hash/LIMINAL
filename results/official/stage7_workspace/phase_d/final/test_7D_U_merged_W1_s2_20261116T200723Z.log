@@ -1,0 +1,6 @@
+valid K2-4 H1-8 {'free': (1.0, 1.0)} [15s]
+K8 {'free': (1.0, 1.0)} [38s]
+K16 {'free': (1.0, 1.0)} [83s]
+K32 chain {'free': (1.0, 1.0)} [166s]
+K4 H12 {'free': (1.0, 1.0)} [198s]
+wrote results\official\stage7_workspace\phase_d\7D_U_merged_W1_s2_20261116T200723Z\stage7d_test.json [198s]

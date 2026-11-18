@@ -1,0 +1,12 @@
+[data] T2: train 4000 valid 300 (14s)
+[train] sweep_PGs_S1_lr0.001_20261115T223942Z: params=412528 (processor 38377) steps/epoch=125
+  ep0 step 0/125 ce=0.6847 reach=0.7104 acc=0.594 [4s]
+  ep0 step 100/125 ce=0.6990 reach=0.6021 acc=0.499 [469s]
+epoch 00 train_acc=0.5008 valid_acc=0.5533 tied=0.5306 nll=6.872e-01 edgeF1=0.6325 pairF1=0.6246 graph_exact=0.000 va_reach=0.3742 ment=0.440 coref=0.998 bind=0.937 root=1.000 o0=0.000 o1=0.000 oset=0.000 roles*=0.000 K=67.2 best=0.5533@0 gn=1.824 t=598s
+  ep1 step 0/125 ce=0.6971 reach=0.3878 acc=0.500 [7s]
+  ep1 step 100/125 ce=0.3381 reach=0.1589 acc=0.794 [416s]
+epoch 01 train_acc=0.8313 valid_acc=1.0000 tied=1.0000 nll=1.216e-03 edgeF1=0.9959 pairF1=0.9996 graph_exact=0.907 va_reach=0.0186 ment=0.440 coref=0.998 bind=0.950 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=1.000 K=66.3 best=1.0000@1 gn=2.866 t=549s
+  ep2 step 0/125 ce=0.0002 reach=0.0093 acc=1.000 [4s]
+  ep2 step 100/125 ce=0.0043 reach=0.0160 acc=0.998 [461s]
+epoch 02 train_acc=0.9980 valid_acc=1.0000 tied=1.0000 nll=1.553e-04 edgeF1=0.9962 pairF1=1.0000 graph_exact=0.933 va_reach=0.0122 ment=0.440 coref=0.998 bind=0.950 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=1.000 K=66.3 best=1.0000@2 gn=0.342 t=607s
+[done] completed; best valid 1.0000 at epoch 2; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage6_learn_graph\phase_b\sweep_PGs_S1_lr0.001_20261115T223942Z

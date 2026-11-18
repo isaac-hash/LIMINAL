@@ -1,0 +1,12 @@
+[data] T2: train 4000 valid 300 (13s)
+[train] sweep_PL_S0_lr0.001_20261115T231657Z: params=412617 (processor 38466) steps/epoch=125
+  ep0 step 0/125 ce=0.6838 acc=0.594 [4s]
+  ep0 step 100/125 ce=0.6939 acc=0.504 [494s]
+epoch 00 train_acc=0.5050 valid_acc=0.4467 tied=0.4694 nll=6.967e-01 edgeF1=0.0000 pairF1=0.0000 graph_exact=0.000 ment=0.440 coref=0.996 bind=0.857 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=0.000 K=68.6 best=0.4467@0 gn=0.113 t=629s
+  ep1 step 0/125 ce=0.6941 acc=0.500 [7s]
+  ep1 step 100/125 ce=0.6939 acc=0.496 [397s]
+epoch 01 train_acc=0.4973 valid_acc=0.4467 tied=0.4694 nll=6.936e-01 edgeF1=0.0168 pairF1=0.0000 graph_exact=0.000 ment=0.440 coref=0.997 bind=0.853 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=0.000 K=68.6 best=0.4467@0 gn=0.118 t=503s
+  ep2 step 0/125 ce=0.6918 acc=0.625 [3s]
+  ep2 step 100/125 ce=0.6901 acc=0.547 [340s]
+epoch 02 train_acc=0.5573 valid_acc=0.6267 tied=0.5612 nll=6.685e-01 edgeF1=0.0002 pairF1=0.0000 graph_exact=0.000 ment=0.440 coref=0.996 bind=0.830 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=0.337 K=68.6 best=0.6267@2 gn=0.138 t=436s
+[done] completed; best valid 0.6267 at epoch 2; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage6_learn_graph\phase_b\sweep_PL_S0_lr0.001_20261115T231657Z

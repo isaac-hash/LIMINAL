@@ -1,0 +1,9 @@
+[data] train 1883 episodes with a span>=1 question, valid 145 (1s)
+[train] smoke_20261116T165418Z: params=78937 {'role': 256, 'processor': 38466, 'store_io': 10448, 'readout': 20739, 'total': 78937, 'control': 6274, 'fetch_control': 2754} steps/epoch=61
+  ep0 step 0/61 ce=0.6904 reach=0.7013 halt=0.7046 gate=2.0265 stop=0.6917 fetch=0.0000 [0s]
+epoch 00 generous acc=0.4828 (answered 0.145, fetch/chain 0.52) tight acc=0.4828 (answered 0.145, fetch/chain 0.52) best=0.4828@0 t=27s
+  ep1 step 0/61 ce=0.6786 reach=0.5981 halt=0.4733 gate=0.3844 stop=0.3284 fetch=0.0000 [0s]
+epoch 01 generous acc=0.6414 (answered 0.683, fetch/chain 0.84) tight acc=0.6414 (answered 0.683, fetch/chain 0.84) best=0.6414@1 t=27s
+  ep2 step 0/61 ce=0.6731 reach=0.3059 halt=0.3809 gate=0.1341 stop=0.1736 fetch=0.0606 [1s]
+epoch 02 generous acc=0.7690 (answered 0.814, fetch/chain 0.92) tight acc=0.7690 (answered 0.814, fetch/chain 0.92) best=0.7690@2 t=30s
+[done] completed; best 0.7690 at epoch 2; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_c\smokes\smoke_20261116T165418Z

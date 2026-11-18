@@ -1,0 +1,10 @@
+valid K2-4 H1-8 {'accuracy': 0.6869300911854104, 'span0': {'acc': 1.0, 'n': 600}, 'span_ge1': {'acc': 0.507177033492823, 'n': 1045}, 'span_ge1_both_records': {'acc': 0.5036407766990292, 'n': 824}} [3s]
+K8 {'accuracy': 0.567658349328215, 'span0': {'acc': 1.0, 'n': 300}, 'span_ge1': {'acc': 0.49495515695067266, 'n': 1784}, 'span_ge1_both_records': {'acc': 0.4866425992779783, 'n': 1385}} [8s]
+K16 {'accuracy': 0.5356111645813282, 'span0': {'acc': 1.0, 'n': 150}, 'span_ge1': {'acc': 0.4994813278008299, 'n': 1928}, 'span_ge1_both_records': {'acc': 0.4930966469428008, 'n': 1521}} [13s]
+K32 chain {'accuracy': 0.5175, 'span0': {'acc': 1.0, 'n': 75}, 'span_ge1': {'acc': 0.5019354838709678, 'n': 2325}, 'span_ge1_both_records': {'acc': 0.5, 'n': 1836}} [17s]
+K4 H12 T12 {'accuracy': 0.6178707224334601, 'span0': {'acc': 1.0, 'n': 300}, 'span_ge1': {'acc': 0.4654255319148936, 'n': 752}, 'span_ge1_both_records': {'acc': 0.4601018675721562, 'n': 589}} [19s]
+K4 H12 T24 {'accuracy': 0.6178707224334601, 'span0': {'acc': 1.0, 'n': 300}, 'span_ge1': {'acc': 0.4654255319148936, 'n': 752}, 'span_ge1_both_records': {'acc': 0.4601018675721562, 'n': 589}} [23s]
+K16 H12 T24 {'accuracy': 0.5403636363636364, 'span0': {'acc': 1.0, 'n': 100}, 'span_ge1': {'acc': 0.504313725490196, 'n': 1275}, 'span_ge1_both_records': {'acc': 0.5024390243902439, 'n': 1025}} [28s]
+ablations {'no_edges': 0.5167, 'rewired': 0.5094, 'options_swapped': 0.3222}
+official valid as K=1 (T=12): {'accuracy': 1.0, 'n': 300}
+wrote results\official\stage7_workspace\phase_a\7A_PL_W1_nostore_20261116T103849Z\stage7_eval.json [37s]

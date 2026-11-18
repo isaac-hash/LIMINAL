@@ -1,0 +1,21 @@
+python -u scripts/train_budgeted.py --run-name 7D_PL_W2_s1 --sup W2 --seed 1 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PGs_W2_s1 --sup W2 --processor gin_soft --seed 1 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_B2persist_W1_s1 --sup W1 --persist --seed 1 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PL_W2_s2 --sup W2 --seed 2 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PGs_W2_s2 --sup W2 --processor gin_soft --seed 2 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_B2persist_W1_s2 --sup W1 --persist --seed 2 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_L_nostore_W1_s0 --sup W1 --no-store --seed 0 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_U_merged_W1_s0 --sup W1 --merged --seed 0 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_stream.py --arch transformer --seed 0 --run-name 7D_B_transformer_s0 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_stream.py --arch gru --seed 0 --run-name 7D_B_gru_s0 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_stream.py --arch entnet --seed 0 --run-name 7D_B_entnet_s0 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_L_nostore_W1_s1 --sup W1 --no-store --seed 1 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_U_merged_W1_s1 --sup W1 --merged --seed 1 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_stream.py --arch transformer --seed 1 --run-name 7D_B_transformer_s1 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_stream.py --arch gru --seed 1 --run-name 7D_B_gru_s1 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_stream.py --arch entnet --seed 1 --run-name 7D_B_entnet_s1 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_L_nostore_W1_s2 --sup W1 --no-store --seed 2 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_U_merged_W1_s2 --sup W1 --merged --seed 2 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_stream.py --arch transformer --seed 2 --run-name 7D_B_transformer_s2 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_stream.py --arch gru --seed 2 --run-name 7D_B_gru_s2 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_stream.py --arch entnet --seed 2 --run-name 7D_B_entnet_s2 --out-root results/official/stage7_workspace/phase_d

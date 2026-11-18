@@ -1,0 +1,12 @@
+[data] T2: train 4000 valid 300 (5s)
+[train] smoke4_PL_S1_20261115T211757Z: params=412617 (processor 38466) steps/epoch=125
+  ep0 step 0/125 ce=0.6838 reach=0.6925 acc=0.594 [3s]
+  ep0 step 100/125 ce=0.6953 reach=0.6235 acc=0.490 [393s]
+epoch 00 train_acc=0.4895 valid_acc=0.5533 tied=0.5306 nll=6.887e-01 edgeF1=0.2488 pairF1=0.2478 graph_exact=0.000 va_reach=0.4309 ment=0.440 coref=0.998 bind=0.910 root=0.013 o0=0.000 o1=0.000 oset=0.000 K=65.8 best=0.5533@0 gn=0.272 t=506s
+  ep1 step 0/125 ce=0.6954 reach=0.4526 acc=0.500 [6s]
+  ep1 step 100/125 ce=0.6976 reach=0.3842 acc=0.493 [373s]
+epoch 01 train_acc=0.5048 valid_acc=0.5633 tied=0.5612 nll=6.408e-01 edgeF1=0.2721 pairF1=0.2725 graph_exact=0.000 va_reach=0.3668 ment=0.440 coref=0.998 bind=0.953 root=0.000 o0=0.000 o1=0.000 oset=0.000 K=65.3 best=0.5633@1 gn=0.478 t=477s
+  ep2 step 0/125 ce=0.5635 reach=0.3275 acc=0.750 [3s]
+  ep2 step 100/125 ce=0.5660 reach=0.3734 acc=0.689 [352s]
+epoch 02 train_acc=0.7083 valid_acc=0.8300 tied=0.8061 nll=4.044e-01 edgeF1=0.2802 pairF1=0.2793 graph_exact=0.000 va_reach=0.3486 ment=0.440 coref=0.998 bind=0.953 root=0.000 o0=0.000 o1=0.000 oset=0.000 K=65.3 best=0.8300@2 gn=0.931 t=464s
+[done] completed; best valid 0.8300 at epoch 2; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage6_learn_graph\phase_b\smoke4_PL_S1_20261115T211757Z

@@ -1,0 +1,45 @@
+[data] T2: train 17886 valid 300 (30s)
+[train] T2_PL_S0_20261115T075824Z: params=408262 (processor 38466) steps/epoch=559
+  ep0 step 0/559 ce=0.6940 acc=0.469 [1s]
+  ep0 step 100/559 ce=0.6939 acc=0.507 [167s]
+  ep0 step 200/559 ce=0.6819 acc=0.535 [328s]
+  ep0 step 300/559 ce=0.5638 acc=0.643 [487s]
+  ep0 step 400/559 ce=0.4350 acc=0.728 [642s]
+  ep0 step 500/559 ce=0.3487 acc=0.782 [794s]
+epoch 00 train_acc=0.8049 valid_acc=1.0000 tied=1.0000 nll=7.993e-05 edgeF1=0.9709 pairF1=0.9710 graph_exact=0.113 best=1.0000@0 gn=0.448 t=897s
+  ep1 step 0/559 ce=0.0000 acc=1.000 [2s]
+  ep1 step 100/559 ce=0.0547 acc=0.981 [156s]
+  ep1 step 200/559 ce=0.0436 acc=0.986 [327s]
+  ep1 step 300/559 ce=0.0320 acc=0.989 [477s]
+  ep1 step 400/559 ce=0.0311 acc=0.989 [635s]
+  ep1 step 500/559 ce=0.0279 acc=0.991 [795s]
+epoch 01 train_acc=0.9911 valid_acc=0.9967 tied=1.0000 nll=1.867e-02 edgeF1=0.9555 pairF1=0.9537 graph_exact=0.033 best=1.0000@0 gn=0.640 t=894s
+  ep2 step 0/559 ce=0.0000 acc=1.000 [2s]
+  ep2 step 100/559 ce=0.0221 acc=0.992 [147s]
+  ep2 step 200/559 ce=0.0153 acc=0.995 [323s]
+  ep2 step 300/559 ce=0.0142 acc=0.995 [483s]
+  ep2 step 400/559 ce=0.0113 acc=0.996 [649s]
+  ep2 step 500/559 ce=0.0091 acc=0.997 [824s]
+epoch 02 train_acc=0.9971 valid_acc=1.0000 tied=1.0000 nll=2.698e-04 edgeF1=0.9889 pairF1=0.9871 graph_exact=0.450 best=1.0000@0 gn=0.231 t=935s
+  ep3 step 0/559 ce=0.0000 acc=1.000 [3s]
+  ep3 step 100/559 ce=0.0001 acc=1.000 [192s]
+  ep3 step 200/559 ce=0.0001 acc=1.000 [390s]
+  ep3 step 300/559 ce=0.0001 acc=1.000 [591s]
+  ep3 step 400/559 ce=0.0001 acc=1.000 [785s]
+  ep3 step 500/559 ce=0.0003 acc=1.000 [979s]
+epoch 03 train_acc=0.9999 valid_acc=1.0000 tied=1.0000 nll=2.710e-05 edgeF1=0.9889 pairF1=0.9871 graph_exact=0.450 best=1.0000@3 gn=0.005 t=1095s
+  ep4 step 0/559 ce=0.0000 acc=1.000 [2s]
+  ep4 step 100/559 ce=0.0001 acc=1.000 [178s]
+  ep4 step 200/559 ce=0.0001 acc=1.000 [349s]
+  ep4 step 300/559 ce=0.0000 acc=1.000 [521s]
+  ep4 step 400/559 ce=0.0001 acc=1.000 [700s]
+  ep4 step 500/559 ce=0.0001 acc=1.000 [881s]
+epoch 04 train_acc=0.9999 valid_acc=1.0000 tied=1.0000 nll=7.934e-06 edgeF1=0.9890 pairF1=0.9872 graph_exact=0.453 best=1.0000@4 gn=0.002 t=988s
+  ep5 step 0/559 ce=0.0000 acc=1.000 [2s]
+  ep5 step 100/559 ce=0.0016 acc=1.000 [160s]
+  ep5 step 200/559 ce=0.0009 acc=1.000 [329s]
+  ep5 step 300/559 ce=0.0007 acc=1.000 [501s]
+  ep5 step 400/559 ce=0.0005 acc=1.000 [675s]
+  ep5 step 500/559 ce=0.0005 acc=1.000 [847s]
+epoch 05 train_acc=0.9999 valid_acc=1.0000 tied=1.0000 nll=3.567e-05 edgeF1=0.9890 pairF1=0.9872 graph_exact=0.453 best=1.0000@4 gn=0.004 t=944s
+[done] completed; best valid 1.0000 at epoch 4; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage6_learn_graph\phase_a\T2_PL_S0_20261115T075824Z

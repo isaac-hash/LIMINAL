@@ -1,0 +1,65 @@
+{
+ "status": "completed",
+ "best_valid_acc": 1.0,
+ "best_epoch": 2,
+ "wall_s": 1690.623652935028,
+ "finished_utc": "2026-11-15T23:16:41.471413+00:00",
+ "best_valid": {
+  "accuracy": 1.0,
+  "n": 300,
+  "nll": 0.002536928193540007,
+  "acc_tied": 1.0,
+  "n_tied": 98,
+  "per_hop": {
+   "3": {
+    "acc": 1.0,
+    "n": 124
+   },
+   "4": {
+    "acc": 1.0,
+    "n": 133
+   },
+   "5": {
+    "acc": 1.0,
+    "n": 36
+   },
+   "6": {
+    "acc": 1.0,
+    "n": 7
+   }
+  },
+  "edge_pairs": {
+   "precision": 1.0,
+   "recall": 0.940522154807869,
+   "f1": 0.9693495665356009
+  },
+  "edge_slots": {
+   "precision": 0.9863066538090646,
+   "recall": 0.9402463688177974,
+   "f1": 0.9627259036144579
+  },
+  "graph_exact_frac": 0.09,
+  "reach_nll": 0.05776664068301519,
+  "entities": {
+   "mentions": {
+    "precision": 0.28195079678397766,
+    "recall": 1.0,
+    "f1": 0.43987771994261554
+   },
+   "coref_pairs": {
+    "precision": 0.9926084127275457,
+    "recall": 0.999983190734733,
+    "f1": 0.996282154340836
+   },
+   "binding_exact_frac": 0.9033333333333333,
+   "ptr_root_acc": 0.0,
+   "ptr_opt0_acc": 0.0,
+   "ptr_opt1_acc": 0.0,
+   "ptr_opts_set_acc": 0.0,
+   "roles_acc_best_relabel": 1.0,
+   "roles_best_relabel": 4,
+   "slots_mean": 61.96
+  },
+  "select_loss": 0.06030356887655519
+ }
+}

@@ -1,0 +1,124 @@
+# Copy to config.yaml and edit. Relative paths are relative to this file.
+db: data/scout.db
+rescore_days: 30           # re-crawl a company's site after this many days
+
+crawl:
+  delay_s: 1.5             # per host; be polite
+  timeout_s: 12
+  max_pages: 6             # homepage + up to 5 relevant pages (about, quality, careers, news...)
+
+sources:
+  companies_house:         # free key: developer.company-information.service.gov.uk (you create it)
+    enabled: false
+    api_key_env: COMPANIES_HOUSE_API_KEY   # the NAME of an env var holding the key...
+    # api_key: "paste-key-here"            # ...or paste the key itself here (config.yaml is gitignored)
+    # UK SIC 2007 codes: discrete manufacturing where bills of materials, traceability and
+    # multi-step assembly create knowledge-graph pain. Edit to taste.
+    sic_codes: ["25620", "25990", "26110", "26511", "27110", "27900", "28290", "28990",
+                "29320", "30300", "32500", "21200", "22290"]
+    locations: []          # e.g. ["Coventry", "Derby", "Sheffield"]; empty = all UK
+    incorporated_before: "2021-01-01"   # established firms (> ~5 years) make better partners
+    max_results: 300       # per location
+    page_size: 100
+    fetch_profiles: true   # one extra call each, gives the accounts type (size proxy)
+
+  web_search:              # optional: finds websites for Companies House hits that have none
+    enabled: false
+    api_key_env: BRAVE_SEARCH_API_KEY      # env var name, or uncomment the next line
+    # api_key: "paste-key-here"
+    # Discovery: each query's results that look like company websites become candidates
+    # (no need to know any companies). Free Brave tier: ~1 query/s, limited queries per month.
+    results_per_query: 20
+    discovery_queries:
+      - "AS9100 precision engineering subcontract UK"
+      - "AS9100 CNC machining Midlands"
+      - "ISO 13485 contract manufacturer UK"
+      - "IATF 16949 automotive components manufacturer UK"
+      - "Made Smarter case study manufacturer traceability"
+      - "Industry 4.0 smart factory SME manufacturer UK"
+      - "contract electronics manufacturer UK ISO 13485"
+      - "aerospace sub-assembly manufacturer UK lot traceability"
+
+  csv:                     # your own leads: trade-show exhibitors, event attendees' firms, intros
+    enabled: true
+    files: [leads.example.csv]
+
+  seed_pages:              # public directory / member / case-study pages. Outbound links become
+    enabled: false         # candidates. Only add pages whose terms and robots.txt allow it.
+    urls: []
+
+scoring:
+  max_raw: 40              # raw points that map to a score of 100
+  evidence_per_group: 2
+  signals:
+    regulated_traceability:  # regulated sectors must trace parts and lots -> strong KG pain
+      weight: 3
+      cap: 3
+      terms: ["AS9100", "ISO 13485", "IATF 16949", "NADCAP", "GMP", "FDA", "traceability",
+              "batch traceability", "lot traceability", "serialisation", "serialization"]
+    general_quality:
+      weight: 0.5
+      cap: 2
+      terms: ["ISO 9001", "ISO 14001", "ISO 45001"]
+    product_complexity:      # many parts, assemblies, suppliers -> deep graphs
+      weight: 2
+      cap: 3
+      terms: ["bill of materials", "BOM", "assembly", "assemblies", "sub-assembly", "contract manufacturing",
+              "build to print", "precision engineering", "multi-site", "supply chain", "electro-mechanical"]
+    digital_readiness:       # already has systems/data to integrate with
+      weight: 2
+      cap: 4
+      terms: ["Industry 4.0", "digital transformation", "MES", "ERP", "SAP", "IoT", "predictive maintenance",
+              "digital twin", "Made Smarter", "smart factory", "data-driven", "real-time data"]
+    operational_pain:        # the problems the product addresses
+      weight: 1.5
+      cap: 4
+      terms: ["root cause", "downtime", "OEE", "non-conformance", "CAPA", "recall", "continuous improvement",
+              "lean", "six sigma", "first time right", "right first time"]
+    hiring_signals:          # roles that would own or champion a pilot
+      weight: 2
+      cap: 2
+      terms: ["data engineer", "data analyst", "digital manager", "reliability engineer",
+              "continuous improvement engineer", "quality engineer", "digital transformation manager"]
+    innovation_openness:     # used to pilots and partnerships
+      weight: 1.5
+      cap: 3
+      terms: ["Innovate UK", "Catapult", "KTP", "Knowledge Transfer Partnership", "R&D", "innovation",
+              "university partnership", "pilot project"]
+  classify:                  # software vendors and consultants use the same words as manufacturers
+    per_term_cap: 3          # each phrase counts at most this many times
+    vendor_min_hits: 5       # vendor if vendor phrases >= this AND >= manufacturer phrases
+    vendor_factor: 0.2       # vendor score multiplier (they are listed separately in the report)
+    unclear_cap: 40          # max score when there is no evidence they manufacture anything
+    uk_penalty: 15           # no UK postcode or "UK"/"England"/... anywhere on the crawled pages
+    vendor_terms: ["book a demo", "request a demo", "schedule a demo", "get a demo", "free trial",
+                   "start your free trial", "our software", "our platform", "SaaS", "software solution",
+                   "software solutions", "app development", "our consultants", "consultancy services",
+                   "we help manufacturers", "pricing plans", "integrations", "software", "demo", "pricing",
+                   "consultancy", "consultants", "AI-powered"]
+    manufacturer_terms: ["machine shop", "machine list", "plant list", "machining centres", "machining centers",
+                         "CNC machines", "our factory", "manufacturing facility", "production facility",
+                         "we manufacture", "manufactured in", "subcontract", "sub-contract",
+                         "cleanroom", "clean room", "SMT line", "SMT lines", "5-axis", "5 axis", "CMM",
+                         "first article inspection", "injection moulding", "sq ft", "square feet",
+                         "our manufacturing", "manufacturing site", "manufacturing sites",
+                         "in-house manufacturing", "vertically integrated", "production lines"]
+  accounts_type_bonus:       # Companies House last accounts type -> rough size
+    full: 3
+    group: 3
+    medium: 2
+    small: 0
+    total-exemption-full: 0
+    micro-entity: -4
+    dormant: -20
+  sic_bonus:                 # SIC prefix -> bonus (sectors with heavy traceability duties)
+    "303": 3                 # aerospace
+    "325": 3                 # medical devices
+    "212": 2                 # pharmaceuticals
+    "293": 2                 # automotive parts
+
+report:
+  dir: reports
+  top: 50
+  min_score: 10
+  kinds: [manufacturer, unclear]   # vendors get their own short list at the end

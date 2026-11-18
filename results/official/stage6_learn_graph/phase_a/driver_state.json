@@ -1,0 +1,39 @@
+{
+ "lr_pick": {
+  "liminal": "0.003",
+  "gin_soft": "0.003"
+ },
+ "gate_trimmed": {
+  "T2_PL_S0": {
+   "acc": 1.0,
+   "edge_f1": 0.9889989999090827,
+   "pass": true
+  },
+  "T2_PGs_S0": {
+   "acc": 0.9866666666666667,
+   "edge_f1": 0.9542293812164423,
+   "pass": true
+  },
+  "T2_PL_S1": {
+   "acc": 1.0,
+   "edge_f1": 1.0,
+   "pass": true
+  },
+  "T2_PGs_S1": {
+   "acc": 1.0,
+   "edge_f1": 0.9785013942610418,
+   "pass": true
+  },
+  "T2_PL_S2": {
+   "acc": 1.0,
+   "edge_f1": 1.0,
+   "pass": true
+  },
+  "T2_PGs_S2": {
+   "acc": 1.0,
+   "edge_f1": 1.0,
+   "pass": true
+  }
+ },
+ "pl_gate_pass": true
+}

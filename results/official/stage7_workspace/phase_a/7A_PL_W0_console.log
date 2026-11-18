@@ -1,0 +1,33 @@
+[data] train 12000 episodes / 36093 pages, valid 600 (10s)
+[train] 7A_PL_W0_20261116T111357Z: params=69845 (processor 38466, store io 10448) steps/epoch=377
+  ep0 step 0/377 ce=0.6885 acc=0.556 [0s]
+  ep0 step 100/377 ce=0.6936 acc=0.505 [88s]
+  ep0 step 200/377 ce=0.6935 acc=0.503 [188s]
+  ep0 step 300/377 ce=0.5355 acc=0.622 [313s]
+epoch 00 train_acc=0.6911 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=3.102e-05 best=1.0000@0 gn=0.369 t=421s
+  ep1 step 0/377 ce=0.0638 acc=0.954 [1s]
+  ep1 step 100/377 ce=0.0424 acc=0.969 [110s]
+  ep1 step 200/377 ce=0.0388 acc=0.973 [195s]
+  ep1 step 300/377 ce=0.0377 acc=0.973 [282s]
+epoch 01 train_acc=0.9730 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=8.683e-06 best=1.0000@1 gn=0.009 t=349s
+  ep2 step 0/377 ce=0.0000 acc=1.000 [2s]
+  ep2 step 100/377 ce=0.0317 acc=0.980 [104s]
+  ep2 step 200/377 ce=0.0477 acc=0.968 [223s]
+  ep2 step 300/377 ce=0.0454 acc=0.969 [339s]
+epoch 02 train_acc=0.9677 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=4.417e-06 best=1.0000@2 gn=0.007 t=415s
+  ep3 step 0/377 ce=0.0000 acc=1.000 [1s]
+  ep3 step 100/377 ce=0.0406 acc=0.973 [88s]
+  ep3 step 200/377 ce=0.0345 acc=0.975 [189s]
+  ep3 step 300/377 ce=0.0390 acc=0.972 [273s]
+epoch 03 train_acc=0.9683 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=2.919e-06 best=1.0000@3 gn=0.008 t=349s
+  ep4 step 0/377 ce=0.0000 acc=1.000 [1s]
+  ep4 step 100/377 ce=0.0321 acc=0.981 [109s]
+  ep4 step 200/377 ce=0.0352 acc=0.976 [209s]
+  ep4 step 300/377 ce=0.0347 acc=0.975 [305s]
+epoch 04 train_acc=0.9739 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=2.422e-06 best=1.0000@4 gn=0.008 t=384s
+  ep5 step 0/377 ce=0.3702 acc=0.727 [0s]
+  ep5 step 100/377 ce=0.0544 acc=0.961 [79s]
+  ep5 step 200/377 ce=0.0488 acc=0.965 [178s]
+  ep5 step 300/377 ce=0.0482 acc=0.964 [320s]
+epoch 05 train_acc=0.9614 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=2.263e-06 best=1.0000@4 gn=0.012 t=391s
+[done] completed; best valid 1.0000 at epoch 4; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_a\7A_PL_W0_20261116T111357Z

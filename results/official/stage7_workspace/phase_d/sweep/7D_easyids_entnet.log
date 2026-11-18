@@ -1,0 +1,22 @@
+[data] train 7441 questions, valid 1104 (2s)
+[train] 7D_easyids_entnet_20261116T224136Z: params=91578 steps/epoch=233
+C:\Users\user\Desktop\LIMINAL\scripts\train_stream.py:125: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  loss_sum += float(loss)
+  ep0 step 0/233 ce=0.6813 acc=0.594 [0s]
+  ep0 step 100/233 ce=0.6967 acc=0.486 [20s]
+  ep0 step 200/233 ce=0.6968 acc=0.494 [39s]
+epoch 00 train_acc=0.4938 valid=0.4701 span>=1=0.49603174603174605 best=0.4701@0 t=48s
+  ep1 step 0/233 ce=0.7132 acc=0.375 [0s]
+  ep1 step 100/233 ce=0.6980 acc=0.500 [20s]
+  ep1 step 200/233 ce=0.6966 acc=0.503 [38s]
+epoch 01 train_acc=0.5021 valid=0.4801 span>=1=0.48412698412698413 best=0.4801@1 t=46s
+  ep2 step 0/233 ce=0.6918 acc=0.531 [0s]
+  ep2 step 100/233 ce=0.6946 acc=0.504 [19s]
+  ep2 step 200/233 ce=0.6938 acc=0.511 [38s]
+epoch 02 train_acc=0.5088 valid=0.4828 span>=1=0.49206349206349204 best=0.4828@2 t=46s
+  ep3 step 0/233 ce=0.6996 acc=0.406 [0s]
+  ep3 step 100/233 ce=0.6950 acc=0.486 [17s]
+  ep3 step 200/233 ce=0.6944 acc=0.498 [34s]
+epoch 03 train_acc=0.4958 valid=0.4891 span>=1=0.5059523809523809 best=0.4891@3 t=41s
+[done] completed; best 0.4891 at epoch 3; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_d\sweep\7D_easyids_entnet_20261116T224136Z

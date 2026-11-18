@@ -1,0 +1,46 @@
+[data] train 22298 questions, valid 1104 (18s)
+[train] 7D_easy_transformer_20261116T212128Z: params=76929 steps/epoch=697
+C:\Users\user\Desktop\LIMINAL\scripts\train_stream.py:123: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:821.)
+  loss_sum += float(loss)
+  ep0 step 0/697 ce=0.6962 acc=0.500 [1s]
+  ep0 step 100/697 ce=0.6942 acc=0.496 [77s]
+  ep0 step 200/697 ce=0.6942 acc=0.493 [155s]
+  ep0 step 300/697 ce=0.6941 acc=0.495 [230s]
+  ep0 step 400/697 ce=0.6940 acc=0.498 [303s]
+  ep0 step 500/697 ce=0.6941 acc=0.498 [368s]
+  ep0 step 600/697 ce=0.6940 acc=0.499 [433s]
+epoch 00 train_acc=0.4980 valid=0.5045 span>=1=0.5178571428571429 best=0.5045@0 t=503s
+  ep1 step 0/697 ce=0.6902 acc=0.500 [1s]
+  ep1 step 100/697 ce=0.6940 acc=0.480 [71s]
+  ep1 step 200/697 ce=0.6936 acc=0.496 [126s]
+  ep1 step 300/697 ce=0.6936 acc=0.497 [193s]
+  ep1 step 400/697 ce=0.6935 acc=0.499 [253s]
+  ep1 step 500/697 ce=0.6934 acc=0.499 [318s]
+  ep1 step 600/697 ce=0.6934 acc=0.500 [376s]
+epoch 01 train_acc=0.5025 valid=0.5217 span>=1=0.5337301587301587 best=0.5217@1 t=447s
+  ep2 step 0/697 ce=0.6860 acc=0.625 [2s]
+  ep2 step 100/697 ce=0.6933 acc=0.495 [73s]
+  ep2 step 200/697 ce=0.6933 acc=0.499 [134s]
+  ep2 step 300/697 ce=0.6933 acc=0.497 [194s]
+  ep2 step 400/697 ce=0.6933 acc=0.498 [253s]
+  ep2 step 500/697 ce=0.6932 acc=0.501 [311s]
+  ep2 step 600/697 ce=0.6933 acc=0.498 [366s]
+epoch 02 train_acc=0.4983 valid=0.5100 span>=1=0.49603174603174605 best=0.5217@1 t=428s
+  ep3 step 0/697 ce=0.6927 acc=0.594 [1s]
+  ep3 step 100/697 ce=0.6932 acc=0.499 [58s]
+  ep3 step 200/697 ce=0.6931 acc=0.503 [105s]
+  ep3 step 300/697 ce=0.6930 acc=0.509 [158s]
+  ep3 step 400/697 ce=0.6931 acc=0.507 [214s]
+  ep3 step 500/697 ce=0.6931 acc=0.506 [266s]
+  ep3 step 600/697 ce=0.6931 acc=0.507 [323s]
+epoch 03 train_acc=0.5062 valid=0.4792 span>=1=0.4623015873015873 best=0.5217@1 t=381s
+  ep4 step 0/697 ce=0.6930 acc=0.469 [1s]
+  ep4 step 100/697 ce=0.6933 acc=0.492 [55s]
+  ep4 step 200/697 ce=0.6932 acc=0.497 [112s]
+  ep4 step 300/697 ce=0.6932 acc=0.500 [167s]
+  ep4 step 400/697 ce=0.6932 acc=0.498 [227s]
+  ep4 step 500/697 ce=0.6932 acc=0.497 [284s]
+  ep4 step 600/697 ce=0.6932 acc=0.497 [339s]
+epoch 04 train_acc=0.4994 valid=0.4873 span>=1=0.49007936507936506 best=0.5217@1 t=403s
+[done] early_stopped_at_epoch_4; best 0.5217 at epoch 1; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_d\sweep\7D_easy_transformer_20261116T212128Z

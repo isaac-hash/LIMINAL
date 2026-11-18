@@ -1,0 +1,642 @@
+{
+ "cells": {
+  "train_like K2-4 H1-8": {
+   "episodes": 3000,
+   "pages": 9017,
+   "entities_mean": 62.38666666666666,
+   "entities_max": 104,
+   "page_nodes_max": 28,
+   "span_max": 3,
+   "total_hops_max": 23,
+   "oracle_stream": {
+    "span0": {
+     "acc": 1.0,
+     "n": 3000
+    },
+    "span>=1": {
+     "acc": 1.0,
+     "n": 5138
+    }
+   },
+   "oracle_memoryless": {
+    "span0": {
+     "acc": 1.0,
+     "n": 3000
+    },
+    "span>=1": {
+     "acc": 0.5,
+     "n": 5138
+    }
+   },
+   "capacity": {
+    "2": {
+     "simulated": 0.5870961463604515,
+     "predicted": 0.5799922148695991
+    },
+    "6": {
+     "simulated": 0.7978785519657454,
+     "predicted": 0.7912611911249513
+    },
+    "12": {
+     "simulated": 0.9660373686259245,
+     "predicted": 0.9642857142857143
+    },
+    "24": {
+     "simulated": 0.9985402880498249,
+     "predicted": 0.9985402880498249
+    },
+    "48": {
+     "simulated": 1.0,
+     "predicted": 1.0
+    }
+   },
+   "probes_span>=1": {
+    "option_indegree": {
+     "acc_larger": 0.5,
+     "n": 5138,
+     "abs_dev": 0.0,
+     "ci95": 0.013671904802419834,
+     "pass": true
+    },
+    "option_slot": {
+     "acc_larger": 0.4869599065784352,
+     "n": 5138,
+     "abs_dev": 0.013040093421564813,
+     "ci95": 0.013671904802419834,
+     "pass": true
+    },
+    "region_size": {
+     "acc_larger": 0.5071039314908524,
+     "n": 5138,
+     "abs_dev": 0.007103931490852422,
+     "ci95": 0.013671904802419834,
+     "pass": true
+    },
+    "region_edges": {
+     "acc_larger": 0.5014597119501751,
+     "n": 5138,
+     "abs_dev": 0.0014597119501751354,
+     "ci95": 0.013671904802419834,
+     "pass": true
+    },
+    "region_side_in": {
+     "acc_larger": 0.4984429739198132,
+     "n": 5138,
+     "abs_dev": 0.0015570260801868185,
+     "ci95": 0.013671904802419834,
+     "pass": true
+    },
+    "region_last_layer": {
+     "acc_larger": 0.5078824445309459,
+     "n": 5138,
+     "abs_dev": 0.007882444530945887,
+     "ci95": 0.013671904802419834,
+     "pass": true
+    },
+    "source_outdegree": {
+     "acc_larger": 0.5094394706111327,
+     "n": 5138,
+     "abs_dev": 0.009439470611132705,
+     "ci95": 0.013671904802419834,
+     "pass": true
+    },
+    "source_slot": {
+     "acc_larger": 0.4978590891397431,
+     "n": 5138,
+     "abs_dev": 0.002140910860256917,
+     "ci95": 0.013671904802419834,
+     "pass": true
+    },
+    "mem_source_has_record": {
+     "acc_larger": 0.6160957571039315,
+     "n": 5138,
+     "abs_dev": 0.1160957571039315,
+     "ci95": 0.013671904802419834
+    },
+    "mem_source_record_recency": {
+     "acc_larger": 0.6207668353444921,
+     "n": 5138,
+     "abs_dev": 0.12076683534449206,
+     "ci95": 0.013671904802419834
+    }
+   },
+   "neg_source_is_portal_frac": 0.767808485792137
+  },
+  "K8 mixed": {
+   "episodes": 600,
+   "pages": 4800,
+   "entities_mean": 162.76333333333332,
+   "entities_max": 198,
+   "page_nodes_max": 28,
+   "span_max": 7,
+   "total_hops_max": 36,
+   "oracle_stream": {
+    "span0": {
+     "acc": 1.0,
+     "n": 600
+    },
+    "span>=1": {
+     "acc": 1.0,
+     "n": 3514
+    }
+   },
+   "oracle_memoryless": {
+    "span0": {
+     "acc": 1.0,
+     "n": 600
+    },
+    "span>=1": {
+     "acc": 0.5,
+     "n": 3514
+    }
+   },
+   "capacity": {
+    "2": {
+     "simulated": 0.5359988616960728,
+     "predicted": 0.5311610700056916
+    },
+    "6": {
+     "simulated": 0.6873932840068299,
+     "predicted": 0.6663346613545816
+    },
+    "12": {
+     "simulated": 0.9196072851451338,
+     "predicted": 0.900398406374502
+    },
+    "24": {
+     "simulated": 0.9846328969834945,
+     "predicted": 0.983494593056346
+    },
+    "48": {
+     "simulated": 0.9995731360273193,
+     "predicted": 0.9995731360273193
+    }
+   },
+   "probes_span>=1": {
+    "option_indegree": {
+     "acc_larger": 0.5,
+     "n": 3514,
+     "abs_dev": 0.0,
+     "ci95": 0.01653199240588885,
+     "pass": true
+    },
+    "option_slot": {
+     "acc_larger": 0.48975526465566305,
+     "n": 3514,
+     "abs_dev": 0.010244735344336953,
+     "ci95": 0.01653199240588885,
+     "pass": true
+    },
+    "region_size": {
+     "acc_larger": 0.49089356858281163,
+     "n": 3514,
+     "abs_dev": 0.009106431417188365,
+     "ci95": 0.01653199240588885,
+     "pass": true
+    },
+    "region_edges": {
+     "acc_larger": 0.4896129766647695,
+     "n": 3514,
+     "abs_dev": 0.010387023335230505,
+     "ci95": 0.01653199240588885,
+     "pass": true
+    },
+    "region_side_in": {
+     "acc_larger": 0.49587364826408653,
+     "n": 3514,
+     "abs_dev": 0.004126351735913469,
+     "ci95": 0.01653199240588885,
+     "pass": true
+    },
+    "region_last_layer": {
+     "acc_larger": 0.49445076835515084,
+     "n": 3514,
+     "abs_dev": 0.005549231644849162,
+     "ci95": 0.01653199240588885,
+     "pass": true
+    },
+    "source_outdegree": {
+     "acc_larger": 0.4913204325554923,
+     "n": 3514,
+     "abs_dev": 0.008679567444507708,
+     "ci95": 0.01653199240588885,
+     "pass": true
+    },
+    "source_slot": {
+     "acc_larger": 0.5045532157085942,
+     "n": 3514,
+     "abs_dev": 0.004553215708594238,
+     "ci95": 0.01653199240588885,
+     "pass": true
+    },
+    "mem_source_has_record": {
+     "acc_larger": 0.6050085372794536,
+     "n": 3514,
+     "abs_dev": 0.10500853727945358,
+     "ci95": 0.01653199240588885
+    },
+    "mem_source_record_recency": {
+     "acc_larger": 0.688673875924872,
+     "n": 3514,
+     "abs_dev": 0.18867387592487195,
+     "ci95": 0.01653199240588885
+    }
+   },
+   "neg_source_is_portal_frac": 0.7899829254410927
+  },
+  "K16 mixed": {
+   "episodes": 300,
+   "pages": 4800,
+   "entities_mean": 324.4633333333333,
+   "entities_max": 369,
+   "page_nodes_max": 28,
+   "span_max": 15,
+   "total_hops_max": 57,
+   "oracle_stream": {
+    "span0": {
+     "acc": 1.0,
+     "n": 300
+    },
+    "span>=1": {
+     "acc": 1.0,
+     "n": 3802
+    }
+   },
+   "oracle_memoryless": {
+    "span0": {
+     "acc": 1.0,
+     "n": 300
+    },
+    "span>=1": {
+     "acc": 0.5,
+     "n": 3802
+    }
+   },
+   "capacity": {
+    "2": {
+     "simulated": 0.5149921094160967,
+     "predicted": 0.5134139926354551
+    },
+    "6": {
+     "simulated": 0.6045502367175171,
+     "predicted": 0.5828511309836928
+    },
+    "12": {
+     "simulated": 0.8537611783271962,
+     "predicted": 0.8095739084692267
+    },
+    "24": {
+     "simulated": 0.9388479747501315,
+     "predicted": 0.9204366123093108
+    },
+    "48": {
+     "simulated": 0.9886901630720674,
+     "predicted": 0.9879011046817464
+    }
+   },
+   "probes_span>=1": {
+    "option_indegree": {
+     "acc_larger": 0.5,
+     "n": 3802,
+     "abs_dev": 0.0,
+     "ci95": 0.01589351731644254,
+     "pass": true
+    },
+    "option_slot": {
+     "acc_larger": 0.49447659126775384,
+     "n": 3802,
+     "abs_dev": 0.00552340873224616,
+     "ci95": 0.01589351731644254,
+     "pass": true
+    },
+    "region_size": {
+     "acc_larger": 0.495528669121515,
+     "n": 3802,
+     "abs_dev": 0.0044713308784850025,
+     "ci95": 0.01589351731644254,
+     "pass": true
+    },
+    "region_edges": {
+     "acc_larger": 0.49210941609679115,
+     "n": 3802,
+     "abs_dev": 0.007890583903208848,
+     "ci95": 0.01589351731644254,
+     "pass": true
+    },
+    "region_side_in": {
+     "acc_larger": 0.5003945291951605,
+     "n": 3802,
+     "abs_dev": 0.0003945291951604757,
+     "ci95": 0.01589351731644254,
+     "pass": true
+    },
+    "region_last_layer": {
+     "acc_larger": 0.5030247238295634,
+     "n": 3802,
+     "abs_dev": 0.003024723829563425,
+     "ci95": 0.01589351731644254,
+     "pass": true
+    },
+    "source_outdegree": {
+     "acc_larger": 0.4972382956338769,
+     "n": 3802,
+     "abs_dev": 0.0027617043661231078,
+     "ci95": 0.01589351731644254,
+     "pass": true
+    },
+    "source_slot": {
+     "acc_larger": 0.5039452919516044,
+     "n": 3802,
+     "abs_dev": 0.003945291951604424,
+     "ci95": 0.01589351731644254,
+     "pass": true
+    },
+    "mem_source_has_record": {
+     "acc_larger": 0.59823776959495,
+     "n": 3802,
+     "abs_dev": 0.09823776959495001,
+     "ci95": 0.01589351731644254
+    },
+    "mem_source_record_recency": {
+     "acc_larger": 0.7346133613887428,
+     "n": 3802,
+     "abs_dev": 0.23461336138874278,
+     "ci95": 0.01589351731644254
+    }
+   },
+   "neg_source_is_portal_frac": 0.8035244608101
+  },
+  "K32 deepest chain": {
+   "episodes": 150,
+   "pages": 4800,
+   "entities_mean": 643.28,
+   "entities_max": 721,
+   "page_nodes_max": 28,
+   "span_max": 31,
+   "total_hops_max": 107,
+   "oracle_stream": {
+    "span0": {
+     "acc": 1.0,
+     "n": 150
+    },
+    "span>=1": {
+     "acc": 1.0,
+     "n": 4650
+    }
+   },
+   "oracle_memoryless": {
+    "span0": {
+     "acc": 1.0,
+     "n": 150
+    },
+    "span>=1": {
+     "acc": 0.5,
+     "n": 4650
+    }
+   },
+   "capacity": {
+    "2": {
+     "simulated": 0.5046236559139785,
+     "predicted": 0.5044086021505376
+    },
+    "6": {
+     "simulated": 0.5370967741935484,
+     "predicted": 0.5351612903225806
+    },
+    "12": {
+     "simulated": 0.8750537634408602,
+     "predicted": 0.8359139784946237
+    },
+    "24": {
+     "simulated": 0.9947311827956989,
+     "predicted": 0.9947311827956989
+    },
+    "48": {
+     "simulated": 0.9987096774193548,
+     "predicted": 0.9987096774193548
+    }
+   },
+   "probes_span>=1": {
+    "option_indegree": {
+     "acc_larger": 0.5,
+     "n": 4650,
+     "abs_dev": 0.0,
+     "ci95": 0.014371417272092622,
+     "pass": true
+    },
+    "option_slot": {
+     "acc_larger": 0.5176344086021505,
+     "n": 4650,
+     "abs_dev": 0.017634408602150486,
+     "ci95": 0.014371417272092622,
+     "pass": true
+    },
+    "region_size": {
+     "acc_larger": 0.48193548387096774,
+     "n": 4650,
+     "abs_dev": 0.01806451612903226,
+     "ci95": 0.014371417272092622,
+     "pass": true
+    },
+    "region_edges": {
+     "acc_larger": 0.4820430107526882,
+     "n": 4650,
+     "abs_dev": 0.017956989247311816,
+     "ci95": 0.014371417272092622,
+     "pass": true
+    },
+    "region_side_in": {
+     "acc_larger": 0.5021505376344086,
+     "n": 4650,
+     "abs_dev": 0.0021505376344086446,
+     "ci95": 0.014371417272092622,
+     "pass": true
+    },
+    "region_last_layer": {
+     "acc_larger": 0.47956989247311826,
+     "n": 4650,
+     "abs_dev": 0.020430107526881736,
+     "ci95": 0.014371417272092622,
+     "pass": true
+    },
+    "source_outdegree": {
+     "acc_larger": 0.501505376344086,
+     "n": 4650,
+     "abs_dev": 0.0015053763440859846,
+     "ci95": 0.014371417272092622,
+     "pass": true
+    },
+    "source_slot": {
+     "acc_larger": 0.496989247311828,
+     "n": 4650,
+     "abs_dev": 0.003010752688172025,
+     "ci95": 0.014371417272092622,
+     "pass": true
+    },
+    "mem_source_has_record": {
+     "acc_larger": 0.5955913978494624,
+     "n": 4650,
+     "abs_dev": 0.09559139784946236,
+     "ci95": 0.014371417272092622
+    },
+    "mem_source_record_recency": {
+     "acc_larger": 0.8993548387096775,
+     "n": 4650,
+     "abs_dev": 0.3993548387096775,
+     "ci95": 0.014371417272092622
+    }
+   },
+   "neg_source_is_portal_frac": 0.8088172043010753
+  },
+  "K4 H12": {
+   "episodes": 600,
+   "pages": 2400,
+   "entities_mean": 106.14166666666667,
+   "entities_max": 109,
+   "page_nodes_max": 28,
+   "span_max": 3,
+   "total_hops_max": 43,
+   "oracle_stream": {
+    "span0": {
+     "acc": 1.0,
+     "n": 600
+    },
+    "span>=1": {
+     "acc": 1.0,
+     "n": 1512
+    }
+   },
+   "oracle_memoryless": {
+    "span0": {
+     "acc": 1.0,
+     "n": 600
+    },
+    "span>=1": {
+     "acc": 0.5,
+     "n": 1512
+    }
+   },
+   "capacity": {
+    "2": {
+     "simulated": 0.5340608465608465,
+     "predicted": 0.5291005291005291
+    },
+    "6": {
+     "simulated": 0.6378968253968254,
+     "predicted": 0.6236772486772487
+    },
+    "12": {
+     "simulated": 0.8898809523809523,
+     "predicted": 0.8759920634920635
+    },
+    "24": {
+     "simulated": 0.9854497354497355,
+     "predicted": 0.9854497354497355
+    },
+    "48": {
+     "simulated": 1.0,
+     "predicted": 1.0
+    }
+   },
+   "probes_span>=1": {
+    "option_indegree": {
+     "acc_larger": 0.5,
+     "n": 1512,
+     "abs_dev": 0.0,
+     "ci95": 0.025202880493808345,
+     "pass": true
+    },
+    "option_slot": {
+     "acc_larger": 0.501984126984127,
+     "n": 1512,
+     "abs_dev": 0.001984126984126977,
+     "ci95": 0.025202880493808345,
+     "pass": true
+    },
+    "region_size": {
+     "acc_larger": 0.4947089947089947,
+     "n": 1512,
+     "abs_dev": 0.005291005291005291,
+     "ci95": 0.025202880493808345,
+     "pass": true
+    },
+    "region_edges": {
+     "acc_larger": 0.4947089947089947,
+     "n": 1512,
+     "abs_dev": 0.005291005291005291,
+     "ci95": 0.025202880493808345,
+     "pass": true
+    },
+    "region_side_in": {
+     "acc_larger": 0.5049603174603174,
+     "n": 1512,
+     "abs_dev": 0.004960317460317443,
+     "ci95": 0.025202880493808345,
+     "pass": true
+    },
+    "region_last_layer": {
+     "acc_larger": 0.49404761904761907,
+     "n": 1512,
+     "abs_dev": 0.005952380952380931,
+     "ci95": 0.025202880493808345,
+     "pass": true
+    },
+    "source_outdegree": {
+     "acc_larger": 0.5003306878306878,
+     "n": 1512,
+     "abs_dev": 0.0003306878306877925,
+     "ci95": 0.025202880493808345,
+     "pass": true
+    },
+    "source_slot": {
+     "acc_larger": 0.5231481481481481,
+     "n": 1512,
+     "abs_dev": 0.02314814814814814,
+     "ci95": 0.025202880493808345,
+     "pass": true
+    },
+    "mem_source_has_record": {
+     "acc_larger": 0.6078042328042328,
+     "n": 1512,
+     "abs_dev": 0.10780423280423279,
+     "ci95": 0.025202880493808345
+    },
+    "mem_source_record_recency": {
+     "acc_larger": 0.5995370370370371,
+     "n": 1512,
+     "abs_dev": 0.09953703703703709,
+     "ci95": 0.025202880493808345
+    }
+   },
+   "neg_source_is_portal_frac": 0.7843915343915344
+  },
+  "K1": {
+   "episodes": 1000,
+   "pages": 1000,
+   "entities_mean": 22.339,
+   "entities_max": 28,
+   "page_nodes_max": 28,
+   "span_max": 0,
+   "total_hops_max": 8,
+   "oracle_stream": {
+    "span0": {
+     "acc": 1.0,
+     "n": 1000
+    }
+   },
+   "oracle_memoryless": {
+    "span0": {
+     "acc": 1.0,
+     "n": 1000
+    }
+   }
+  }
+ },
+ "official_valid_as_K1": {
+  "n": 300,
+  "oracle": 1.0,
+  "label1_frac": 0.52,
+  "nodes_max": 28
+ },
+ "all_pass": true
+}

@@ -1,0 +1,1444 @@
+{
+  "generated": "2026-11-16",
+  "source": "IT scout (venture/it_scout), facts taken from each company's public website as crawled on 2026-11-16",
+  "how_to_use": [
+    "Check each verified fact on the company's site before sending; websites change.",
+    "Every fact has evidence: a source_url (the page it was read on) and a short quote. Each message lists the facts it relies on under sources / linkedin_sources. Open those links before sending.",
+    "Sender details are filled in (Isaac, Hylius, credentials). Still fill per message: {first_name}; and {link} once you have a website or LinkedIn URL (or delete that line).",
+    "linkedin_message is a connection note (under LinkedIn's 300-character limit). email is for a named person's company address.",
+    "staff_messages are templates by role. Find the person yourself on LinkedIn; message at most 2 people per company, starting with the most senior relevant role. Don't send identical notes to several colleagues.",
+    "Send each message yourself, by hand. Send follow_up once after 5 working days, then stop.",
+    "UK cold email: corporate addresses only, identify yourself, include the opt-out line, keep a record (UK GDPR / PECR).",
+    "Track each contact: python venture/it_scout/scout_it.py mark <scout_key> contacted --notes \"...\""
+  ],
+  "priority_meaning": {
+    "1": "strongest fit, contact first",
+    "2": "good fit",
+    "3": "narrower angle"
+  },
+  "leads": [
+    {
+      "company": "Wanstor",
+      "website": "https://wanstor.com/",
+      "scout_key": "web:wanstor.com",
+      "location": "London (SE1)",
+      "priority": 1,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "Says every ticket arrives with user, device and history visible through its ServiceNow and CMDB platform",
+          "evidence": [
+            {
+              "source_url": "https://www.wanstor.com/managed-service-desk/",
+              "quote": "arrives with user, device, and history already visible through our ServiceNow and CMDB platform. Result: faster resolution, fewer questions, and a better user"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "Runs incident, problem, request and change to ITIL 4; 24/7/365 UK-based service desk",
+          "evidence": [
+            {
+              "source_url": "https://www.wanstor.com/managed-service-desk/",
+              "quote": "Every process (incident, problem, request, change) runs to ITIL 4 standards. XLAs as standard Service measured on user experience because"
+            },
+            {
+              "source_url": "https://www.wanstor.com/managed-service-desk/",
+              "quote": "UK-based analysts conveniently on shift every hour of every day. ITIL 4-aligned Every process (incident, problem, request, change) runs to"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Sectors listed: legal services, housing associations, not-for-profit, consultancies, hospitality",
+          "evidence": [
+            {
+              "source_url": "https://www.wanstor.com/",
+              "quote": "Choosing Managed IT for Strategic Freedom Industries Not-for-profit Housing Associations Legal Services Consultancies Hospitality Our Solutions 24/7 Managed IT Service"
+            }
+          ]
+        }
+      ],
+      "angle": "They already run a CMDB in ServiceNow, so the question is how much of the real dependency picture lives in ticket history rather than the CMDB.",
+      "linkedin_message": "Hi {first_name}, I saw Wanstor routes every ticket through ServiceNow and a CMDB. I'm researching how much of what actually breaks together lives in ticket history rather than the CMDB. Open to a 20-min chat? Not a sales call.",
+      "email": {
+        "subject": "ServiceNow CMDB vs. what tickets know",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. I noticed Wanstor gives every ticket its user, device and history through ServiceNow and your CMDB, which is further than most MSPs go.\n\nI'm researching the gap that often remains: dependencies that never make it into the CMDB but show up in incident and change history (a licence tied to one server, a report that needs a particular share). For housing and legal clients those surprises tend to be expensive.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F1",
+            "source_url": "https://www.wanstor.com/managed-service-desk/"
+          },
+          {
+            "fact": "F3",
+            "source_url": "https://www.wanstor.com/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Head of Service Delivery",
+            "Service Desk Manager",
+            "Problem Manager"
+          ],
+          "why_this_person": "Owns incident and problem processes and sees where the CMDB falls short.",
+          "message": "Hi {first_name}, I saw Wanstor runs problem and change to ITIL 4 on ServiceNow. When an incident's real impact turns out bigger than the CMDB suggested, where does your team find the missing link? Researching this, 20 min chat?",
+          "sources": [
+            {
+              "fact": "F1",
+              "source_url": "https://www.wanstor.com/managed-service-desk/"
+            },
+            {
+              "fact": "F2",
+              "source_url": "https://www.wanstor.com/managed-service-desk/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "ServiceNow / CMDB administrator",
+            "ITSM lead"
+          ],
+          "why_this_person": "Maintains the CMDB, so knows exactly what's missing or stale.",
+          "message": "Hi {first_name}, as someone close to Wanstor's ServiceNow CMDB: which dependencies are hardest to keep accurate? I'm researching how teams find the ones that only show up in tickets. Could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F1",
+              "source_url": "https://www.wanstor.com/managed-service-desk/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Service desk analyst",
+            "NOC engineer"
+          ],
+          "why_this_person": "Peer view of day-to-day incidents.",
+          "message": "Hi {first_name}, I'm researching how service desk and NOC engineers find out what's affected when something fails, beyond what the CMDB says. Could I ask you 3 quick questions about the last time an incident surprised you? Not selling anything.",
+          "sources": []
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F1",
+          "source_url": "https://www.wanstor.com/managed-service-desk/"
+        }
+      ],
+      "Reached_out": {
+        "LinkedIn": "Yes",
+        "staff_messaged": "Francisco Javier Lopez Calvo, Wanstor senior NOC consultant infrastructure."
+      }
+    },
+    {
+      "company": "Transputec",
+      "website": "https://transputec.com/",
+      "scout_key": "web:transputec.com",
+      "location": "London",
+      "priority": 1,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "Independent London MSP, about 120 specialists, founded and run by engineers",
+          "evidence": [
+            {
+              "source_url": "https://www.transputec.com/",
+              "quote": "Privately held, no debt, no PE owner pushing us to upsell. 120 specialists in cyber, cloud and AI, most have been here over a decade. 100%"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "ITIL-aligned; works in the client's own ServiceNow, Jira SM or Freshservice, or runs its own",
+          "evidence": [
+            {
+              "source_url": "https://www.transputec.com/",
+              "quote": "and escalation properly?” ✓ Short answer We're ITIL-aligned. Bring your ServiceNow, Jira SM, Freshservice, or run ours. Named L3s on the contract, not"
+            },
+            {
+              "source_url": "https://www.transputec.com/",
+              "quote": "ITSM, tooling and escalation properly?” ✓ Short answer We're ITIL-aligned. Bring your ServiceNow, Jira SM, Freshservice, or run ours. Named"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Says it has migrated 47+ UK organisations from incumbent MSPs, with the first 30 days shadowing existing tickets",
+          "evidence": [
+            {
+              "source_url": "https://www.transputec.com/",
+              "quote": "is part of the plan. The first 30 days run dual-operation while we shadow your existing tickets, monitoring and runbooks. Day 31 cutover. Your existing data,"
+            },
+            {
+              "source_url": "https://www.transputec.com/",
+              "quote": "in switching from our current MSP? We have migrated more than 47 UK organisations from incumbent Managed Service Providers (MSPs) in recent years."
+            }
+          ]
+        },
+        {
+          "id": "F4",
+          "fact": "ISO 27001, ISO 14001, Cyber Essentials Plus; FCA/ICO-aligned controls for financial services, healthcare and public sector",
+          "evidence": [
+            {
+              "source_url": "https://www.transputec.com/",
+              "quote": "to your OKRs (Objectives and Key Results), SLA-backed services, and ISO 27001-certified delivery from a UK-leading MSP with AI and cyber expertise. Book a Strategic"
+            },
+            {
+              "source_url": "https://www.transputec.com/iaas-infrastructure-as-a-service/",
+              "quote": "so financial services, healthcare and public-sector workloads meet FCA and ICO controls. Read the NCSC Cloud Security guidance or see our cloud security"
+            }
+          ]
+        },
+        {
+          "id": "F5",
+          "fact": "L3 engineers lead root-cause analysis and major incident leadership",
+          "evidence": [
+            {
+              "source_url": "https://www.transputec.com/managed-it-service-desk/",
+              "quote": "judgement. L3 is architect-level escalation: vendor liaison, root-cause analysis and major incident leadership. Our managed service desk staffs all three tiers in-house, under"
+            }
+          ]
+        }
+      ],
+      "angle": "Taking over clients from other MSPs means rebuilding the dependency picture from someone else's tickets. That's the problem in its purest form.",
+      "linkedin_message": "Hi {first_name}, Transputec shadows the outgoing MSP's tickets for 30 days on every takeover. I'm researching how teams rebuild the dependency picture from someone else's tickets. Open to a 20-min chat? Not selling.",
+      "email": {
+        "subject": "Rebuilding dependencies when you take over a client",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. I read that Transputec has moved 47+ organisations off incumbent MSPs, shadowing the existing tickets for the first 30 days.\n\nThat handover is where I think hidden dependencies hurt most: the previous provider's knowledge sits in tickets and people's heads, not in a CMDB you can trust. I'd love to hear how your team rebuilds that picture, and what it costs when something is missed during cutover.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F3",
+            "source_url": "https://www.transputec.com/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Head of Transition / Onboarding",
+            "Service Transition Manager"
+          ],
+          "why_this_person": "Runs the 30-day takeovers where inherited dependencies are discovered.",
+          "message": "Hi {first_name}, during a Transputec takeover, how do you find the dependencies the previous MSP never documented? I'm researching exactly that problem. Could I ask you a few questions?",
+          "sources": [
+            {
+              "fact": "F3",
+              "source_url": "https://www.transputec.com/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Head of Service Delivery",
+            "Major Incident Manager",
+            "L3 engineer"
+          ],
+          "why_this_person": "L3 at Transputec owns root-cause analysis and major incidents.",
+          "message": "Hi {first_name}, I saw Transputec's L3s lead root-cause analysis and major incidents. I'm researching how teams trace what else an incident hit. 20 minutes on the last surprising one?",
+          "sources": [
+            {
+              "fact": "F5",
+              "source_url": "https://www.transputec.com/managed-it-service-desk/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Service desk analyst",
+            "NOC engineer"
+          ],
+          "why_this_person": "Peer view of day-to-day incidents.",
+          "message": "Hi {first_name}, I'm researching how service desk and NOC engineers find out what's affected when something fails, beyond what the CMDB says. Could I ask you 3 quick questions about the last time an incident surprised you? Not selling anything.",
+          "sources": []
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F3",
+          "source_url": "https://www.transputec.com/"
+        }
+      ],
+      "Reached_out": {
+        "LinkedIn": "Yes",
+        "staff_messaged": "Silvena Tsvetkova, Software Tester at Transputec Ltd"
+      }
+    },
+    {
+      "company": "Trusted Technology Partnership",
+      "website": "https://trusted-technology.co.uk/",
+      "scout_key": "web:trusted-technology.co.uk",
+      "location": "Ringwood, Hampshire (BH24)",
+      "priority": 1,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "IT services and managed services across the healthcare sector for 25+ years; NHS-accredited 24/7 support desk",
+          "evidence": [
+            {
+              "source_url": "https://trusted-technology.co.uk/",
+              "quote": "IT solutions, managed services and project management across the healthcare sector for over 25 years. Exceptional ITIL Service Desk Performance Our numbers speak for"
+            },
+            {
+              "source_url": "https://trusted-technology.co.uk/",
+              "quote": "South Coast Tech and Innovation Awards 2026 See the full post here! NHS Accredited Support Desk We are here to help Trusted Technology Partnership is proud to be"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "Recently achieved ISO 20000-1:2018, adding to ISO 27001, 14001 and 9001",
+          "evidence": [
+            {
+              "source_url": "https://trusted-technology.co.uk/media/trusted-technology-partnership-named-managed-service-provider-of-the-year-at-the",
+              "quote": "posts from Managed Services Trusted Technology Partnership Achieves ISO 20000-1:2018 Certification NHS N365 Migration Case Study Trusted Technology"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Offers major incident management from onset to root-cause analysis and after-action reports",
+          "evidence": [
+            {
+              "source_url": "https://trusted-technology.co.uk/services/service-desk",
+              "quote": "Management We will manage your major incidents, from onset to root cause analysis and after action reports. Our team has vast experience, tested processes and procedures"
+            }
+          ]
+        },
+        {
+          "id": "F4",
+          "fact": "Employee-owned",
+          "evidence": [
+            {
+              "source_url": "https://trusted-technology.co.uk/",
+              "quote": "service whilst striving for continuous improvement. We are an Employee Owned Trust (EOT), meaning each of our colleagues takes responsibility"
+            }
+          ]
+        }
+      ],
+      "angle": "After-action reports are full of dependencies that never get written back into the records, and in healthcare that matters.",
+      "linkedin_message": "Hi {first_name}, congratulations on ISO 20000-1. I saw TTP runs major incidents through to after-action reports for NHS clients. I'm researching how those lessons get back into the records. Open to a 20-min chat?",
+      "email": {
+        "subject": "After-action reports and the CMDB",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. Congratulations on the ISO 20000-1 certification. I noticed TTP manages major incidents through to root-cause analysis and after-action reports for healthcare clients.\n\nI'm researching what happens to the dependencies those reports uncover: whether they make it back into the asset records, or stay in documents until the next incident. In NHS environments, where a missed dependency can affect clinical services, I'd value your experience.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F1",
+            "source_url": "https://trusted-technology.co.uk/"
+          },
+          {
+            "fact": "F2",
+            "source_url": "https://trusted-technology.co.uk/media/trusted-technology-partnership-named-managed-service-provider-of-the-year-at-the"
+          },
+          {
+            "fact": "F3",
+            "source_url": "https://trusted-technology.co.uk/services/service-desk"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Service Delivery Manager",
+            "Major Incident Manager",
+            "Head of Managed Services"
+          ],
+          "why_this_person": "Writes or owns the after-action reports.",
+          "message": "Hi {first_name}, after a major incident at TTP, how do the dependencies you uncover get back into the asset records? I'm researching this for health and care IT. Could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F1",
+              "source_url": "https://trusted-technology.co.uk/"
+            },
+            {
+              "fact": "F3",
+              "source_url": "https://trusted-technology.co.uk/services/service-desk"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Configuration / Asset Manager",
+            "ISO 20000 lead"
+          ],
+          "why_this_person": "ISO 20000 needs configuration management, so they own its accuracy.",
+          "message": "Hi {first_name}, with TTP's new ISO 20000-1: which configuration relationships are hardest to keep accurate? Researching how teams find the ones that only appear in tickets. 20 min chat?",
+          "sources": [
+            {
+              "fact": "F2",
+              "source_url": "https://trusted-technology.co.uk/media/trusted-technology-partnership-named-managed-service-provider-of-the-year-at-the"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Service desk technician",
+            "Field engineer"
+          ],
+          "why_this_person": "Peer view of day-to-day incidents.",
+          "message": "Hi {first_name}, I'm researching how service desk and NOC engineers find out what's affected when something fails, beyond what the CMDB says. Could I ask you 3 quick questions about the last time an incident surprised you? Not selling anything.",
+          "sources": []
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F1",
+          "source_url": "https://trusted-technology.co.uk/"
+        },
+        {
+          "fact": "F2",
+          "source_url": "https://trusted-technology.co.uk/media/trusted-technology-partnership-named-managed-service-provider-of-the-year-at-the"
+        },
+        {
+          "fact": "F3",
+          "source_url": "https://trusted-technology.co.uk/services/service-desk"
+        }
+      ],
+      "Reached_out":{
+        "LinkedIn":"Yes",
+        "staff_messaged": "None"
+      }
+    },
+    {
+      "company": "N3i",
+      "website": "https://n3i.co.uk/",
+      "scout_key": "web:n3i.co.uk",
+      "location": "Hull area (HU13)",
+      "priority": 1,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "IT support and digital services for the NHS and other health and care providers, at place, neighbourhood and system level",
+          "evidence": [
+            {
+              "source_url": "https://www.n3i.co.uk/",
+              "quote": "for the NHS and other health & care providers, working across place, neighbourhood and system levels. Explore Our Services → Talk to Our Team ISO 27001, 9001 certified"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "Services aligned to ITIL with an ISO 20000-certified service management system; ISO 27001, Cyber Essentials Plus, NHS DSPT",
+          "evidence": [
+            {
+              "source_url": "https://www.n3i.co.uk/services/managed-it",
+              "quote": "Management Our services are aligned to ITIL best practice and an ISO 20000-certified Service Management System , providing a structured and proven approach to managing technology"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Co-founded by people with long NHS experience; offers HSCN connectivity and information-governance specialists",
+          "evidence": [
+            {
+              "source_url": "https://www.n3i.co.uk/services/cloud-and-connectivity",
+              "quote": "until they were. Thanks NHS Humber and North Yorkshire ICB ✓ HSCN Connectivity ✓ Network Design & Implementation ✓ Resilience & Business"
+            },
+            {
+              "source_url": "https://www.n3i.co.uk/",
+              "quote": "user-focused solutions. Learn more → Digital Governance Qualified Information Governance, DPO and Clinical Safety specialists, on hand to help you meet your"
+            }
+          ]
+        }
+      ],
+      "angle": "Health and care estates span organisations (GP practices, ICBs, community services), so dependencies cross boundaries no single CMDB covers.",
+      "linkedin_message": "Hi {first_name}, I saw N3i supports health and care at place and system level with an ISO 20000 SMS. I'm researching how teams track dependencies that cross organisations. Open to a 20-min chat? Not selling.",
+      "email": {
+        "subject": "Dependencies that cross health and care organisations",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. N3i's focus on health and care across place, neighbourhood and system levels caught my attention.\n\nI'm researching a problem I suspect you see often: dependencies that cross organisational boundaries (shared HSCN links, a system one practice relies on but another hosts) and that no single CMDB captures. Patient-data rules also mean any tooling has to keep data where it is.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F1",
+            "source_url": "https://www.n3i.co.uk/"
+          },
+          {
+            "fact": "F3",
+            "source_url": "https://www.n3i.co.uk/services/cloud-and-connectivity"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Service Delivery Manager",
+            "Head of Managed IT"
+          ],
+          "why_this_person": "Sees cross-organisation incidents.",
+          "message": "Hi {first_name}, when an incident in a health and care estate affects another organisation, how does N3i trace it? I'm researching cross-boundary dependencies. Could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F1",
+              "source_url": "https://www.n3i.co.uk/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Information Governance lead",
+            "DPO"
+          ],
+          "why_this_person": "Would judge whether any tool is acceptable for patient-data environments.",
+          "message": "Hi {first_name}, I'm researching dependency-mapping tools that run fully on-site for health and care IT. From an IG view, what would a tool have to guarantee? 15 min of your view would help a lot.",
+          "sources": [
+            {
+              "fact": "F1",
+              "source_url": "https://www.n3i.co.uk/"
+            },
+            {
+              "fact": "F3",
+              "source_url": "https://www.n3i.co.uk/services/cloud-and-connectivity"
+            }
+          ]
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F1",
+          "source_url": "https://www.n3i.co.uk/"
+        },
+        {
+          "fact": "F2",
+          "source_url": "https://www.n3i.co.uk/services/managed-it"
+        }
+      ],
+      "Reached_out":{
+        "LinkedIn": "Yes",
+        "staff_messaged": "Dean Blakeman, Head of Digital Delivery at N3i"
+      }
+    },
+    {
+      "company": "AIS Technology",
+      "website": "https://aistech.co.uk/",
+      "scout_key": "web:aistech.co.uk",
+      "location": "Wickford, Essex (SS11)",
+      "priority": 1,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "Managed IT for 600+ users; specialises in financial services and consultancy firms with 10-150 staff",
+          "evidence": [
+            {
+              "source_url": "https://www.aistech.co.uk/",
+              "quote": "data migration and web development, and it currently manages IT for more than 600 users. Managed IT costs £35 per device per month, all-in, on a four-month"
+            },
+            {
+              "source_url": "https://www.aistech.co.uk/",
+              "quote": "legal, recruitment and construction businesses, typically with teams of 10 to 150 people. Engineers are dispatched from Wickford for on-site visits, usually"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "One-hour response SLA, 24/7 service desk, SOC; Cyber Essentials and ISO 27001 readiness support",
+          "evidence": [
+            {
+              "source_url": "https://www.aistech.co.uk/",
+              "quote": "365 and cybersecurity for businesses in London and Essex, with a one-hour response SLA and a service desk that never closes Contact Our Team ‹ › ❚❚ What"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Writes for FCA-regulated firms; says its audits usually turn up things nobody knew about (an unpatched laptop, a forwarding mailbox, a failing backup)",
+          "evidence": [
+            {
+              "source_url": "https://www.aistech.co.uk/",
+              "quote": "every place your data sits. It usually turns up two or three things nobody knew about: a laptop nobody has patched since last year, a mailbox still"
+            },
+            {
+              "source_url": "https://www.aistech.co.uk/",
+              "quote": "the work is usually divided, where these arrangements fail, what FCA-regulated firms and consultancies should add, and how to set one up. AIS Technology"
+            }
+          ]
+        }
+      ],
+      "angle": "Their own words: audits find things nobody knew about. Some of their FCA-regulated clients may also fall under the FCA's operational resilience rules (mapping important business services). Check which before claiming it.",
+      "linkedin_message": "Hi {first_name}, I liked AIS's point that audits turn up things nobody knew about. I'm researching how small FCA-regulated firms map what their key services depend on. Open to a 20-min chat? Not selling.",
+      "email": {
+        "subject": "\"Things nobody knew about\"",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. I liked AIS Technology's observation that an audit usually turns up two or three things nobody knew about.\n\nI'm researching that gap for small financial services firms in particular: when a client needs to know what its key services depend on (for an audit, an insurer or the regulator), much of that knowledge sits with their IT provider. I'd value your experience of how that works in practice.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F1",
+            "source_url": "https://www.aistech.co.uk/"
+          },
+          {
+            "fact": "F3",
+            "source_url": "https://www.aistech.co.uk/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Founder / Managing Director",
+            "Head of Technical Services"
+          ],
+          "why_this_person": "Smaller MSP: the founder is likely the decision maker and closest to clients.",
+          "message": "Hi {first_name}, I liked AIS's point that audits turn up things nobody knew about. For your FCA-regulated clients, how do you help map what key services depend on? Researching this. 20 min chat?",
+          "sources": [
+            {
+              "fact": "F3",
+              "source_url": "https://www.aistech.co.uk/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Field / on-site engineer"
+          ],
+          "why_this_person": "Sees the undocumented reality on site.",
+          "message": "Hi {first_name}, I'm researching how service desk and NOC engineers find out what's affected when something fails, beyond what the CMDB says. Could I ask you 3 quick questions about the last time an incident surprised you? Not selling anything.",
+          "sources": []
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F1",
+          "source_url": "https://www.aistech.co.uk/"
+        },
+        {
+          "fact": "F3",
+          "source_url": "https://www.aistech.co.uk/"
+        }
+      ],
+      "Reached_out":{
+        "LinkedIn":"Yes",
+        "staff_messaged": "Adrian Borg Head of Business Development"
+      }
+    },
+    {
+      "company": "Centerprise International",
+      "website": "https://centerprise.co.uk/",
+      "scout_key": "web:centerprise.co.uk",
+      "location": "UK (public sector and defence focus)",
+      "priority": 2,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "40+ years of public sector experience; government, defence, NHS, police, fire, education",
+          "evidence": [
+            {
+              "source_url": "https://www.centerprise.co.uk/",
+              "quote": "IT Solutions A trusted UK technology and lifecycle partner. With over 40 years of public sector experience, Centerprise International supports organisations at every stage of"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "ISO 20000-1, ISO 22301 business continuity, ISO 27001, ISO 42001 AI management, Cyber Essentials Plus",
+          "evidence": [
+            {
+              "source_url": "https://www.centerprise.co.uk/what-we-do/modern-it-and-managed-services/",
+              "quote": "ISO 45001 Health and Safety Management ISO 42001 AI Management ISO 22301 Business Continuity Management ISO 20000-1 IT Service Management ISO 10002 Customer"
+            },
+            {
+              "source_url": "https://www.centerprise.co.uk/what-we-do/modern-it-and-managed-services/",
+              "quote": "ISO 42001 AI Management ISO 22301 Business Continuity Management ISO 20000-1 IT Service Management ISO 10002 Customer Satisfaction Management ISO 9001 Quality"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "UK-based, ITIL-aligned service desks; UK-sovereign end-user compute, data kept in UK jurisdiction",
+          "evidence": [
+            {
+              "source_url": "https://www.centerprise.co.uk/what-we-do/modern-it-and-managed-services/helpdesk-2/",
+              "quote": "infrastructure clients. All user data and support activity remains within the UK jurisdiction. Features Key Capabilities UK-based first-line service desk (8x5 or"
+            },
+            {
+              "source_url": "https://www.centerprise.co.uk/what-we-do/modern-it-and-managed-services/",
+              "quote": "end-user environments. Learn more Service & Help Desk Our UK-based, ITIL-aligned service and help desks provide first-line support, triage and rapid resolution. Learn more"
+            }
+          ]
+        }
+      ],
+      "angle": "Business-continuity certification plus sovereign, on-site requirements: impact analysis that runs locally with evidence fits their constraints.",
+      "linkedin_message": "Hi {first_name}, I saw Centerprise holds ISO 22301 and ISO 20000-1 for public sector work. I'm researching how teams prove what a failure would affect, with evidence that stays on-site. Open to a 20-min chat?",
+      "email": {
+        "subject": "Impact analysis that never leaves the UK",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. Centerprise's combination of ISO 22301, ISO 20000-1 and UK-sovereign delivery stood out to me.\n\nI'm researching how teams supporting government and defence clients answer \"what does this failure affect?\" with evidence an auditor would accept, when much of the knowledge sits in tickets and change records and nothing can leave the environment.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F1",
+            "source_url": "https://www.centerprise.co.uk/"
+          },
+          {
+            "fact": "F2",
+            "source_url": "https://www.centerprise.co.uk/what-we-do/modern-it-and-managed-services/"
+          },
+          {
+            "fact": "F3",
+            "source_url": "https://www.centerprise.co.uk/what-we-do/modern-it-and-managed-services/helpdesk-2/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Business Continuity Manager",
+            "ISO 22301 lead"
+          ],
+          "why_this_person": "Owns impact analysis for continuity certification.",
+          "message": "Hi {first_name}, for Centerprise's ISO 22301 work: how do you evidence which services depend on a given system? I'm researching this for public sector IT. Could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F1",
+              "source_url": "https://www.centerprise.co.uk/"
+            },
+            {
+              "fact": "F2",
+              "source_url": "https://www.centerprise.co.uk/what-we-do/modern-it-and-managed-services/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Head of Managed Services",
+            "Service Desk Manager"
+          ],
+          "why_this_person": "Sees incidents across public sector estates.",
+          "message": "Hi {first_name}, when an incident on a public sector estate hits more than expected, where does your team find the missing dependency? Researching this, 20 min chat? Not selling.",
+          "sources": [
+            {
+              "fact": "F1",
+              "source_url": "https://www.centerprise.co.uk/"
+            }
+          ]
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F1",
+          "source_url": "https://www.centerprise.co.uk/"
+        },
+        {
+          "fact": "F2",
+          "source_url": "https://www.centerprise.co.uk/what-we-do/modern-it-and-managed-services/"
+        },
+        {
+          "fact": "F3",
+          "source_url": "https://www.centerprise.co.uk/what-we-do/modern-it-and-managed-services/helpdesk-2/"
+        }
+      ],
+      "Reached_out":{
+        "LinkedIn":"Yes",
+        "staff_messaged": "None"
+      }
+    },
+    {
+      "company": "Stripe OLT",
+      "website": "https://stripeolt.com/",
+      "scout_key": "web:stripeolt.com",
+      "location": "London, Bristol, Manchester",
+      "priority": 2,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "Full-service managed IT provider in London, Bristol and Manchester, led by ITIL-accredited engineers; 20-year history",
+          "evidence": [
+            {
+              "source_url": "https://stripeolt.com/cyber-security-services/",
+              "quote": "based in London, Bristol and Manchester, underpinned and led by ITIL-accredited engineers with deep expertise in Microsoft cloud and security technologies."
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "In-house 24/7 cyber security team and SOC; CREST and ISO 27001 accredited engineers; incident response",
+          "evidence": [
+            {
+              "source_url": "https://stripeolt.com/cyber-security-services/",
+              "quote": "without the corporate price tag. 24/7/365 support from our in-house cyber security helpdesk Certified engineers (CREST & ISO 27001 accredited) Microsoft"
+            },
+            {
+              "source_url": "https://stripeolt.com/cyber-security-services/",
+              "quote": "from our in-house cyber security helpdesk Certified engineers (CREST & ISO 27001 accredited) Microsoft Security Solution Partner Learn About Our Managed Cyber"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Sectors listed: finance, legal, healthcare, public sector, green energy",
+          "evidence": [
+            {
+              "source_url": "https://stripeolt.com/",
+              "quote": "Microsoft Technologies Microsoft Azure Microsoft Sentinel Industries Finance Legal Healthcare Public Sector Green Energy Client Success Stories Who We Are About us Awards & Certifications"
+            }
+          ]
+        }
+      ],
+      "angle": "In incident response the first question is what else the compromised asset touches, which is the same graph problem with security stakes.",
+      "linkedin_message": "Hi {first_name}, in Stripe OLT's incident response, how do you work out what else a compromised asset connects to? I'm researching how teams map that blast radius. Open to a 20-min chat? Not selling.",
+      "email": {
+        "subject": "Mapping blast radius during incident response",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. I noticed Stripe OLT runs managed IT and a 24/7 SOC with incident response for finance, legal and healthcare clients.\n\nI'm researching the moment in an incident when someone has to answer \"what else does this connect to?\" fast, and how much of that answer lives in tickets and people's heads rather than any tool.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F1",
+            "source_url": "https://stripeolt.com/cyber-security-services/"
+          },
+          {
+            "fact": "F2",
+            "source_url": "https://stripeolt.com/cyber-security-services/"
+          },
+          {
+            "fact": "F3",
+            "source_url": "https://stripeolt.com/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "SOC Manager",
+            "Incident Response lead"
+          ],
+          "why_this_person": "Has to scope blast radius under time pressure.",
+          "message": "Hi {first_name}, when Stripe OLT's SOC contains an incident, how do you scope which business services sit downstream of the asset? I'm researching this. Could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F2",
+              "source_url": "https://stripeolt.com/cyber-security-services/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Service Delivery Manager",
+            "Technical Account Manager"
+          ],
+          "why_this_person": "Sees the managed-IT side of impact.",
+          "message": "Hi {first_name}, when something fails for a Stripe OLT client, where does your team find what else is affected? Researching dependency mapping, 20 min chat? Not selling.",
+          "sources": []
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F2",
+          "source_url": "https://stripeolt.com/cyber-security-services/"
+        }
+      ],
+      "Reached_out":{
+        "LinkedIn":"Yes",
+        "staff_messaged": "None"
+      }
+    },
+    {
+      "company": "Netitude",
+      "website": "https://netitude.co.uk/",
+      "scout_key": "web:netitude.co.uk",
+      "location": "Frome, Somerset (BA11)",
+      "priority": 2,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "Managed IT since 2001; works to SDI, ISO, Cyber Essentials and ITIL best practice",
+          "evidence": [
+            {
+              "source_url": "https://www.netitude.co.uk/it-support/co-managed-it-services",
+              "quote": "down by IT issues. We also work to industry best practice from SDI, ISO, Cyber Essentials & ITIL. How we've helped our clients grow Cooper and Tanner's technology"
+            },
+            {
+              "source_url": "https://www.netitude.co.uk/",
+              "quote": "technology Maximising human potential through better technology since 2001 . Speak to an expert Price your solution Consultancy Strategy"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "NOC uses robotic process automation to auto-heal repeating issues; publishes SLA and service-desk metrics",
+          "evidence": [
+            {
+              "source_url": "https://www.netitude.co.uk/it-support/fully-managed-it-support",
+              "quote": "platform means our NOC team can craft custom automation to \"auto-heal\" repeating issues - so they're fixed before you or your business"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Sectors include financial services, legal, defence, construction, manufacturing",
+          "evidence": [
+            {
+              "source_url": "https://www.netitude.co.uk/",
+              "quote": "Networks Resources Resources Blog Posts Case Studies Sectors Financial Services Legal Services Defence Sector Construction Industry Manufacturing Industry Property Services"
+            }
+          ]
+        },
+        {
+          "id": "F4",
+          "fact": "Published a write-up of the Microsoft 365 outage in November 2026",
+          "evidence": [
+            {
+              "source_url": "https://www.netitude.co.uk/",
+              "quote": "of the UK's best-loved hill climb venues. Netitude Industry Insight Microsoft 365 Outage: What Happened and Why Update, Monday 16th November: Microsoft restored service on"
+            }
+          ]
+        }
+      ],
+      "angle": "Their automation fixes repeating issues; the question is whether the repeats trace back to dependencies nobody mapped.",
+      "linkedin_message": "Hi {first_name}, I read Netitude's write-up of the Microsoft 365 outage. I'm researching how MSPs work out which client processes depended on a service that went down. Open to a 20-min chat? Not selling.",
+      "email": {
+        "subject": "After the Microsoft 365 outage",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. I read Netitude's write-up of the recent Microsoft 365 outage, and noticed your NOC already auto-heals repeating issues.\n\nI'm researching what happens during events like that one: working out, client by client, which processes actually depended on the failed service, and how much of that knowledge is written down.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F2",
+            "source_url": "https://www.netitude.co.uk/it-support/fully-managed-it-support"
+          },
+          {
+            "fact": "F4",
+            "source_url": "https://www.netitude.co.uk/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "NOC lead",
+            "Automation engineer"
+          ],
+          "why_this_person": "Builds the auto-heal automation, so sees recurring failures.",
+          "message": "Hi {first_name}, I saw Netitude's NOC auto-heals repeating issues. Do the repeats ever trace back to a dependency nobody had mapped? Researching this, could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F2",
+              "source_url": "https://www.netitude.co.uk/it-support/fully-managed-it-support"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Service Delivery Manager",
+            "Head of Operations"
+          ],
+          "why_this_person": "Owns client impact communications.",
+          "message": "Hi {first_name}, during the recent Microsoft 365 outage, how did Netitude work out which clients and processes were affected? I'm researching this. 20 min chat? Not selling.",
+          "sources": [
+            {
+              "fact": "F4",
+              "source_url": "https://www.netitude.co.uk/"
+            }
+          ]
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F4",
+          "source_url": "https://www.netitude.co.uk/"
+        }
+      ],
+      "Reached_out":{
+        "LinkedIn":"Yes",
+        "staff_messaged": "None"
+      }
+    },
+    {
+      "company": "Managed247",
+      "website": "https://managed.co.uk/",
+      "scout_key": "web:managed.co.uk",
+      "location": "Milton Keynes (MK9)",
+      "priority": 2,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "Founded September 2009 with the mission of eliminating IT and IoT outages through predictive monitoring",
+          "evidence": [
+            {
+              "source_url": "https://managed.co.uk/about",
+              "quote": "Managed247 was founded in September 2009 with a single mission: to eliminate IT and IoT outages through predictive monitoring and rapid response. Every minute of"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "Builds its own service-desk platform, LiveTrace",
+          "evidence": [
+            {
+              "source_url": "https://managed.co.uk/",
+              "quote": "platform · LiveTrace Built in a service desk, for a service desk. LiveTrace is our own platform, owned and built entirely by Managed247, not a third-party or"
+            },
+            {
+              "source_url": "https://managed.co.uk/",
+              "quote": "30-minute discovery call See how we work Trustpilot Our platform · LiveTrace Built in a service desk, for a service desk. LiveTrace is our own"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "BSI-audited ISO 9001, 14001, 27001 and 20000-1; 24/7/365 UK service desk",
+          "evidence": [
+            {
+              "source_url": "https://managed.co.uk/about",
+              "quote": "24 /7/365 UK service desk cover, every shift 4 × ISO BSI-audited: 9001, 14001, 27001 and 20000-1 Our story Managed247 was founded in September 2009 with a single"
+            }
+          ]
+        },
+        {
+          "id": "F4",
+          "fact": "Published a 2026 study estimating IT downtime costs the UK £44bn a year; says it finds root causes to prevent repeats",
+          "evidence": [
+            {
+              "source_url": "https://managed.co.uk/",
+              "quote": "The Cost of IT Downtime Our 2026 study: IT downtime costs the UK £44bn a year. The North-South AI Divide Our 2026 study of regional gaps"
+            }
+          ]
+        },
+        {
+          "id": "F5",
+          "fact": "Says that when something breaks it finds the root cause and makes lasting improvements",
+          "evidence": [
+            {
+              "source_url": "https://managed.co.uk/about",
+              "quote": "what they need to change. 02 Our Processes When something breaks, we find the root cause and implement lasting improvements to minimise a repeat incident."
+            }
+          ]
+        }
+      ],
+      "angle": "They build their own tooling and care about root causes, so they could be a technology partner as well as a design partner.",
+      "linkedin_message": "Hi {first_name}, I saw Managed247 builds its own platform, LiveTrace, and published the £44bn downtime study. I'm researching how teams find hidden dependencies behind outages. Open to a 20-min chat?",
+      "email": {
+        "subject": "Hidden dependencies behind outages",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. Managed247's mission of eliminating outages, your own LiveTrace platform and your 2026 downtime study all stood out.\n\nI'm researching one cause of repeat incidents: dependencies that only exist in ticket history and engineers' heads. I'd value your view on how often root-cause work turns up a link nobody had recorded.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F1",
+            "source_url": "https://managed.co.uk/about"
+          },
+          {
+            "fact": "F2",
+            "source_url": "https://managed.co.uk/"
+          },
+          {
+            "fact": "F4",
+            "source_url": "https://managed.co.uk/"
+          },
+          {
+            "fact": "F5",
+            "source_url": "https://managed.co.uk/about"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "LiveTrace product / engineering lead"
+          ],
+          "why_this_person": "Builds their in-house tooling: potential technology partner.",
+          "message": "Hi {first_name}, I'm working on extracting IT dependencies from tickets and post-mortems with evidence attached. As someone building LiveTrace, would you be open to comparing notes? 20 minutes?",
+          "sources": [
+            {
+              "fact": "F2",
+              "source_url": "https://managed.co.uk/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Problem Manager",
+            "Service Delivery Manager"
+          ],
+          "why_this_person": "Owns root-cause work.",
+          "message": "Hi {first_name}, how often does root-cause work at Managed247 turn up a dependency nobody had recorded? I'm researching this. Could I ask a few questions? Not selling.",
+          "sources": [
+            {
+              "fact": "F5",
+              "source_url": "https://managed.co.uk/about"
+            }
+          ]
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F2",
+          "source_url": "https://managed.co.uk/"
+        },
+        {
+          "fact": "F4",
+          "source_url": "https://managed.co.uk/"
+        }
+      ],
+      "Reached_out":{
+        "LinkedIn":"Yes",
+        "staff_messaged": "None"
+      }
+    },
+    {
+      "company": "razorblue",
+      "website": "https://razorblue.com/",
+      "scout_key": "web:razorblue.com",
+      "location": "UK (5 offices)",
+      "priority": 2,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "200+ team members, 20 years in business, 5 offices; own national network, data centres, 24/7 NOC and SOC",
+          "evidence": [
+            {
+              "source_url": "https://www.razorblue.com/about-us/",
+              "quote": "solution, a comprehensive IT partner and excellent value for money. 200+ Team Members 20 years in Business 5 Offices Our Key Moments Tap years to find"
+            },
+            {
+              "source_url": "https://www.razorblue.com/products-services/support-and-managed-it/",
+              "quote": "provider with our own national ISP core network, datacentres, 24/7 NOC & SOC - we can provide all of the connectivity, cloud and cyber security"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "ITIL-compliant service desk with an assigned ITIL major incident manager and problem manager",
+          "evidence": [
+            {
+              "source_url": "https://www.razorblue.com/products-services/support-and-managed-it/",
+              "quote": "ITIL Compliant Service Desk Assigned ITIL Major Incident Manager Assigned ITIL Problem Manager Industry-leading self-service portal & real time reporting"
+            },
+            {
+              "source_url": "https://www.razorblue.com/products-services/support-and-managed-it/",
+              "quote": "& alerting IT Asset Management ITIL Compliant Service Desk Assigned ITIL Major Incident Manager Assigned ITIL Problem Manager Industry-leading self-service portal"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Publishes live performance figures, e.g. share of cases completed within SLA",
+          "evidence": [
+            {
+              "source_url": "https://www.razorblue.com/",
+              "quote": "Yesterday’s average call wait time 92.1% of our support cases were completed within SLA , in the last 30 days See our historic performance This iframe"
+            }
+          ]
+        }
+      ],
+      "angle": "Assigned problem managers deal with recurring incidents, which is where hidden dependencies usually surface.",
+      "linkedin_message": "Hi {first_name}, I saw razorblue assigns an ITIL problem manager to each client. I'm researching how problem management finds dependencies that were never recorded. Open to a 20-min chat? Not selling.",
+      "email": {
+        "subject": "Problem management and unrecorded dependencies",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. I noticed razorblue assigns an ITIL major incident manager and problem manager, and publishes its SLA performance openly.\n\nI'm researching how problem management deals with recurring incidents that trace back to dependencies nobody recorded, and how long it takes to find them.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F2",
+            "source_url": "https://www.razorblue.com/products-services/support-and-managed-it/"
+          },
+          {
+            "fact": "F3",
+            "source_url": "https://www.razorblue.com/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Problem Manager",
+            "Major Incident Manager"
+          ],
+          "why_this_person": "Named roles on razorblue's own site.",
+          "message": "Hi {first_name}, as a problem manager: how often does a recurring incident trace back to a dependency nobody had recorded? I'm researching this. Could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F2",
+              "source_url": "https://www.razorblue.com/products-services/support-and-managed-it/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "NOC engineer",
+            "Service desk analyst"
+          ],
+          "why_this_person": "Peer view of day-to-day incidents.",
+          "message": "Hi {first_name}, I'm researching how service desk and NOC engineers find out what's affected when something fails, beyond what the CMDB says. Could I ask you 3 quick questions about the last time an incident surprised you? Not selling anything.",
+          "sources": []
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F2",
+          "source_url": "https://www.razorblue.com/products-services/support-and-managed-it/"
+        }
+      ],
+      "Reached_out":{
+        "LinkedIn":"Yes",
+        "staff_messaged": "None"
+      }
+    },
+    {
+      "company": "Inflection Point",
+      "website": "https://inflectionpoint.uk/",
+      "scout_key": "web:inflectionpoint.uk",
+      "location": "Chippenham, Wiltshire (SN15); 14 cities",
+      "priority": 2,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "Managed IT with one service desk across fourteen UK cities; 24/7 monitoring, SLA-backed",
+          "evidence": [
+            {
+              "source_url": "https://inflectionpoint.uk/",
+              "quote": "to your operations. UK coverage Local hands, national reach Fourteen cities, one team and one service desk. Wherever you are, you get an engineer who knows your patch"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "Holds ISO 27001 and Cyber Essentials Plus; works alongside clients' in-house IT teams",
+          "evidence": [
+            {
+              "source_url": "https://inflectionpoint.uk/solutions/cloud-services/",
+              "quote": "support. We hold ISO 27001 and Cyber Essentials Plus ourselves. Can you work alongside our existing IT team? Yes. Many clients have an internal IT lead and partner"
+            },
+            {
+              "source_url": "https://inflectionpoint.uk/solutions/managed-it-services/",
+              "quote": "also offer dedicated cyber security and compliance support. We hold ISO 27001 and Cyber Essentials Plus ourselves. How often do you review our IT environment? Regularly, as part"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Sectors: charities, legal, fintech and financial services, social housing, construction, renewables",
+          "evidence": [
+            {
+              "source_url": "https://inflectionpoint.uk/",
+              "quote": "Services Secure, compliant finance IT Legal Practice Technology Technology for law firms Construction & Professional Services IT for project-based"
+            }
+          ]
+        },
+        {
+          "id": "F4",
+          "fact": "Blogged about the Microsoft 365 outage of 12-13 November 2026",
+          "evidence": [
+            {
+              "source_url": "https://inflectionpoint.uk/",
+              "quote": "outage: what to do while Outlook is down, and before the next one Microsoft 365 was partly down on 12 and 13 November 2026, with Outlook worst affected."
+            }
+          ]
+        }
+      ],
+      "angle": "Co-managed IT means knowledge is split between their team and the client's, so dependencies fall between the two.",
+      "linkedin_message": "Hi {first_name}, I saw Inflection Point co-manages IT alongside clients' own teams. I'm researching how dependencies get tracked when knowledge is split across two teams. Open to a 20-min chat? Not selling.",
+      "email": {
+        "subject": "When IT knowledge is split between two teams",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. I noticed Inflection Point often works alongside clients' in-house IT, and I read your guidance on the recent Microsoft 365 outage.\n\nI'm researching what happens to dependency knowledge in co-managed setups: when something fails, how you and the client's team piece together what's affected, and where that knowledge actually lives.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F2",
+            "source_url": "https://inflectionpoint.uk/solutions/cloud-services/"
+          },
+          {
+            "fact": "F4",
+            "source_url": "https://inflectionpoint.uk/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Service Delivery Manager",
+            "Head of Operations"
+          ],
+          "why_this_person": "Coordinates with clients' in-house teams.",
+          "message": "Hi {first_name}, in co-managed setups at Inflection Point, how do you and the client's team work out what an incident affected? I'm researching this. Could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F2",
+              "source_url": "https://inflectionpoint.uk/solutions/cloud-services/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Engineer",
+            "Service desk analyst"
+          ],
+          "why_this_person": "Peer view of day-to-day incidents.",
+          "message": "Hi {first_name}, I'm researching how service desk and NOC engineers find out what's affected when something fails, beyond what the CMDB says. Could I ask you 3 quick questions about the last time an incident surprised you? Not selling anything.",
+          "sources": []
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F2",
+          "source_url": "https://inflectionpoint.uk/solutions/cloud-services/"
+        }
+      ]
+    },
+    {
+      "company": "Sequential Networks",
+      "website": "https://sequentialnetworks.co.uk/",
+      "scout_key": "web:sequentialnetworks.co.uk",
+      "location": "London (EC2N) and Warrington data centre (WA2)",
+      "priority": 3,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "Founded 2012, privately owned; own Warrington data centre and private cloud",
+          "evidence": [
+            {
+              "source_url": "https://sequentialnetworks.co.uk/",
+              "quote": "in low-PUE (1.12) data centres, efficient by design. Experience Founded in 2012, privately owned, funded and operated, with award-winning service."
+            },
+            {
+              "source_url": "https://sequentialnetworks.co.uk/",
+              "quote": "Public Cloud Private Cloud Hybrid Cloud Cloud Hosted Desktop VPS Warrington Data Centre Central London Colocation Canary Wharf London North Harbour"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "24/7/365 UK ITIL helpdesk; G-Cloud supplier; ISO 27001 and ISO 9001 (UKAS)",
+          "evidence": [
+            {
+              "source_url": "https://sequentialnetworks.co.uk/",
+              "quote": "G-CLOUD APPROVED · RIPE NCC MEMBER · ISO-CERTIFIED FACILITIES · 24/7/365 UK ITIL SUPPORT MANAGED & OUTSOURCED IT Your outsourced IT department. Hand us all"
+            },
+            {
+              "source_url": "https://sequentialnetworks.co.uk/",
+              "quote": "with no time for down time. Get A Quote Book a Tour HM GOVERNMENT G-CLOUD APPROVED · RIPE NCC MEMBER · ISO-CERTIFIED FACILITIES · 24/7/365 UK ITIL"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Connectivity, hosting, colocation and managed IT",
+          "evidence": [
+            {
+              "source_url": "https://sequentialnetworks.co.uk/",
+              "quote": "- Sequential Networks Skip to content Connectivity UK Hosted VoIP Data Centre Interconnect MPLS VPLS London Leased Line Ethernet SD-WAN SOGEA Manchester"
+            }
+          ]
+        }
+      ],
+      "angle": "As an infrastructure host, they need to know which client services depend on a rack, link or host before maintenance.",
+      "linkedin_message": "Hi {first_name}, with Sequential's own data centre and private cloud: before maintenance, how do you know which client services sit on a host or link? Researching this. Open to a 20-min chat?",
+      "email": {
+        "subject": "Which client services sit on that host?",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. Sequential Networks runs its own data centre, private cloud and connectivity, as well as managed IT.\n\nI'm researching how infrastructure providers answer \"which client services depend on this host, rack or link?\" before planned work, especially for dependencies inside clients' own applications that you can't see.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F1",
+            "source_url": "https://sequentialnetworks.co.uk/"
+          },
+          {
+            "fact": "F3",
+            "source_url": "https://sequentialnetworks.co.uk/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Lead Network Engineer",
+            "Data centre / infrastructure manager"
+          ],
+          "why_this_person": "Plans maintenance windows.",
+          "message": "Hi {first_name}, before maintenance at Sequential, how do you find every client service that depends on a host or link? Researching dependency mapping. Could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F1",
+              "source_url": "https://sequentialnetworks.co.uk/"
+            }
+          ]
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F1",
+          "source_url": "https://sequentialnetworks.co.uk/"
+        }
+      ]
+    },
+    {
+      "company": "NetMonkeys",
+      "website": "https://netmonkeys.co.uk/",
+      "scout_key": "web:netmonkeys.co.uk",
+      "location": "Manchester (M4), with Nottingham and London offices",
+      "priority": 3,
+      "verified_facts": [
+        {
+          "id": "F1",
+          "fact": "Manchester-based since 2006; offices in Nottingham and London; field engineers across the UK",
+          "evidence": [
+            {
+              "source_url": "https://netmonkeys.co.uk/",
+              "quote": "Summit Meet the NetMonkeys team The people behind your IT, based in Manchester since 2006. About NetMonkeys Strategic partners Call 0161 834 9345 → Book a"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "fact": "Managed IT, cyber security, cloud (AWS, Azure, Google), plus Dynamics 365 Business Central implementation",
+          "evidence": [
+            {
+              "source_url": "https://netmonkeys.co.uk/",
+              "quote": "Machine Learning Robotic Process Automation Data Warehouse Business Central Finance Implementation Business Central Support Training for Teams"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "fact": "Sector pages include law firms, accountants, financial services, healthcare, manufacturing",
+          "evidence": [
+            {
+              "source_url": "https://netmonkeys.co.uk/",
+              "quote": "systems and pressures of your industry. Professional services IT Support for Law Firms IT Support for Accountants IT Support for Financial Services IT"
+            }
+          ]
+        }
+      ],
+      "angle": "They run both infrastructure and business systems (ERP), so they see dependencies that span the two.",
+      "linkedin_message": "Hi {first_name}, NetMonkeys runs both client infrastructure and Business Central, which is rare. I'm researching dependencies that span ERP and infrastructure. Open to a 20-min chat? Not selling.",
+      "email": {
+        "subject": "Where ERP meets infrastructure",
+        "body": "Hi {first_name},\n\nI'm Isaac, founder of Hylius, a small UK start-up working on IT dependency mapping. NetMonkeys stood out because you run both clients' infrastructure and their Dynamics 365 Business Central.\n\nI'm researching dependencies that span the two (an ERP integration that relies on a particular server, share or account) and how teams find them when something breaks or changes.\n\nThere's nothing to buy. I'm early and trying to understand how teams like yours work this out today, and what it costs when something is missed. I'm happy to share what I learn across these conversations.\n\nWould a 20-minute call in the next couple of weeks work?\n\nIsaac\nFounder, Hylius\nM.Eng Electrical & Electronic Engineering (machine learning in electronics) · MSc Data Science & AI · 5 years as a software engineer\n{link}\n\nIf this isn't relevant, just reply \"no\" and I won't contact you again.",
+        "sources": [
+          {
+            "fact": "F2",
+            "source_url": "https://netmonkeys.co.uk/"
+          }
+        ]
+      },
+      "staff_messages": [
+        {
+          "target_roles": [
+            "Business Central consultant",
+            "ERP practice lead"
+          ],
+          "why_this_person": "Sees the ERP side of cross-system dependencies.",
+          "message": "Hi {first_name}, when infrastructure changes at a client, how does the NetMonkeys Business Central team find which integrations depend on it? Researching this. Could I ask a few questions?",
+          "sources": [
+            {
+              "fact": "F2",
+              "source_url": "https://netmonkeys.co.uk/"
+            }
+          ]
+        },
+        {
+          "target_roles": [
+            "Service Delivery Manager",
+            "Engineer"
+          ],
+          "why_this_person": "Sees the infrastructure side.",
+          "message": "Hi {first_name}, I'm researching how service desk and NOC engineers find out what's affected when something fails, beyond what the CMDB says. Could I ask you 3 quick questions about the last time an incident surprised you? Not selling anything.",
+          "sources": []
+        }
+      ],
+      "follow_up": "Hi {first_name}, bumping this in case it got buried. Even 15 minutes would help. If someone else owns impact analysis or the CMDB on your side, I'd be grateful for a pointer.",
+      "linkedin_sources": [
+        {
+          "fact": "F2",
+          "source_url": "https://netmonkeys.co.uk/"
+        }
+      ]
+    }
+  ]
+}

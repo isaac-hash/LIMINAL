@@ -1,0 +1,33 @@
+[data] train 12000 episodes, valid 600 (15s)
+[train] 7B_PL_W2_20261116T150647Z: params=76183 {'role': 256, 'processor': 38466, 'store_io': 10448, 'readout': 20739, 'total': 76183, 'control': 6274} steps/epoch=377
+  ep0 step 0/377 ce=0.6946 reach=0.7033 halt=0.7042 gate=2.0495 acc=0.519 [5s]
+  ep0 step 100/377 ce=0.6935 reach=0.6667 halt=0.6713 gate=1.7597 acc=0.502 [173s]
+  ep0 step 200/377 ce=0.6026 reach=0.5625 halt=0.5550 gate=1.0473 acc=0.586 [383s]
+  ep0 step 300/377 ce=0.4030 reach=0.3904 halt=0.4611 gate=0.7088 acc=0.722 [542s]
+epoch 00 train_acc=0.7785 free=0.9447 (span>=1 0.9407, sel P/R 1.0/0.9946808510638298, steps x1.08) budget=0.9441 (steps x1.08) best=0.9444@0 gn=1.093 t=724s
+  ep1 step 0/377 ce=0.0001 reach=0.0097 halt=0.1317 gate=0.0027 acc=1.000 [1s]
+  ep1 step 100/377 ce=0.0007 reach=0.0088 halt=0.0958 gate=0.0029 acc=1.000 [141s]
+  ep1 step 200/377 ce=0.0012 reach=0.0083 halt=0.0652 gate=0.0029 acc=0.999 [269s]
+  ep1 step 300/377 ce=0.0012 reach=0.0071 halt=0.0477 gate=0.0025 acc=0.999 [385s]
+epoch 01 train_acc=0.9993 free=0.9982 (span>=1 0.9971, sel P/R 1.0/0.9986702127659575, steps x1.00) budget=0.9982 (steps x1.00) best=0.9982@1 gn=0.196 t=496s
+  ep2 step 0/377 ce=0.0000 reach=0.0018 halt=0.0055 gate=0.0004 acc=1.000 [2s]
+  ep2 step 100/377 ce=0.0011 reach=0.0038 halt=0.0049 gate=0.0014 acc=0.999 [148s]
+  ep2 step 200/377 ce=0.0014 reach=0.0043 halt=0.0041 gate=0.0017 acc=0.999 [282s]
+  ep2 step 300/377 ce=0.0014 reach=0.0042 halt=0.0037 gate=0.0017 acc=0.999 [406s]
+epoch 02 train_acc=0.9992 free=0.9994 (span>=1 0.9990, sel P/R 1.0/0.9986702127659575, steps x1.00) budget=0.9994 (steps x1.00) best=0.9994@2 gn=0.039 t=548s
+  ep3 step 0/377 ce=0.0000 reach=0.0011 halt=0.0020 gate=0.0003 acc=1.000 [1s]
+  ep3 step 100/377 ce=0.0008 reach=0.0039 halt=0.0019 gate=0.0015 acc=0.999 [129s]
+  ep3 step 200/377 ce=0.0010 reach=0.0035 halt=0.0019 gate=0.0014 acc=0.999 [243s]
+  ep3 step 300/377 ce=0.0011 reach=0.0039 halt=0.0018 gate=0.0016 acc=0.999 [355s]
+epoch 03 train_acc=0.9993 free=0.9994 (span>=1 0.9990, sel P/R 1.0/0.9986702127659575, steps x1.00) budget=0.9994 (steps x1.00) best=0.9994@2 gn=0.043 t=484s
+  ep4 step 0/377 ce=0.0000 reach=0.0009 halt=0.0014 gate=0.0002 acc=1.000 [1s]
+  ep4 step 100/377 ce=0.0010 reach=0.0037 halt=0.0013 gate=0.0017 acc=0.999 [115s]
+  ep4 step 200/377 ce=0.0009 reach=0.0033 halt=0.0012 gate=0.0014 acc=0.999 [239s]
+  ep4 step 300/377 ce=0.0009 reach=0.0035 halt=0.0012 gate=0.0014 acc=0.999 [419s]
+epoch 04 train_acc=0.9991 free=0.9994 (span>=1 0.9990, sel P/R 1.0/0.9986702127659575, steps x1.00) budget=0.9994 (steps x1.00) best=0.9994@2 gn=0.033 t=612s
+  ep5 step 0/377 ce=0.0000 reach=0.0009 halt=0.0008 gate=0.0002 acc=1.000 [1s]
+  ep5 step 100/377 ce=0.0014 reach=0.0044 halt=0.0012 gate=0.0019 acc=0.999 [153s]
+  ep5 step 200/377 ce=0.0010 reach=0.0037 halt=0.0011 gate=0.0015 acc=0.999 [295s]
+  ep5 step 300/377 ce=0.0011 reach=0.0040 halt=0.0011 gate=0.0017 acc=0.999 [427s]
+epoch 05 train_acc=0.9993 free=0.9994 (span>=1 0.9990, sel P/R 1.0/0.9986702127659575, steps x1.00) budget=0.9994 (steps x1.00) best=0.9994@2 gn=0.030 t=538s
+[done] early_stopped_at_epoch_5; best select score 0.9994 at epoch 2; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_b\7B_PL_W2_20261116T150647Z

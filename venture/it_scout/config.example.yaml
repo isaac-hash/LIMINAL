@@ -1,0 +1,125 @@
+# IT scout: finds UK managed IT service providers (MSPs) and IT operations teams that could be
+# design partners for "dependency enrichment + verified impact analysis".
+# Copy ONCE:  cp -n venture/it_scout/config.example.yaml venture/it_scout/config.yaml
+# Relative paths are relative to this file, so this scout has its own data/ and reports/.
+db: data/it_scout.db
+rescore_days: 30
+
+crawl:
+  delay_s: 1.5
+  timeout_s: 12
+  max_pages: 6
+
+sources:
+  companies_house:         # LIVE key only (a test key gets 401). Paste it as api_key below.
+    enabled: false
+    api_key_env: COMPANIES_HOUSE_API_KEY
+    # api_key: "paste-key-here"
+    # UK SIC 2007: 62020 IT consultancy, 62030 computer facilities management (= managed services),
+    # 62090 other IT services, 63110 data processing / hosting
+    sic_codes: ["62020", "62030", "62090", "63110"]
+    locations: []
+    incorporated_before: "2021-01-01"
+    max_results: 300
+    page_size: 100
+    fetch_profiles: true
+
+  web_search:              # Brave Search: discovery queries + website lookup
+    enabled: true
+    api_key_env: BRAVE_SEARCH_API_KEY
+    # api_key: "paste-key-here"
+    lookup_suffix: "managed IT services"
+    results_per_query: 20
+    discovery_queries:
+      - "managed IT services provider UK ISO 27001"
+      - "MSP UK ITIL service desk 24/7"
+      - "managed service provider ServiceNow partner UK"
+      - "managed IT services financial services firms UK"
+      - "managed IT services legal sector UK"
+      - "managed IT support NHS healthcare UK"
+      - "24/7 NOC managed infrastructure services UK"
+      - "managed cloud services provider UK ISO 20000"
+      - "IT managed services multi-site organisations UK Cyber Essentials Plus"
+
+  csv:
+    enabled: true
+    files: [leads.csv]
+
+  seed_pages:
+    enabled: false
+    urls: []
+
+scoring:
+  max_raw: 40
+  evidence_per_group: 2
+  signals:
+    itsm_maturity:           # they run formal IT service management: tickets, changes, a CMDB
+      weight: 3
+      cap: 3
+      terms: ["ITIL", "ISO 20000", "ISO/IEC 20000", "ServiceNow", "CMDB", "configuration management",
+              "change management", "incident management", "problem management", "service catalogue",
+              "service mapping", "asset management"]
+    dependency_complexity:   # many systems and sites -> deep, partly undocumented dependency graphs
+      weight: 2
+      cap: 3
+      terms: ["hybrid cloud", "multi-cloud", "multi-site", "data centre", "data center", "on-premise",
+              "on-premises", "SD-WAN", "network infrastructure", "legacy systems", "private cloud",
+              "Azure", "AWS", "VMware"]
+    regulated_clients:       # clients who must prove impact and resilience -> budgeted pain
+      weight: 2.5
+      cap: 3
+      terms: ["ISO 27001", "Cyber Essentials Plus", "FCA", "financial services", "legal sector", "law firms",
+              "NHS", "healthcare", "public sector", "DORA", "NIS2", "operational resilience",
+              "business continuity", "disaster recovery"]
+    operational_pain:        # the problem the product addresses
+      weight: 2
+      cap: 4
+      terms: ["downtime", "outage", "outages", "root cause", "major incident", "post-incident",
+              "impact analysis", "single point of failure", "SLA", "uptime", "service disruption"]
+    monitoring_ops:          # they already watch systems 24/7 -> data to connect to
+      weight: 1.5
+      cap: 3
+      terms: ["24/7 monitoring", "NOC", "network operations centre", "SOC", "observability", "RMM",
+              "proactive monitoring"]
+    innovation_openness:
+      weight: 1
+      cap: 2
+      terms: ["automation", "Innovate UK", "AIOps", "pilot project", "digital transformation"]
+    general_quality:
+      weight: 0.5
+      cap: 2
+      terms: ["ISO 9001", "ISO 14001", "Crown Commercial Service", "G-Cloud"]
+
+  classify:
+    target_label: msp
+    target_description: "managed IT service provider"
+    per_term_cap: 3
+    vendor_min_hits: 5
+    vendor_factor: 0.2
+    unclear_cap: 40
+    uk_penalty: 15
+    # Software product companies (they sell tools, not services) -> competitors / channel, not partners
+    vendor_terms: ["free trial", "start your free trial", "pricing plans", "book a demo", "request a demo",
+                   "schedule a demo", "get a demo", "SaaS", "our software", "download now", "per user per month",
+                   "API documentation", "integrations marketplace"]
+    # Evidence that they run IT for clients (MSP) or run a large IT estate
+    target_terms: ["managed services", "managed IT", "IT support", "service desk", "helpdesk", "help desk",
+                   "MSP", "our engineers", "outsourced IT", "24/7 support", "fully managed", "co-managed",
+                   "support contracts", "on-site engineers"]
+  accounts_type_bonus:
+    full: 3
+    group: 3
+    medium: 2
+    small: 0
+    total-exemption-full: 0
+    micro-entity: -4
+    dormant: -20
+  sic_bonus:
+    "62030": 3               # computer facilities management = managed services
+
+report:
+  dir: reports
+  top: 50
+  min_score: 10
+  kinds: [msp, unclear]
+  title: "IT design-partner leads"

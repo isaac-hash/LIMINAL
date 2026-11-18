@@ -1,0 +1,9 @@
+python -u scripts/train_stream.py --arch transformer --seed 0 --lr 0.0003 --epochs 8 --patience 4 --run-name 7D_ids_transformer_lr0.0003 --out-root results/official/stage7_workspace/phase_d/sweep2
+python -u scripts/train_stream.py --arch transformer --seed 0 --lr 0.001 --epochs 8 --patience 4 --run-name 7D_ids_transformer_lr0.001 --out-root results/official/stage7_workspace/phase_d/sweep2
+python -u scripts/train_stream.py --arch transformer --seed 0 --lr 0.003 --epochs 8 --patience 4 --run-name 7D_ids_transformer_lr0.003 --out-root results/official/stage7_workspace/phase_d/sweep2
+python -u scripts/train_stream.py --arch gru --seed 0 --lr 0.0003 --epochs 8 --patience 4 --run-name 7D_ids_gru_lr0.0003 --out-root results/official/stage7_workspace/phase_d/sweep2
+python -u scripts/train_stream.py --arch gru --seed 0 --lr 0.001 --epochs 8 --patience 4 --run-name 7D_ids_gru_lr0.001 --out-root results/official/stage7_workspace/phase_d/sweep2
+python -u scripts/train_stream.py --arch gru --seed 0 --lr 0.003 --epochs 8 --patience 4 --run-name 7D_ids_gru_lr0.003 --out-root results/official/stage7_workspace/phase_d/sweep2
+python -u scripts/train_stream.py --arch entnet --seed 0 --lr 0.0003 --epochs 8 --patience 4 --run-name 7D_ids_entnet_lr0.0003 --out-root results/official/stage7_workspace/phase_d/sweep2
+python -u scripts/train_stream.py --arch entnet --seed 0 --lr 0.001 --epochs 8 --patience 4 --run-name 7D_ids_entnet_lr0.001 --out-root results/official/stage7_workspace/phase_d/sweep2
+python -u scripts/train_stream.py --arch entnet --seed 0 --lr 0.003 --epochs 8 --patience 4 --run-name 7D_ids_entnet_lr0.003 --out-root results/official/stage7_workspace/phase_d/sweep2

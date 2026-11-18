@@ -1,0 +1,9 @@
+python -u scripts/train_stream.py --arch transformer --seed 0 --lr 0.0003 --run-name 7D_sweep_transformer_lr0.0003 --out-root results/official/stage7_workspace/phase_d/sweep
+python -u scripts/train_stream.py --arch transformer --seed 0 --lr 0.003 --run-name 7D_sweep_transformer_lr0.003 --out-root results/official/stage7_workspace/phase_d/sweep
+python -u scripts/train_stream.py --arch transformer --seed 0 --k-range 2,2 --h-range 1,2 --run-name 7D_easy_transformer --out-root results/official/stage7_workspace/phase_d/sweep
+python -u scripts/train_stream.py --arch gru --seed 0 --lr 0.0003 --run-name 7D_sweep_gru_lr0.0003 --out-root results/official/stage7_workspace/phase_d/sweep
+python -u scripts/train_stream.py --arch gru --seed 0 --lr 0.003 --run-name 7D_sweep_gru_lr0.003 --out-root results/official/stage7_workspace/phase_d/sweep
+python -u scripts/train_stream.py --arch gru --seed 0 --k-range 2,2 --h-range 1,2 --run-name 7D_easy_gru --out-root results/official/stage7_workspace/phase_d/sweep
+python -u scripts/train_stream.py --arch entnet --seed 0 --lr 0.0003 --run-name 7D_sweep_entnet_lr0.0003 --out-root results/official/stage7_workspace/phase_d/sweep
+python -u scripts/train_stream.py --arch entnet --seed 0 --lr 0.003 --run-name 7D_sweep_entnet_lr0.003 --out-root results/official/stage7_workspace/phase_d/sweep
+python -u scripts/train_stream.py --arch entnet --seed 0 --k-range 2,2 --h-range 1,2 --run-name 7D_easy_entnet --out-root results/official/stage7_workspace/phase_d/sweep

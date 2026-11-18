@@ -1,0 +1,14 @@
+python -u scripts/train_budgeted.py --run-name 7D_PL_W2_s3 --sup W2 --seed 3 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PGs_W2_s3 --sup W2 --processor gin_soft --seed 3 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PL_W2_s4 --sup W2 --seed 4 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PGs_W2_s4 --sup W2 --processor gin_soft --seed 4 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PL_W2_s5 --sup W2 --seed 5 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PGs_W2_s5 --sup W2 --processor gin_soft --seed 5 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PL_W2_s6 --sup W2 --seed 6 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PGs_W2_s6 --sup W2 --processor gin_soft --seed 6 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PL_W2_s7 --sup W2 --seed 7 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PGs_W2_s7 --sup W2 --processor gin_soft --seed 7 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PL_W2_s8 --sup W2 --seed 8 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PGs_W2_s8 --sup W2 --processor gin_soft --seed 8 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PL_W2_s9 --sup W2 --seed 9 --out-root results/official/stage7_workspace/phase_d
+python -u scripts/train_budgeted.py --run-name 7D_PGs_W2_s9 --sup W2 --processor gin_soft --seed 9 --out-root results/official/stage7_workspace/phase_d

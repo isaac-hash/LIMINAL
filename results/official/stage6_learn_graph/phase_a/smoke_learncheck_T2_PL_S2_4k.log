@@ -1,0 +1,30 @@
+[data] T2: train 4000 valid 300 (5s)
+[train] learncheck_20261115T072507Z: params=408262 (processor 38466) steps/epoch=125
+  ep0 step 0/125 ce=0.6913 reach=0.6808 edge=0.6837 acc=0.594 [1s]
+  ep0 step 100/125 ce=0.5699 reach=0.5261 edge=0.3706 acc=0.614 [108s]
+epoch 00 train_acc=0.6870 valid_acc=1.0000 tied=1.0000 nll=1.112e-05 edgeF1=0.9999 pairF1=0.9791 graph_exact=0.993 va_reach=0.0056 best=1.0000@0 gn=0.829 t=145s
+  ep1 step 0/125 ce=0.0000 reach=0.0051 edge=0.0660 acc=1.000 [2s]
+  ep1 step 100/125 ce=0.0149 reach=0.0021 edge=0.0548 acc=0.993 [156s]
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\LIMINAL\scripts\train_text.py", line 294, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\user\Desktop\LIMINAL\scripts\train_text.py", line 267, in main
+    save(run_dir / "best.pt", model, {**meta, "epoch": epoch, "valid": strip(va)})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\LIMINAL\scripts\train_text.py", line 153, in save
+    torch.save({"state_dict": model.state_dict(), "meta": meta}, path)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\serialization.py", line 1003, in save
+    with _open_zipfile_writer(f) as opened_zipfile:
+         ~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\serialization.py", line 865, in _open_zipfile_writer
+    return container(name_or_buffer)  # type: ignore[arg-type]
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\serialization.py", line 829, in __init__
+    torch._C.PyTorchFileWriter(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        self.name, get_crc32_options(), _get_storage_alignment()
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+RuntimeError: Parent directory C:\Users\user\Desktop\LIMINAL\results\official\stage6_learn_graph\_smoke\learncheck_20261115T072507Z does not exist.

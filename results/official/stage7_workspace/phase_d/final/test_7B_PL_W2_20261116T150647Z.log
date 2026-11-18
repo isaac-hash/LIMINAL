@@ -1,0 +1,6 @@
+valid K2-4 H1-8 {'free': (0.9994, 0.999), 'budget': (0.9994, 0.999), 'budget_fixed': (0.811, 0.7979)} [88s]
+K8 {'free': (0.9806, 0.9774), 'budget': (0.9806, 0.9774), 'budget_fixed': (0.7629, 0.7589)} [206s]
+K16 {'free': (0.9356, 0.9306), 'budget': (0.9356, 0.9306), 'budget_fixed': (0.6788, 0.6715)} [330s]
+K32 chain {'free': (0.9958, 0.9957), 'budget': (0.9958, 0.9957), 'budget_fixed': (0.6204, 0.6151)} [431s]
+K4 H12 {'free': (0.951, 0.9317), 'budget': (0.951, 0.9317), 'budget_fixed': (0.8577, 0.8752)} [478s]
+wrote results\official\stage7_workspace\phase_b\7B_PL_W2_20261116T150647Z\stage7d_test.json [478s]

@@ -1,0 +1,8 @@
+valid K2-4 H1-8 {'free': (0.969, 0.9512, 1.01), 'budget': (0.969, 0.9512, 1.01), 'budget_fixed': (0.8152, 0.7856, 1.2)} oracle(reached_exits/all) 0.999 0.666 [47s]
+K8 {'free': (0.7586, 0.718, 1.02), 'budget': (0.7586, 0.718, 1.02), 'budget_fixed': (0.618, 0.5858, 1.15)} oracle(reached_exits/all) 0.986 0.591 [101s]
+K16 {'free': (0.5568, 0.5223, 1.03), 'budget': (0.5568, 0.5223, 1.03), 'budget_fixed': (0.5087, 0.4855, 1.13)} oracle(reached_exits/all) 0.956 0.544 [151s]
+K32 chain {'free': (0.9854, 0.9849, 1.01), 'budget': (0.9854, 0.9849, 1.01), 'budget_fixed': (0.4992, 0.4903, 1.14)} oracle(reached_exits/all) 0.995 0.517 [202s]
+K4 H12 {'free': (0.9401, 0.9162, 1.0), 'budget': (0.9401, 0.9162, 1.0), 'budget_fixed': (0.789, 0.8019, 1.23)} oracle(reached_exits/all) 0.999 0.578 [230s]
+ablations {'no_edges': 0.5167, 'rewired': 0.4748, 'options_swapped': 0.0371}
+official valid as K=1: {'accuracy': 1.0, 'n': 300}
+wrote results\official\stage7_workspace\phase_b\7B_B2persist_W1_20261116T150647Z\stage7b_eval.json [276s]

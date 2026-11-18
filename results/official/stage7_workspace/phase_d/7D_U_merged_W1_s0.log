@@ -1,0 +1,33 @@
+[data] train 12000 episodes, valid 1645 (20s)
+[train] 7D_U_merged_W1_s0_20261116T184004Z: params=76183 {'role': 256, 'processor': 38466, 'store_io': 10448, 'readout': 20739, 'total': 76183, 'control': 6274} steps/epoch=375
+  ep0 step 0/375 ce=0.7057 reach=0.7027 halt=0.7037 acc=0.406 [2s]
+  ep0 step 100/375 ce=0.6929 reach=0.6517 halt=0.6728 acc=0.501 [177s]
+  ep0 step 200/375 ce=0.4822 reach=0.4664 halt=0.5579 acc=0.673 [320s]
+  ep0 step 300/375 ce=0.3220 reach=0.3149 halt=0.4075 acc=0.781 [478s]
+epoch 00 train_acc=0.8243 free=1.0000 (span>=1 1.0000, sel P/R None/None, steps x0.95) budget=1.0000 (steps x0.95) best=1.0000@0 gn=1.123 t=732s
+  ep1 step 0/375 ce=0.0000 reach=0.0031 halt=0.0285 acc=1.000 [2s]
+  ep1 step 100/375 ce=0.0000 reach=0.0022 halt=0.0342 acc=1.000 [157s]
+  ep1 step 200/375 ce=0.0000 reach=0.0017 halt=0.0315 acc=1.000 [307s]
+  ep1 step 300/375 ce=0.0000 reach=0.0014 halt=0.0295 acc=1.000 [460s]
+epoch 01 train_acc=1.0000 free=1.0000 (span>=1 1.0000, sel P/R None/None, steps x0.99) budget=1.0000 (steps x0.99) best=1.0000@1 gn=0.152 t=664s
+  ep2 step 0/375 ce=0.0000 reach=0.0006 halt=0.0236 acc=1.000 [1s]
+  ep2 step 100/375 ce=0.0000 reach=0.0006 halt=0.0246 acc=1.000 [145s]
+  ep2 step 200/375 ce=0.0000 reach=0.0005 halt=0.0249 acc=1.000 [318s]
+  ep2 step 300/375 ce=0.0000 reach=0.0005 halt=0.0240 acc=1.000 [496s]
+epoch 02 train_acc=1.0000 free=1.0000 (span>=1 1.0000, sel P/R None/None, steps x0.96) budget=1.0000 (steps x0.96) best=1.0000@1 gn=0.084 t=748s
+  ep3 step 0/375 ce=0.0000 reach=0.0005 halt=0.0368 acc=1.000 [2s]
+  ep3 step 100/375 ce=0.0000 reach=0.0005 halt=0.0212 acc=1.000 [188s]
+  ep3 step 200/375 ce=0.0000 reach=0.0004 halt=0.0218 acc=1.000 [386s]
+  ep3 step 300/375 ce=0.0000 reach=0.0004 halt=0.0223 acc=1.000 [562s]
+epoch 03 train_acc=1.0000 free=1.0000 (span>=1 1.0000, sel P/R None/None, steps x0.99) budget=1.0000 (steps x0.99) best=1.0000@3 gn=0.116 t=838s
+  ep4 step 0/375 ce=0.0000 reach=0.0003 halt=0.0337 acc=1.000 [2s]
+  ep4 step 100/375 ce=0.0000 reach=0.0003 halt=0.0177 acc=1.000 [195s]
+  ep4 step 200/375 ce=0.0000 reach=0.0003 halt=0.0180 acc=1.000 [371s]
+  ep4 step 300/375 ce=0.0000 reach=0.0003 halt=0.0183 acc=1.000 [561s]
+epoch 04 train_acc=1.0000 free=1.0000 (span>=1 1.0000, sel P/R None/None, steps x0.99) budget=1.0000 (steps x0.99) best=1.0000@4 gn=0.082 t=789s
+  ep5 step 0/375 ce=0.0000 reach=0.0003 halt=0.0148 acc=1.000 [2s]
+  ep5 step 100/375 ce=0.0000 reach=0.0003 halt=0.0178 acc=1.000 [155s]
+  ep5 step 200/375 ce=0.0000 reach=0.0003 halt=0.0172 acc=1.000 [314s]
+  ep5 step 300/375 ce=0.0000 reach=0.0003 halt=0.0173 acc=1.000 [466s]
+epoch 05 train_acc=1.0000 free=1.0000 (span>=1 1.0000, sel P/R None/None, steps x0.99) budget=1.0000 (steps x0.99) best=1.0000@4 gn=0.074 t=683s
+[done] completed; best select score 1.0000 at epoch 4; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_d\7D_U_merged_W1_s0_20261116T184004Z

@@ -1,0 +1,32 @@
+[start] sweep_PL_lr0.0003: --level T2 --processor liminal --sup S1 --lr 0.0003 --max-train-samples 4000 --epochs 3[start] sweep_PL_lr0.001: --level T2 --processor liminal --sup S1 --lr 0.001 --max-train-samples 4000 --epochs 3
+
+[end] sweep_PL_lr0.001 rc=0 11.1 min -> sweep_PL_lr0.001_20261115T073128Z
+[start] sweep_PL_lr0.003: --level T2 --processor liminal --sup S1 --lr 0.003 --max-train-samples 4000 --epochs 3
+[end] sweep_PL_lr0.0003 rc=0 11.1 min -> sweep_PL_lr0.0003_20261115T073128Z
+[start] sweep_PGs_lr0.0003: --level T2 --processor gin_soft --sup S1 --lr 0.0003 --max-train-samples 4000 --epochs 3
+[end] sweep_PGs_lr0.0003 rc=0 6.3 min -> sweep_PGs_lr0.0003_20261115T074239Z
+[start] sweep_PGs_lr0.001: --level T2 --processor gin_soft --sup S1 --lr 0.001 --max-train-samples 4000 --epochs 3
+[end] sweep_PL_lr0.003 rc=0 11.4 min -> sweep_PL_lr0.003_20261115T074238Z
+[start] sweep_PGs_lr0.003: --level T2 --processor gin_soft --sup S1 --lr 0.003 --max-train-samples 4000 --epochs 3
+[end] sweep_PGs_lr0.001 rc=0 6.2 min -> sweep_PGs_lr0.001_20261115T074856Z
+[end] sweep_PGs_lr0.003 rc=0 4.4 min -> sweep_PGs_lr0.003_20261115T075400Z
+[sweep] PL: lr 0.0003: 0.9933, lr 0.001: 1.0000, lr 0.003: 1.0000 -> 0.003
+[sweep] PGs: lr 0.0003: 0.9633, lr 0.001: 1.0000, lr 0.003: 1.0000 -> 0.003
+[start] T2_PL_S0: --level T2 --processor liminal --sup S0 --lr 0.003 --epochs 6 --patience 3
+[start] T2_PGs_S0: --level T2 --processor gin_soft --sup S0 --lr 0.003 --epochs 6 --patience 3
+[end] T2_PGs_S0 rc=0 31.9 min -> T2_PGs_S0_20261115T075824Z
+[start] T2_PL_S1: --level T2 --processor liminal --sup S1 --lr 0.003 --epochs 6 --patience 3
+[end] T2_PL_S0 rc=0 96.6 min -> T2_PL_S0_20261115T075824Z
+[start] T2_PGs_S1: --level T2 --processor gin_soft --sup S1 --lr 0.003 --epochs 6 --patience 3
+[end] T2_PL_S1 rc=0 97.7 min -> T2_PL_S1_20261115T083019Z
+[start] T2_PL_S2: --level T2 --processor liminal --sup S2 --lr 0.003 --epochs 6 --patience 3
+[end] T2_PGs_S1 rc=0 51.5 min -> T2_PGs_S1_20261115T093515Z
+[start] T2_PGs_S2: --level T2 --processor gin_soft --sup S2 --lr 0.003 --epochs 6 --patience 3
+[end] T2_PL_S2 rc=0 61.7 min -> T2_PL_S2_20261115T100802Z
+[start] T0_PL_S0: --level T0 --processor liminal --sup S0 --lr 0.003 --epochs 6 --patience 3
+[end] T2_PGs_S2 rc=0 48.6 min -> T2_PGs_S2_20261115T102636Z
+[end] T0_PL_S0 rc=0 37.6 min -> T0_PL_S0_20261115T110944Z
+[eval] 7 runs rc=0
+[gate] {"T2_PL_S0": {"acc": 1.0, "edge_f1": 0.9889989999090827, "pass": true}, "T2_PGs_S0": {"acc": 0.9866666666666667, "edge_f1": 0.9542293812164423, "pass": true}, "T2_PL_S1": {"acc": 1.0, "edge_f1": 1.0, "pass": true}, "T2_PGs_S1": {"acc": 1.0, "edge_f1": 0.9785013942610418, "pass": true}, "T2_PL_S2": {"acc": 1.0, "edge_f1": 1.0, "pass": true}, "T2_PGs_S2": {"acc": 1.0, "edge_f1": 1.0, "pass": true}}
+[gate] P-L passes: True
+ALL DONE

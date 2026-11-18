@@ -1,0 +1,28 @@
+[data] train 12000 episodes / 36093 pages, valid 600 (14s)
+[train] 7A_PL_W1_nostore_20261116T103849Z: params=69845 (processor 38466, store io 10448) steps/epoch=377
+  ep0 step 0/377 ce=0.6885 reach=0.6829 acc=0.556 [1s]
+  ep0 step 100/377 ce=0.6936 reach=0.6450 acc=0.505 [160s]
+  ep0 step 200/377 ce=0.6349 reach=0.5922 acc=0.553 [284s]
+  ep0 step 300/377 ce=0.5692 reach=0.5433 acc=0.592 [391s]
+epoch 00 train_acc=0.6072 valid_acc=0.6778 span0=1.0000 span>=1=0.4928 both_records=0.4964 nll=4.405e-01 va_reach=0.4525 best=0.6778@0 gn=0.588 t=501s
+  ep1 step 0/377 ce=0.4673 reach=0.4244 acc=0.701 [1s]
+  ep1 step 100/377 ce=0.4409 reach=0.4374 acc=0.675 [163s]
+  ep1 step 200/377 ce=0.4393 reach=0.4392 acc=0.674 [250s]
+  ep1 step 300/377 ce=0.4372 reach=0.4387 acc=0.675 [328s]
+epoch 01 train_acc=0.6770 valid_acc=0.6869 span0=1.0000 span>=1=0.5072 both_records=0.5036 nll=4.403e-01 va_reach=0.4502 best=0.6869@1 gn=0.486 t=388s
+  ep2 step 0/377 ce=0.4851 reach=0.4853 acc=0.673 [2s]
+  ep2 step 100/377 ce=0.4299 reach=0.4337 acc=0.675 [78s]
+  ep2 step 200/377 ce=0.4357 reach=0.4304 acc=0.673 [156s]
+  ep2 step 300/377 ce=0.4356 reach=0.4330 acc=0.675 [235s]
+epoch 02 train_acc=0.6758 valid_acc=0.6869 span0=1.0000 span>=1=0.5072 both_records=0.5036 nll=4.403e-01 va_reach=0.4495 best=0.6869@1 gn=0.114 t=343s
+  ep3 step 0/377 ce=0.3237 reach=0.3812 acc=0.700 [1s]
+  ep3 step 100/377 ce=0.4286 reach=0.4297 acc=0.682 [77s]
+  ep3 step 200/377 ce=0.4283 reach=0.4332 acc=0.680 [154s]
+  ep3 step 300/377 ce=0.4293 reach=0.4319 acc=0.681 [220s]
+epoch 03 train_acc=0.6773 valid_acc=0.6827 span0=1.0000 span>=1=0.5005 both_records=0.5012 nll=4.403e-01 va_reach=0.4499 best=0.6869@1 gn=0.104 t=281s
+  ep4 step 0/377 ce=0.4312 reach=0.4707 acc=0.729 [1s]
+  ep4 step 100/377 ce=0.4298 reach=0.4346 acc=0.679 [79s]
+  ep4 step 200/377 ce=0.4301 reach=0.4337 acc=0.675 [151s]
+  ep4 step 300/377 ce=0.4309 reach=0.4341 acc=0.674 [227s]
+epoch 04 train_acc=0.6730 valid_acc=0.6778 span0=1.0000 span>=1=0.4928 both_records=0.4964 nll=4.403e-01 va_reach=0.4500 best=0.6869@1 gn=0.101 t=291s
+[done] early_stopped_at_epoch_4; best valid 0.6869 at epoch 1; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_a\7A_PL_W1_nostore_20261116T103849Z

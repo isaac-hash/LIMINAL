@@ -1,0 +1,10 @@
+valid K2-4 H1-8 {'free': (0.8827, 0.8153, 2.87), 'budget': (0.7581, 0.6957, 1.2), 'budget_fixed': (0.7581, 0.6957, 1.2)} oracle(reached_exits/all) 0.999 0.666 [32s]
+K8 {'free': (0.7342, 0.6895, 2.99), 'budget': (0.6012, 0.5661, 1.15), 'budget_fixed': (0.6012, 0.5661, 1.15)} oracle(reached_exits/all) 0.986 0.591 [66s]
+K16 {'free': (0.6203, 0.5908, 2.99), 'budget': (0.552, 0.5322, 1.13), 'budget_fixed': (0.552, 0.5322, 1.13)} oracle(reached_exits/all) 0.956 0.544 [98s]
+K32 chain {'free': (0.6829, 0.6727, 2.7), 'budget': (0.5475, 0.5402, 1.14), 'budget_fixed': (0.5475, 0.5402, 1.14)} oracle(reached_exits/all) 0.995 0.517 [130s]
+K4 H12 {'free': (0.7557, 0.6582, 1.13), 'budget': (0.6825, 0.6529, 1.23), 'budget_fixed': (0.6825, 0.6529, 1.23)} oracle(reached_exits/all) 0.999 0.578 [151s]
+ablations {'no_edges': 0.5076, 'rewired': 0.5082, 'options_swapped': 0.1125}
+controls valid K2-4 H1-8 {'baseline': 0.8153, 'sel_random': 0.5502, 'sel_gold': 0.9981, 'sel_topm': 0.8153, 'record_budget_2': 0.7062, 'record_budget_8': 0.8967, 'empty_store': 0.4928, 'other_episode_store': 0.4928, 'read_off': 0.4928, 'write_off': 0.4928} flip {'n': 1045, 'n_correct_before': 852, 'flip_rate_of_correct': 0.7828638497652582, 'accuracy_after_swap': 0.17703349282296652} [287s]
+controls K8 {'baseline': 0.6895, 'sel_random': 0.5202, 'sel_gold': 0.9809, 'sel_topm': 0.6895, 'record_budget_2': 0.5869, 'record_budget_8': 0.7422, 'empty_store': 0.505, 'other_episode_store': 0.505, 'read_off': 0.505, 'write_off': 0.505} flip {'n': 1784, 'n_correct_before': 1230, 'flip_rate_of_correct': 0.540650406504065, 'accuracy_after_swap': 0.31670403587443946} [448s]
+official valid as K=1: {'accuracy': 1.0, 'n': 300}
+wrote results\official\stage7_workspace\phase_b\7B_PL_W0_20261116T150647Z\stage7b_eval.json [450s]

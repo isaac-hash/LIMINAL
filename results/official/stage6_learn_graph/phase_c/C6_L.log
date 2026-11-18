@@ -1,0 +1,24 @@
+[data] T2: train 17886 valid 300 (43s)
+[train] C6_L_20261118T184311Z: params=412617 (processor 38466) steps/epoch=559
+  ep0 step 0/559 ce=0.6992 reach=0.6986 acc=0.469 [10s]
+  ep0 step 100/559 ce=0.6943 reach=0.6645 acc=0.502 [1324s]
+  ep0 step 200/559 ce=0.6971 reach=0.5669 acc=0.506 [2155s]
+  ep0 step 300/559 ce=0.6962 reach=0.5094 acc=0.504 [2864s]
+  ep0 step 400/559 ce=0.6793 reach=0.4846 acc=0.527 [3644s]
+  ep0 step 500/559 ce=0.5777 reach=0.4321 acc=0.607 [4461s]
+epoch 00 train_acc=0.6474 valid_acc=1.0000 tied=1.0000 nll=1.169e-04 edgeF1=0.9641 pairF1=0.9767 graph_exact=0.083 va_reach=0.0060 ment=0.440 coref=1.000 bind=0.997 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=1.000 K=62.8 best=1.0000@0 gn=0.783 t=5170s
+  ep1 step 0/559 ce=0.0042 reach=0.3220 acc=1.000 [2s]
+  ep1 step 100/559 ce=0.3772 reach=0.3750 acc=0.770 [431s]
+  ep1 step 200/559 ce=0.5344 reach=0.4749 acc=0.640 [828s]
+  ep1 step 300/559 ce=0.5874 reach=0.5066 acc=0.595 [1197s]
+  ep1 step 400/559 ce=0.6105 reach=0.5213 acc=0.579 [1572s]
+  ep1 step 500/559 ce=0.6271 reach=0.5253 acc=0.567 [2008s]
+epoch 01 train_acc=0.5638 valid_acc=0.6333 tied=0.5612 nll=6.396e-01 edgeF1=0.1209 pairF1=0.1209 graph_exact=0.000 va_reach=0.4818 ment=0.440 coref=1.000 bind=0.997 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=0.660 K=62.4 best=1.0000@0 gn=0.497 t=2412s
+  ep2 step 0/559 ce=0.6740 reach=0.5300 acc=0.438 [38s]
+  ep2 step 100/559 ce=0.6279 reach=0.5235 acc=0.628 [676s]
+  ep2 step 200/559 ce=0.6053 reach=0.5194 acc=0.659 [1211s]
+  ep2 step 300/559 ce=0.5876 reach=0.5167 acc=0.675 [1853s]
+  ep2 step 400/559 ce=0.5820 reach=0.5252 acc=0.680 [2254s]
+  ep2 step 500/559 ce=0.5779 reach=0.5322 acc=0.682 [2599s]
+epoch 02 train_acc=0.6848 valid_acc=0.7267 tied=0.6224 nll=5.516e-01 edgeF1=0.0000 pairF1=0.0000 graph_exact=0.000 va_reach=0.5333 ment=0.440 coref=0.998 bind=0.967 root=0.000 o0=0.003 o1=0.000 oset=0.000 roles*=1.000 K=60.6 best=1.0000@0 gn=0.868 t=2767s
+[done] early_stopped_at_epoch_2; best valid 1.0000 at epoch 0; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage6_learn_graph\phase_c\C6_L_20261118T184311Z

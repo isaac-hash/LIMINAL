@@ -1,0 +1,12 @@
+valid K2-4 H1-8 {'accuracy': 1.0, 'span0': {'acc': 1.0, 'n': 600}, 'span_ge1': {'acc': 1.0, 'n': 1045}, 'span_ge1_both_records': {'acc': 1.0, 'n': 824}} [4s]
+K8 {'accuracy': 1.0, 'span0': {'acc': 1.0, 'n': 300}, 'span_ge1': {'acc': 1.0, 'n': 1784}, 'span_ge1_both_records': {'acc': 1.0, 'n': 1385}} [9s]
+K16 {'accuracy': 1.0, 'span0': {'acc': 1.0, 'n': 150}, 'span_ge1': {'acc': 1.0, 'n': 1928}, 'span_ge1_both_records': {'acc': 1.0, 'n': 1521}} [13s]
+K32 chain {'accuracy': 1.0, 'span0': {'acc': 1.0, 'n': 75}, 'span_ge1': {'acc': 1.0, 'n': 2325}, 'span_ge1_both_records': {'acc': 1.0, 'n': 1836}} [18s]
+K4 H12 T12 {'accuracy': 1.0, 'span0': {'acc': 1.0, 'n': 300}, 'span_ge1': {'acc': 1.0, 'n': 752}, 'span_ge1_both_records': {'acc': 1.0, 'n': 589}} [20s]
+K4 H12 T24 {'accuracy': 1.0, 'span0': {'acc': 1.0, 'n': 300}, 'span_ge1': {'acc': 1.0, 'n': 752}, 'span_ge1_both_records': {'acc': 1.0, 'n': 589}} [24s]
+K16 H12 T24 {'accuracy': 1.0, 'span0': {'acc': 1.0, 'n': 100}, 'span_ge1': {'acc': 1.0, 'n': 1275}, 'span_ge1_both_records': {'acc': 1.0, 'n': 1025}} [29s]
+ablations {'no_edges': 0.4833, 'rewired': 0.5131, 'options_swapped': 0.0}
+workspace valid K2-4 H1-8 {'baseline': (1.0, 1.0), 'empty_store': (0.5072, 1.0), 'other_episode_store': (0.5081, 1.0), 'other_episode_payloads': (0.5273, 1.0), 'shuffled_records': (1.0, 1.0), 'read_off': (0.5072, 1.0), 'write_off': (0.5072, 1.0)} pivot_swap {'n': 1045, 'n_correct_before': 1045, 'flip_rate_of_correct': 1.0, 'accuracy_after_swap': 0.0} restore_changed 0
+workspace K8 {'baseline': (1.0, 1.0), 'empty_store': (0.495, 1.0), 'other_episode_store': (0.495, 1.0), 'other_episode_payloads': (0.5376, 1.0), 'shuffled_records': (1.0, 1.0), 'read_off': (0.495, 1.0), 'write_off': (0.495, 1.0)} pivot_swap {'n': 1784, 'n_correct_before': 1784, 'flip_rate_of_correct': 1.0, 'accuracy_after_swap': 0.0} restore_changed 0
+official valid as K=1 (T=12): {'accuracy': 1.0, 'n': 300}
+wrote results\official\stage7_workspace\phase_a\7A_PL_W1_20261116T103849Z\stage7_eval.json [122s]

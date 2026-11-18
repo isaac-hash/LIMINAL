@@ -1,0 +1,35 @@
+{
+ "params": 329153,
+ "batch": 32,
+ "threads": 4,
+ "train_T0_full": {
+  "sec_per_batch": 0.16185969999060035,
+  "len": 318,
+  "min_per_epoch": 1.5078242677249363
+ },
+ "train_T0_local": {
+  "sec_per_batch": 0.14091980003286153,
+  "len": 318,
+  "min_per_epoch": 1.3127560121811257
+ },
+ "train_T2_full": {
+  "sec_per_batch": 0.3207890000194311,
+  "len": 518,
+  "min_per_epoch": 2.988350028306013
+ },
+ "train_T2_local": {
+  "sec_per_batch": 0.3431832999922335,
+  "len": 518,
+  "min_per_epoch": 3.1969669289901503
+ },
+ "eval_h24_n64_full": {
+  "sec_per_batch": 0.187488499970641,
+  "len": 801,
+  "sec_per_300": 1.7577046872247593
+ },
+ "eval_h48_n128_full": {
+  "sec_per_batch": 0.6312953000306152,
+  "len": 1625,
+  "sec_per_300": 5.918393437787017
+ }
+}

@@ -1,0 +1,6 @@
+valid K2-4 H1-8 0.9212 {'acc': 0.876953125, 'n': 1024} [24s]
+K8 0.7841 {'acc': 0.7484865162355531, 'n': 1817} [83s]
+K16 0.6501 {'acc': 0.6236503856041131, 'n': 1945} [206s]
+K32 chain 0.5583 {'acc': 0.5440860215053763, 'n': 2325} [637s]
+K4 H12 0.492 {'acc': 0.47963206307490147, 'n': 761} [647s]
+wrote results\official\stage7_workspace\phase_d\7D_aided_transformer_s2_20261117T170829Z\stage7d_test.json [647s]

@@ -1,0 +1,29 @@
+{
+ "lr_pick": {
+  "PL_S1": "0.003",
+  "PGs_S1": "0.001",
+  "PL_S0": "0.001",
+  "PGs_S0": "0.001"
+ },
+ "trimmed": "S0 grid runs cut by the user on 2026-11-16 (sweep: in-degree shortcut only)",
+ "gate": {
+  "T2_PL_S1": {
+   "acc": 0.9966666666666667,
+   "edge_f1": 0.9377077612371729,
+   "pass": true
+  },
+  "T2_PGs_S1": {
+   "acc": 1.0,
+   "edge_f1": 0.995378208941564,
+   "pass": true
+  },
+  "T2_PGs_S1_T48": {
+   "acc": 1.0,
+   "edge_f1": 0.9970206719530641,
+   "pass": true
+  }
+ },
+ "gate_pass_any": true,
+ "gate_pass_PL": true,
+ "gate_note": "T2_PGs_S1 entry corrected from stage6b_eval.json (run_dir prefix collision with T2_PGs_S1_T48)"
+}

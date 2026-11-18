@@ -1,0 +1,38 @@
+[data] T2: train 17886 valid 300 (32s)
+[train] T2_PGs_S1_T48_20261116T033025Z: params=412528 (processor 38377) steps/epoch=559
+  ep0 step 0/559 ce=0.7014 reach=0.6961 acc=0.469 [3s]
+  ep0 step 100/559 ce=0.6954 reach=0.6736 acc=0.500 [549s]
+  ep0 step 200/559 ce=0.6956 reach=0.6028 acc=0.500 [1073s]
+  ep0 step 300/559 ce=0.6338 reach=0.5019 acc=0.565 [1561s]
+  ep0 step 400/559 ce=0.4814 reach=0.3938 acc=0.672 [2027s]
+  ep0 step 500/559 ce=0.3887 reach=0.3204 acc=0.736 [2382s]
+epoch 00 train_acc=0.7629 valid_acc=0.9967 tied=1.0000 nll=6.577e-03 edgeF1=0.9950 pairF1=0.9990 graph_exact=0.863 va_reach=0.0147 ment=0.440 coref=0.998 bind=0.947 root=0.000 o0=0.003 o1=0.000 oset=0.000 roles*=1.000 K=66.2 best=0.9967@0 gn=2.964 t=2599s
+  ep1 step 0/559 ce=0.0006 reach=0.0069 acc=1.000 [2s]
+  ep1 step 100/559 ce=0.0040 reach=0.0168 acc=0.999 [355s]
+  ep1 step 200/559 ce=0.0067 reach=0.0188 acc=0.998 [726s]
+  ep1 step 300/559 ce=0.0058 reach=0.0167 acc=0.998 [1075s]
+  ep1 step 400/559 ce=0.0052 reach=0.0161 acc=0.998 [1398s]
+  ep1 step 500/559 ce=0.0051 reach=0.0154 acc=0.998 [1743s]
+epoch 01 train_acc=0.9980 valid_acc=1.0000 tied=1.0000 nll=7.695e-05 edgeF1=0.9970 pairF1=1.0000 graph_exact=0.947 va_reach=0.0052 ment=0.440 coref=0.998 bind=0.960 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=1.000 K=66.3 best=1.0000@1 gn=0.366 t=1943s
+  ep2 step 0/559 ce=0.0062 reach=0.0076 acc=1.000 [5s]
+  ep2 step 100/559 ce=0.0053 reach=0.0100 acc=0.998 [366s]
+  ep2 step 200/559 ce=0.0052 reach=0.0110 acc=0.998 [698s]
+  ep2 step 300/559 ce=0.0050 reach=0.0109 acc=0.998 [1050s]
+  ep2 step 400/559 ce=0.0069 reach=0.0140 acc=0.997 [1389s]
+  ep2 step 500/559 ce=0.0072 reach=0.0134 acc=0.997 [1734s]
+epoch 02 train_acc=0.9966 valid_acc=1.0000 tied=1.0000 nll=3.255e-04 edgeF1=0.9969 pairF1=0.9998 graph_exact=0.930 va_reach=0.0052 ment=0.440 coref=0.999 bind=0.960 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=1.000 K=65.5 best=1.0000@1 gn=0.324 t=1947s
+  ep3 step 0/559 ce=0.0000 reach=0.0036 acc=1.000 [3s]
+  ep3 step 100/559 ce=0.0033 reach=0.0080 acc=0.999 [345s]
+  ep3 step 200/559 ce=0.0035 reach=0.0085 acc=0.999 [680s]
+  ep3 step 300/559 ce=0.0031 reach=0.0089 acc=0.999 [1018s]
+  ep3 step 400/559 ce=0.0038 reach=0.0089 acc=0.999 [1350s]
+  ep3 step 500/559 ce=0.0035 reach=0.0087 acc=0.999 [1671s]
+epoch 03 train_acc=0.9989 valid_acc=1.0000 tied=1.0000 nll=2.438e-05 edgeF1=0.9967 pairF1=1.0000 graph_exact=0.943 va_reach=0.0054 ment=0.440 coref=0.998 bind=0.950 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=1.000 K=65.3 best=1.0000@1 gn=0.255 t=1912s
+  ep4 step 0/559 ce=0.0000 reach=0.0016 acc=1.000 [2s]
+  ep4 step 100/559 ce=0.0011 reach=0.0055 acc=1.000 [346s]
+  ep4 step 200/559 ce=0.0020 reach=0.0082 acc=0.999 [628s]
+  ep4 step 300/559 ce=0.0019 reach=0.0079 acc=0.999 [964s]
+  ep4 step 400/559 ce=0.0017 reach=0.0087 acc=0.999 [1298s]
+  ep4 step 500/559 ce=0.0016 reach=0.0085 acc=0.999 [1643s]
+epoch 04 train_acc=0.9993 valid_acc=1.0000 tied=1.0000 nll=5.627e-06 edgeF1=0.9962 pairF1=1.0000 graph_exact=0.940 va_reach=0.0067 ment=0.440 coref=0.997 bind=0.947 root=0.000 o0=0.000 o1=0.000 oset=0.000 roles*=1.000 K=65.2 best=1.0000@1 gn=0.098 t=1854s
+[done] early_stopped_at_epoch_4; best valid 1.0000 at epoch 1; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage6_learn_graph\phase_b\T2_PGs_S1_T48_20261116T033025Z

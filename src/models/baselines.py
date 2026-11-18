@@ -57,9 +57,13 @@ class GINLayer(nn.Module):
         self.mlp = nn.Sequential(nn.Linear(d, width), nn.ReLU(), nn.Linear(width, d))
         self.norm = nn.LayerNorm(d)
 
-    def forward(self, V: Tensor, nbr: Tensor, active: Tensor) -> Tensor:
+    def forward(self, V: Tensor, nbr: Tensor, active: Tensor, w: Tensor | None = None) -> Tensor:
+        """``w`` [B, N, N] (optional, Stage 6 soft GIN): each sender's state is scaled
+        by its soft edge weight before aggregation, ``max_j (w_ij * v_j)``."""
         m = nbr.unsqueeze(-1)                                   # [B, N, N, 1]
         Vj = V.unsqueeze(1)                                     # [B, 1, N, d]
+        if w is not None:
+            Vj = Vj * w.unsqueeze(-1)                           # [B, N, N, d]
         if self.aggregation == "sum":
             agg = (Vj * m).sum(2)
         else:
@@ -131,10 +135,15 @@ def make_layer(kind: str, d: int, width: int, aggregation: str, heads: int) -> n
 
 
 class BaselineProcessor(nn.Module):
-    def __init__(self, config):
+    def __init__(self, config, soft_edges: bool = False):
         super().__init__()
         self.config = config
         kind = config.processor
+        # Stage 6 (learned edges): E_0[..., 0] in [0, 1] is a soft edge weight. The
+        # neighbours are the senders with E > 0, and GIN scales them by E.
+        self.soft_edges = bool(soft_edges)
+        if self.soft_edges and kind != "gin":
+            raise ValueError("soft_edges is implemented for the gin processor only")
         self.kind = kind
         self.tied = bool(config.processor_tied)
         width = int(config.processor_width)
@@ -155,11 +164,12 @@ class BaselineProcessor(nn.Module):
         nbr = (torch.zeros(B, N, N, dtype=torch.bool, device=V_0.device)
                if self.kind == "slot_transformer" else _neighbours(E_0, B, N, V_0.device))
         active = A_0 if A_0 is not None else torch.ones(B, N, device=V_0.device, dtype=V_0.dtype)
+        w = E_0[..., 0].clamp(0.0, 1.0) if (self.soft_edges and E_0 is not None) else None
         V = V_0
         V_steps, V_at_step, trajectory = [], [], [V_0.detach()]
         for t in range(self.num_steps):
             layer = self.layers[0] if self.tied else self.layers[t]
-            V = layer(V, nbr, active)
+            V = layer(V, nbr, active) if w is None else layer(V, nbr, active, w)
             V_steps.append(V)
             V_at_step.append(V.detach().clone())
             trajectory.append(V.detach())

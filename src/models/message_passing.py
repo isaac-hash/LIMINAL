@@ -90,6 +90,9 @@ class MessagePassingLayer(nn.Module):
         if A is None:
             A = torch.ones((B, N), device=V.device, dtype=V.dtype)
 
+        if getattr(self, "sparse_messages", False) and self.edge_gating:
+            return self._forward_sparse(V, E, A, V0)
+
         # Pairwise expansion:
         # v_i (receiver): [B, N, 1, d] -> expand to [B, N, N, d]
         # v_j (sender):   [B, 1, N, d] -> expand to [B, N, N, d]
@@ -135,3 +138,33 @@ class MessagePassingLayer(nn.Module):
         V_new = V_new_flat.reshape(B, N, d)
 
         return V_new
+
+    def _forward_sparse(self, V: Tensor, E: Tensor, A: Tensor, V0: Tensor | None) -> Tensor:
+        """Same function as the dense path with ``edge_gating``, computed only on neighbour pairs.
+
+        Opt-in (``self.sparse_messages = True``; off by default, so earlier stages and the
+        frozen model are unchanged). With edge gating, every message from a non-neighbour
+        (E_ij <= 0 or inactive sender) is multiplied by 0 (sum) or masked out (max), so
+        evaluating the message MLP only on neighbour pairs gives the same values and
+        gradients (tested against the dense path in tests/test_message_passing_sparse.py).
+        """
+        B, N, d = V.shape
+        strength = E[..., 0].clamp(min=0.0)                                   # [B, N, N]
+        weight = strength / (1.0 + strength)
+        nb = (weight > 0) & (A.unsqueeze(1) > 0)                              # receiver i, sender j
+        bi, ii, jj = nb.nonzero(as_tuple=True)
+        pair_input = torch.cat([V[bi, ii], V[bi, jj], E[bi, ii, jj]], dim=-1)
+        scale = F.softplus(self.edge_gate_scale) + F.softplus(self.edge_gate_bias)
+        msg = self.msg_mlp(pair_input) * A[bi, jj].unsqueeze(-1) * weight[bi, ii, jj].unsqueeze(-1) * scale
+        row = (bi * N + ii).unsqueeze(-1).expand(-1, d)
+        if self.aggregation == "max":
+            agg = V.new_full((B * N, d), float("-inf")).scatter_reduce(0, row, msg, "amax", include_self=True)
+            has_any = nb.any(dim=2).reshape(B * N, 1)
+            agg = torch.where(has_any, agg, torch.zeros_like(agg))
+        else:
+            agg = V.new_zeros(B * N, d).index_add(0, row[:, 0], msg)
+        if self.input_injection:
+            if V0 is None:
+                raise ValueError("input_injection=True requires V0")
+            agg = agg + self.inject(V0).reshape(B * N, d)
+        return self.update(agg, V.reshape(B * N, d)).reshape(B, N, d)

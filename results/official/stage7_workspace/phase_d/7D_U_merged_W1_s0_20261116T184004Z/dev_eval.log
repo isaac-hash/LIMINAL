@@ -1,0 +1,44 @@
+valid K2-4 H1-8 {'free': (1.0, 1.0), 'budget': (1.0, 1.0), 'budget_fixed': (1.0, 1.0)} [64s]
+K8 {'free': (0.98, 0.9771), 'budget': (0.98, 0.9771), 'budget_fixed': (1.0, 1.0)} [154s]
+K16 {'free': (0.84, 0.8322), 'budget': (0.84, 0.8322), 'budget_fixed': (1.0, 1.0)} [295s]
+Traceback (most recent call last):
+  File "C:\Users\user\Desktop\LIMINAL\scripts\stage7d_eval.py", line 84, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\user\Desktop\LIMINAL\scripts\stage7d_eval.py", line 71, in main
+    res["cells"][name][cond] = short(evaluate(model, eps, sup, cond))
+                                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\utils\_contextlib.py", line 158, in no_grad
+    return func(*args, **kwargs)
+  File "C:\Users\user\Desktop\LIMINAL\scripts\train_budgeted.py", line 86, in evaluate
+    logits, info = model(b, read=read, write=write, hook=hook, ctl=ctl)
+                   ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\user\Desktop\LIMINAL\src\models\budgeted_model.py", line 145, in forward
+    _, info = self.workspace(V0, E_0=pg["adj"].unsqueeze(-1), A_0=active)
+              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\user\Desktop\LIMINAL\src\models\latent_workspace.py", line 249, in forward
+    return self._forward_graph(V_0, E_0, A_0, workspace=workspace)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\LIMINAL\src\models\latent_workspace.py", line 337, in _forward_graph
+    V = layer(V, E, A, V0=V_input)
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\nn\modules\module.py", line 1787, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Python\Python315\site-packages\torch\nn\modules\module.py", line 1798, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "C:\Users\user\Desktop\LIMINAL\src\models\message_passing.py", line 94, in forward
+    return self._forward_sparse(V, E, A, V0)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\LIMINAL\src\models\message_passing.py", line 156, in _forward_sparse
+    pair_input = torch.cat([V[bi, ii], V[bi, jj], E[bi, ii, jj]], dim=-1)
+RuntimeError: [enforce fail at alloc_cpu.cpp:117] data. DefaultCPUAllocator: not enough memory: you tried to allocate 12664704 bytes.

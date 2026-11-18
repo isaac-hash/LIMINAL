@@ -1,0 +1,44 @@
+{
+ "status": "early_stopped_at_epoch_3",
+ "best_valid_acc": 1.0,
+ "best_epoch": 0,
+ "wall_s": 2242.9426794052124,
+ "finished_utc": "2026-11-15T11:47:07.132800+00:00",
+ "best_valid": {
+  "accuracy": 1.0,
+  "n": 300,
+  "nll": 0.0003460733796483121,
+  "acc_tied": 1.0,
+  "n_tied": 98,
+  "per_hop": {
+   "3": {
+    "acc": 1.0,
+    "n": 124
+   },
+   "4": {
+    "acc": 1.0,
+    "n": 133
+   },
+   "5": {
+    "acc": 1.0,
+    "n": 36
+   },
+   "6": {
+    "acc": 1.0,
+    "n": 7
+   }
+  },
+  "edge_pairs": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "edge_slots": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  "graph_exact_frac": 1.0,
+  "select_loss": 0.0003460733796483121
+ }
+}

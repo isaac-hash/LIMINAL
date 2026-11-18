@@ -1,0 +1,12 @@
+[data] T2: train 4000 valid 300 (9s)
+[train] smoke4_PL_S0_rolesgiven_20261115T213544Z: params=412617 (processor 38466) steps/epoch=125
+  ep0 step 0/125 ce=0.6834 acc=0.594 [3s]
+  ep0 step 100/125 ce=0.6868 acc=0.534 [403s]
+epoch 00 train_acc=0.5525 valid_acc=0.6233 tied=0.5510 nll=6.248e-01 edgeF1=0.0000 pairF1=0.0000 graph_exact=0.000 ment=0.440 coref=0.997 bind=0.900 root=1.000 o0=1.000 o1=1.000 oset=1.000 K=68.6 best=0.6233@0 gn=0.254 t=494s
+  ep1 step 0/125 ce=0.5996 acc=0.625 [4s]
+  ep1 step 100/125 ce=0.5860 acc=0.689 [374s]
+epoch 01 train_acc=0.6905 valid_acc=0.6833 tied=0.5408 nll=5.741e-01 edgeF1=0.0000 pairF1=0.0000 graph_exact=0.000 ment=0.440 coref=0.997 bind=0.883 root=1.000 o0=1.000 o1=1.000 oset=1.000 K=67.8 best=0.6833@1 gn=0.780 t=448s
+  ep2 step 0/125 ce=0.4391 acc=0.906 [2s]
+  ep2 step 100/125 ce=0.5266 acc=0.731 [486s]
+epoch 02 train_acc=0.7295 valid_acc=0.7000 tied=0.5306 nll=5.451e-01 edgeF1=0.0000 pairF1=0.0000 graph_exact=0.000 ment=0.440 coref=0.997 bind=0.887 root=1.000 o0=1.000 o1=1.000 oset=1.000 K=67.8 best=0.7000@2 gn=0.779 t=601s
+[done] completed; best valid 0.7000 at epoch 2; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage6_learn_graph\phase_b\smoke4_PL_S0_rolesgiven_20261115T213544Z

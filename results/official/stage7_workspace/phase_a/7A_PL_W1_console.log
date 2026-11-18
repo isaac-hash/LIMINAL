@@ -1,0 +1,33 @@
+[data] train 12000 episodes / 36093 pages, valid 600 (15s)
+[train] 7A_PL_W1_20261116T103849Z: params=69845 (processor 38466, store io 10448) steps/epoch=377
+  ep0 step 0/377 ce=0.6885 reach=0.6828 acc=0.556 [1s]
+  ep0 step 100/377 ce=0.6936 reach=0.6448 acc=0.505 [168s]
+  ep0 step 200/377 ce=0.5518 reach=0.5052 acc=0.618 [295s]
+  ep0 step 300/377 ce=0.3864 reach=0.3434 acc=0.735 [406s]
+epoch 00 train_acc=0.7804 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=1.543e-04 va_reach=0.0032 best=1.0000@0 gn=0.375 t=533s
+  ep1 step 0/377 ce=0.0874 reach=0.0036 acc=0.954 [1s]
+  ep1 step 100/377 ce=0.0491 reach=0.0130 acc=0.968 [153s]
+  ep1 step 200/377 ce=0.0451 reach=0.0161 acc=0.971 [235s]
+  ep1 step 300/377 ce=0.0423 reach=0.0153 acc=0.971 [316s]
+epoch 01 train_acc=0.9717 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=3.144e-05 va_reach=0.0026 best=1.0000@1 gn=0.120 t=378s
+  ep2 step 0/377 ce=0.0000 reach=0.0021 acc=1.000 [1s]
+  ep2 step 100/377 ce=0.0321 reach=0.0102 acc=0.980 [80s]
+  ep2 step 200/377 ce=0.0484 reach=0.0140 acc=0.967 [161s]
+  ep2 step 300/377 ce=0.0462 reach=0.0132 acc=0.968 [242s]
+epoch 02 train_acc=0.9671 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=1.739e-05 va_reach=0.0036 best=1.0000@1 gn=0.060 t=352s
+  ep3 step 0/377 ce=0.0000 reach=0.0031 acc=1.000 [0s]
+  ep3 step 100/377 ce=0.0409 reach=0.0098 acc=0.973 [75s]
+  ep3 step 200/377 ce=0.0346 reach=0.0092 acc=0.977 [154s]
+  ep3 step 300/377 ce=0.0392 reach=0.0100 acc=0.973 [223s]
+epoch 03 train_acc=0.9700 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=1.051e-05 va_reach=0.0014 best=1.0000@3 gn=0.051 t=286s
+  ep4 step 0/377 ce=0.0000 reach=0.0010 acc=1.000 [1s]
+  ep4 step 100/377 ce=0.0322 reach=0.0056 acc=0.980 [82s]
+  ep4 step 200/377 ce=0.0351 reach=0.0079 acc=0.977 [155s]
+  ep4 step 300/377 ce=0.0348 reach=0.0084 acc=0.977 [236s]
+epoch 04 train_acc=0.9751 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=6.969e-06 va_reach=0.0011 best=1.0000@4 gn=0.041 t=290s
+  ep5 step 0/377 ce=0.3712 reach=0.1075 acc=0.727 [0s]
+  ep5 step 100/377 ce=0.0544 reach=0.0116 acc=0.962 [60s]
+  ep5 step 200/377 ce=0.0488 reach=0.0109 acc=0.965 [129s]
+  ep5 step 300/377 ce=0.0481 reach=0.0117 acc=0.964 [193s]
+epoch 05 train_acc=0.9611 valid_acc=1.0000 span0=1.0000 span>=1=1.0000 both_records=1.0000 nll=5.910e-06 va_reach=0.0011 best=1.0000@4 gn=0.052 t=237s
+[done] completed; best valid 1.0000 at epoch 4; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_a\7A_PL_W1_20261116T103849Z

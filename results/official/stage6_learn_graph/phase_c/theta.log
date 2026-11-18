@@ -1,0 +1,8 @@
+theta 0.6 14/32 T=H acc 0.520 binding 0.7066666666666667 edgeF1 0.963 coref 0.9879528175313058 (valid acc 0.997) [13s]
+theta 0.6 24/64 T=H acc 0.520 binding 0.25333333333333335 edgeF1 0.938 coref 0.9783434819325303 (valid acc 0.997) [35s]
+theta 0.8 14/32 T=H acc 0.470 binding 0.5433333333333333 edgeF1 0.896 coref 0.9942816500711238 (valid acc 1.000) [49s]
+theta 0.8 24/64 T=H acc 0.497 binding 0.24 edgeF1 0.876 coref 0.9942634039419834 (valid acc 1.000) [71s]
+theta 0.9 14/32 T=H acc 0.473 binding 0.0 edgeF1 0.093 coref 0.8944348016450094 (valid acc 0.993) [86s]
+theta 0.9 24/64 T=H acc 0.457 binding 0.0 edgeF1 0.060 coref 0.8994834575242188 (valid acc 0.993) [115s]
+theta 0.95 14/32 T=H acc 0.490 binding 0.0 edgeF1 0.000 coref 0.7990147783251231 (valid acc 0.993) [132s]
+theta 0.95 24/64 T=H acc 0.420 binding 0.0 edgeF1 0.000 coref 0.8037070984825339 (valid acc 0.993) [162s]

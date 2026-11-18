@@ -1,0 +1,61 @@
+{
+ "status": "completed",
+ "best_valid_acc": 0.44666666666666666,
+ "best_epoch": 0,
+ "wall_s": 1253.7588763237,
+ "finished_utc": "2026-11-15T21:01:10.704074+00:00",
+ "best_valid": {
+  "accuracy": 0.44666666666666666,
+  "n": 300,
+  "nll": 0.6992446064949036,
+  "acc_tied": 0.46938775510204084,
+  "n_tied": 98,
+  "per_hop": {
+   "3": {
+    "acc": 0.46774193548387094,
+    "n": 124
+   },
+   "4": {
+    "acc": 0.37593984962406013,
+    "n": 133
+   },
+   "5": {
+    "acc": 0.6388888888888888,
+    "n": 36
+   },
+   "6": {
+    "acc": 0.42857142857142855,
+    "n": 7
+   }
+  },
+  "edge_pairs": {
+   "precision": 0.38465346534653466,
+   "recall": 1.0,
+   "f1": 0.5555952806578477
+  },
+  "edge_slots": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0
+  },
+  "graph_exact_frac": 0.0,
+  "entities": {
+   "mentions": {
+    "precision": 1.0,
+    "recall": 0.0008537668192063383,
+    "f1": 0.001706077046439417
+   },
+   "coref_pairs": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "binding_exact_frac": 0.0,
+   "ptr_root_acc": 0.34,
+   "ptr_opt0_acc": 0.0,
+   "ptr_opt1_acc": 0.0,
+   "slots_mean": 48.0
+  },
+  "select_loss": 0.6992446064949036
+ }
+}

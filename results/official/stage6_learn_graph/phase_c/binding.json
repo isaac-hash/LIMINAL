@@ -1,0 +1,65 @@
+{
+ "h6_n23": {
+  "examples": 300,
+  "examples_with_any_error": 105,
+  "theta": 0.6,
+  "same_entity_pairs": 3666,
+  "same_cos_quantiles(1,5,50)": [
+   0.756,
+   0.814,
+   0.895
+  ],
+  "split_errors(same<=theta)": 0,
+  "diff_entity_pairs": 177171,
+  "diff_cos_quantiles(50,95,99,99.9,max)": [
+   0.034,
+   0.339,
+   0.464,
+   0.607,
+   0.851
+  ],
+  "merge_errors(diff>theta)": 195
+ },
+ "h14_n32": {
+  "examples": 300,
+  "examples_with_any_error": 168,
+  "theta": 0.6,
+  "same_entity_pairs": 5051,
+  "same_cos_quantiles(1,5,50)": [
+   0.76,
+   0.817,
+   0.895
+  ],
+  "split_errors(same<=theta)": 0,
+  "diff_entity_pairs": 346792,
+  "diff_cos_quantiles(50,95,99,99.9,max)": [
+   0.033,
+   0.341,
+   0.467,
+   0.605,
+   0.864
+  ],
+  "merge_errors(diff>theta)": 382
+ },
+ "h24_n64": {
+  "examples": 300,
+  "examples_with_any_error": 284,
+  "theta": 0.6,
+  "same_entity_pairs": 10897,
+  "same_cos_quantiles(1,5,50)": [
+   0.761,
+   0.817,
+   0.895
+  ],
+  "split_errors(same<=theta)": 0,
+  "diff_entity_pairs": 1485931,
+  "diff_cos_quantiles(50,95,99,99.9,max)": [
+   0.034,
+   0.34,
+   0.466,
+   0.604,
+   0.886
+  ],
+  "merge_errors(diff>theta)": 1606
+ }
+}

@@ -1,0 +1,33 @@
+[data] train 11328 episodes with a span>=1 question, valid 574 (13s)
+[train] 7C_PGs_W2_20261116T165609Z: params=78848 {'role': 256, 'processor': 38377, 'store_io': 10448, 'readout': 20739, 'total': 78848, 'control': 6274, 'fetch_control': 2754} steps/epoch=355
+  ep0 step 0/355 ce=0.6842 reach=0.7148 halt=0.6873 gate=1.9468 stop=0.7177 fetch=0.0000 [1s]
+  ep0 step 100/355 ce=0.6984 reach=0.6132 halt=0.5894 gate=1.1105 stop=0.5673 fetch=0.0605 [130s]
+  ep0 step 200/355 ce=0.6411 reach=0.4603 halt=0.4983 gate=0.7283 stop=0.4002 fetch=0.0571 [252s]
+  ep0 step 300/355 ce=0.5482 reach=0.3878 halt=0.4463 gate=0.5610 stop=0.3027 fetch=0.0566 [367s]
+epoch 00 generous acc=0.8179 (answered 0.911, fetch/chain 0.96) tight acc=0.8179 (answered 0.911, fetch/chain 0.96) best=0.8179@0 t=460s
+  ep1 step 0/355 ce=0.0820 reach=0.1032 halt=0.3037 gate=0.1238 stop=0.0217 fetch=0.0000 [1s]
+  ep1 step 100/355 ce=0.1193 reach=0.1136 halt=0.2625 gate=0.1233 stop=0.0251 fetch=0.0400 [120s]
+  ep1 step 200/355 ce=0.0752 reach=0.0836 halt=0.2139 gate=0.0779 stop=0.0181 fetch=0.0344 [244s]
+  ep1 step 300/355 ce=0.0515 reach=0.0598 halt=0.1709 gate=0.0550 stop=0.0129 fetch=0.0266 [342s]
+epoch 01 generous acc=0.9956 (answered 0.995, fetch/chain 1.00) tight acc=0.9956 (answered 0.995, fetch/chain 1.00) best=0.9956@1 t=437s
+  ep2 step 0/355 ce=0.0001 reach=0.0027 halt=0.0600 gate=0.0014 stop=0.0004 fetch=0.0000 [1s]
+  ep2 step 100/355 ce=0.0058 reach=0.0086 halt=0.0624 gate=0.0052 stop=0.0006 fetch=0.0126 [109s]
+  ep2 step 200/355 ce=0.0062 reach=0.0097 halt=0.0629 gate=0.0058 stop=0.0018 fetch=0.0145 [217s]
+  ep2 step 300/355 ce=0.0055 reach=0.0096 halt=0.0597 gate=0.0058 stop=0.0013 fetch=0.0143 [324s]
+epoch 02 generous acc=0.9948 (answered 0.993, fetch/chain 1.00) tight acc=0.9948 (answered 0.993, fetch/chain 1.00) best=0.9956@1 t=422s
+  ep3 step 0/355 ce=0.0001 reach=0.0017 halt=0.0399 gate=0.0015 stop=0.0001 fetch=0.0000 [1s]
+  ep3 step 100/355 ce=0.0048 reach=0.0130 halt=0.0421 gate=0.0052 stop=0.0028 fetch=0.0133 [102s]
+  ep3 step 200/355 ce=0.0040 reach=0.0105 halt=0.0372 gate=0.0048 stop=0.0015 fetch=0.0128 [207s]
+  ep3 step 300/355 ce=0.0038 reach=0.0111 halt=0.0343 gate=0.0053 stop=0.0013 fetch=0.0139 [312s]
+epoch 03 generous acc=0.9965 (answered 1.000, fetch/chain 1.00) tight acc=0.9965 (answered 1.000, fetch/chain 1.00) best=0.9965@3 t=407s
+  ep4 step 0/355 ce=0.0000 reach=0.0018 halt=0.0186 gate=0.0012 stop=0.0001 fetch=0.0000 [1s]
+  ep4 step 100/355 ce=0.0037 reach=0.0078 halt=0.0209 gate=0.0046 stop=0.0001 fetch=0.0123 [104s]
+  ep4 step 200/355 ce=0.0041 reach=0.0089 halt=0.0204 gate=0.0050 stop=0.0001 fetch=0.0146 [213s]
+  ep4 step 300/355 ce=0.0038 reach=0.0094 halt=0.0195 gate=0.0051 stop=0.0001 fetch=0.0137 [296s]
+epoch 04 generous acc=0.9991 (answered 0.998, fetch/chain 1.00) tight acc=0.9991 (answered 0.998, fetch/chain 1.00) best=0.9991@4 t=365s
+  ep5 step 0/355 ce=0.0000 reach=0.0019 halt=0.0163 gate=0.0011 stop=0.0001 fetch=0.0013 [1s]
+  ep5 step 100/355 ce=0.0035 reach=0.0098 halt=0.0161 gate=0.0056 stop=0.0001 fetch=0.0140 [102s]
+  ep5 step 200/355 ce=0.0033 reach=0.0098 halt=0.0152 gate=0.0053 stop=0.0004 fetch=0.0136 [209s]
+  ep5 step 300/355 ce=0.0031 reach=0.0096 halt=0.0149 gate=0.0050 stop=0.0003 fetch=0.0138 [316s]
+epoch 05 generous acc=0.9974 (answered 0.998, fetch/chain 1.00) tight acc=0.9974 (answered 0.998, fetch/chain 1.00) best=0.9991@4 t=428s
+[done] completed; best 0.9991 at epoch 4; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_c\7C_PGs_W2_20261116T165609Z
