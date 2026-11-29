@@ -1,0 +1,15 @@
+[data] train 4000 episodes, valid 300 (5s)
+[train] smoke_trunk_20261125T165247Z: params=76248 {'role': 256, 'processor': 38466, 'store_io': 10448, 'readout': 20739, 'total': 76248, 'control': 6339} steps/epoch=127
+  ep0 step 0/127 ce=0.6902 reach=0.7028 halt=0.6941 gate=2.0629 send=0.9561 acc=0.543 [1s]
+  ep0 step 100/127 ce=0.6892 reach=0.6398 halt=0.6490 gate=1.3104 send=0.9654 acc=0.513 [117s]
+epoch 00 train_acc=0.5496 free=0.8419 (span>=1 0.8449, sel P/R 0.8287560581583199/0.9071618037135278, steps x1.16) budget=0.8168 (steps x1.05) best=0.8293@0 gn=1.394 t=161s
+  ep1 step 0/127 ce=0.0209 reach=0.1423 halt=0.3781 gate=0.1093 send=0.9994 acc=1.000 [2s]
+  ep1 step 100/127 ce=0.0024 reach=0.0480 halt=0.3568 gate=0.0310 send=0.9998 acc=0.998 [116s]
+epoch 01 train_acc=0.9985 free=0.7281 (span>=1 0.7308, sel P/R 1.0/0.8134394341290893, steps x0.93) budget=0.7150 (steps x0.89) best=0.8293@0 gn=0.658 t=165s
+  ep2 step 0/127 ce=0.0001 reach=0.0101 halt=0.3440 gate=0.0038 send=1.0000 acc=1.000 [2s]
+  ep2 step 100/127 ce=0.0007 reach=0.0097 halt=0.3421 gate=0.0036 send=1.0000 acc=1.000 [119s]
+epoch 02 train_acc=0.9995 free=0.7521 (span>=1 0.7682, sel P/R 1.0/0.8134394341290893, steps x0.93) budget=0.7341 (steps x0.89) best=0.8293@0 gn=0.467 t=167s
+  ep3 step 0/127 ce=0.0001 reach=0.0065 halt=0.3269 gate=0.0019 send=1.0000 acc=1.000 [2s]
+  ep3 step 100/127 ce=0.0007 reach=0.0074 halt=0.3418 gate=0.0027 send=1.0000 acc=1.000 [118s]
+epoch 03 train_acc=0.9996 free=0.8060 (span>=1 0.7888, sel P/R 1.0/0.8753315649867374, steps x1.04) budget=0.7868 (steps x0.98) best=0.8293@0 gn=0.401 t=157s
+[done] early_stopped_at_epoch_3; best select score 0.8293 at epoch 0; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_f\smokes\smoke_trunk_20261125T165247Z

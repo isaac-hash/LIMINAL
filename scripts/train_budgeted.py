@@ -33,14 +33,18 @@ from scripts.train_paged import EVAL_KEY_SEED, make_split  # noqa: E402
 from scripts.train_text import NonFinite, lr_mult, model_config  # noqa: E402
 from src.data.prosqa_paged_batch import batches_by_k  # noqa: E402
 from src.models.budgeted_model import BudgetedReasoner, Ctl  # noqa: E402
+from src.models.selective_base import VERSIONS, get_version  # noqa: E402
 
 SUPS = ("W0", "W1", "W2")
 SLACK = 1.25
 
 
 def build(processor: str, seed: int, cap: int = 4, persist: bool = False, record_dim: int = 16,
-          use_store: bool = True) -> BudgetedReasoner:
+          use_store: bool = True, version: str | None = None, send_open: bool = False) -> BudgetedReasoner:
     torch.manual_seed(seed)
+    if version:          # Stage 7F selective propagation
+        return get_version(version)(model_config(), processor, record_dim=record_dim, use_store=use_store, cap=cap,
+                                    persist=persist, send_open=send_open)
     return BudgetedReasoner(model_config(), processor, record_dim=record_dim, use_store=use_store, cap=cap,
                             persist=persist)
 
@@ -81,11 +85,13 @@ def evaluate(model: BudgetedReasoner, eps: list[dict], sup: str, cond: str = "fr
     reach = halt = nll_b = 0.0
     nb = 0
     tp = fp = fn = 0
-    used, orac = [], []
+    used, orac, sends = [], [], []
     for b in batches_by_k(eps, bs, False, key_gen=gen, mark_exits=True, **coll_kw):
         ctl = make_ctl(b, cond, sup, steps, torch.Generator().manual_seed(EVAL_KEY_SEED + 1), sel)
         hook = hook_factory(b) if hook_factory else None
         logits, info = model(b, read=read, write=write, hook=hook, ctl=ctl)
+        if hasattr(model, "send_open_fraction"):
+            sends.append(float(model.send_open_fraction(info, b, "send")))
         used += info["steps_used"].tolist()
         orac += oracle_steps(b).tolist()
         for s_, g_ in zip(info["sel"], info["sel_gold"]):
@@ -128,6 +134,10 @@ def evaluate(model: BudgetedReasoner, eps: list[dict], sup: str, cond: str = "fr
            "sel_precision": tp / max(1, tp + fp) if (tp + fp) else None,
            "sel_recall": tp / max(1, tp + fn) if (tp + fn) else None,
            "qid": rec["qid"], "predictions": pred.tolist(), "labels": lab.tolist(), "spans": span.tolist()}
+    if sends and hasattr(model, "thresholds"):
+        out["thresholds"] = model.thresholds()
+    if sends:
+        out["send_open_fraction"] = float(np.mean(sends))
     if nb:
         out["reach_nll"], out["halt_bce"] = reach / nb, halt / nb
     return out
@@ -145,7 +155,10 @@ def load_budgeted_model(path: Path):
     ck = torch.load(path, weights_only=False)
     a = ck["meta"]["args"]
     model = build(a["processor"], a["seed"], cap=a["cap"], persist=a["persist"], record_dim=a["record_dim"],
-                  use_store=not a.get("no_store", False))
+                  use_store=not a.get("no_store", False), version=a.get("version"),
+                  send_open=a.get("send_open", False))
+    if a.get("version"):
+        model.tau = ck["meta"]["tau"]
     model.load_state_dict(ck["state_dict"])
     model.eval()
     return model, ck["meta"]
@@ -158,6 +171,10 @@ def parse_args(argv=None):
     ap.add_argument("--no-store", action="store_true", help="L: nothing carried across pages (lower bound)")
     ap.add_argument("--merged", action="store_true",
                     help="U: all facts of pages 0..p as one page (one slot per entity); implies --no-store")
+    ap.add_argument("--version", default=None, choices=tuple(VERSIONS), help="Stage 7F selective propagation")
+    ap.add_argument("--send-open", action="store_true", help="7F control: send gate fixed to 1")
+    ap.add_argument("--send-cost", type=float, default=0.01)
+    ap.add_argument("--tau-end", type=float, default=0.3, help="7F: send temperature, geometric 1 -> tau_end")
     ap.add_argument("--sup", default="W2", choices=SUPS)
     ap.add_argument("--cap", type=int, default=4, help="record budget (store capacity and per-page writes)")
     ap.add_argument("--record-dim", type=int, default=16)
@@ -201,7 +218,7 @@ def main(argv=None) -> int:
         valid = merge_per_question(valid)
     print(f"[data] train {len(train)} episodes, valid {len(valid)} ({time.time() - t0:.0f}s)", flush=True)
     model = build(args.processor, args.seed, cap=args.cap, persist=args.persist, record_dim=args.record_dim,
-                  use_store=not args.no_store)
+                  use_store=not args.no_store, version=args.version, send_open=args.send_open)
     params = model.param_groups()
     meta = {"args": vars(args), "params": params, "started_utc": datetime.now(timezone.utc).isoformat(),
             "torch": torch.__version__}
@@ -220,6 +237,8 @@ def main(argv=None) -> int:
     for epoch in range(args.epochs):
         te = time.time()
         model.train()
+        if args.version:
+            model.tau = meta["tau"] = args.tau_end ** (epoch / max(1, args.epochs - 1))
         nq = correct = nbat = 0
         sums: dict[str, float] = defaultdict(float)
         gns = []
@@ -241,6 +260,9 @@ def main(argv=None) -> int:
                 if args.sup == "W2" and not args.persist and not args.no_store:
                     parts["gate"] = model.gate_loss(info, b)
                     loss = loss + args.gate_weight * parts["gate"]
+                if args.version and not args.send_open:
+                    parts["send"] = model.send_open_fraction(info, b)
+                    loss = loss + args.send_cost * parts["send"]
                 if not torch.isfinite(loss):
                     raise NonFinite(f"loss {loss.item()} at epoch {epoch} step {i}")
                 opt.zero_grad(set_to_none=True)

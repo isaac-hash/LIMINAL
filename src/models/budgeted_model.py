@@ -83,6 +83,17 @@ class BudgetedReasoner(PagedReasoner):
         delta = ((stack - prev).abs() * a).sum(2) / active.sum(1).clamp(min=1).view(1, -1, 1)
         return self.halt_head(torch.cat([pool, delta], -1)).squeeze(-1)
 
+    # hooks overridden by the Stage 7F selective models (defaults = the 7B behaviour)
+    def _run_page(self, V0: Tensor, adj: Tensor, active: Tensor, T: int) -> dict[str, Any]:
+        self.set_steps(T)
+        return self.workspace(V0, E_0=adj.unsqueeze(-1), A_0=active)[1]
+
+    def _page_halt(self, page: dict[str, Any], stack: Tensor, active: Tensor) -> Tensor:
+        return self._halt_logits(stack, active)
+
+    def _page_gate(self, page: dict[str, Any], V: Tensor, s: Tensor, rows: Tensor) -> Tensor:
+        return self.gate_head(V).squeeze(-1)
+
     def _select(self, g: Tensor, pg: dict[str, Any], ctl: Ctl, budget: int) -> Tensor:
         active = pg["active"] > 0
         gm = g.masked_fill(~active, -1e9)
@@ -118,7 +129,7 @@ class BudgetedReasoner(PagedReasoner):
         remaining = ctl.budget.clone().float() if ctl.budget is not None else None
         used = torch.zeros(B)
         out = {k: [] for k in ("logits", "V_steps", "hits", "store_sizes", "halt_logits", "gate_logits",
-                               "steps", "sel", "sel_gold")}
+                               "steps", "sel", "sel_gold", "pages")}
         for t, pg in enumerate(batch["turns"]):
             if hook is not None:
                 store = hook(t, store, pg)
@@ -141,11 +152,10 @@ class BudgetedReasoner(PagedReasoner):
                 T = int(s.max())
             else:
                 T = ctl.t_max
-            self.set_steps(T)
-            _, info = self.workspace(V0, E_0=pg["adj"].unsqueeze(-1), A_0=active)
-            Vs = info["V_steps"]
+            page = self._run_page(V0, pg["adj"], active, T)
+            Vs = page["V_steps"]
             stack = torch.stack(Vs)                                           # [T, B, N, d]
-            hl = self._halt_logits(stack, active)                             # [T, B]
+            hl = self._page_halt(page, stack, active)                         # [T, B]
             if ctl.halt == "learned":
                 done = hl > 0
                 s = ((done.cumsum(0) == 0).sum(0) + 1).long()               # first step with p > 0.5 (T if never)
@@ -163,7 +173,8 @@ class BudgetedReasoner(PagedReasoner):
             out["hits"].append(hit)
             out["halt_logits"].append(hl)
             out["steps"].append(s)
-            g = self.gate_head(V).squeeze(-1)
+            g = self._page_gate(page, V, s, rows)
+            out["pages"].append(page)
             out["gate_logits"].append(g)
             if self.persist and write:
                 store = KeyedStore(pg["key"], V, active > 0, torch.full_like(active, t, dtype=torch.long))
@@ -181,7 +192,7 @@ class BudgetedReasoner(PagedReasoner):
         self.set_steps(T_MAX)
         info = {"V_steps": out["V_steps"], "store": store, "hits": out["hits"], "store_sizes": out["store_sizes"],
                 "halt_logits": out["halt_logits"], "gate_logits": out["gate_logits"], "steps": out["steps"],
-                "steps_used": used, "sel": out["sel"], "sel_gold": out["sel_gold"]}
+                "pages": out["pages"], "steps_used": used, "sel": out["sel"], "sel_gold": out["sel_gold"]}
         return out["logits"], info
 
     # ---- losses ------------------------------------------------------------------------

@@ -1,0 +1,15 @@
+[data] train 4000 episodes, valid 300 (5s)
+[train] diag_sep_c1_20261125T171621Z: params=76152 {'role': 256, 'processor': 38466, 'store_io': 10448, 'readout': 20739, 'total': 76152, 'control': 6243} steps/epoch=127
+  ep0 step 0/127 ce=0.6902 reach=0.7028 halt=0.6746 gate=2.0050 send=0.9596 acc=0.543 [1s]
+  ep0 step 100/127 ce=0.6913 reach=0.6344 halt=0.6011 gate=1.2635 send=0.9208 acc=0.511 [122s]
+epoch 00 train_acc=0.5196 free=0.5581 (span>=1 0.5215, sel P/R 0.39267945984363894/0.9770114942528736, steps x0.94) budget=0.5557 (steps x0.90) best=0.5569@0 gn=1.417 t=168s
+  ep1 step 0/127 ce=0.6111 reach=0.8942 halt=0.4427 gate=0.1791 send=0.2114 acc=0.618 [2s]
+  ep1 step 100/127 ce=0.6661 reach=0.5453 halt=0.4057 gate=0.1685 send=0.0606 acc=0.528 [101s]
+epoch 01 train_acc=0.5254 free=0.5329 (span>=1 0.5065, sel P/R 0.39540724793684967/0.9743589743589743, steps x0.94) budget=0.5353 (steps x0.90) best=0.5569@0 gn=0.969 t=140s
+  ep2 step 0/127 ce=0.6720 reach=0.5353 halt=0.4008 gate=0.1545 send=0.0169 acc=0.482 [2s]
+  ep2 step 100/127 ce=0.6690 reach=0.5193 halt=0.3908 gate=0.1534 send=0.0175 acc=0.519 [104s]
+epoch 02 train_acc=0.5179 free=0.5329 (span>=1 0.5065, sel P/R 0.39540724793684967/0.9743589743589743, steps x0.94) budget=0.5329 (steps x0.90) best=0.5569@0 gn=0.775 t=139s
+  ep3 step 0/127 ce=0.6694 reach=0.5176 halt=0.3714 gate=0.1628 send=0.0166 acc=0.477 [1s]
+  ep3 step 100/127 ce=0.6611 reach=0.5158 halt=0.3914 gate=0.1523 send=0.0171 acc=0.521 [102s]
+epoch 03 train_acc=0.5225 free=0.5054 (span>=1 0.4935, sel P/R 0.395048439181916/0.9734748010610079, steps x0.94) budget=0.5054 (steps x0.90) best=0.5569@0 gn=0.597 t=139s
+[done] completed; best select score 0.5569 at epoch 0; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_f\diag\diag_sep_c1_20261125T171621Z

@@ -347,3 +347,47 @@ Reading:
 5. Process labels, given graph, keys and synthetic task: as in 7D.
 
 **Net for the question "why does LIMINAL extrapolate better":** (a) most of its learned-halting depth lead is a halting effect (7E.1); (b) the remaining processor-level difference from GIN-max is stability when the step count overshoots the fixed point, which either of LIMINAL's two design choices is enough to give; (c) with the right step count the lead is gone. This does not support a claim that LIMINAL's message passing is better at reachability.
+
+
+---
+
+# Stage 7F (2026-11-25): selective propagation, three signal designs (smokes and diagnostics only)
+
+**Status: no benefit shown. Seed 0 only, LIMINAL only, short schedule (4,000 episodes, 4 epochs), valid (dev) data only; test not touched. No full runs.**
+
+## 7F.1 Design
+
+`src/models/selective_base.py` (shared), `selective_separate.py`, `selective_shared.py`, `selective_trunk.py`; `scripts/train_budgeted.py --version`. Each step, every slot gets send / write / halt logits from [V, change in V]:
+
+- **separate** (6,243 control parameters): three independent MLPs.
+- **shared** (6,247): one scalar score, with a learned scale and threshold per decision. One threshold would contradict itself ("stop when nothing is high" vs "write what is high at the end").
+- **trunk** (6,339): one hidden layer, three linear outputs.
+
+Page halt logit = -max over slots. W2 labels (process supervision) for halt and write; send has no label, only the task losses plus `send_cost` x mean sigmoid (default 0.01, chosen without tuning). `--send-open` = always-send control.
+
+**Gate correction before any training.** The first base used a soft gate. All three implementing agents found that it does not silence a sender: under max aggregation a near-zero message still competes in the max. The gate is now hard with a straight-through backward pass. Tested: a closed sender equals a removed edge on all 3 versions x 4 processors.
+
+Regression: the 7B seed-0 checkpoint reproduces exactly (0.99939, same NLL). Full suite 484 passed, 10 skipped, 3 failed; the 3 are the frozen model's README line endings (a branch switch), unrelated to 7F, not yet restored.
+
+## 7F.2 Results (valid, learned halting; "open" = fraction of slots sending)
+
+| Run | best valid | last valid | last, oracle steps | last, 24 steps | open (last) |
+|---|---|---|---|---|---|
+| separate, cost 0.01 | 0.999 | 0.999 | 0.999 | 0.999 | 1.00 |
+| separate, always send (control) | 0.999 | 0.999 | 0.999 | 0.999 | 1.00 |
+| separate, cost 0.1 | 0.695 (epoch 0) | 0.544 | 0.533 | 0.544 | 0.03 |
+| separate, cost 1.0 | 0.558 (epoch 0) | 0.505 | 0.534 | 0.514 | 0.03 |
+| trunk, cost 0.01 | 0.842 (epoch 0) | 0.806 | 1.000 | 0.999 | 1.00 |
+| trunk, always send | 0.804 | 0.804 | 0.999 | 0.999 | 1.00 |
+| shared, cost 0.01 | 0.537 | 0.528 | 0.543 | 0.539 | 0.18 |
+| shared, always send | 0.864 (epoch 2) | 0.855 | 0.968 | 0.696 | 1.00 |
+
+## 7F.3 Reading
+
+1. **The comparison of send gates is empty so far.** Gates either never close (cost 0.01: separate, trunk) or close almost completely and the model falls to chance (cost 0.1 and 1.0). No run found a useful middle.
+2. **Likely cause, not tested:** the cost acts while the model is still learning to propagate (train accuracy 0.56 at the end of epoch 0), and a closed sender's message is removed, so it returns no task gradient. A collapse can then lock in.
+3. **Trunk: the learned stopping fails, independently of the gate** (0.804 always-send; 0.999 with oracle steps). Processor and writing are fine.
+4. **Shared: two effects.** Closing senders accounts for most of the collapse (0.537 -> 0.864 when sending is fixed open). Even then it trails separate, and its write recall is 0 at 24 fixed steps: the score of a settled exit falls below the write threshold, the conflict predicted for one score. The learned thresholds stayed ordered (write below halt) in the gated run.
+5. Separate control heads are the only design here that learns all decisions, and it ties the always-send control.
+
+Caveats: one seed, no depth cells, no GIN-max arms, reduced schedule; "best" is the maximum over 4 epochs of valid. Not a ranking of designs. Stop-when-settled (no gate) is not run yet.

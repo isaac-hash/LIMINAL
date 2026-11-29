@@ -1,0 +1,15 @@
+[data] train 4000 episodes, valid 300 (5s)
+[train] diag_trunk_open_20261125T170546Z: params=76248 {'role': 256, 'processor': 38466, 'store_io': 10448, 'readout': 20739, 'total': 76248, 'control': 6339} steps/epoch=127
+  ep0 step 0/127 ce=0.6902 reach=0.7028 halt=0.6941 gate=2.0629 acc=0.543 [1s]
+  ep0 step 100/127 ce=0.6890 reach=0.6398 halt=0.6493 gate=1.3104 acc=0.513 [109s]
+epoch 00 train_acc=0.5481 free=0.7904 (span>=1 0.7645, sel P/R 0.8348936170212766/0.8673740053050398, steps x1.06) budget=0.7713 (steps x0.99) best=0.7808@0 gn=1.452 t=150s
+  ep1 step 0/127 ce=0.0295 reach=0.1418 halt=0.3778 gate=0.1079 acc=1.000 [3s]
+  ep1 step 100/127 ce=0.0026 reach=0.0475 halt=0.3556 gate=0.0302 acc=0.998 [108s]
+epoch 01 train_acc=0.9987 free=0.7281 (span>=1 0.7308, sel P/R 1.0/0.8134394341290893, steps x0.93) budget=0.7150 (steps x0.89) best=0.7808@0 gn=0.684 t=152s
+  ep2 step 0/127 ce=0.0001 reach=0.0097 halt=0.3425 gate=0.0038 acc=1.000 [2s]
+  ep2 step 100/127 ce=0.0007 reach=0.0095 halt=0.3423 gate=0.0036 acc=0.999 [116s]
+epoch 02 train_acc=0.9994 free=0.7617 (span>=1 0.7626, sel P/R 1.0/0.8081343943412909, steps x0.92) budget=0.7437 (steps x0.88) best=0.7808@0 gn=0.490 t=155s
+  ep3 step 0/127 ce=0.0001 reach=0.0063 halt=0.3269 gate=0.0020 acc=1.000 [1s]
+  ep3 step 100/127 ce=0.0007 reach=0.0073 halt=0.3418 gate=0.0027 acc=1.000 [110s]
+epoch 03 train_acc=0.9996 free=0.8036 (span>=1 0.7850, sel P/R 1.0/0.874447391688771, steps x1.03) budget=0.7844 (steps x0.97) best=0.7940@3 gn=0.418 t=151s
+[done] completed; best select score 0.7940 at epoch 3; dir=C:\Users\user\Desktop\LIMINAL\results\official\stage7_workspace\phase_f\diag\diag_trunk_open_20261125T170546Z
