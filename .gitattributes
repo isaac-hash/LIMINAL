@@ -1,0 +1,3 @@
+# The frozen model is hash-checked against MANIFEST.json, which expects README.md with LF line endings.
+# Without this rule, core.autocrlf rewrites it to CRLF on checkout and load_frozen refuses the model.
+models/frozen/liminal-4e-reach-s1/README.md -text
