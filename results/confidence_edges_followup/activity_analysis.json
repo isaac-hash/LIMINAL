@@ -1,0 +1,29 @@
+{
+  "conf_liminal_s0_act": {
+    "nodes": 15220,
+    "act_mean": 0.1942508965730667,
+    "act_std": 0.19191645085811615,
+    "frac_act_gt_0.5": 0.09960578186596583,
+    "spearman_act_vs_incoming_confidence": 0.6558165231637489,
+    "auroc_act_predicts_truly_reachable": 0.6291082458729936,
+    "auroc_incoming_confidence_predicts_reachable": 0.6320158207175549
+  },
+  "conf_liminal_s1_act": {
+    "nodes": 15220,
+    "act_mean": 0.12542304396629333,
+    "act_std": 0.13477066159248352,
+    "frac_act_gt_0.5": 6.570302233902759e-05,
+    "spearman_act_vs_incoming_confidence": -0.09254015631255391,
+    "auroc_act_predicts_truly_reachable": 0.4761775361257881,
+    "auroc_incoming_confidence_predicts_reachable": 0.6320158207175549
+  },
+  "conf_liminal_s2_act": {
+    "nodes": 15220,
+    "act_mean": 0.17319169640541077,
+    "act_std": 0.10425550490617752,
+    "frac_act_gt_0.5": 6.570302233902759e-05,
+    "spearman_act_vs_incoming_confidence": 0.6975483943037057,
+    "auroc_act_predicts_truly_reachable": 0.6457299308718585,
+    "auroc_incoming_confidence_predicts_reachable": 0.6320158207175549
+  }
+}

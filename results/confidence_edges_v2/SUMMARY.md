@@ -1,7 +1,7 @@
 # Confidence-weighted edges: does LIMINAL use calibrated extractor confidence?
 
 Branch `exp/confidence-edges` (off `agent-branch` @ `a718acf`). Run 2026-12-20, CPU only, 3 seeds per cell, 24 runs.
-Results: `results/confidence_edges_v2/` (main) and `results/confidence_edges_pilot_p4/` (pilot, superseded).
+Results: `results/confidence_edges_v2/` (main), `results/confidence_edges_followup/` (follow-ups, see the end) and `results/confidence_edges_pilot_p4/` (pilot, superseded).
 
 ## Question
 
@@ -96,19 +96,17 @@ Hops are drawn uniformly from 3–6, so each bucket has about 200 test examples.
    - Seed 1: GIN stayed near chance for 6 epochs and finished at 0.632. Valid curves: GIN 0.50 → 0.61; LIMINAL reached 0.77 by epoch 3.
    - GIN-binary seed 1 never left chance (0.554 test).
    - So part of the gap is GIN's slower and less stable optimisation inside a 10-epoch budget, not necessarily a capacity limit. On seeds 0 and 2, GIN-conf's valid accuracy levelled off at 0.75–0.785 by epoch 7–8, while LIMINAL reached about 0.79–0.80.
-   - Under this repo's rules, this is reported as "LIMINAL learns faster and more reliably, and is ahead on 3/3 seeds". It is not reported as "LIMINAL beats an aligned GNN". A longer-budget GIN run would settle it.
+   - Under this repo's rules, this is reported as "LIMINAL learns faster and more reliably, and is ahead on 3/3 seeds". It is not reported as "LIMINAL beats an aligned GNN". A longer-budget GIN run would settle it; see follow-up A, where the gap holds at 25 epochs.
 4. **Miscalibrated confidence hurts but still beats having no confidence.** Overconfident test confidences cost 2.6 points and underconfident ones 5.1 points, and both stay well above binary (0.697). The hypothesis that miscalibrated confidence is worse than none is **rejected** for this kind of distortion: monotone, with the ranking preserved.
 5. **LIMINAL's answer probabilities are calibrated** (ECE 0.035 on 800 examples) when it is given confidences.
-6. **The learned models beat the "probabilistic reasoner" (0.665), so it is not a ceiling.** That reasoner uses only the confidences and assumes edges are independent. The learned models also exploit graph structure, for example that false edges are random while true edges form a layered DAG. A structure-aware Bayes reference would be needed to say how close 0.822 is to optimal.
+6. **The learned models beat the "probabilistic reasoner" (0.665), so it is not a ceiling** (see also follow-up C). That reasoner uses only the confidences and assumes edges are independent. The learned models also exploit graph structure, for example that false edges are random while true edges form a layered DAG. A structure-aware Bayes reference would be needed to say how close 0.822 is to optimal.
 
 ## Caveats
 
 - **Synthetic, fact-level only.** No text is involved; the "extractor" is simulated. Confidences are perfectly calibrated during training, and the distortions tested are monotone.
 - **One graph family and one noise level.** There is no sweep over false-mention rate or recall.
 - **The test set has 800 examples,** so ±1.5 points is roughly the sampling noise of a single run.
-- **Two hypotheses from the plan were not tested:**
-  - Slot activity tracking fact confidence: activity gates are disabled on the official track.
-  - A structure-aware Bayes-optimal ceiling.
+- **Two hypotheses from the plan were tested afterwards** in the follow-ups at the end: slot activity tracking confidence, and a structure-aware reference.
 
 ## Deviations
 
@@ -130,8 +128,60 @@ python scripts/conf_refs.py --out results/confidence_edges_v2      # references 
 
 `tools/drive.sh` runs the full 24-cell grid in time-boxed chunks (`tools/jobs.txt` sets the order).
 
+## Follow-ups (2026-12-20, `results/confidence_edges_followup/`)
+
+### A. Longer budget: 25 epochs, conf condition, 3 seeds each, best-valid selection
+
+| | seed 0 | seed 1 | seed 2 | mean ± sd |
+|---|---|---|---|---|
+| LIMINAL, 25 epochs | 0.825 | 0.789 | 0.821 | **0.812 ± 0.016** |
+| GIN-max, 25 epochs | 0.771 | 0.757 | 0.770 | 0.766 ± 0.007 |
+| LIMINAL − GIN (McNemar p) | +5.4 (p = 7e-5) | +3.2 (p = 0.076) | +5.1 (p = 2e-4) | +4.6 |
+
+- **With more epochs every GIN seed learns.** Seed 1 left chance at epoch 16. But GIN's best valid accuracy is reached by epoch 6–7 on seeds 0 and 2 (0.75–0.77), after which it overfits: train accuracy climbs to 0.91–0.95 while valid falls to about 0.72–0.73. Its test ceiling here is about 0.77.
+- **LIMINAL also overfits after about epoch 7.** The 10-epoch runs (0.822) are slightly better than the 25-epoch runs. Seed 1 selected epoch 21 and its test calibration worsened (ECE 0.118).
+- **Conclusion:** the gap to GIN-max survives a 2.5× budget. It shrinks from about 8.6 to 4.6 points once GIN's seed-1 failure is removed, but stays positive on all 3 seeds, and significant on 2 of them. So point 3 above is upgraded: on noisy, confidence-weighted graphs LIMINAL ahead of size-matched GIN-max is **not just** a matter of training speed. With these hyperparameters (one LR, no regularisation sweep), LIMINAL reaches higher accuracy. An LR or weight-decay sweep for GIN is the remaining check before calling this a win over an aligned GNN.
+
+### B. Does slot activity follow edge confidence? (activity gate on, conf condition, 10 epochs, 3 seeds)
+
+The activity gate from Phase 2 was switched on: sparsity 0.01 and entropy 0.001 (the defaults used in Phase 2A), applied to slots that hold facts. As before, the gate scales each slot's outgoing messages.
+
+| | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| test accuracy (vs 0.82 without gate) | 0.601 | 0.489 | 0.636 |
+| mean activity / share of slots > 0.5 | 0.19 / 10% | 0.13 / 0.0% | 0.17 / 0.0% |
+| Spearman(activity, noisy-OR of incoming confidence) | **0.66** | −0.09 | **0.70** |
+| AUROC: activity predicts "truly reachable from root" | 0.63 | 0.48 | 0.65 |
+| AUROC: incoming confidence alone predicts it | 0.63 | 0.63 | 0.63 |
+
+(per node, 15,220 non-root nodes in the test set)
+
+- **Direction: yes, on 2 of 3 seeds.** Slots whose incoming edges carry low confidence end up less active (ρ ≈ 0.66–0.70).
+- **But it is mostly a re-encoding of local evidence.** A node's own slot already contains its incoming relation facts, including their confidence values. And activity predicts true reachability no better than incoming confidence alone (0.63–0.65 vs 0.63). It does not carry the result of multi-hop reasoning.
+- **The gate badly hurts the task.** Accuracy falls to 0.49–0.64. The sparsity pressure drives activity towards 0, and because activity multiplies messages, it throttles propagation. Seed 1 collapsed completely (activity ≈ 0.13 everywhere, chance accuracy).
+- **Verdict:** the hypothesis "low-confidence facts end up in low-activity slots" is weakly supported in direction. Activity gating as implemented is incompatible with this task at the Phase-2A settings. Untested options: a smaller sparsity weight, or reading activity without letting it gate messages.
+
+### C. Structure-aware reference (`constrained_decision`, `scripts/conf_refs_constrained.py`)
+
+- **Method:** rejection sampling of whole graphs from the edge posteriors (20,000 samples per example). It enforces every regularity the generator guarantees except its layer structure:
+  - no edges into the root or out of either option;
+  - acyclic;
+  - equal option in-degree;
+  - exactly one option reachable.
+- **Fallback:** if fewer than 20 samples are accepted, it falls back to the independent reasoner. This happened in 0.75% of examples (14% for overconfident inputs). The median number of accepted samples was 760.
+
+| | calibrated | overconfident | underconfident |
+|---|---|---|---|
+| independent probabilistic reasoner | 0.665 | 0.637 | 0.670 |
+| **constraint-aware reasoner** | **0.779** | 0.745 | 0.747 |
+| LIMINAL (conf, 10 epochs) | **0.822** | 0.796 | 0.771 |
+
+- **The constraints are worth about 11 points to a non-learned reasoner, and LIMINAL still beats it by about 4 points.** So LIMINAL exploits structure beyond these hard constraints, most likely the layered DAG and parent-count regularities of `prosqa_synth`.
+- **The exact Bayes optimum remains unknown.** Computing it would need the generator's full prior over layerings. What can be said: LIMINAL is above every non-learned reasoner we could build, including one that knows the noise model and the structural constraints.
+- **Note:** a pilot of this reference on the first 80 test examples gave 0.829; the full 800-example figure is 0.779.
+
 ## Next steps (suggested)
 
-1. Run GIN with a 20–30 epoch budget, or with an LR sweep, on the conf condition to settle point 3.
+1. A GIN learning-rate and weight-decay sweep on the conf condition, to close out point A.
 2. Sweep the false-mention rate and recall to see where confidence stops helping.
 3. Phase two: replace the simulated extractor with templated sentences and a real LLM extractor, calibrate its confidences (temperature scaling), and feed them through this pipeline.

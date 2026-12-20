@@ -1,0 +1,39 @@
+[start] conf_liminal_s2_e25 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.8s
+[epoch 0] loss=0.6938 train=0.5020 valid=0.5150
+[epoch 1] loss=0.6890 train=0.5350 valid=0.5850
+[epoch 2] loss=0.6692 train=0.6052 valid=0.6175
+[pause] epoch 3 batch 110/125
+[start] conf_liminal_s2_e25 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=4.1s
+[resume] epoch 3 batch 110
+[epoch 3] loss=0.6432 train=0.6418 valid=0.7375
+[epoch 4] loss=0.4831 train=0.7830 valid=0.7700
+[epoch 5] loss=0.4478 train=0.7930 valid=0.7775
+[epoch 6] loss=0.4209 train=0.8065 valid=0.7775
+[pause] epoch 7 batch 112/125
+[start] conf_liminal_s2_e25 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=10.0s
+[resume] epoch 7 batch 112
+[epoch 7] loss=0.4097 train=0.8133 valid=0.7975
+[epoch 8] loss=0.3957 train=0.8225 valid=0.7775
+[epoch 9] loss=0.3858 train=0.8290 valid=0.7750
+[epoch 10] loss=0.3731 train=0.8353 valid=0.7975
+[epoch 11] loss=0.3578 train=0.8455 valid=0.7775
+[pause] epoch 12 batch 29/125
+[start] conf_liminal_s2_e25 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.3s
+[resume] epoch 12 batch 29
+[epoch 12] loss=0.3441 train=0.8500 valid=0.7825
+[epoch 13] loss=0.3328 train=0.8562 valid=0.7825
+[epoch 14] loss=0.3160 train=0.8665 valid=0.7825
+[epoch 15] loss=0.2987 train=0.8700 valid=0.7825
+[epoch 16] loss=0.2867 train=0.8798 valid=0.7775
+[epoch 17] loss=0.2743 train=0.8855 valid=0.7800
+[epoch 18] loss=0.2605 train=0.8928 valid=0.7700
+[epoch 19] loss=0.2506 train=0.8990 valid=0.7800
+[pause] epoch 20 batch 50/125
+[start] conf_liminal_s2_e25 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.2s
+[resume] epoch 20 batch 50
+[epoch 20] loss=0.2408 train=0.9032 valid=0.7725
+[epoch 21] loss=0.2329 train=0.9070 valid=0.7725
+[epoch 22] loss=0.2269 train=0.9093 valid=0.7775
+[epoch 23] loss=0.2221 train=0.9143 valid=0.7750
+[epoch 24] loss=0.2191 train=0.9145 valid=0.7750
+[test] conf_liminal_s2_e25 acc=0.8213 ece=0.0316 over=0.7937 under=0.7788 no_edges=0.4938 shuffled=0.7025 train_sec=545.6

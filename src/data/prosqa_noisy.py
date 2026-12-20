@@ -183,6 +183,7 @@ def to_records(raw: list[dict[str, Any]], condition: str, split: str, seed: int,
             "input_facts": facts,
             "meta": {"split": split, "source_index": idx, "num_nodes": r["num_nodes"],
                      "root": root, "target": target, "neg_target": neg, "options": [opt0, opt1],
+                     "names": name,
                      "condition": condition},
         })
     return recs
@@ -278,3 +279,39 @@ def prob_decision(r: dict[str, Any], samples: int = 2000, rng: np.random.Generat
     p_target = (reach[:, r["target"]] & ~reach[:, r["neg"]]).mean() + 0.5 * both
     score = 1.0 if p_target > 0.5 else 0.0 if p_target < 0.5 else 0.5
     return score, float(p_target)
+
+
+def constrained_decision(r: dict[str, Any], samples: int = 20000, generator=None,
+                         min_accepted: int = 20) -> tuple[float | None, int]:
+    """Structure-aware reference: rejection sampling under known dataset regularities.
+
+    Samples graphs from the independent edge posteriors (:func:`edge_posteriors`),
+    with edges into the root and out of either option removed (the root has no parents
+    and both options are sinks in every generated graph), and keeps only samples that are
+    acyclic, give both options the same in-degree, and make exactly one option reachable
+    from the root -- all properties every generated example has. The answer is the option
+    reachable in most accepted samples. Returns (score in {0, 0.5, 1} or None when fewer
+    than ``min_accepted`` samples survive, number accepted). Uses the generator's
+    constraints but not its layer structure or parent-count law, so it is a stronger
+    reference than :func:`prob_decision`, not the exact Bayes optimum.
+    """
+    import torch
+    n = r["num_nodes"]
+    root, t, g = r["root"], r["target"], r["neg"]
+    post = torch.tensor(edge_posteriors(r), dtype=torch.float32)
+    post[:, root] = 0
+    post[t, :] = 0
+    post[g, :] = 0
+    A = (torch.rand((samples, n, n), generator=generator) < post).float()
+    C = ((torch.eye(n).expand(samples, n, n) + A) > 0).float()
+    for _ in range(5):                                     # closure for n <= 32
+        C = (torch.bmm(C, C) > 0).float()
+    cyclic = (torch.bmm(A, C).diagonal(dim1=1, dim2=2) > 0).any(1)
+    indeg = A.sum(1)
+    rt, rg = C[:, root, t] > 0, C[:, root, g] > 0
+    ok = (~cyclic) & (indeg[:, t] == indeg[:, g]) & (rt ^ rg)
+    k = int(ok.sum())
+    if k < min_accepted:
+        return None, k
+    p = float(rt[ok].float().mean())
+    return (1.0 if p > 0.5 else 0.0 if p < 0.5 else 0.5), k

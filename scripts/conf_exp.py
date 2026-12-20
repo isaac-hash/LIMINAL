@@ -19,6 +19,7 @@ import argparse
 import json
 import math
 import os
+import pickle
 import platform
 import sys
 import time
@@ -40,9 +41,14 @@ from src.utils.config import load_config  # noqa: E402
 SPLIT_SEEDS = {"train": 1000, "valid": 2000, "test": 3000}
 
 
-def build(cfg_over: dict, vocab) -> ReasoningModel:
-    cfg = load_config(ROOT / "configs/experiments/official_n32.yaml", {"model": cfg_over})
-    m = ReasoningModel(config=cfg.model, vocab=vocab)
+def build(cfg_over: dict, vocab, activity: bool = False) -> ReasoningModel:
+    over = {"model": cfg_over}
+    if activity:
+        over["activity"] = {"enabled": True}
+    cfg = load_config(ROOT / "configs/experiments/official_n32.yaml", over)
+    m = ReasoningModel(config=cfg.model, vocab=vocab,
+                       activity_config=cfg.activity if activity else None)
+    m.activity_cfg = cfg.activity if activity else None
     if cfg.model.processor == "liminal":
         for mod in m.modules():
             if type(mod).__name__ == "MessagePassingLayer":
@@ -67,6 +73,30 @@ def model_overrides(condition: str, processor: str, steps: int) -> dict:
 def loader(records, vocab, bs, shuffle, gen=None):
     return torch.utils.data.DataLoader(ReasoningDataset(records, vocab), batch_size=bs, shuffle=shuffle,
                                        collate_fn=collate_reasoning_batch, num_workers=0, generator=gen)
+
+
+def activity_reg(model, info):
+    """Phase-2 activity regularisers (sparsity + entropy) over slots that hold facts."""
+    ac = getattr(model, "activity_cfg", None)
+    if ac is None:
+        return 0.0
+    A, m = info["A_final"], info["A_0"]
+    denom = m.sum().clamp(min=1.0)
+    p = A.clamp(1e-6, 1 - 1e-6)
+    ent = -(p * p.log() + (1 - p) * (1 - p).log())
+    return ac.sparsity_lambda * (A * m).sum() / denom + ac.entropy_lambda * (ent * m).sum() / denom
+
+
+@torch.no_grad()
+def slot_activity(model, records, vocab):
+    """Mean activity over reasoning steps per slot [n, N] and the slot mask [n, N]."""
+    model.eval()
+    acts, masks = [], []
+    for batch in loader(records, vocab, 128, False):
+        _, info = model(batch["facts"], batch["fact_mask"])
+        acts.append(torch.stack(info["activity_trajectory"]).mean(0))
+        masks.append(info["A_0"])
+    return torch.cat(acts).numpy(), torch.cat(masks).numpy()
 
 
 @torch.no_grad()
@@ -125,6 +155,7 @@ def main(argv=None) -> int:
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--out", default="results/confidence_edges")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--activity", action="store_true", help="enable the Phase-2 activity gate")
     ap.add_argument("--time-budget", type=float, default=0.0,
                     help="seconds; save state and exit 3 when exceeded (0 = no limit)")
     a = ap.parse_args(argv)
@@ -149,15 +180,22 @@ def main(argv=None) -> int:
     t0 = time.time()
     # Data: same graphs/mentions for every condition and seed (data seed fixed); the
     # training seed only changes init, shuffling and name permutations.
-    raw = {sp: generate_raw_split(n, SPLIT_SEEDS[sp]) for sp, n in
-           (("train", a.n_train), ("valid", a.n_valid), ("test", a.n_test))}
+    cache = ROOT / a.out / f"_raw_{a.n_train}_{a.n_valid}_{a.n_test}.pkl"
+    if cache.exists():
+        raw = pickle.loads(cache.read_bytes())
+    else:
+        raw = {sp: generate_raw_split(n, SPLIT_SEEDS[sp]) for sp, n in
+               (("train", a.n_train), ("valid", a.n_valid), ("test", a.n_test))}
+        tmp = cache.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_bytes(pickle.dumps(raw))
+        os.replace(tmp, cache)
     recs = {sp: to_records(raw[sp], a.condition, sp, seed=a.seed * 10 + i)
             for i, sp in enumerate(("train", "valid", "test"))}
     test_over = to_records(distort(raw["test"], 0.5), a.condition, "test", seed=a.seed * 10 + 2)
     test_under = to_records(distort(raw["test"], 2.0), a.condition, "test", seed=a.seed * 10 + 2)
     vocab = build_official_vocab(recs["train"] + recs["valid"] + recs["test"] + test_over + test_under, 32)
     over = model_overrides(a.condition, a.processor, a.steps)
-    model = build(over, vocab)
+    model = build(over, vocab, a.activity)
     nparams = sum(p.numel() for p in model.parameters())
     say(f"[start] {name} params={nparams} overrides={over} data={time.time()-t0:.1f}s")
 
@@ -202,8 +240,8 @@ def main(argv=None) -> int:
             tb = time.time()
             b = st["batch"]
             batch = collate_reasoning_batch([ds[i] for i in perm[b * a.bs:(b + 1) * a.bs]])
-            logits, _ = model(batch["facts"], batch["fact_mask"])
-            loss = F.cross_entropy(logits, batch["label"])
+            logits, info_ = model(batch["facts"], batch["fact_mask"])
+            loss = F.cross_entropy(logits, batch["label"]) + activity_reg(model, info_)
             if not torch.isfinite(loss):
                 say("[abort] non-finite loss")
                 return 2
@@ -269,6 +307,14 @@ def main(argv=None) -> int:
         ps_, ys_ = predict(model, recs["test"], vocab, "shuffle_conf", a.seed)
         res["ablation_shuffled_conf"] = acc(ps_, ys_)
     res["train_sec"] = round(st["train_sec"], 1)
+    if a.activity:
+        act, msk = slot_activity(model, recs["test"], vocab)
+        names = [r["meta"]["names"] for r in recs["test"]]
+        np.savez_compressed(run_dir / "test_activity.npz", act=act, mask=msk)
+        (run_dir / "test_slots.json").write_text(json.dumps(
+            {"names": names, "entity_ids": {k: int(v) for k, v in vocab.entities.items()}}))
+        res["mean_active_slots"] = float(((act > 0.5) * msk).sum(1).mean())
+        res["mean_slots_with_facts"] = float(msk.sum(1).mean())
     (run_dir / "result.json").write_text(json.dumps(res, indent=2))
     say(f"[test] {name} acc={res['test_acc']:.4f} ece={res['test_ece']:.4f} "
         f"over={res['test_acc_conf_over']:.4f} under={res['test_acc_conf_under']:.4f} "

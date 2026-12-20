@@ -1,0 +1,9 @@
+conf gin 0 _e25 25
+conf gin 1 _e25 25
+conf gin 2 _e25 25
+conf liminal 0 _act 10 --activity
+conf liminal 0 _e25 25
+conf liminal 1 _e25 25
+conf liminal 2 _e25 25
+conf liminal 1 _act 10 --activity
+conf liminal 2 _act 10 --activity

@@ -1,0 +1,11 @@
+{
+  "constrained_reasoner": 0.77875,
+  "constrained_fallback_rate": 0.0075,
+  "constrained_median_accepted": 760.0,
+  "constrained_reasoner_over": 0.745,
+  "constrained_fallback_rate_over": 0.14125,
+  "constrained_median_accepted_over": 212.0,
+  "constrained_reasoner_under": 0.746875,
+  "constrained_fallback_rate_under": 0.00375,
+  "constrained_median_accepted_under": 639.0
+}
