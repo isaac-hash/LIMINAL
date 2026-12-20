@@ -1,0 +1,18 @@
+[start] clean_gin_s2 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=4.4s
+[epoch 0] loss=0.4711 train=0.7465 valid=0.9725
+[epoch 1] loss=0.0191 train=0.9942 valid=1.0000
+[epoch 2] loss=0.0000 train=1.0000 valid=1.0000
+[pause] epoch 3 batch 21/125
+[start] clean_gin_s2 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.3s
+[resume] epoch 3 batch 21
+[epoch 3] loss=0.0000 train=1.0000 valid=1.0000
+[epoch 4] loss=0.0000 train=1.0000 valid=1.0000
+[epoch 5] loss=0.0000 train=1.0000 valid=1.0000
+[epoch 6] loss=0.0000 train=1.0000 valid=1.0000
+[pause] epoch 7 batch 69/125
+[start] clean_gin_s2 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=2.5s
+[resume] epoch 7 batch 69
+[epoch 7] loss=0.0000 train=1.0000 valid=1.0000
+[epoch 8] loss=0.0000 train=1.0000 valid=1.0000
+[epoch 9] loss=0.0000 train=1.0000 valid=1.0000
+[test] clean_gin_s2 acc=1.0000 ece=0.0001 over=1.0000 under=1.0000 no_edges=0.4913 shuffled=None train_sec=337.9

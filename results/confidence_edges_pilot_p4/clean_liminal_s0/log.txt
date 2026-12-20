@@ -1,0 +1,12 @@
+[start] clean_liminal_s0 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count'} data=7.6s
+[epoch 0] loss=0.6935 train=0.4958 valid=0.5000
+[epoch 1] loss=0.1953 train=0.8750 valid=1.0000
+[epoch 2] loss=0.0000 train=1.0000 valid=1.0000
+[epoch 3] loss=0.0000 train=1.0000 valid=1.0000
+[epoch 4] loss=0.0000 train=1.0000 valid=1.0000
+[epoch 5] loss=0.0000 train=1.0000 valid=1.0000
+[early stop] epoch 5
+[pause] before test
+[start] clean_liminal_s0 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count'} data=7.0s
+[resume] epoch 6 batch 0
+[test] clean_liminal_s0 acc=1.0000 ece=0.0000 over=1.0000 under=1.0000 no_edges=0.5000 shuffled=None train_sec=116.8

@@ -1,0 +1,111 @@
+{
+  "name": "binary_liminal_s2",
+  "condition": "binary",
+  "processor": "liminal",
+  "seed": 2,
+  "params": 70484,
+  "overrides": {
+    "aggregation": "max",
+    "reasoning_steps": 8,
+    "max_reasoning_steps": 64,
+    "relation_edge_value": "count"
+  },
+  "best_valid": 0.69,
+  "best_epoch": 7,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.6938624053001404,
+      "train_acc": 0.496,
+      "valid_acc": 0.5
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.6930491614341736,
+      "train_acc": 0.5055,
+      "valid_acc": 0.53
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6825898852348328,
+      "train_acc": 0.5765,
+      "valid_acc": 0.5825
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6748859276771545,
+      "train_acc": 0.5765,
+      "valid_acc": 0.55
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6588588228225708,
+      "train_acc": 0.6145,
+      "valid_acc": 0.635
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5944108746051788,
+      "train_acc": 0.69425,
+      "valid_acc": 0.6875
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.5695209243297576,
+      "train_acc": 0.7145,
+      "valid_acc": 0.66
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.5512716045379639,
+      "train_acc": 0.7295,
+      "valid_acc": 0.69
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.5404694900512695,
+      "train_acc": 0.73825,
+      "valid_acc": 0.6775
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.532782235622406,
+      "train_acc": 0.7425,
+      "valid_acc": 0.6825
+    }
+  ],
+  "args": {
+    "condition": "binary",
+    "processor": "liminal",
+    "seed": 2,
+    "n_train": 4000,
+    "n_valid": 400,
+    "n_test": 800,
+    "epochs": 10,
+    "patience": 10,
+    "steps": 8,
+    "lr": 0.001,
+    "bs": 32,
+    "threads": 1,
+    "out": "results/confidence_edges_v2",
+    "tag": "",
+    "time_budget": 135.0
+  },
+  "torch": "2.14.1+cu130",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "test_acc": 0.69,
+  "test_ece": 0.03889411479234698,
+  "test_by_hops": {
+    "3": 0.8078817733990148,
+    "4": 0.7259615384615384,
+    "5": 0.7166666666666667,
+    "6": 0.5167464114832536
+  },
+  "test_acc_conf_over": 0.69,
+  "test_ece_conf_over": 0.03889411479234698,
+  "test_acc_conf_under": 0.69,
+  "test_ece_conf_under": 0.03889411479234698,
+  "ablation_no_edges": 0.51125,
+  "train_sec": 275.3
+}

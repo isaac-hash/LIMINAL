@@ -1,0 +1,6 @@
+[start] clean_liminal_s1 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count'} data=4.9s
+[epoch 0] loss=0.6935 train=0.4980 valid=0.5000
+[epoch 1] loss=0.1399 train=0.9157 valid=1.0000
+[epoch 2] loss=0.0000 train=1.0000 valid=1.0000
+[epoch 3] loss=0.0000 train=1.0000 valid=1.0000
+[pause] epoch 4 batch 109/125

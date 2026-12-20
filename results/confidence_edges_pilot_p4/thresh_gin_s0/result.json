@@ -1,0 +1,102 @@
+{
+  "name": "thresh_gin_s0",
+  "condition": "thresh",
+  "processor": "gin",
+  "seed": 0,
+  "params": 70395,
+  "overrides": {
+    "aggregation": "max",
+    "reasoning_steps": 8,
+    "max_reasoning_steps": 64,
+    "relation_edge_value": "count",
+    "processor": "gin",
+    "processor_tied": true,
+    "processor_width": 296
+  },
+  "best_valid": 0.68,
+  "best_epoch": 3,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.6951995739936828,
+      "train_acc": 0.5225,
+      "valid_acc": 0.4975
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.6926070446968079,
+      "train_acc": 0.53925,
+      "valid_acc": 0.55
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.659627007484436,
+      "train_acc": 0.61075,
+      "valid_acc": 0.655
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6241466164588928,
+      "train_acc": 0.658,
+      "valid_acc": 0.68
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6018492653369903,
+      "train_acc": 0.6765,
+      "valid_acc": 0.65
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5907610719203948,
+      "train_acc": 0.681,
+      "valid_acc": 0.6675
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.5774910023212433,
+      "train_acc": 0.69575,
+      "valid_acc": 0.675
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.5592715017795563,
+      "train_acc": 0.70675,
+      "valid_acc": 0.6775
+    }
+  ],
+  "args": {
+    "condition": "thresh",
+    "processor": "gin",
+    "seed": 0,
+    "n_train": 4000,
+    "n_valid": 400,
+    "n_test": 800,
+    "epochs": 10,
+    "patience": 4,
+    "steps": 8,
+    "lr": 0.001,
+    "bs": 32,
+    "threads": 1,
+    "out": "results/confidence_edges",
+    "tag": "",
+    "time_budget": 135.0
+  },
+  "torch": "2.14.1+cu130",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "test_acc": 0.67375,
+  "test_ece": 0.022410779371857637,
+  "test_by_hops": {
+    "3": 0.7881773399014779,
+    "4": 0.7115384615384616,
+    "5": 0.6,
+    "6": 0.5885167464114832
+  },
+  "test_acc_conf_over": 0.67,
+  "test_ece_conf_over": 0.05677180930972099,
+  "test_acc_conf_under": 0.5975,
+  "test_ece_conf_under": 0.04605943031609062,
+  "ablation_no_edges": 0.51375,
+  "train_sec": 361.8
+}

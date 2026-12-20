@@ -1,0 +1,24 @@
+[start] binary_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=7.8s
+[epoch 0] loss=0.6976 train=0.4975 valid=0.5300
+[epoch 1] loss=0.6927 train=0.5255 valid=0.4975
+[pause] epoch 2 batch 63/125
+[start] binary_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=6.2s
+[resume] epoch 2 batch 63
+[epoch 2] loss=0.6951 train=0.4935 valid=0.4975
+[epoch 3] loss=0.6935 train=0.4903 valid=0.4950
+[pause] epoch 4 batch 100/125
+[start] binary_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=7.1s
+[resume] epoch 4 batch 100
+[epoch 4] loss=0.6932 train=0.5110 valid=0.5000
+[epoch 5] loss=0.6924 train=0.5180 valid=0.4950
+[epoch 6] loss=0.6945 train=0.4985 valid=0.4950
+[pause] epoch 7 batch 66/125
+[start] binary_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=5.1s
+[resume] epoch 7 batch 66
+[epoch 7] loss=0.6933 train=0.5020 valid=0.4975
+[epoch 8] loss=0.6931 train=0.4938 valid=0.4950
+[pause] epoch 9 batch 77/125
+[start] binary_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=4.9s
+[resume] epoch 9 batch 77
+[epoch 9] loss=0.6930 train=0.4988 valid=0.4950
+[test] binary_gin_s1 acc=0.5537 ece=0.0281 over=0.5537 under=0.5537 no_edges=0.5000 shuffled=None train_sec=491.2

@@ -1,0 +1,111 @@
+{
+  "name": "clean_liminal_s0",
+  "condition": "clean",
+  "processor": "liminal",
+  "seed": 0,
+  "params": 70484,
+  "overrides": {
+    "aggregation": "max",
+    "reasoning_steps": 8,
+    "max_reasoning_steps": 64,
+    "relation_edge_value": "count"
+  },
+  "best_valid": 1.0,
+  "best_epoch": 1,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.6935053915977478,
+      "train_acc": 0.49575,
+      "valid_acc": 0.5
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.1952757383634307,
+      "train_acc": 0.875,
+      "valid_acc": 1.0
+    },
+    {
+      "epoch": 2,
+      "train_loss": 9.941699030605378e-06,
+      "train_acc": 1.0,
+      "valid_acc": 1.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 4.764414036799281e-06,
+      "train_acc": 1.0,
+      "valid_acc": 1.0
+    },
+    {
+      "epoch": 4,
+      "train_loss": 2.996792527710568e-06,
+      "train_acc": 1.0,
+      "valid_acc": 1.0
+    },
+    {
+      "epoch": 5,
+      "train_loss": 2.2090858371939247e-06,
+      "train_acc": 1.0,
+      "valid_acc": 1.0
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.7996153469539421e-06,
+      "train_acc": 1.0,
+      "valid_acc": 1.0
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.581797257586004e-06,
+      "train_acc": 1.0,
+      "valid_acc": 1.0
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.4614282149523206e-06,
+      "train_acc": 1.0,
+      "valid_acc": 1.0
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.403762071959136e-06,
+      "train_acc": 1.0,
+      "valid_acc": 1.0
+    }
+  ],
+  "args": {
+    "condition": "clean",
+    "processor": "liminal",
+    "seed": 0,
+    "n_train": 4000,
+    "n_valid": 400,
+    "n_test": 800,
+    "epochs": 10,
+    "patience": 10,
+    "steps": 8,
+    "lr": 0.001,
+    "bs": 32,
+    "threads": 1,
+    "out": "results/confidence_edges_v2",
+    "tag": "",
+    "time_budget": 135.0
+  },
+  "torch": "2.14.1+cu130",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "test_acc": 1.0,
+  "test_ece": 1.9550323486328125e-05,
+  "test_by_hops": {
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0
+  },
+  "test_acc_conf_over": 1.0,
+  "test_ece_conf_over": 1.9550323486328125e-05,
+  "test_acc_conf_under": 1.0,
+  "test_ece_conf_under": 1.9550323486328125e-05,
+  "ablation_no_edges": 0.5,
+  "train_sec": 241.3
+}

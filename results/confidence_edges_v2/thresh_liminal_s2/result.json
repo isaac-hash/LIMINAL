@@ -1,0 +1,111 @@
+{
+  "name": "thresh_liminal_s2",
+  "condition": "thresh",
+  "processor": "liminal",
+  "seed": 2,
+  "params": 70484,
+  "overrides": {
+    "aggregation": "max",
+    "reasoning_steps": 8,
+    "max_reasoning_steps": 64,
+    "relation_edge_value": "count"
+  },
+  "best_valid": 0.7,
+  "best_epoch": 3,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.6938137416839599,
+      "train_acc": 0.49675,
+      "valid_acc": 0.4775
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.682872230052948,
+      "train_acc": 0.557,
+      "valid_acc": 0.5875
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6150585007667542,
+      "train_acc": 0.66025,
+      "valid_acc": 0.695
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5681564738750458,
+      "train_acc": 0.7035,
+      "valid_acc": 0.7
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5483388075828552,
+      "train_acc": 0.72125,
+      "valid_acc": 0.67
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5324254069328308,
+      "train_acc": 0.7275,
+      "valid_acc": 0.6975
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.5211507253646851,
+      "train_acc": 0.736,
+      "valid_acc": 0.6925
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.5110935590267182,
+      "train_acc": 0.744,
+      "valid_acc": 0.6775
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.5022385969161988,
+      "train_acc": 0.748,
+      "valid_acc": 0.685
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.49743922424316406,
+      "train_acc": 0.75525,
+      "valid_acc": 0.675
+    }
+  ],
+  "args": {
+    "condition": "thresh",
+    "processor": "liminal",
+    "seed": 2,
+    "n_train": 4000,
+    "n_valid": 400,
+    "n_test": 800,
+    "epochs": 10,
+    "patience": 10,
+    "steps": 8,
+    "lr": 0.001,
+    "bs": 32,
+    "threads": 1,
+    "out": "results/confidence_edges_v2",
+    "tag": "",
+    "time_budget": 135.0
+  },
+  "torch": "2.14.1+cu130",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "test_acc": 0.71,
+  "test_ece": 0.046614629775285715,
+  "test_by_hops": {
+    "3": 0.8177339901477833,
+    "4": 0.7692307692307693,
+    "5": 0.6722222222222223,
+    "6": 0.5789473684210527
+  },
+  "test_acc_conf_over": 0.725,
+  "test_ece_conf_over": 0.06349058873951435,
+  "test_acc_conf_under": 0.61125,
+  "test_ece_conf_under": 0.055932058990001685,
+  "ablation_no_edges": 0.51125,
+  "train_sec": 268.8
+}

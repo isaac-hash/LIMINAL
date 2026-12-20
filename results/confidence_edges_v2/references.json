@@ -1,0 +1,17 @@
+{
+  "bfs_clean": 1.0,
+  "bfs_binary": 0.51,
+  "bfs_thresh": 0.583125,
+  "prob_reasoner": 0.665,
+  "prob_reasoner_mean_conf": 0.6123337499999999,
+  "prob_reasoner_accuracy_soft": 0.665,
+  "bfs_thresh_over": 0.516875,
+  "prob_reasoner_over": 0.6375,
+  "bfs_thresh_under": 0.560625,
+  "prob_reasoner_under": 0.67,
+  "frac_binary_bfs_tie": 0.9475,
+  "mean_true_edges": 23.7225,
+  "mean_mentions": 49.9775,
+  "mean_false_mentions": 20.4925,
+  "frac_true_edges_missing": 0.04830768456429025
+}

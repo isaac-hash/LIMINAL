@@ -1,0 +1,114 @@
+{
+  "name": "binary_gin_s1",
+  "condition": "binary",
+  "processor": "gin",
+  "seed": 1,
+  "params": 70395,
+  "overrides": {
+    "aggregation": "max",
+    "reasoning_steps": 8,
+    "max_reasoning_steps": 64,
+    "relation_edge_value": "count",
+    "processor": "gin",
+    "processor_tied": true,
+    "processor_width": 296
+  },
+  "best_valid": 0.53,
+  "best_epoch": 0,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.697623896598816,
+      "train_acc": 0.4975,
+      "valid_acc": 0.53
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.6926872792243958,
+      "train_acc": 0.5255,
+      "valid_acc": 0.4975
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6950656476020813,
+      "train_acc": 0.4935,
+      "valid_acc": 0.4975
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6935469751358032,
+      "train_acc": 0.49025,
+      "valid_acc": 0.495
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6931554470062256,
+      "train_acc": 0.511,
+      "valid_acc": 0.5
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.6924101676940918,
+      "train_acc": 0.518,
+      "valid_acc": 0.495
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.6944659833908081,
+      "train_acc": 0.4985,
+      "valid_acc": 0.495
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.6932763843536377,
+      "train_acc": 0.502,
+      "valid_acc": 0.4975
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.6930984077453614,
+      "train_acc": 0.49375,
+      "valid_acc": 0.495
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.6929782476425171,
+      "train_acc": 0.49875,
+      "valid_acc": 0.495
+    }
+  ],
+  "args": {
+    "condition": "binary",
+    "processor": "gin",
+    "seed": 1,
+    "n_train": 4000,
+    "n_valid": 400,
+    "n_test": 800,
+    "epochs": 10,
+    "patience": 10,
+    "steps": 8,
+    "lr": 0.001,
+    "bs": 32,
+    "threads": 1,
+    "out": "results/confidence_edges_v2",
+    "tag": "",
+    "time_budget": 135.0
+  },
+  "torch": "2.14.1+cu130",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "test_acc": 0.55375,
+  "test_ece": 0.02813107065856461,
+  "test_by_hops": {
+    "3": 0.5467980295566502,
+    "4": 0.47596153846153844,
+    "5": 0.65,
+    "6": 0.5550239234449761
+  },
+  "test_acc_conf_over": 0.55375,
+  "test_ece_conf_over": 0.02813107065856461,
+  "test_acc_conf_under": 0.55375,
+  "test_ece_conf_under": 0.02813107065856461,
+  "ablation_no_edges": 0.5,
+  "train_sec": 491.2
+}

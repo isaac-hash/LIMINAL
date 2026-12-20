@@ -1,0 +1,24 @@
+[start] thresh_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=5.1s
+[epoch 0] loss=0.6918 train=0.5268 valid=0.5700
+[epoch 1] loss=0.6859 train=0.5550 valid=0.5550
+[pause] epoch 2 batch 47/125
+[start] thresh_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=6.0s
+[resume] epoch 2 batch 47
+[epoch 2] loss=0.6566 train=0.6092 valid=0.6500
+[epoch 3] loss=0.6034 train=0.6700 valid=0.6525
+[epoch 4] loss=0.5833 train=0.6873 valid=0.6600
+[pause] epoch 5 batch 14/125
+[start] thresh_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=4.3s
+[resume] epoch 5 batch 14
+[epoch 5] loss=0.5714 train=0.6953 valid=0.6625
+[epoch 6] loss=0.5611 train=0.7015 valid=0.6975
+[pause] epoch 7 batch 30/125
+[start] thresh_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.8s
+[resume] epoch 7 batch 30
+[epoch 7] loss=0.5476 train=0.7212 valid=0.7075
+[epoch 8] loss=0.5393 train=0.7240 valid=0.6925
+[pause] epoch 9 batch 107/125
+[start] thresh_gin_s1 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=6.1s
+[resume] epoch 9 batch 107
+[epoch 9] loss=0.5309 train=0.7255 valid=0.7025
+[test] thresh_gin_s1 acc=0.6975 ece=0.0561 over=0.7137 under=0.6000 no_edges=0.5000 shuffled=None train_sec=490.4

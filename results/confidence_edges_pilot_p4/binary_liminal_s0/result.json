@@ -1,0 +1,105 @@
+{
+  "name": "binary_liminal_s0",
+  "condition": "binary",
+  "processor": "liminal",
+  "seed": 0,
+  "params": 70484,
+  "overrides": {
+    "aggregation": "max",
+    "reasoning_steps": 8,
+    "max_reasoning_steps": 64,
+    "relation_edge_value": "count"
+  },
+  "best_valid": 0.6675,
+  "best_epoch": 4,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.6935175938606262,
+      "train_acc": 0.49125,
+      "valid_acc": 0.5
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.6936643080711364,
+      "train_acc": 0.51225,
+      "valid_acc": 0.53
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6817679824829102,
+      "train_acc": 0.56675,
+      "valid_acc": 0.5925
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6667913217544555,
+      "train_acc": 0.59625,
+      "valid_acc": 0.61
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6029239699840546,
+      "train_acc": 0.69125,
+      "valid_acc": 0.6675
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5694424967765808,
+      "train_acc": 0.71425,
+      "valid_acc": 0.6575
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.5493641049861908,
+      "train_acc": 0.7295,
+      "valid_acc": 0.655
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.5413026347160339,
+      "train_acc": 0.73775,
+      "valid_acc": 0.6575
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.5293135004043579,
+      "train_acc": 0.74325,
+      "valid_acc": 0.665
+    }
+  ],
+  "args": {
+    "condition": "binary",
+    "processor": "liminal",
+    "seed": 0,
+    "n_train": 4000,
+    "n_valid": 400,
+    "n_test": 800,
+    "epochs": 10,
+    "patience": 4,
+    "steps": 8,
+    "lr": 0.001,
+    "bs": 32,
+    "threads": 1,
+    "out": "results/confidence_edges",
+    "tag": "",
+    "time_budget": 135.0
+  },
+  "torch": "2.14.1+cu130",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "test_acc": 0.68875,
+  "test_ece": 0.027628898322582234,
+  "test_by_hops": {
+    "3": 0.7832512315270936,
+    "4": 0.7596153846153846,
+    "5": 0.6888888888888889,
+    "6": 0.5263157894736842
+  },
+  "test_acc_conf_over": 0.68875,
+  "test_ece_conf_over": 0.027628898322582234,
+  "test_acc_conf_under": 0.68875,
+  "test_ece_conf_under": 0.027628898322582234,
+  "ablation_no_edges": 0.5025,
+  "train_sec": 342.1
+}
