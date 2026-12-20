@@ -1,0 +1,4 @@
+conf gin 1 _lr1e-3_wd0.1 15 --lr 1e-3 --wd 0.1
+conf gin 2 _lr1e-3_wd0.1 15 --lr 1e-3 --wd 0.1
+conf liminal 1 _lr1e-3_wd0.01 15 --lr 1e-3 --wd 0.01
+conf liminal 2 _lr1e-3_wd0.01 15 --lr 1e-3 --wd 0.01

@@ -1,7 +1,7 @@
 # Confidence-weighted edges: does LIMINAL use calibrated extractor confidence?
 
 Branch `exp/confidence-edges` (off `agent-branch` @ `a718acf`). Run 2026-12-20, CPU only, 3 seeds per cell, 24 runs.
-Results: `results/confidence_edges_v2/` (main), `results/confidence_edges_followup/` (follow-ups, see the end) and `results/confidence_edges_pilot_p4/` (pilot, superseded).
+Results: `results/confidence_edges_v2/` (main), `results/confidence_edges_followup/` and `results/confidence_edges_sweep/` (follow-ups, see the end) and `results/confidence_edges_pilot_p4/` (pilot, superseded).
 
 ## Question
 
@@ -96,7 +96,7 @@ Hops are drawn uniformly from 3–6, so each bucket has about 200 test examples.
    - Seed 1: GIN stayed near chance for 6 epochs and finished at 0.632. Valid curves: GIN 0.50 → 0.61; LIMINAL reached 0.77 by epoch 3.
    - GIN-binary seed 1 never left chance (0.554 test).
    - So part of the gap is GIN's slower and less stable optimisation inside a 10-epoch budget, not necessarily a capacity limit. On seeds 0 and 2, GIN-conf's valid accuracy levelled off at 0.75–0.785 by epoch 7–8, while LIMINAL reached about 0.79–0.80.
-   - Under this repo's rules, this is reported as "LIMINAL learns faster and more reliably, and is ahead on 3/3 seeds". It is not reported as "LIMINAL beats an aligned GNN". A longer-budget GIN run would settle it; see follow-up A, where the gap holds at 25 epochs.
+   - Under this repo's rules, this is reported as "LIMINAL learns faster and more reliably, and is ahead on 3/3 seeds". It is not reported as "LIMINAL beats an aligned GNN". A longer-budget GIN run would settle it; see follow-ups A and D, where the gap holds at 25 epochs and after tuning both models.
 4. **Miscalibrated confidence hurts but still beats having no confidence.** Overconfident test confidences cost 2.6 points and underconfident ones 5.1 points, and both stay well above binary (0.697). The hypothesis that miscalibrated confidence is worse than none is **rejected** for this kind of distortion: monotone, with the ranking preserved.
 5. **LIMINAL's answer probabilities are calibrated** (ECE 0.035 on 800 examples) when it is given confidences.
 6. **The learned models beat the "probabilistic reasoner" (0.665), so it is not a ceiling** (see also follow-up C). That reasoner uses only the confidences and assumes edges are independent. The learned models also exploit graph structure, for example that false edges are random while true edges form a layered DAG. A structure-aware Bayes reference would be needed to say how close 0.822 is to optimal.
@@ -180,8 +180,46 @@ The activity gate from Phase 2 was switched on: sparsity 0.01 and entropy 0.001 
 - **The exact Bayes optimum remains unknown.** Computing it would need the generator's full prior over layerings. What can be said: LIMINAL is above every non-learned reasoner we could build, including one that knows the noise model and the structural constraints.
 - **Note:** a pilot of this reference on the first 80 test examples gave 0.829; the full 800-example figure is 0.779.
 
+### D. Learning-rate × weight-decay sweep for both models (`results/confidence_edges_sweep/`)
+
+**Protocol, the same for both models:**
+- Grid: lr ∈ {3e-4, 1e-3, 3e-3} × weight decay ∈ {0.01, 0.1}.
+- 15 epochs on seed 0, with the config chosen by **valid accuracy only**. On a tie, the config closest to the default (1e-3, 0.01) wins.
+- The chosen config is then run on seeds 1 and 2, and test is scored once per run.
+
+**Seed-0 sweep (best valid / test):**
+
+| lr, wd | GIN-max | LIMINAL |
+|---|---|---|
+| 3e-4, 0.01 | 0.670 / 0.634 | 0.798 / 0.809 |
+| 3e-4, 0.1 | 0.630 / 0.604 | 0.795 / 0.808 |
+| 1e-3, 0.01 | 0.565 / 0.556 (stuck near chance) | **0.800 / 0.823** (selected, tie) |
+| 1e-3, 0.1 | **0.765 / 0.785** (selected) | 0.795 / 0.809 |
+| 3e-3, 0.01 | 0.500 / 0.500 (never trained) | 0.793 / 0.814 |
+| 3e-3, 0.1 | 0.500 / 0.500 (never trained) | 0.800 / 0.816 |
+
+**Selected configs, 3 seeds:**
+
+| | seed 0 | seed 1 | seed 2 | mean ± sd |
+|---|---|---|---|---|
+| LIMINAL (1e-3, 0.01) | 0.823 | 0.829 | 0.818 | **0.823 ± 0.005** |
+| GIN-max (1e-3, 0.1) | 0.785 | 0.780 | 0.804 | 0.790 ± 0.010 |
+| LIMINAL − GIN (McNemar p) | +3.8 (p = 0.009) | +4.9 (p = 3e-4) | +1.4 (p = 0.34) | **+3.3** |
+
+Other numbers for the tuned models (mean over seeds):
+- **Overconfident test inputs:** LIMINAL 0.797 / GIN 0.784.
+- **Underconfident test inputs:** 0.790 / 0.742.
+- **Confidences shuffled:** 0.686 / 0.651.
+- **ECE:** 0.037 / 0.030.
+
+**What changes:**
+- **Tuning helps GIN.** Stronger weight decay (0.1) lifts it from 0.766 to 0.790 and makes every seed train. GIN is fragile, though: 3 of its 6 seed-0 configs failed to train at all or barely moved, including the default, which had trained on seed 0 in the earlier runs. Its outcome depends on the LR schedule and the seed.
+- **LIMINAL is insensitive to these hyperparameters.** All 6 configs land within 0.79–0.80 valid and 0.81–0.82 test. Tuning does not move it.
+- **After symmetric tuning, LIMINAL still leads on all 3 seeds** (+3.3 points on average, significant on 2 of 3). The lead is largest on underconfident inputs (+4.8).
+
+**Status under this repo's rules:** on noisy, confidence-weighted reachability, LIMINAL is ahead of a size-matched, tuned GIN-max: modestly (+3.3 points), on every seed, and with much more reliable training. Stages 5 and 6 (given graph, and graph learned from text) ended in ties with GIN-max. Here LIMINAL leads after both models have been tuned. The scope is narrow: one synthetic graph family, one noise level, and a 6-point grid.
+
 ## Next steps (suggested)
 
-1. A GIN learning-rate and weight-decay sweep on the conf condition, to close out point A.
-2. Sweep the false-mention rate and recall to see where confidence stops helping.
-3. Phase two: replace the simulated extractor with templated sentences and a real LLM extractor, calibrate its confidences (temperature scaling), and feed them through this pipeline.
+1. Sweep the false-mention rate and recall to see where confidence stops helping.
+2. Phase two: replace the simulated extractor with templated sentences and a real LLM extractor, calibrate its confidences (temperature scaling), and feed them through this pipeline.

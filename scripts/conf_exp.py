@@ -152,6 +152,7 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=8)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--bs", type=int, default=32)
+    ap.add_argument("--wd", type=float, default=0.01)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--out", default="results/confidence_edges")
     ap.add_argument("--tag", default="")
@@ -204,7 +205,7 @@ def main(argv=None) -> int:
     ds = ReasoningDataset(recs["train"], vocab)
     n_tr = len(ds)
     nb = math.ceil(n_tr / a.bs)
-    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
+    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
     total, warm = nb * a.epochs, nb
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: (s + 1) / warm if s < warm else 0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * min(1.0, (s - warm) / max(1, total - warm)))))
