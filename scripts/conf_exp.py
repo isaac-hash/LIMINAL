@@ -125,6 +125,8 @@ def main(argv=None) -> int:
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--out", default="results/confidence_edges")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--time-budget", type=float, default=0.0,
+                    help="seconds; save state and exit 3 when exceeded (0 = no limit)")
     a = ap.parse_args(argv)
 
     torch.set_num_threads(a.threads)
@@ -159,19 +161,47 @@ def main(argv=None) -> int:
     nparams = sum(p.numel() for p in model.parameters())
     say(f"[start] {name} params={nparams} overrides={over} data={time.time()-t0:.1f}s")
 
-    gen = torch.Generator().manual_seed(a.seed)
-    tl = loader(recs["train"], vocab, a.bs, True, gen)
+    # Resumable training: own batching with a per-(seed, epoch) permutation, state saved
+    # every ~45 s and when the time budget runs out (exit code 3 = "call again").
+    ds = ReasoningDataset(recs["train"], vocab)
+    n_tr = len(ds)
+    nb = math.ceil(n_tr / a.bs)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
-    total = len(tl) * a.epochs
-    warm = len(tl)
+    total, warm = nb * a.epochs, nb
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: (s + 1) / warm if s < warm else 0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * min(1.0, (s - warm) / max(1, total - warm)))))
-    best, best_ep, bad, hist = -1.0, -1, 0, []
-    for ep in range(a.epochs):
+    st = {"epoch": 0, "batch": 0, "best": -1.0, "best_ep": -1, "bad": 0, "hist": [], "acc": [0.0, 0, 0],
+          "done": False, "train_sec": 0.0}
+    ck = run_dir / "state.pt"
+    if ck.exists():
+        saved = torch.load(ck, weights_only=False)
+        model.load_state_dict(saved["model"])
+        opt.load_state_dict(saved["opt"])
+        sched.load_state_dict(saved["sched"])
+        st = saved["st"]
+        torch.set_rng_state(saved["rng"])
+        say(f"[resume] epoch {st['epoch']} batch {st['batch']}")
+
+    def save_state():
+        tmp = run_dir / "state.tmp"
+        torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
+                    "st": st, "rng": torch.get_rng_state()}, tmp)
+        os.replace(tmp, ck)
+
+    deadline = t0 + a.time_budget if a.time_budget > 0 else float("inf")
+    last_save = time.time()
+    while not st["done"] and st["epoch"] < a.epochs:
+        ep = st["epoch"]
+        perm = torch.randperm(n_tr, generator=torch.Generator().manual_seed(a.seed * 1000 + ep)).tolist()
         model.train()
-        te = time.time()
-        tot, cor, n = 0.0, 0, 0
-        for batch in tl:
+        while st["batch"] < nb:
+            if time.time() > deadline:
+                save_state()
+                say(f"[pause] epoch {ep} batch {st['batch']}/{nb}")
+                return 3
+            tb = time.time()
+            b = st["batch"]
+            batch = collate_reasoning_batch([ds[i] for i in perm[b * a.bs:(b + 1) * a.bs]])
             logits, _ = model(batch["facts"], batch["fact_mask"])
             loss = F.cross_entropy(logits, batch["label"])
             if not torch.isfinite(loss):
@@ -182,25 +212,40 @@ def main(argv=None) -> int:
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             sched.step()
-            tot += loss.item() * len(batch["label"])
-            cor += int((logits.argmax(-1) == batch["label"]).sum())
-            n += len(batch["label"])
+            k = len(batch["label"])
+            st["acc"][0] += loss.item() * k
+            st["acc"][1] += int((logits.argmax(-1) == batch["label"]).sum())
+            st["acc"][2] += k
+            st["batch"] += 1
+            st["train_sec"] += time.time() - tb
+            if time.time() - last_save > 45:
+                save_state()
+                last_save = time.time()
         pv, yv = predict(model, recs["valid"], vocab)
         va = acc(pv, yv)
-        hist.append({"epoch": ep, "train_loss": tot / n, "train_acc": cor / n, "valid_acc": va,
-                     "sec": round(time.time() - te, 1)})
-        say(f"[epoch {ep}] loss={tot/n:.4f} train={cor/n:.4f} valid={va:.4f} ({time.time()-te:.0f}s)")
-        if va > best:
-            best, best_ep, bad = va, ep, 0
+        tl_, tc_, tn_ = st["acc"]
+        st["hist"].append({"epoch": ep, "train_loss": tl_ / tn_, "train_acc": tc_ / tn_, "valid_acc": va})
+        say(f"[epoch {ep}] loss={tl_/tn_:.4f} train={tc_/tn_:.4f} valid={va:.4f}")
+        st["acc"] = [0.0, 0, 0]
+        st["batch"] = 0
+        st["epoch"] += 1
+        if va > st["best"]:
+            st["best"], st["best_ep"], st["bad"] = va, ep, 0
             torch.save(model.state_dict(), run_dir / "best.pt")
         else:
-            bad += 1
-            if bad >= a.patience:
+            st["bad"] += 1
+            if st["bad"] >= a.patience:
                 say(f"[early stop] epoch {ep}")
-                break
+                st["done"] = True
+        save_state()
+        last_save = time.time()
+    best, best_ep, hist = st["best"], st["best_ep"], st["hist"]
 
     # Test, once, with the selected checkpoint.
     model.load_state_dict(torch.load(run_dir / "best.pt"))
+    if time.time() > deadline - 25:
+        say("[pause] before test")
+        return 3
     res = {"name": name, "condition": a.condition, "processor": a.processor, "seed": a.seed,
            "params": nparams, "overrides": over, "best_valid": best, "best_epoch": best_ep,
            "history": hist, "args": vars(a), "torch": torch.__version__,
@@ -223,13 +268,13 @@ def main(argv=None) -> int:
     if a.condition == "conf":
         ps_, ys_ = predict(model, recs["test"], vocab, "shuffle_conf", a.seed)
         res["ablation_shuffled_conf"] = acc(ps_, ys_)
-    res["wall_sec"] = round(time.time() - t0, 1)
+    res["train_sec"] = round(st["train_sec"], 1)
     (run_dir / "result.json").write_text(json.dumps(res, indent=2))
     say(f"[test] {name} acc={res['test_acc']:.4f} ece={res['test_ece']:.4f} "
         f"over={res['test_acc_conf_over']:.4f} under={res['test_acc_conf_under']:.4f} "
         f"no_edges={res['ablation_no_edges']:.4f} shuffled={res.get('ablation_shuffled_conf')} "
-        f"wall={res['wall_sec']}s")
-    (run_dir / "best.pt").unlink(missing_ok=True) if os.environ.get("CONF_EXP_DROP_CKPT") else None
+        f"train_sec={res['train_sec']}")
+    ck.unlink(missing_ok=True)
     return 0
 
 
