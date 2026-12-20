@@ -58,6 +58,13 @@ class ModelConfig:
     # the input relation facts). Trained via official.reach_weight; unused at
     # inference. Ties the propagation rate to one hop per step.
     reach_probe: bool = False
+    # Confidence-edges experiment (exp/confidence-edges). "count" (default) builds
+    # E_0 as the number of asserted i->j relation facts (unchanged behaviour).
+    # "confidence" reads each relation fact's `value` as a confidence in percent
+    # (1-99) and combines repeated mentions of the same edge by noisy-OR:
+    # E_0[i, j] = 1 - prod_k (1 - c_k), in [0, 1). The encoder then scales all
+    # fact values by 0.01 so the percent values reach it in [0, 1].
+    relation_edge_value: str = "count"
     # Stage 5 baselines (src/models/baselines.py). "liminal" = the original
     # LatentWorkspace; "gin" / "gat" / "slot_transformer" replace only the processor.
     processor: str = "liminal"

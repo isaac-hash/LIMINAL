@@ -104,7 +104,9 @@ class ReasoningModel(nn.Module):
             from src.models.baselines import BaselineProcessor
             if config.type != "graph" or external_config is not None or resolution_config is not None:
                 raise ValueError("baseline processors support graph models without external/resolution")
-            self.workspace = BaselineProcessor(config)
+            # Confidence edges: GIN reads E_0 as a soft weight in [0, 1].
+            soft = getattr(config, "relation_edge_value", "count") == "confidence" and processor == "gin"
+            self.workspace = BaselineProcessor(config, soft_edges=soft)
 
         self.decoder = Decoder(
             latent_dim=config.latent_dim,
@@ -129,6 +131,12 @@ class ReasoningModel(nn.Module):
         # Relation-fact type id (used to build E_0).  Falls back to -1 so the
         # edge builder becomes a no-op for datasets without relation facts.
         self.relation_type_id = vocab.fact_types.get("relation", -1)
+        self.relation_edge_value = getattr(config, "relation_edge_value", "count")
+        if self.relation_edge_value not in ("count", "confidence"):
+            raise ValueError(f"relation_edge_value must be 'count' or 'confidence', got {self.relation_edge_value!r}")
+        if self.relation_edge_value == "confidence":
+            # Percent confidences (1-99) in the value field -> [0, 1) for the encoder.
+            self.encoder.value_scale = 0.01
 
         if self.query_readout:
             self.query_opt0_key = vocab.keys.get("query_opt0", -1)
@@ -284,9 +292,17 @@ class ReasoningModel(nn.Module):
         flat_index = (src_slot * N + dst_slot + batch_offset).reshape(-1)
         weights = valid.reshape(-1).to(dtype)
 
-        counts = torch.zeros(B * N * N, device=device, dtype=dtype)
-        counts.index_add_(0, flat_index, weights)
-        counts = counts.view(B, N, N, 1)
+        if getattr(self, "relation_edge_value", "count") == "confidence":
+            # Noisy-OR over repeated mentions: E = 1 - prod(1 - c), c = value / 100.
+            conf = (facts[..., 3].to(dtype) / 100.0).clamp(0.0, 0.999).reshape(-1)
+            log_miss = torch.log1p(-conf) * weights
+            acc = torch.zeros(B * N * N, device=device, dtype=dtype)
+            acc.index_add_(0, flat_index, log_miss)
+            counts = (1.0 - torch.exp(acc)).view(B, N, N, 1)
+        else:
+            counts = torch.zeros(B * N * N, device=device, dtype=dtype)
+            counts.index_add_(0, flat_index, weights)
+            counts = counts.view(B, N, N, 1)
 
         if edge_dim == 1:
             return counts

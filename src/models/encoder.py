@@ -57,6 +57,8 @@ class Encoder(nn.Module):
         self.key_embed = nn.Embedding(key_vocab_size, embed_dim)
         self.op_embed = nn.Embedding(op_vocab_size, embed_dim)
         self.val_proj = nn.Linear(1, embed_dim)
+        # Multiplies the raw value token before val_proj (1.0 = original behaviour).
+        self.value_scale = 1.0
 
         fact_feature_dim = 5 * embed_dim
         self.fact_mlp = nn.Sequential(
@@ -110,7 +112,7 @@ class Encoder(nn.Module):
         type_tokens = facts[..., 0]
         entity_tokens = facts[..., 1]
         key_tokens = facts[..., 2]
-        val_tokens = facts[..., 3].unsqueeze(-1).float()
+        val_tokens = facts[..., 3].unsqueeze(-1).float() * self.value_scale
         op_tokens = facts[..., 4]
 
         e_type = self.type_embed(type_tokens)
