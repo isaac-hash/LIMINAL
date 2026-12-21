@@ -1,0 +1,98 @@
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=4.9s
+[epoch 0] loss=0.6961 train=0.5105 valid=0.5575
+[epoch 1] loss=0.6881 train=0.5555 valid=0.5900
+[pause] epoch 2 batch 0/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=4.0s
+[resume] epoch 2 batch 0
+[epoch 2] loss=0.6788 train=0.5685 valid=0.5975
+[epoch 3] loss=0.6281 train=0.6408 valid=0.7075
+[pause] epoch 4 batch 0/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=4.1s
+[resume] epoch 4 batch 0
+[epoch 4] loss=0.5417 train=0.7385 valid=0.7700
+[pause] epoch 5 batch 111/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=4.0s
+[resume] epoch 5 batch 111
+[epoch 5] loss=0.5283 train=0.7448 valid=0.7775
+[pause] epoch 6 batch 99/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.2s
+[resume] epoch 6 batch 99
+[epoch 6] loss=0.5048 train=0.7680 valid=0.7575
+[epoch 7] loss=0.4909 train=0.7725 valid=0.7700
+[pause] epoch 8 batch 95/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=4.9s
+[resume] epoch 8 batch 95
+[epoch 8] loss=0.4607 train=0.7820 valid=0.7525
+[epoch 9] loss=0.4811 train=0.7775 valid=0.8025
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=6.2s
+[resume] epoch 10 batch 0
+[epoch 10] loss=0.4660 train=0.7820 valid=0.7825
+[epoch 11] loss=0.4868 train=0.7695 valid=0.7850
+[pause] epoch 12 batch 6/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.8s
+[resume] epoch 12 batch 6
+[epoch 12] loss=0.4656 train=0.7855 valid=0.7925
+[pause] epoch 13 batch 40/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.8s
+[resume] epoch 13 batch 40
+[epoch 13] loss=0.4513 train=0.7970 valid=0.7775
+[epoch 14] loss=0.4434 train=0.8023 valid=0.7600
+[pause] epoch 15 batch 35/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=4.0s
+[resume] epoch 15 batch 35
+[epoch 15] loss=0.4783 train=0.7762 valid=0.7950
+[epoch 16] loss=0.4484 train=0.8013 valid=0.7750
+[pause] epoch 17 batch 56/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.7s
+[resume] epoch 17 batch 56
+[epoch 17] loss=0.4561 train=0.7887 valid=0.7900
+[epoch 18] loss=0.4469 train=0.7973 valid=0.7775
+[pause] epoch 19 batch 62/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.8s
+[resume] epoch 19 batch 62
+[epoch 19] loss=0.4309 train=0.8085 valid=0.8100
+[epoch 20] loss=0.4384 train=0.7983 valid=0.7850
+[pause] epoch 21 batch 53/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=2.8s
+[resume] epoch 21 batch 53
+[epoch 21] loss=0.4384 train=0.7903 valid=0.7875
+[epoch 22] loss=0.4458 train=0.7977 valid=0.7850
+[pause] epoch 23 batch 0/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=5.7s
+[resume] epoch 23 batch 0
+[epoch 23] loss=0.4429 train=0.7907 valid=0.8275
+[epoch 24] loss=0.4275 train=0.8050 valid=0.8025
+[pause] epoch 25 batch 2/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.6s
+[resume] epoch 25 batch 2
+[epoch 25] loss=0.4244 train=0.8050 valid=0.7975
+[epoch 26] loss=0.4269 train=0.7987 valid=0.8125
+[pause] epoch 27 batch 49/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.1s
+[resume] epoch 27 batch 49
+[epoch 27] loss=0.4247 train=0.8060 valid=0.7875
+[epoch 28] loss=0.4384 train=0.7905 valid=0.7975
+[epoch 29] loss=0.4134 train=0.8087 valid=0.8050
+[pause] epoch 30 batch 0/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=2.8s
+[resume] epoch 30 batch 0
+[epoch 30] loss=0.4218 train=0.8115 valid=0.7975
+[epoch 31] loss=0.4180 train=0.8033 valid=0.8025
+[pause] epoch 32 batch 80/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=2.4s
+[resume] epoch 32 batch 80
+[epoch 32] loss=0.4332 train=0.8000 valid=0.8000
+[epoch 33] loss=0.4202 train=0.8007 valid=0.8050
+[epoch 34] loss=0.4287 train=0.8015 valid=0.7975
+[pause] epoch 35 batch 27/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=3.1s
+[resume] epoch 35 batch 27
+[epoch 35] loss=0.4032 train=0.8177 valid=0.8000
+[epoch 36] loss=0.4082 train=0.8137 valid=0.8100
+[epoch 37] loss=0.4104 train=0.8150 valid=0.7975
+[pause] epoch 38 batch 0/125
+[start] conf_gin_s1_online_e40 params=70395 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'processor': 'gin', 'processor_tied': True, 'processor_width': 296} data=2.4s
+[resume] epoch 38 batch 0
+[epoch 38] loss=0.3987 train=0.8250 valid=0.8000
+[epoch 39] loss=0.4276 train=0.7960 valid=0.7975
+[test] conf_gin_s1_online_e40 acc=0.8137 ece=0.0542 over=0.8163 under=0.7675 no_edges=0.5050 shuffled=0.6875 train_sec=1955.8

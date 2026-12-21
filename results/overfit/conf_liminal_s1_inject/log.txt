@@ -1,0 +1,18 @@
+[start] conf_liminal_s1_inject params=74644 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'input_injection': True} data=3.0s
+[epoch 0] loss=0.6939 train=0.4958 valid=0.5000
+[epoch 1] loss=0.6941 train=0.5028 valid=0.5025
+[epoch 2] loss=0.6929 train=0.5160 valid=0.5125
+[epoch 3] loss=0.6865 train=0.5600 valid=0.6075
+[pause] epoch 4 batch 60/125
+[start] conf_liminal_s1_inject params=74644 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'input_injection': True} data=2.7s
+[resume] epoch 4 batch 60
+[epoch 4] loss=0.5796 train=0.6855 valid=0.7225
+[epoch 5] loss=0.4626 train=0.7933 valid=0.7900
+[epoch 6] loss=0.4229 train=0.8133 valid=0.7700
+[epoch 7] loss=0.4040 train=0.8225 valid=0.7750
+[pause] epoch 8 batch 56/125
+[start] conf_liminal_s1_inject params=74644 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence', 'input_injection': True} data=4.7s
+[resume] epoch 8 batch 56
+[epoch 8] loss=0.3912 train=0.8293 valid=0.7900
+[epoch 9] loss=0.3815 train=0.8335 valid=0.7800
+[test] conf_liminal_s1_inject acc=0.8013 ece=0.0326 over=0.7725 under=0.7688 no_edges=0.5175 shuffled=0.6825 train_sec=269.9

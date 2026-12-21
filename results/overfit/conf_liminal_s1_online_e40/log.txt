@@ -1,0 +1,66 @@
+[start] conf_liminal_s1_online_e40 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.5s
+[epoch 0] loss=0.6935 train=0.4948 valid=0.5000
+[epoch 1] loss=0.6911 train=0.5052 valid=0.5625
+[epoch 2] loss=0.6694 train=0.5952 valid=0.6200
+[epoch 3] loss=0.5777 train=0.7025 valid=0.7575
+[pause] epoch 4 batch 77/125
+[start] conf_liminal_s1_online_e40 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.3s
+[resume] epoch 4 batch 77
+[epoch 4] loss=0.4602 train=0.7890 valid=0.7825
+[epoch 5] loss=0.4694 train=0.7792 valid=0.7875
+[epoch 6] loss=0.4412 train=0.7973 valid=0.7625
+[epoch 7] loss=0.4366 train=0.8063 valid=0.7825
+[pause] epoch 8 batch 122/125
+[start] conf_liminal_s1_online_e40 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.8s
+[resume] epoch 8 batch 122
+[epoch 8] loss=0.4120 train=0.8185 valid=0.7775
+[epoch 9] loss=0.4324 train=0.8027 valid=0.7975
+[epoch 10] loss=0.4190 train=0.8093 valid=0.7975
+[epoch 11] loss=0.4263 train=0.8120 valid=0.7975
+[epoch 12] loss=0.4298 train=0.8113 valid=0.7875
+[pause] epoch 13 batch 61/125
+[start] conf_liminal_s1_online_e40 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=4.1s
+[resume] epoch 13 batch 61
+[epoch 13] loss=0.4030 train=0.8137 valid=0.8000
+[epoch 14] loss=0.3974 train=0.8280 valid=0.7925
+[epoch 15] loss=0.4354 train=0.7963 valid=0.8100
+[epoch 16] loss=0.4086 train=0.8243 valid=0.8000
+[epoch 17] loss=0.4107 train=0.8125 valid=0.8025
+[epoch 18] loss=0.4053 train=0.8143 valid=0.8100
+[pause] epoch 19 batch 0/125
+[start] conf_liminal_s1_online_e40 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.2s
+[resume] epoch 19 batch 0
+[epoch 19] loss=0.3946 train=0.8225 valid=0.8200
+[epoch 20] loss=0.4047 train=0.8130 valid=0.8050
+[epoch 21] loss=0.4026 train=0.8123 valid=0.8100
+[epoch 22] loss=0.3962 train=0.8177 valid=0.8050
+[pause] epoch 23 batch 79/125
+[start] conf_liminal_s1_online_e40 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.6s
+[resume] epoch 23 batch 79
+[epoch 23] loss=0.4090 train=0.8120 valid=0.8150
+[epoch 24] loss=0.3872 train=0.8267 valid=0.8100
+[epoch 25] loss=0.3958 train=0.8247 valid=0.8175
+[epoch 26] loss=0.3862 train=0.8210 valid=0.8225
+[pause] epoch 27 batch 124/125
+[start] conf_liminal_s1_online_e40 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=4.5s
+[resume] epoch 27 batch 124
+[epoch 27] loss=0.3825 train=0.8260 valid=0.8150
+[epoch 28] loss=0.3966 train=0.8167 valid=0.8250
+[epoch 29] loss=0.3779 train=0.8315 valid=0.8175
+[epoch 30] loss=0.3834 train=0.8290 valid=0.8250
+[epoch 31] loss=0.3741 train=0.8297 valid=0.8250
+[pause] epoch 32 batch 21/125
+[start] conf_liminal_s1_online_e40 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.0s
+[resume] epoch 32 batch 21
+[epoch 32] loss=0.3976 train=0.8200 valid=0.8300
+[epoch 33] loss=0.3829 train=0.8213 valid=0.8225
+[epoch 34] loss=0.3887 train=0.8270 valid=0.8250
+[epoch 35] loss=0.3766 train=0.8333 valid=0.8225
+[pause] epoch 36 batch 80/125
+[start] conf_liminal_s1_online_e40 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.3s
+[resume] epoch 36 batch 80
+[epoch 36] loss=0.3706 train=0.8367 valid=0.8250
+[epoch 37] loss=0.3699 train=0.8337 valid=0.8275
+[epoch 38] loss=0.3675 train=0.8385 valid=0.8250
+[epoch 39] loss=0.3831 train=0.8317 valid=0.8275
+[test] conf_liminal_s1_online_e40 acc=0.8462 ece=0.0245 over=0.8363 under=0.7950 no_edges=0.5000 shuffled=0.725 train_sec=820.2

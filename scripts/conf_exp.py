@@ -160,6 +160,17 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="results/confidence_edges")
     ap.add_argument("--tag", default="")
     ap.add_argument("--activity", action="store_true", help="enable the Phase-2 activity gate")
+    # --- anti-overfitting interventions (all off by default) ---
+    ap.add_argument("--online", action="store_true", help="fresh training graphs every epoch")
+    ap.add_argument("--relabel", action="store_true", help="fresh slot-name permutation every epoch")
+    ap.add_argument("--drop-mention", type=float, default=0.0, help="drop each mention w.p. p (train only)")
+    ap.add_argument("--conf-jitter", type=float, default=0.0, help="logit-space Gaussian noise on confidences (train only)")
+    ap.add_argument("--label-smooth", type=float, default=0.0)
+    ap.add_argument("--ema", type=float, default=0.0, help="EMA decay for evaluated weights (0 = off)")
+    ap.add_argument("--random-t", default="", help="lo,hi reasoning steps sampled per batch (train only)")
+    ap.add_argument("--msg-dropout", type=float, default=0.0, help="dropout on message/processor MLP outputs")
+    ap.add_argument("--input-injection", action="store_true")
+    ap.add_argument("--latent-dim", type=int, default=0, help="override slot width (default 64)")
     ap.add_argument("--time-budget", type=float, default=0.0,
                     help="seconds; save state and exit 3 when exceeded (0 = no limit)")
     a = ap.parse_args(argv)
@@ -205,12 +216,64 @@ def main(argv=None) -> int:
     test_under = to_records(distort(raw["test"], 2.0), a.condition, "test", seed=a.seed * 10 + 2)
     vocab = build_official_vocab(recs["train"] + recs["valid"] + recs["test"] + test_over + test_under, 32)
     over = model_overrides(a.condition, a.processor, a.steps)
+    if a.input_injection:
+        over["input_injection"] = True
+    if a.latent_dim:
+        over["latent_dim"] = a.latent_dim
+        if a.processor == "gin":   # re-match GIN's width to the wider LIMINAL processor
+            from src.models.baselines import auto_width
+            from src.models.latent_workspace import LatentWorkspace
+            cfgl = load_config(ROOT / "configs/experiments/official_n32.yaml", {"model": {k: v for k, v in over.items() if not k.startswith("processor")}})
+            tgt = sum(p.numel() for p in LatentWorkspace(cfgl.model).parameters())
+            over["processor_width"] = auto_width("gin", a.latent_dim, True, 1, tgt, "max")
     model = build(over, vocab, a.activity)
     nparams = sum(p.numel() for p in model.parameters())
     say(f"[start] {name} params={nparams} overrides={over} data={time.time()-t0:.1f}s")
 
     # Resumable training: own batching with a per-(seed, epoch) permutation, state saved
     # every ~45 s and when the time budget runs out (exit code 3 = "call again").
+    if a.msg_dropout > 0:
+        for mod in model.modules():
+            target = getattr(mod, "msg_mlp", None) if type(mod).__name__ == "MessagePassingLayer" else \
+                (getattr(mod, "mlp", None) if type(mod).__name__ == "GINLayer" else None)
+            if target is not None:
+                target.register_forward_hook(lambda m, i, o: F.dropout(o, a.msg_dropout, m.training))
+    ema = None
+    if a.ema > 0:
+        from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
+        ema = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(a.ema))
+    t_lo, t_hi = (int(x) for x in a.random_t.split(",")) if a.random_t else (a.steps, a.steps)
+
+    def set_steps(T):
+        for c in {id(model.config): model.config, id(model.workspace.config): model.workspace.config}.values():
+            object.__setattr__(c, "reasoning_steps", int(T))
+
+    def apply_aug(rs, rng):
+        out = []
+        for r in rs:
+            ms = []
+            for s_, d_, c_, t_ in r["mentions"]:
+                if a.drop_mention and rng.random() < a.drop_mention:
+                    continue
+                if a.conf_jitter:
+                    z = math.log(c_ / (1 - c_)) + rng.gauss(0, a.conf_jitter)
+                    c_ = min(0.99, max(0.01, 1 / (1 + math.exp(-z))))
+                ms.append((s_, d_, c_, t_))
+            out.append({**r, "mentions": ms})
+        return out
+
+    dynamic = a.online or a.relabel or a.drop_mention > 0 or a.conf_jitter > 0
+    import random as _random
+
+    def epoch_dataset(ep):
+        if not dynamic:
+            return ReasoningDataset(recs["train"], vocab)
+        base = generate_raw_split(a.n_train, 100_000 + ep, **ext) if a.online else raw["train"]
+        if a.drop_mention > 0 or a.conf_jitter > 0:
+            base = apply_aug(base, _random.Random(f"aug|{a.seed}|{ep}"))
+        nseed = a.seed * 10 + (1000 * (ep + 1) if a.relabel else 0)
+        return ReasoningDataset(to_records(base, a.condition, "train", seed=nseed), vocab)
+
     ds = ReasoningDataset(recs["train"], vocab)
     n_tr = len(ds)
     nb = math.ceil(n_tr / a.bs)
@@ -226,6 +289,8 @@ def main(argv=None) -> int:
         model.load_state_dict(saved["model"])
         opt.load_state_dict(saved["opt"])
         sched.load_state_dict(saved["sched"])
+        if ema is not None and "ema" in saved:
+            ema.load_state_dict(saved["ema"])
         st = saved["st"]
         torch.set_rng_state(saved["rng"])
         say(f"[resume] epoch {st['epoch']} batch {st['batch']}")
@@ -233,7 +298,8 @@ def main(argv=None) -> int:
     def save_state():
         tmp = run_dir / "state.tmp"
         torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "sched": sched.state_dict(),
-                    "st": st, "rng": torch.get_rng_state()}, tmp)
+                    "st": st, "rng": torch.get_rng_state(),
+                    "ema": ema.state_dict() if ema is not None else None}, tmp)
         os.replace(tmp, ck)
 
     deadline = t0 + a.time_budget if a.time_budget > 0 else float("inf")
@@ -241,6 +307,8 @@ def main(argv=None) -> int:
     while not st["done"] and st["epoch"] < a.epochs:
         ep = st["epoch"]
         perm = torch.randperm(n_tr, generator=torch.Generator().manual_seed(a.seed * 1000 + ep)).tolist()
+        ds = epoch_dataset(ep)
+        tgen = _random.Random(f"T|{a.seed}|{ep}|{st['batch']}")
         model.train()
         while st["batch"] < nb:
             if time.time() > deadline:
@@ -250,8 +318,12 @@ def main(argv=None) -> int:
             tb = time.time()
             b = st["batch"]
             batch = collate_reasoning_batch([ds[i] for i in perm[b * a.bs:(b + 1) * a.bs]])
-            logits, info_ = model(batch["facts"], batch["fact_mask"])
-            loss = F.cross_entropy(logits, batch["label"]) + activity_reg(model, info_)
+            set_steps(tgen.randint(t_lo, t_hi))
+            try:
+                logits, info_ = model(batch["facts"], batch["fact_mask"])
+            finally:
+                set_steps(a.steps)
+            loss = F.cross_entropy(logits, batch["label"], label_smoothing=a.label_smooth) + activity_reg(model, info_)
             if not torch.isfinite(loss):
                 say("[abort] non-finite loss")
                 return 2
@@ -260,6 +332,8 @@ def main(argv=None) -> int:
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             sched.step()
+            if ema is not None:
+                ema.update_parameters(model)
             k = len(batch["label"])
             st["acc"][0] += loss.item() * k
             st["acc"][1] += int((logits.argmax(-1) == batch["label"]).sum())
@@ -269,7 +343,8 @@ def main(argv=None) -> int:
             if time.time() - last_save > 45:
                 save_state()
                 last_save = time.time()
-        pv, yv = predict(model, recs["valid"], vocab)
+        eval_model = ema.module if ema is not None else model
+        pv, yv = predict(eval_model, recs["valid"], vocab)
         va = acc(pv, yv)
         tl_, tc_, tn_ = st["acc"]
         st["hist"].append({"epoch": ep, "train_loss": tl_ / tn_, "train_acc": tc_ / tn_, "valid_acc": va})
@@ -279,7 +354,7 @@ def main(argv=None) -> int:
         st["epoch"] += 1
         if va > st["best"]:
             st["best"], st["best_ep"], st["bad"] = va, ep, 0
-            torch.save(model.state_dict(), run_dir / "best.pt")
+            torch.save(eval_model.state_dict(), run_dir / "best.pt")
         else:
             st["bad"] += 1
             if st["bad"] >= a.patience:

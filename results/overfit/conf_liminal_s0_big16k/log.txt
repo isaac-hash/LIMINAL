@@ -1,0 +1,36 @@
+[start] conf_liminal_s0_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=21.6s
+[epoch 0] loss=0.6921 train=0.5114 valid=0.5225
+[pause] epoch 1 batch 92/500
+[start] conf_liminal_s0_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=10.9s
+[resume] epoch 1 batch 92
+[epoch 1] loss=0.6077 train=0.6515 valid=0.7525
+[pause] epoch 2 batch 95/500
+[start] conf_liminal_s0_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=9.0s
+[resume] epoch 2 batch 95
+[epoch 2] loss=0.4409 train=0.8003 valid=0.7950
+[pause] epoch 3 batch 359/500
+[start] conf_liminal_s0_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=11.5s
+[resume] epoch 3 batch 359
+[epoch 3] loss=0.4183 train=0.8110 valid=0.8150
+[pause] epoch 4 batch 478/500
+[start] conf_liminal_s0_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=13.8s
+[resume] epoch 4 batch 478
+[epoch 4] loss=0.4040 train=0.8175 valid=0.8100
+[pause] epoch 5 batch 414/500
+[start] conf_liminal_s0_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=12.9s
+[resume] epoch 5 batch 414
+[epoch 5] loss=0.3893 train=0.8267 valid=0.8100
+[epoch 6] loss=0.3750 train=0.8367 valid=0.8275
+[pause] epoch 7 batch 144/500
+[start] conf_liminal_s0_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=9.1s
+[resume] epoch 7 batch 144
+[epoch 7] loss=0.3618 train=0.8411 valid=0.8200
+[pause] epoch 8 batch 202/500
+[start] conf_liminal_s0_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=8.6s
+[resume] epoch 8 batch 202
+[epoch 8] loss=0.3523 train=0.8467 valid=0.8175
+[pause] epoch 9 batch 192/500
+[start] conf_liminal_s0_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=26.1s
+[resume] epoch 9 batch 192
+[epoch 9] loss=0.3460 train=0.8501 valid=0.8075
+[test] conf_liminal_s0_big16k acc=0.8425 ece=0.0267 over=0.8325 under=0.7750 no_edges=0.5000 shuffled=0.7125 train_sec=949.0

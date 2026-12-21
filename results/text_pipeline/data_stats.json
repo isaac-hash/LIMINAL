@@ -1,0 +1,89 @@
+{
+  "clf_train": {
+    "graphs": 1500,
+    "pairs": 103362,
+    "unique_texts": 360,
+    "pos_rate": 0.344681797952826,
+    "kinds": {
+      "isa": 71254,
+      "retract": 10690,
+      "distract": 21418
+    },
+    "groups": {
+      "train": 103362
+    }
+  },
+  "clf_cal": {
+    "graphs": 300,
+    "pairs": 20256,
+    "unique_texts": 408,
+    "pos_rate": 0.34493483412322273,
+    "kinds": {
+      "isa": 13974,
+      "distract": 4206,
+      "retract": 2076
+    },
+    "groups": {
+      "heldA": 10064,
+      "train": 10192
+    }
+  },
+  "train": {
+    "graphs": 2000,
+    "pairs": 138436,
+    "unique_texts": 360,
+    "pos_rate": 0.344592447051345,
+    "kinds": {
+      "distract": 28762,
+      "isa": 95408,
+      "retract": 14266
+    },
+    "groups": {
+      "train": 138436
+    }
+  },
+  "valid": {
+    "graphs": 400,
+    "pairs": 27422,
+    "unique_texts": 436,
+    "pos_rate": 0.3443950113047918,
+    "kinds": {
+      "isa": 18888,
+      "distract": 5702,
+      "retract": 2832
+    },
+    "groups": {
+      "train": 13582,
+      "heldA": 13840
+    }
+  },
+  "test": {
+    "graphs": 800,
+    "pairs": 55908,
+    "unique_texts": 524,
+    "pos_rate": 0.3446018458896759,
+    "kinds": {
+      "isa": 38532,
+      "distract": 11606,
+      "retract": 5770
+    },
+    "groups": {
+      "train": 27948,
+      "heldB": 27960
+    }
+  },
+  "test_in": {
+    "graphs": 800,
+    "pairs": 55894,
+    "unique_texts": 358,
+    "pos_rate": 0.34468815973091926,
+    "kinds": {
+      "isa": 38532,
+      "retract": 5736,
+      "distract": 11626
+    },
+    "groups": {
+      "train": 55894
+    }
+  }
+}

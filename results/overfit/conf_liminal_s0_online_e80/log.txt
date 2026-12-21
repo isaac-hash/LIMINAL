@@ -1,0 +1,149 @@
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.8s
+[epoch 0] loss=0.6935 train=0.4945 valid=0.5025
+[epoch 1] loss=0.6872 train=0.5285 valid=0.6175
+[epoch 2] loss=0.6655 train=0.6005 valid=0.6100
+[epoch 3] loss=0.5960 train=0.6693 valid=0.7350
+[pause] epoch 4 batch 88/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.9s
+[resume] epoch 4 batch 88
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=5.0s
+[resume] epoch 4 batch 88
+[epoch 4] loss=0.4658 train=0.7885 valid=0.7975
+[epoch 5] loss=0.4759 train=0.7720 valid=0.7975
+[epoch 6] loss=0.4393 train=0.8067 valid=0.7825
+[pause] epoch 7 batch 66/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.8s
+[resume] epoch 7 batch 66
+[epoch 7] loss=0.4353 train=0.8087 valid=0.7825
+[epoch 8] loss=0.4151 train=0.8105 valid=0.8000
+[epoch 9] loss=0.4364 train=0.8043 valid=0.7825
+[pause] epoch 10 batch 93/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=4.6s
+[resume] epoch 10 batch 93
+[epoch 10] loss=0.4205 train=0.8040 valid=0.8125
+[epoch 11] loss=0.4307 train=0.8083 valid=0.8000
+[epoch 12] loss=0.4316 train=0.8065 valid=0.8000
+[epoch 13] loss=0.4090 train=0.8103 valid=0.8150
+[pause] epoch 14 batch 36/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.9s
+[resume] epoch 14 batch 36
+[epoch 14] loss=0.3976 train=0.8263 valid=0.8225
+[epoch 15] loss=0.4375 train=0.7893 valid=0.8125
+[epoch 16] loss=0.4060 train=0.8255 valid=0.7975
+[epoch 17] loss=0.4095 train=0.8140 valid=0.8150
+[pause] epoch 18 batch 0/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=4.0s
+[resume] epoch 18 batch 0
+[epoch 18] loss=0.4135 train=0.8223 valid=0.8200
+[epoch 19] loss=0.3981 train=0.8233 valid=0.8150
+[epoch 20] loss=0.4096 train=0.8115 valid=0.8100
+[pause] epoch 21 batch 44/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.9s
+[resume] epoch 21 batch 44
+[epoch 21] loss=0.4122 train=0.8130 valid=0.8125
+[epoch 22] loss=0.4128 train=0.8113 valid=0.8075
+[pause] epoch 23 batch 0/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.1s
+[resume] epoch 23 batch 0
+[epoch 23] loss=0.4049 train=0.8145 valid=0.8025
+[epoch 24] loss=0.3938 train=0.8233 valid=0.8100
+[epoch 25] loss=0.4023 train=0.8173 valid=0.8025
+[pause] epoch 26 batch 87/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=4.9s
+[resume] epoch 26 batch 87
+[epoch 26] loss=0.4029 train=0.8130 valid=0.8200
+[epoch 27] loss=0.3902 train=0.8233 valid=0.8225
+[epoch 28] loss=0.4062 train=0.8100 valid=0.8225
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=6.1s
+[resume] epoch 29 batch 0
+[epoch 29] loss=0.3860 train=0.8277 valid=0.8150
+[epoch 30] loss=0.3961 train=0.8275 valid=0.8100
+[epoch 31] loss=0.3777 train=0.8303 valid=0.8125
+[pause] epoch 32 batch 112/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.6s
+[resume] epoch 32 batch 112
+[epoch 32] loss=0.4002 train=0.8185 valid=0.8225
+[epoch 33] loss=0.3922 train=0.8225 valid=0.8250
+[epoch 34] loss=0.3976 train=0.8195 valid=0.8375
+[pause] epoch 35 batch 0/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.7s
+[resume] epoch 35 batch 0
+[epoch 35] loss=0.3922 train=0.8227 valid=0.8100
+[epoch 36] loss=0.3772 train=0.8355 valid=0.8275
+[epoch 37] loss=0.3796 train=0.8230 valid=0.8250
+[pause] epoch 38 batch 99/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.9s
+[resume] epoch 38 batch 99
+[epoch 38] loss=0.3731 train=0.8350 valid=0.8175
+[epoch 39] loss=0.3915 train=0.8253 valid=0.8050
+[epoch 40] loss=0.3734 train=0.8367 valid=0.8275
+[epoch 41] loss=0.3747 train=0.8327 valid=0.8300
+[pause] epoch 42 batch 82/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.6s
+[resume] epoch 42 batch 82
+[epoch 42] loss=0.3841 train=0.8250 valid=0.8225
+[epoch 43] loss=0.3774 train=0.8340 valid=0.8225
+[epoch 44] loss=0.3729 train=0.8267 valid=0.8025
+[epoch 45] loss=0.3838 train=0.8240 valid=0.8250
+[pause] epoch 46 batch 49/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.6s
+[resume] epoch 46 batch 49
+[epoch 46] loss=0.3749 train=0.8330 valid=0.8125
+[epoch 47] loss=0.3727 train=0.8327 valid=0.8150
+[epoch 48] loss=0.3607 train=0.8397 valid=0.8225
+[epoch 49] loss=0.3673 train=0.8373 valid=0.8250
+[pause] epoch 50 batch 0/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.7s
+[resume] epoch 50 batch 0
+[epoch 50] loss=0.3597 train=0.8475 valid=0.8200
+[epoch 51] loss=0.3718 train=0.8333 valid=0.8225
+[epoch 52] loss=0.3870 train=0.8300 valid=0.8000
+[pause] epoch 53 batch 0/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=5.7s
+[resume] epoch 53 batch 0
+[epoch 53] loss=0.3608 train=0.8413 valid=0.8125
+[epoch 54] loss=0.3793 train=0.8305 valid=0.8125
+[epoch 55] loss=0.3845 train=0.8270 valid=0.8100
+[pause] epoch 56 batch 122/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.6s
+[resume] epoch 56 batch 122
+[epoch 56] loss=0.3631 train=0.8403 valid=0.8175
+[epoch 57] loss=0.3696 train=0.8300 valid=0.8300
+[epoch 58] loss=0.3580 train=0.8465 valid=0.8350
+[epoch 59] loss=0.3682 train=0.8393 valid=0.8200
+[epoch 60] loss=0.3558 train=0.8367 valid=0.8375
+[pause] epoch 61 batch 8/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.1s
+[resume] epoch 61 batch 8
+[epoch 61] loss=0.3689 train=0.8367 valid=0.8275
+[epoch 62] loss=0.3626 train=0.8337 valid=0.8325
+[epoch 63] loss=0.3770 train=0.8320 valid=0.8275
+[epoch 64] loss=0.3583 train=0.8363 valid=0.8300
+[pause] epoch 65 batch 121/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.9s
+[resume] epoch 65 batch 121
+[epoch 65] loss=0.3687 train=0.8347 valid=0.8300
+[epoch 66] loss=0.3609 train=0.8373 valid=0.8200
+[epoch 67] loss=0.3472 train=0.8450 valid=0.8275
+[epoch 68] loss=0.3562 train=0.8403 valid=0.8150
+[epoch 69] loss=0.3498 train=0.8482 valid=0.8350
+[pause] epoch 70 batch 71/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.5s
+[resume] epoch 70 batch 71
+[epoch 70] loss=0.3616 train=0.8380 valid=0.8300
+[epoch 71] loss=0.3591 train=0.8407 valid=0.8350
+[epoch 72] loss=0.3593 train=0.8365 valid=0.8300
+[epoch 73] loss=0.3603 train=0.8387 valid=0.8225
+[epoch 74] loss=0.3539 train=0.8403 valid=0.8250
+[pause] epoch 75 batch 50/125
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.1s
+[resume] epoch 75 batch 50
+[epoch 75] loss=0.3606 train=0.8413 valid=0.8275
+[epoch 76] loss=0.3651 train=0.8330 valid=0.8200
+[epoch 77] loss=0.3670 train=0.8390 valid=0.8150
+[epoch 78] loss=0.3403 train=0.8515 valid=0.8225
+[epoch 79] loss=0.3535 train=0.8407 valid=0.8275
+[pause] before test
+[start] conf_liminal_s0_online_e80 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.4s
+[resume] epoch 80 batch 0
+[test] conf_liminal_s0_online_e80 acc=0.8462 ece=0.0643 over=0.8237 under=0.7913 no_edges=0.5000 shuffled=0.7125 train_sec=1886.7

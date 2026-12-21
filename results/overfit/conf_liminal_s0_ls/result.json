@@ -1,0 +1,125 @@
+{
+  "name": "conf_liminal_s0_ls",
+  "condition": "conf",
+  "processor": "liminal",
+  "seed": 0,
+  "params": 70484,
+  "overrides": {
+    "aggregation": "max",
+    "reasoning_steps": 8,
+    "max_reasoning_steps": 64,
+    "relation_edge_value": "confidence"
+  },
+  "best_valid": 0.805,
+  "best_epoch": 6,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.6934183249473572,
+      "train_acc": 0.49275,
+      "valid_acc": 0.5
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.684939977645874,
+      "train_acc": 0.55175,
+      "valid_acc": 0.61
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5826651616096497,
+      "train_acc": 0.722,
+      "valid_acc": 0.7625
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5055222148895264,
+      "train_acc": 0.79775,
+      "valid_acc": 0.77
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.4836839466094971,
+      "train_acc": 0.81225,
+      "valid_acc": 0.7925
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4725086760520935,
+      "train_acc": 0.81875,
+      "valid_acc": 0.7925
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.460510055065155,
+      "train_acc": 0.823,
+      "valid_acc": 0.805
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.45079480195045474,
+      "train_acc": 0.83625,
+      "valid_acc": 0.79
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.44351006269454957,
+      "train_acc": 0.8415,
+      "valid_acc": 0.79
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.43750409865379336,
+      "train_acc": 0.8455,
+      "valid_acc": 0.7875
+    }
+  ],
+  "args": {
+    "condition": "conf",
+    "processor": "liminal",
+    "seed": 0,
+    "n_train": 4000,
+    "n_valid": 400,
+    "n_test": 800,
+    "epochs": 10,
+    "patience": 100,
+    "steps": 8,
+    "lr": 0.001,
+    "bs": 32,
+    "wd": 0.01,
+    "recall": null,
+    "c_lo": null,
+    "threads": 1,
+    "out": "results/overfit",
+    "tag": "_ls",
+    "activity": false,
+    "online": false,
+    "relabel": false,
+    "drop_mention": 0.0,
+    "conf_jitter": 0.0,
+    "label_smooth": 0.1,
+    "ema": 0.0,
+    "random_t": "",
+    "msg_dropout": 0.0,
+    "input_injection": false,
+    "time_budget": 130.0
+  },
+  "torch": "2.14.1+cu130",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "test_acc": 0.8225,
+  "test_ece": 0.04680948011577129,
+  "test_by_hops": {
+    "3": 0.8571428571428571,
+    "4": 0.8942307692307693,
+    "5": 0.8722222222222222,
+    "6": 0.6746411483253588
+  },
+  "test_acc_conf_over": 0.795,
+  "test_ece_conf_over": 0.04553162880241871,
+  "test_acc_conf_under": 0.79625,
+  "test_ece_conf_under": 0.05612162239849568,
+  "ablation_no_edges": 0.5125,
+  "ablation_shuffled_conf": 0.67375,
+  "train_sec": 390.9
+}

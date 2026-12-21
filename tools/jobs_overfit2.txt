@@ -1,0 +1,11 @@
+conf liminal 0 _online_e40 40 --online
+conf liminal 0 _big16k_aug 10 --n-train 16000 --drop-mention 0.1 --conf-jitter 0.3
+conf liminal 0 _big16k_d96 10 --n-train 16000 --latent-dim 96
+conf gin 0 _big16k 10 --n-train 16000 --lr 1e-3 --wd 0.1
+conf liminal 1 _online_e40 40 --online
+conf liminal 1 _big16k_aug 10 --n-train 16000 --drop-mention 0.1 --conf-jitter 0.3
+conf liminal 1 _big16k_d96 10 --n-train 16000 --latent-dim 96
+conf gin 1 _big16k 10 --n-train 16000 --lr 1e-3 --wd 0.1
+conf liminal 0 _online_e80 80 --online
+conf gin 0 _online_e40 40 --online --lr 1e-3 --wd 0.1
+conf gin 1 _online_e40 40 --online --lr 1e-3 --wd 0.1

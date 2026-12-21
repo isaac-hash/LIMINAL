@@ -256,6 +256,87 @@ The default row reuses the main results (LIMINAL seeds 0 and 1; GIN from the D s
 3. **LIMINAL's lead over GIN-max grows with false-edge noise:** +1.0, +1.5, +3.9 and +5.0 points across the four c_lo settings (GIN is 1 seed per setting). At recall 0.8 the two are level (GIN 0.655 vs LIMINAL 0.647, within noise); below that, every model is near chance.
 4. **LIMINAL stays above the constraint-aware reference at every false-edge level and at recall 0.8.** It falls below it only where everything is near chance (recall ≤ 0.65; the reference scores 0.54–0.57 there).
 
+### F. Overfitting and accuracy interventions (`results/overfit/`, 2026-12-21)
+
+**Setup.** Confidence condition, default noise; LIMINAL (lr 1e-3, wd 0.01) and tuned GIN-max (lr 1e-3, wd 0.1). Two seeds each, with valid-only selection and test scored once. "Gap" is train − valid accuracy at the last epoch.
+
+| intervention | LIMINAL test | gap at end | GIN-max test |
+|---|---|---|---|
+| baseline (4k graphs, 10 epochs) | 0.824 | +0.048 | 0.782 |
+| fresh slot-name permutation every epoch | 0.823 | +0.024 | |
+| fresh graphs every epoch, 10 epochs | 0.823 | +0.014 | |
+| drop 10% of mentions + logit confidence noise 0.3 | 0.820 | −0.035 | |
+| label smoothing 0.1 | 0.824 | +0.052 | |
+| message dropout 0.1 | 0.820 | +0.052 | |
+| random reasoning steps 6–12 | 0.814 | +0.035 | |
+| input injection | 0.814 | +0.058 | |
+| EMA of weights, decay 0.99 (0.999 too slow: 0.745, 1 seed) | 0.827 | +0.050 | |
+| **4× data (16k graphs, 10 epochs)** | **0.847** | +0.037 | **0.804** |
+| 16k + mention dropout + confidence noise | 0.846 | −0.037 | |
+| 16k + wider slots (96 dims) | 0.838 | +0.049 | |
+| **fresh graphs every epoch, 40 epochs** (same samples as 16k × 10) | **0.848** | **−0.001** | **0.803** |
+| fresh graphs, 80 epochs (1 seed) | 0.846 | +0.013 | |
+
+**Findings:**
+
+1. **LIMINAL was never strongly overfitting.** The gap is only about 0.05. Regularisers (renaming, augmentation, dropout, label smoothing, fresh data at equal steps) remove the gap, but none of them raises test accuracy.
+2. **The only lever that works is more training samples:** +2.3 to 2.4 points, to 0.847–0.848.
+   - At the same number of steps, fresh data and a 4× static set give the same accuracy. But fresh data removes the gap entirely (−0.001), so it is the setting to use.
+   - Doubling again (80 epochs of fresh data) adds nothing (0.846). LIMINAL plateaus at about 0.85 on this task.
+   - Wider slots don't help either, so the remaining error is not over- or under-fitting. It is most likely the task's own ambiguity: random false edges sometimes look just like true ones.
+3. **GIN-max gains about the same from more data** (0.782 → 0.803–0.804). LIMINAL's lead stays at about +4.4 points.
+4. **Recommended recipe:** fresh graphs every epoch, about 40 epochs, best-valid selection. No other regulariser is needed.
+
+### G. Phase two: real text → classifier → calibrated edges → LIMINAL (`results/text_pipeline/`)
+
+**Text** (`src/data/text_noisy.py`):
+- ProsQA graphs rendered with paraphrases, hedged true claims, explicit denials of false claims, distractor relations, fillers and lower-casing.
+- Every sentence names two entities, and entity linking is assumed (oracle). Entities are masked as X/Y, so names carry no information.
+- Three template groups: `train`; `heldA` (calibration/validation only); `heldB` (test only, never seen in training or calibration). The test texts have 50% of their sentences in heldB phrasings. `test_in` uses training phrasings only.
+
+**Extractors** (`scripts/text_extractor.py`): a binary classifier on (masked sentence, ordered pair) → P(src is a dst).
+- **DeBERTa-v3-small**, pretrained, fine-tuned for 4 epochs on CPU. The word-embedding table is frozen to fit the sandbox's 3 GB of RAM.
+- **BiGRU** trained from scratch.
+- **Calibration:**
+  - (a) temperature fitted on heldA. Useless: heldA turned out to be too easy, so the fit is degenerate.
+  - (b) temperature from 3-fold template-held-out cross-validation.
+  - (c) **"Template-dropout ensemble":** the average of the main model and three models each trained without a third of the templates.
+  - A single temperature cannot be right for both familiar and unfamiliar phrasing. (b) makes familiar phrasing underconfident (ECE 0.22). The ensemble (c) is best balanced: DeBERTa ECE 0.056 on test, 0.067 on test_in, 0.044 on valid.
+
+| extractor | pair accuracy, unseen phrasings | edge recall at 0.5 (test) | false edges ≥ 0.5 per graph | ECE (test / test_in) |
+|---|---|---|---|---|
+| GRU, template-CV temperature | 0.735 | 0.819 | 4.9 | 0.168 / 0.236 |
+| GRU, ensemble | 0.735 | 0.819 | 4.9 | 0.119 / 0.082 |
+| DeBERTa, template-CV temperature | 0.830 | 0.907 | 3.7 | 0.149 / 0.221 |
+| **DeBERTa, ensemble** | 0.780 | **0.909** | 5.5 | **0.056 / 0.067** |
+
+**LIMINAL on the extracted graphs, zero-shot.** The models were trained only on simulated noisy graphs and never saw extracted ones. Each cell is the test accuracy averaged over 3 seeds (2 for the F models).
+
+| extractor → model | LIMINAL conf (main run) | LIMINAL conf, fresh data × 40 (F) | LIMINAL, threshold 0.5 | GIN-max conf (tuned) | GIN-max, fresh data × 40 | graph search at 0.5 |
+|---|---|---|---|---|---|---|
+| GRU, CV temperature | 0.870 | 0.897 | 0.824 | 0.809 | 0.851 | 0.653 |
+| GRU, ensemble | 0.848 | 0.862 | 0.824 | 0.818 | 0.838 | 0.653 |
+| DeBERTa, CV temperature | 0.925 | 0.953 | 0.906 | 0.864 | 0.901 | 0.761 |
+| **DeBERTa, ensemble** | 0.945 | **0.962** | 0.868 | 0.910 | 0.932 | 0.673 |
+
+On training phrasings only (`test_in`) every LIMINAL variant scores 0.998–1.000.
+
+**Findings:**
+
+1. **The simulator transfers.** LIMINAL trained only on simulated confidence noise uses real classifier confidences without retraining: **0.962** with DeBERTa-ensemble edges on text that is half unseen phrasing.
+2. **A pretrained extractor beats one trained from scratch** by 6–10 points end to end, mainly through recall on unseen phrasing (0.91 vs 0.82). This matches the noise sweep: recall matters most.
+3. **Confidence beats thresholding** (0.945 vs 0.868 with the same edges), and calibration quality matters. Best-ECE edges give the best LIMINAL accuracy with DeBERTa, though with the GRU the CV-temperature variant did better.
+4. **The data recipe from F carries over:** fresh-data LIMINAL is better on text too (+1.4 to 2.8 points).
+5. **LIMINAL beats GIN-max at every extractor setting** (+2.4 to +5.2 points with matched fresh-data training).
+
+**Caveats:**
+- The text is template-generated, with oracle entity linking.
+- Real documents add entity detection and coreference.
+- The DeBERTa embeddings were frozen.
+- The extractors were trained on only 360 distinct masked strings.
+
 ## Next steps (suggested)
 
-1. Phase two: replace the simulated extractor with templated sentences and a real LLM extractor, calibrate its confidences (temperature scaling), and feed them through this pipeline.
+1. Make the text harder in the ways real documents are: entity detection without oracle linking, coreference ("it", "the latter"), sentences with more than two entities, and multi-sentence claims. Then add an LLM extractor as an upper bound.
+2. Train LIMINAL on extractor outputs from cross-fitted classifiers, to see whether training on real noise beats training on simulated noise.
+3. Apply the fresh-data recipe to the official ProsQA track.

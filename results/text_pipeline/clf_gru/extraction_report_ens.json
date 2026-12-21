@@ -1,0 +1,62 @@
+{
+  "backend": "gru",
+  "temperature": 1.0,
+  "bias": 0.0,
+  "calibration": "ensemble",
+  "clf_cal": {
+    "pairs": 20256,
+    "acc@0.5": 0.9486078199052133,
+    "recall@0.5": 1.0,
+    "precision@0.5": 0.8703288490284006,
+    "ece_raw": 0.11538533191228362,
+    "ece_cal": 0.11538533191228362,
+    "acc_train": 1.0,
+    "acc_heldA": 0.8965620031796503
+  },
+  "train": {
+    "pairs": 138436,
+    "acc@0.5": 1.0,
+    "recall@0.5": 1.0,
+    "precision@0.5": 1.0,
+    "ece_raw": 0.08190502986676285,
+    "ece_cal": 0.08190502986676285,
+    "acc_train": 1.0,
+    "graph_recall@0.5": 1.0,
+    "false_edges@0.5_per_ex": 0.0
+  },
+  "valid": {
+    "pairs": 27422,
+    "acc@0.5": 0.9468674786667639,
+    "recall@0.5": 1.0,
+    "precision@0.5": 0.8663425373818916,
+    "ece_raw": 0.11696409191941706,
+    "ece_cal": 0.11696409191941706,
+    "acc_train": 1.0,
+    "acc_heldA": 0.8947254335260115,
+    "graph_recall@0.5": 1.0,
+    "false_edges@0.5_per_ex": 3.6425
+  },
+  "test": {
+    "pairs": 55908,
+    "acc@0.5": 0.8676933533662445,
+    "recall@0.5": 0.8187480535658673,
+    "precision@0.5": 0.8015651201788708,
+    "ece_raw": 0.11894152727558106,
+    "ece_cal": 0.11894152727558106,
+    "acc_train": 1.0,
+    "acc_heldB": 0.7354434907010015,
+    "graph_recall@0.5": 0.8190076134772931,
+    "false_edges@0.5_per_ex": 4.88125
+  },
+  "test_in": {
+    "pairs": 55894,
+    "acc@0.5": 1.0,
+    "recall@0.5": 1.0,
+    "precision@0.5": 1.0,
+    "ece_raw": 0.08184795494686962,
+    "ece_cal": 0.08184795494686962,
+    "acc_train": 1.0,
+    "graph_recall@0.5": 1.0,
+    "false_edges@0.5_per_ex": 0.0
+  }
+}

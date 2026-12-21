@@ -1,7 +1,7 @@
 #!/bin/bash
 # LR x weight-decay sweep. Lines in $JOBS: condition processor seed tag epochs [extra args...]
 cd "$(dirname "$0")/.."
-PAR=${PAR:-4}; BUDGET=${BUDGET:-135}; OUT=results/confidence_edges_sweep; JOBS=${JOBS:-tools/jobs_sweep.txt}
+PAR=${PAR:-4}; BUDGET=${BUDGET:-135}; OUT=${OUT:-results/confidence_edges_sweep}; JOBS=${JOBS:-tools/jobs_sweep.txt}
 mkdir -p $OUT; [ -f $OUT/_raw_4000_400_800.pkl ] || cp results/confidence_edges_v2/_raw_4000_400_800.pkl $OUT/
 n=0
 while read c p s tag ep extra; do

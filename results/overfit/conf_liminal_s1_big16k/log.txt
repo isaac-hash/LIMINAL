@@ -1,0 +1,30 @@
+[start] conf_liminal_s1_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=8.9s
+[epoch 0] loss=0.6933 train=0.5068 valid=0.5950
+[pause] epoch 1 batch 59/500
+[start] conf_liminal_s1_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=8.6s
+[resume] epoch 1 batch 59
+[epoch 1] loss=0.5057 train=0.7478 valid=0.7775
+[pause] epoch 2 batch 48/500
+[start] conf_liminal_s1_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=24.4s
+[resume] epoch 2 batch 48
+[epoch 2] loss=0.4345 train=0.8024 valid=0.7850
+[pause] epoch 3 batch 71/500
+[start] conf_liminal_s1_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=11.0s
+[resume] epoch 3 batch 71
+[epoch 3] loss=0.4162 train=0.8079 valid=0.8025
+[pause] epoch 4 batch 405/500
+[start] conf_liminal_s1_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=7.5s
+[resume] epoch 4 batch 405
+[epoch 4] loss=0.4011 train=0.8205 valid=0.8000
+[epoch 5] loss=0.3864 train=0.8259 valid=0.8125
+[pause] epoch 6 batch 438/500
+[start] conf_liminal_s1_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=6.3s
+[resume] epoch 6 batch 438
+[epoch 6] loss=0.3746 train=0.8358 valid=0.8000
+[epoch 7] loss=0.3632 train=0.8394 valid=0.8125
+[epoch 8] loss=0.3542 train=0.8457 valid=0.8125
+[pause] epoch 9 batch 87/500
+[start] conf_liminal_s1_big16k params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=6.3s
+[resume] epoch 9 batch 87
+[epoch 9] loss=0.3482 train=0.8486 valid=0.8175
+[test] conf_liminal_s1_big16k acc=0.8512 ece=0.0309 over=0.8213 under=0.7900 no_edges=0.5138 shuffled=0.71125 train_sec=705.9

@@ -1,0 +1,18 @@
+[start] conf_liminal_s1_relabel params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.8s
+[epoch 0] loss=0.6935 train=0.5010 valid=0.5000
+[epoch 1] loss=0.6935 train=0.4968 valid=0.5100
+[epoch 2] loss=0.6847 train=0.5563 valid=0.6075
+[epoch 3] loss=0.6628 train=0.6170 valid=0.6250
+[epoch 4] loss=0.5532 train=0.7160 valid=0.7550
+[pause] epoch 5 batch 0/125
+[start] conf_liminal_s1_relabel params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=3.6s
+[resume] epoch 5 batch 0
+[epoch 5] loss=0.4560 train=0.7913 valid=0.7950
+[epoch 6] loss=0.4273 train=0.8055 valid=0.8025
+[epoch 7] loss=0.4146 train=0.8143 valid=0.7925
+[epoch 8] loss=0.4101 train=0.8163 valid=0.8000
+[pause] epoch 9 batch 8/125
+[start] conf_liminal_s1_relabel params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'confidence'} data=2.9s
+[resume] epoch 9 batch 8
+[epoch 9] loss=0.4039 train=0.8200 valid=0.7925
+[test] conf_liminal_s1_relabel acc=0.8175 ece=0.0366 over=0.7937 under=0.7675 no_edges=0.4863 shuffled=0.70375 train_sec=243.7
