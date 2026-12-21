@@ -253,7 +253,7 @@ The default row reuses the main results (LIMINAL seeds 0 and 1; GIN from the D s
    - Confidence still helps at recall 0.8 (+10.8), but accuracy is already down to 0.65.
    - At recall 0.65 and below every model and every reference is near chance: with ~4.5-hop proofs, most true paths are broken, and the question cannot be answered from what was extracted.
    - **For a real extractor, recall matters more than precision here.** Missing a fifth of the true edges costs about 18 points. With confidence available, each step up in false edges (2–3× more) costs only about 3–7 points.
-3. **LIMINAL's lead over GIN-max grows with false-edge noise:** +1.0, +1.5, +3.9 and +5.0 points across the four c_lo settings (GIN is 1 seed per setting). Once recall drops (0.8 and below), GIN is level or slightly ahead. Those cells are near chance and within noise.
+3. **LIMINAL's lead over GIN-max grows with false-edge noise:** +1.0, +1.5, +3.9 and +5.0 points across the four c_lo settings (GIN is 1 seed per setting). At recall 0.8 the two are level (GIN 0.655 vs LIMINAL 0.647, within noise); below that, every model is near chance.
 4. **LIMINAL stays above the constraint-aware reference at every false-edge level and at recall 0.8.** It falls below it only where everything is near chance (recall ≤ 0.65; the reference scores 0.54–0.57 there).
 
 ## Next steps (suggested)
