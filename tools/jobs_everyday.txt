@@ -1,0 +1,4 @@
+--processor liminal --seed 0
+--processor liminal --seed 1
+--processor gine --seed 0 --wd 0.1
+--processor gine --seed 1 --wd 0.1

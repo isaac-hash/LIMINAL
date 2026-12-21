@@ -1,0 +1,2 @@
+--processor liminal --seed 0 --threads 2
+--processor liminal --seed 1 --threads 2

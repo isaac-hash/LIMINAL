@@ -369,3 +369,32 @@ Latency: DeepSeek reasoning ≈12 s/question; extraction ≈2–3 s + LIMINAL mi
 
 Caveats: this is LIMINAL's home task (category-chain puzzles of the training family), so it is not yet
 evidence for general everyday reasoning; 300 questions per cell (DeepSeek-reasoning hard: 13 errors vs 0).
+
+## I. Everyday reasoning, stage 1: typed relations and free answers (2026-12-21)
+
+`src/data/everyday_world.py`, `scripts/everyday_exp.py`, results in `results/everyday/`.
+Worlds of people (family, gender), places (towns > buildings > rooms), objects/containers and ages;
+10 relation types (parent_of, spouse_of, sibling_of, in, part_of, carried_by, owns, likes, older_than,
+younger_than; owns and likes are distractors). One model answers three question types:
+kinship ("how is B related to A", 21 labels), town ("which town is X in", answer = any entity, via a
+pointer over slots) and older ("is A older than B", yes/no). Hops = shortest path in the stated facts.
+Train on 1-4 hops (fresh worlds every epoch, 40 x 3000), test on 1-4 (1,500) and on 5-8 (1,500, never
+trained). Model: LIMINAL's message-passing step (max aggregation, edge gating, GRU, T=8) with edge
+features = learned embedding of relation type and direction; vs a tied GINE (residual + LayerNorm,
+width matched: 67.9k vs 66.1k parameters, wd 0.1). Note: this bypasses LIMINAL's fact encoder (one
+slot per entity, node features = kind, gender, question role).
+
+| | test 1-4 hops | kinship | town | older | test 5-8 hops | kinship | town | older |
+|---|---|---|---|---|---|---|---|---|
+| LIMINAL s0 / s1 | 0.983 / 0.990 | 0.964 / 0.984 | 1.0 / 1.0 | 0.986 / 0.986 | 0.851 / 0.853 | 0.578 / 0.610 | 0.990 / 0.970 | 0.984 / 0.978 |
+| GINE s0 / s1 | 0.989 / 0.986 | 0.976 / 0.972 | 1.0 / 0.998 | 0.990 / 0.988 | 0.877 / 0.792 | 0.682 / 0.618 | 0.970 / 0.778 | 0.980 / 0.980 |
+
+Ablations (LIMINAL, test 1-4): relation types removed 0.52 / 0.50, no edges 0.38. GINE: 0.22-0.31 / 0.21.
+Test-time steps (T=12, 16) hurt both models (LIMINAL long 0.85 -> 0.76 -> 0.67): neither was trained to
+reach a fixed point.
+
+Findings: (1) one model handles all three question types and both answer forms at 98-99% in
+distribution; (2) relation types are essential; (3) LIMINAL and GINE tie in distribution; on longer
+chains LIMINAL is more consistent across seeds (0.851/0.853 vs 0.877/0.792), means 0.852 vs 0.835 -
+not a significant difference with 2 seeds; (4) long kinship chains (composing 5-8 relations into one
+label) are the weak spot for both (0.58-0.68); location and age chains generalise.
