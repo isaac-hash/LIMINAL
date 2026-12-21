@@ -421,3 +421,39 @@ LIMINAL and GINE. Test sets unchanged. Accuracy on 5-8 hop chains (never trained
   kinship (LIMINAL seed 1: 0.61 -> 0.82), but seed variance is large.
 - LIMINAL vs GINE: still level. Means at T=8 with balanced labels 0.888 vs 0.845 (not significant with
   2 seeds). GINE seed 1 remains unstable on long location chains (0.71-0.81).
+
+## K. Everyday text through an LLM front end (OpenRouter, 2026-12-21)
+
+`src/data/everyday_text.py` (casual English stories with names), `scripts/everyday_llm.py`, results in
+`results/everyday_llm/`. 300 questions: 150 with 1-4 hop chains, 150 with 5-8 hops (kinship / town /
+older in rotation). Extractor arms: the LLM converts story + question to entities (kind, gender), typed
+facts and a parsed question (1 call, temperature 0); the stage-1b label-balanced checkpoints answer
+(answer restricted to the question type's answer form). Schema v1 used the model's own relation names;
+schema v2 uses natural-direction relations (child_of, carries, belongs_to, located_in) that code maps onto
+the model's relations, and fixes room/building/container kinds from the located_in structure.
+Spend $0.73 for 1,800 calls.
+
+| arm | 1-4 hops | 5-8 hops | long kinship | long town | long older |
+|---|---|---|---|---|---|
+| LIMINAL on the true facts (s0 / s1) | 0.960 / 1.000 | 0.827 / 0.920 | 0.58 / 0.84 | 0.94 / 0.96 | 0.96 / 0.96 |
+| DeepSeek alone, reasoning on | **0.993** | **0.967** | 0.98 | 1.00 | 0.92 |
+| DeepSeek extracts v1 -> LIMINAL (s0 / s1) | 0.847 / 0.907 | 0.620 / 0.733 | | | |
+| DeepSeek extracts v2 -> LIMINAL (s0 / s1) | 0.933 / 0.980 | 0.813 / 0.873 | 0.58 / 0.80 | 0.92 / 0.86 | 0.94 / 0.96 |
+| DeepSeek extracts v2 -> GINE (s0 / s1) | 0.960 / 0.960 | 0.847 / 0.827 | 0.62 / 0.74 | 0.94 / 0.76 | 0.98 / 0.98 |
+| Llama-8B alone, step by step | 0.707 | 0.473 | 0.08 | 0.68 | 0.66 |
+| Llama-8B extracts v2 -> LIMINAL (s0 / s1) | 0.440 / 0.453 | 0.327 / 0.380 | | | |
+
+Cost per 1k questions: DeepSeek alone $0.50 (4.9 s); DeepSeek extraction $0.76 (4.5 s; long JSON output).
+
+Findings:
+1. Unlike the category-chain puzzles (section H), DeepSeek alone wins on everyday text: 0.993 / 0.967
+   vs best pipeline 0.980 / 0.873. It also costs less here, because the extraction output (every entity
+   and fact as JSON) is longer than DeepSeek's reasoning on these stories.
+2. Two losses stack up for the pipeline: LIMINAL's own ceiling on long chains (true facts: 0.83-0.92,
+   mainly long kinship) and extraction errors (v2 costs another 2-5 points).
+3. The extraction schema matters more than the reasoner: v1 -> v2 adds 9-19 points. With v1, DeepSeek
+   (non-reasoning) inverted "X is Y's son" into "X parent_of Y" and "X has the bag" into "X carried_by
+   bag" in hundreds of facts, and called 'in' what the model calls part_of.
+4. Llama-8B is not a usable extractor for this schema (0.33-0.48); with it, the pipeline is worse than
+   Llama alone.
+5. LIMINAL vs GINE on extracted facts: level (means 0.957 vs 0.960 short; 0.843 vs 0.837 long).
