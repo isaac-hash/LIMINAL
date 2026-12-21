@@ -1,0 +1,115 @@
+{
+  "name": "binary_liminal_s1",
+  "condition": "binary",
+  "processor": "liminal",
+  "seed": 1,
+  "params": 70484,
+  "overrides": {
+    "aggregation": "max",
+    "reasoning_steps": 8,
+    "max_reasoning_steps": 64,
+    "relation_edge_value": "count"
+  },
+  "best_valid": 0.5675,
+  "best_epoch": 9,
+  "history": [
+    {
+      "epoch": 0,
+      "train_loss": 0.693516520023346,
+      "train_acc": 0.49575,
+      "valid_acc": 0.5
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.6937371602058411,
+      "train_acc": 0.489,
+      "valid_acc": 0.515
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6935041360855102,
+      "train_acc": 0.49025,
+      "valid_acc": 0.5225
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6936355452537537,
+      "train_acc": 0.513,
+      "valid_acc": 0.495
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6916632146835328,
+      "train_acc": 0.526,
+      "valid_acc": 0.5375
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.6861706929206848,
+      "train_acc": 0.55275,
+      "valid_acc": 0.4975
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.6795770721435547,
+      "train_acc": 0.56825,
+      "valid_acc": 0.55
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.670849925994873,
+      "train_acc": 0.5795,
+      "valid_acc": 0.5475
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.6621818270683288,
+      "train_acc": 0.594,
+      "valid_acc": 0.555
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.6566095504760742,
+      "train_acc": 0.60475,
+      "valid_acc": 0.5675
+    }
+  ],
+  "args": {
+    "condition": "binary",
+    "processor": "liminal",
+    "seed": 1,
+    "n_train": 4000,
+    "n_valid": 400,
+    "n_test": 800,
+    "epochs": 10,
+    "patience": 100,
+    "steps": 8,
+    "lr": 0.001,
+    "bs": 32,
+    "wd": 0.01,
+    "recall": 0.95,
+    "c_lo": 0.05,
+    "threads": 1,
+    "out": "results/confidence_edges_noise/r95_c05",
+    "tag": "",
+    "activity": false,
+    "time_budget": 130.0
+  },
+  "torch": "2.14.1+cu130",
+  "python": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "test_acc": 0.57875,
+  "test_ece": 0.033974592536687866,
+  "test_by_hops": {
+    "3": 0.5909090909090909,
+    "4": 0.6212121212121212,
+    "5": 0.5219512195121951,
+    "6": 0.5829145728643216
+  },
+  "test_acc_conf_over": 0.57875,
+  "test_ece_conf_over": 0.033974592536687866,
+  "test_acc_conf_under": 0.57875,
+  "test_ece_conf_under": 0.033974592536687866,
+  "ablation_no_edges": 0.4975,
+  "train_sec": 386.9
+}

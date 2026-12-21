@@ -101,6 +101,7 @@ def make_raw_example(hops: int, num_nodes: int, rng: random.Random, **ext_kw) ->
         "root": ex["root"],
         "target": ex["target"],
         "neg": ex["neg_target"],
+        "ext": dict(ext_kw),   # extractor parameters, read by the reference reasoners
     }
 
 
@@ -215,14 +216,19 @@ def bfs_decision(r: dict[str, Any], condition: str) -> float:
     return 1.0 if a and not b else 0.0 if b and not a else 0.5
 
 
-def edge_posteriors(r: dict[str, Any], recall: float = 0.95, p_double: float = 0.3,
-                    c_lo: float = 0.2, c_hi: float = 0.98) -> np.ndarray:
+def edge_posteriors(r: dict[str, Any], recall: float | None = None, p_double: float | None = None,
+                    c_lo: float | None = None, c_hi: float | None = None) -> np.ndarray:
     """P(pair is a true edge | its mentions), per ordered pair, under the generative model.
 
     Pairs are treated as independent (the exact posterior couples them only through
     the number of false mentions). Uses the true |E_true|, which a real reasoner would
     have to estimate: a *knows-the-noise-model* reference, not a learned model.
     """
+    ext = r.get("ext", {})
+    recall = recall if recall is not None else ext.get("recall", 0.95)
+    p_double = p_double if p_double is not None else ext.get("p_double", 0.3)
+    c_lo = c_lo if c_lo is not None else ext.get("c_lo", 0.2)
+    c_hi = c_hi if c_hi is not None else ext.get("c_hi", 0.98)
     z1, z0 = _z(c_lo, c_hi)
     n = r["num_nodes"]
     T = len(r["true_edges"])

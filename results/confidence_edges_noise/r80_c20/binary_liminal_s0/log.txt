@@ -1,0 +1,24 @@
+[start] binary_liminal_s0 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count'} data=4.9s
+[epoch 0] loss=0.6935 train=0.4923 valid=0.4950
+[epoch 1] loss=0.6934 train=0.4978 valid=0.5050
+[epoch 2] loss=0.6933 train=0.5100 valid=0.5050
+[pause] epoch 3 batch 0/125
+[start] binary_liminal_s0 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count'} data=5.7s
+[resume] epoch 3 batch 0
+[epoch 3] loss=0.6908 train=0.5327 valid=0.5725
+[epoch 4] loss=0.6829 train=0.5710 valid=0.5550
+[pause] epoch 5 batch 79/125
+[start] binary_liminal_s0 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count'} data=8.0s
+[resume] epoch 5 batch 79
+[epoch 5] loss=0.6717 train=0.5897 valid=0.5275
+[epoch 6] loss=0.6647 train=0.5980 valid=0.5650
+[pause] epoch 7 batch 83/125
+[start] binary_liminal_s0 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count'} data=4.9s
+[resume] epoch 7 batch 83
+[epoch 7] loss=0.6545 train=0.6122 valid=0.5650
+[epoch 8] loss=0.6445 train=0.6232 valid=0.5775
+[epoch 9] loss=0.6378 train=0.6328 valid=0.5675
+[pause] before test
+[start] binary_liminal_s0 params=70484 overrides={'aggregation': 'max', 'reasoning_steps': 8, 'max_reasoning_steps': 64, 'relation_edge_value': 'count'} data=9.3s
+[resume] epoch 10 batch 0
+[test] binary_liminal_s0 acc=0.5537 ece=0.0669 over=0.5537 under=0.5537 no_edges=0.5062 shuffled=None train_sec=437.5

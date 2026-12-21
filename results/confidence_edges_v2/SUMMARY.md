@@ -1,7 +1,7 @@
 # Confidence-weighted edges: does LIMINAL use calibrated extractor confidence?
 
 Branch `exp/confidence-edges` (off `agent-branch` @ `a718acf`). Run 2026-12-20, CPU only, 3 seeds per cell, 24 runs.
-Results: `results/confidence_edges_v2/` (main), `results/confidence_edges_followup/` and `results/confidence_edges_sweep/` (follow-ups, see the end) and `results/confidence_edges_pilot_p4/` (pilot, superseded).
+Results: `results/confidence_edges_v2/` (main), `results/confidence_edges_followup/`, `results/confidence_edges_sweep/` and `results/confidence_edges_noise/` (follow-ups, see the end) and `results/confidence_edges_pilot_p4/` (pilot, superseded).
 
 ## Question
 
@@ -104,7 +104,7 @@ Hops are drawn uniformly from 3–6, so each bucket has about 200 test examples.
 ## Caveats
 
 - **Synthetic, fact-level only.** No text is involved; the "extractor" is simulated. Confidences are perfectly calibrated during training, and the distortions tested are monotone.
-- **One graph family and one noise level.** There is no sweep over false-mention rate or recall.
+- **One graph family.** The main grid uses one noise level; follow-up E sweeps false-mention rate and recall.
 - **The test set has 800 examples,** so ±1.5 points is roughly the sampling noise of a single run.
 - **Two hypotheses from the plan were tested afterwards** in the follow-ups at the end: slot activity tracking confidence, and a structure-aware reference.
 
@@ -219,7 +219,43 @@ Other numbers for the tuned models (mean over seeds):
 
 **Status under this repo's rules:** on noisy, confidence-weighted reachability, LIMINAL is ahead of a size-matched, tuned GIN-max: modestly (+3.3 points), on every seed, and with much more reliable training. Stages 5 and 6 (given graph, and graph learned from text) ended in ties with GIN-max. Here LIMINAL leads after both models have been tuned. The scope is narrow: one synthetic graph family, one noise level, and a 6-point grid.
 
+### E. Where does confidence stop helping? Noise sweep (`results/confidence_edges_noise/`)
+
+The two extractor knobs were varied one at a time around the default (recall 0.95, lowest confidence 0.2):
+
+- **False mentions:** lowest confidence c_lo ∈ {0.8, 0.5, 0.2, 0.05}. Raising c_lo leaves fewer false mentions; calibration still holds by construction (checked: binned true-rates ≈ bin centres in every setting).
+- **Missed true edges:** recall ∈ {0.95, 0.8, 0.65, 0.5}.
+
+Each setting has fresh data from the same generator (4,000 / 400 / 800) and the tuned configs from D:
+- LIMINAL with confidence and LIMINAL without (binary): 2 seeds each.
+- GIN-max with confidence: 1 seed.
+- References: BFS, independent reasoner, constraint-aware reasoner (5,000 samples).
+
+The default row reuses the main results (LIMINAL seeds 0 and 1; GIN from the D sweep).
+
+| setting | false / ex | true edges missing | LIMINAL conf | LIMINAL binary | **gain from confidence** | GIN-max conf | constraint-aware ref | BFS (binary) |
+|---|---|---|---|---|---|---|---|---|
+| recall 0.95, c_lo 0.8 | 3.6 | 5% | 0.922 | 0.914 | **+0.8** | 0.912 | 0.885 | 0.690 |
+| recall 0.95, c_lo 0.5 | 10.2 | 5% | 0.853 | 0.801 | **+5.2** | 0.838 | 0.804 | 0.549 |
+| recall 0.95, c_lo 0.2 (default) | 20.5 | 5% | 0.824 | 0.701 | **+12.4** | 0.785 | 0.779 | 0.510 |
+| recall 0.95, c_lo 0.05 | 27.8 | 5% | 0.789 | 0.539 | **+25.1** | 0.739 | 0.699 | 0.504 |
+| recall 0.80, c_lo 0.2 | 17.1 | 20% | 0.647 | 0.539 | **+10.8** | 0.655 | 0.625 | 0.524 |
+| recall 0.65, c_lo 0.2 | 13.7 | 35% | 0.522 | 0.512 | +1.0 | 0.511 | 0.566 | 0.513 |
+| recall 0.50, c_lo 0.2 | 10.8 | 50% | 0.484 | 0.486 | −0.2 | 0.510 | 0.542 | 0.532 |
+
+**Findings:**
+
+1. **The more false edges, the more confidence is worth.**
+   - The gain rises from +0.8 to +5.2, +12.4 and +25.1 points as false mentions go from 3.6 to 27.8 per example.
+   - With few false edges, plain LIMINAL already scores 0.91 and confidence adds almost nothing.
+   - With the most false edges, LIMINAL without confidence drops to chance (0.54) but keeps 0.79 with it.
+2. **Confidence cannot replace edges that were never extracted.**
+   - Confidence still helps at recall 0.8 (+10.8), but accuracy is already down to 0.65.
+   - At recall 0.65 and below every model and every reference is near chance: with ~4.5-hop proofs, most true paths are broken, and the question cannot be answered from what was extracted.
+   - **For a real extractor, recall matters more than precision here.** Missing a fifth of the true edges costs about 18 points. With confidence available, each step up in false edges (2–3× more) costs only about 3–7 points.
+3. **LIMINAL's lead over GIN-max grows with false-edge noise:** +1.0, +1.5, +3.9 and +5.0 points across the four c_lo settings (GIN is 1 seed per setting). Once recall drops (0.8 and below), GIN is level or slightly ahead. Those cells are near chance and within noise.
+4. **LIMINAL stays above the constraint-aware reference at every false-edge level and at recall 0.8.** It falls below it only where everything is near chance (recall ≤ 0.65; the reference scores 0.54–0.57 there).
+
 ## Next steps (suggested)
 
-1. Sweep the false-mention rate and recall to see where confidence stops helping.
-2. Phase two: replace the simulated extractor with templated sentences and a real LLM extractor, calibrate its confidences (temperature scaling), and feed them through this pipeline.
+1. Phase two: replace the simulated extractor with templated sentences and a real LLM extractor, calibrate its confidences (temperature scaling), and feed them through this pipeline.

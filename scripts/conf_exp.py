@@ -153,6 +153,9 @@ def main(argv=None) -> int:
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--wd", type=float, default=0.01)
+    ap.add_argument("--recall", type=float, default=None, help="extractor recall (default 0.95)")
+    ap.add_argument("--c-lo", type=float, default=None,
+                    help="lowest confidence (default 0.2); lower = more false mentions")
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--out", default="results/confidence_edges")
     ap.add_argument("--tag", default="")
@@ -181,11 +184,17 @@ def main(argv=None) -> int:
     t0 = time.time()
     # Data: same graphs/mentions for every condition and seed (data seed fixed); the
     # training seed only changes init, shuffling and name permutations.
+    ext = {}
+    if a.recall is not None:
+        ext["recall"] = a.recall
+    if a.c_lo is not None:
+        ext["c_lo"] = a.c_lo
+    (ROOT / a.out).mkdir(parents=True, exist_ok=True)
     cache = ROOT / a.out / f"_raw_{a.n_train}_{a.n_valid}_{a.n_test}.pkl"
     if cache.exists():
         raw = pickle.loads(cache.read_bytes())
     else:
-        raw = {sp: generate_raw_split(n, SPLIT_SEEDS[sp]) for sp, n in
+        raw = {sp: generate_raw_split(n, SPLIT_SEEDS[sp], **ext) for sp, n in
                (("train", a.n_train), ("valid", a.n_valid), ("test", a.n_test))}
         tmp = cache.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_bytes(pickle.dumps(raw))

@@ -1,0 +1,10 @@
+{
+  "bfs_clean": 1.0,
+  "bfs_binary": 0.5325,
+  "bfs_thresh": 0.515,
+  "prob": 0.525625,
+  "constrained": 0.541875,
+  "fallback": 0.01875,
+  "false_per_ex": 10.7775,
+  "true_missing": 0.5001392590173525
+}

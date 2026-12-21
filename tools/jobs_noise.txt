@@ -1,0 +1,30 @@
+r95_c80 conf liminal 0 10
+r95_c80 binary liminal 0 10
+r95_c80 conf gin 0 15 --lr 1e-3 --wd 0.1
+r95_c50 conf liminal 0 10
+r95_c50 binary liminal 0 10
+r95_c50 conf gin 0 15 --lr 1e-3 --wd 0.1
+r95_c05 conf liminal 0 10
+r95_c05 binary liminal 0 10
+r95_c05 conf gin 0 15 --lr 1e-3 --wd 0.1
+r80_c20 conf liminal 0 10
+r80_c20 binary liminal 0 10
+r80_c20 conf gin 0 15 --lr 1e-3 --wd 0.1
+r65_c20 conf liminal 0 10
+r65_c20 binary liminal 0 10
+r65_c20 conf gin 0 15 --lr 1e-3 --wd 0.1
+r50_c20 conf liminal 0 10
+r50_c20 binary liminal 0 10
+r50_c20 conf gin 0 15 --lr 1e-3 --wd 0.1
+r95_c80 conf liminal 1 10
+r95_c80 binary liminal 1 10
+r95_c50 conf liminal 1 10
+r95_c50 binary liminal 1 10
+r95_c05 conf liminal 1 10
+r95_c05 binary liminal 1 10
+r80_c20 conf liminal 1 10
+r80_c20 binary liminal 1 10
+r65_c20 conf liminal 1 10
+r65_c20 binary liminal 1 10
+r50_c20 conf liminal 1 10
+r50_c20 binary liminal 1 10
