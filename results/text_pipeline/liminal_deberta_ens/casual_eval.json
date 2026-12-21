@@ -1,0 +1,17 @@
+{
+ "test_in": {
+  "bfs_thresh": 1.0,
+  "liminal": 1.0,
+  "gin": 0.99875
+ },
+ "casual_test": {
+  "bfs_thresh": 0.663125,
+  "liminal": 0.941875,
+  "gin": 0.9237500000000001
+ },
+ "casual_test_unseen": {
+  "bfs_thresh": 0.611875,
+  "liminal": 0.899375,
+  "gin": 0.8556250000000001
+ }
+}
