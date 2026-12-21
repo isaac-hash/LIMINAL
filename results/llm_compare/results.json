@@ -1,0 +1,344 @@
+{
+  "formal": {
+    "deepseek alone (reasoning)": {
+      "acc": 0.9666666666666667,
+      "n": 300,
+      "unparsed": 10,
+      "usd_per_q": 0.0012578597333333334,
+      "latency_s": 12.217174521287282,
+      "out_tokens": 3060.64
+    },
+    "deepseek alone (no reasoning)": {
+      "acc": 0.91,
+      "n": 300,
+      "unparsed": 20,
+      "usd_per_q": 0.00027696683133333335,
+      "latency_s": 2.8663012742996217,
+      "out_tokens": 556.11
+    },
+    "llama-8B alone (chain of thought)": {
+      "acc": 0.4766666666666667,
+      "n": 300,
+      "unparsed": 66,
+      "usd_per_q": 0.00010193863333333333,
+      "latency_s": 1.6599180905024211,
+      "out_tokens": 920.7833333333333
+    },
+    "deepseek extracts \u2192 LIMINAL (3 samples, confidence = agreement)": {
+      "acc": 0.9983333333333333,
+      "per_seed": [
+        0.9966666666666667,
+        1.0
+      ],
+      "usd_per_q": 0.0010783504229999999,
+      "latency_s": 3.1457472523053487,
+      "edge_recall@0.5": 0.9963374338423252,
+      "false_edges@0.5": 0.07333333333333333,
+      "json_failures": 0
+    },
+    "deepseek extracts \u2192 LIMINAL (3 samples, confidence = stated)": {
+      "acc": 0.9983333333333333,
+      "per_seed": [
+        0.9966666666666667,
+        1.0
+      ],
+      "usd_per_q": 0.0010783504229999999,
+      "latency_s": 3.1457472523053487,
+      "edge_recall@0.5": 0.9961985449534363,
+      "false_edges@0.5": 0.023333333333333334,
+      "json_failures": 0
+    },
+    "deepseek extracts \u2192 LIMINAL (3 samples, no confidence)": {
+      "acc": 0.995,
+      "per_seed": [
+        0.9966666666666667,
+        0.9933333333333333
+      ],
+      "usd_per_q": 0.0010783504229999999,
+      "latency_s": 3.1457472523053487,
+      "edge_recall@0.5": 0.997855666314362,
+      "false_edges@0.5": 0.57,
+      "json_failures": 0
+    },
+    "deepseek extracts \u2192 LIMINAL (1 sample, no confidence)": {
+      "acc": 0.9983333333333333,
+      "per_seed": [
+        0.9966666666666667,
+        1.0
+      ],
+      "usd_per_q": 0.00035945014099999996
+    },
+    "llama-8B extracts \u2192 LIMINAL (3 samples, confidence = agreement)": {
+      "acc": 0.8566666666666667,
+      "per_seed": [
+        0.8566666666666667,
+        0.8566666666666667
+      ],
+      "usd_per_q": 0.0002911727333333333,
+      "latency_s": 2.491608266035716,
+      "edge_recall@0.5": 0.7414096146865251,
+      "false_edges@0.5": 4.376666666666667,
+      "json_failures": 0
+    },
+    "llama-8B extracts \u2192 LIMINAL (3 samples, confidence = stated)": {
+      "acc": 0.8683333333333334,
+      "per_seed": [
+        0.8666666666666667,
+        0.87
+      ],
+      "usd_per_q": 0.0002911727333333333,
+      "latency_s": 2.491608266035716,
+      "edge_recall@0.5": 0.7334328669460768,
+      "false_edges@0.5": 3.4033333333333333,
+      "json_failures": 0
+    },
+    "llama-8B extracts \u2192 LIMINAL (3 samples, no confidence)": {
+      "acc": 0.7683333333333333,
+      "per_seed": [
+        0.77,
+        0.7666666666666667
+      ],
+      "usd_per_q": 0.0002911727333333333,
+      "latency_s": 2.491608266035716,
+      "edge_recall@0.5": 0.9045467037154009,
+      "false_edges@0.5": 12.13,
+      "json_failures": 0
+    },
+    "llama-8B extracts \u2192 LIMINAL (1 sample, no confidence)": {
+      "acc": 0.7233333333333334,
+      "per_seed": [
+        0.7166666666666667,
+        0.73
+      ],
+      "usd_per_q": 9.705757777777777e-05
+    }
+  },
+  "casual": {
+    "deepseek alone (reasoning)": {
+      "acc": 0.9833333333333333,
+      "n": 300,
+      "unparsed": 5,
+      "usd_per_q": 0.0011044551840000002,
+      "latency_s": 11.584258241653442,
+      "out_tokens": 2856.346666666667
+    },
+    "deepseek alone (no reasoning)": {
+      "acc": 0.88,
+      "n": 300,
+      "unparsed": 12,
+      "usd_per_q": 0.00025503963700000004,
+      "latency_s": 2.808691759904226,
+      "out_tokens": 502.18
+    },
+    "llama-8B alone (chain of thought)": {
+      "acc": 0.5333333333333333,
+      "n": 300,
+      "unparsed": 50,
+      "usd_per_q": 8.76966e-05,
+      "latency_s": 1.3863617706298828,
+      "out_tokens": 731.67
+    },
+    "deepseek extracts \u2192 LIMINAL (3 samples, confidence = agreement)": {
+      "acc": 0.9966666666666667,
+      "per_seed": [
+        0.9966666666666667,
+        0.9966666666666667
+      ],
+      "usd_per_q": 0.0010960651126666666,
+      "latency_s": 3.3964196411768595,
+      "edge_recall@0.5": 0.9896185411480755,
+      "false_edges@0.5": 0.21666666666666667,
+      "json_failures": 0
+    },
+    "deepseek extracts \u2192 LIMINAL (3 samples, confidence = stated)": {
+      "acc": 0.9966666666666667,
+      "per_seed": [
+        0.9966666666666667,
+        0.9966666666666667
+      ],
+      "usd_per_q": 0.0010960651126666666,
+      "latency_s": 3.3964196411768595,
+      "edge_recall@0.5": 0.9896185411480755,
+      "false_edges@0.5": 0.14666666666666667,
+      "json_failures": 0
+    },
+    "deepseek extracts \u2192 LIMINAL (3 samples, no confidence)": {
+      "acc": 0.9933333333333333,
+      "per_seed": [
+        0.9933333333333333,
+        0.9933333333333333
+      ],
+      "usd_per_q": 0.0010960651126666666,
+      "latency_s": 3.3964196411768595,
+      "edge_recall@0.5": 0.9945061289713616,
+      "false_edges@0.5": 0.6933333333333334,
+      "json_failures": 0
+    },
+    "deepseek extracts \u2192 LIMINAL (1 sample, no confidence)": {
+      "acc": 0.995,
+      "per_seed": [
+        0.9933333333333333,
+        0.9966666666666667
+      ],
+      "usd_per_q": 0.00036535503755555555
+    },
+    "llama-8B extracts \u2192 LIMINAL (3 samples, confidence = agreement)": {
+      "acc": 0.8883333333333333,
+      "per_seed": [
+        0.88,
+        0.8966666666666666
+      ],
+      "usd_per_q": 0.0003072544333333333,
+      "latency_s": 2.2987686594327292,
+      "edge_recall@0.5": 0.8324058769705402,
+      "false_edges@0.5": 4.566666666666666,
+      "json_failures": 0
+    },
+    "llama-8B extracts \u2192 LIMINAL (3 samples, confidence = stated)": {
+      "acc": 0.9233333333333333,
+      "per_seed": [
+        0.9166666666666666,
+        0.93
+      ],
+      "usd_per_q": 0.0003072544333333333,
+      "latency_s": 2.2987686594327292,
+      "edge_recall@0.5": 0.8181340763944538,
+      "false_edges@0.5": 2.94,
+      "json_failures": 0
+    },
+    "llama-8B extracts \u2192 LIMINAL (3 samples, no confidence)": {
+      "acc": 0.8516666666666666,
+      "per_seed": [
+        0.8633333333333333,
+        0.84
+      ],
+      "usd_per_q": 0.0003072544333333333,
+      "latency_s": 2.2987686594327292,
+      "edge_recall@0.5": 0.9483330880828065,
+      "false_edges@0.5": 10.933333333333334,
+      "json_failures": 0
+    },
+    "llama-8B extracts \u2192 LIMINAL (1 sample, no confidence)": {
+      "acc": 0.8049999999999999,
+      "per_seed": [
+        0.7933333333333333,
+        0.8166666666666667
+      ],
+      "usd_per_q": 0.00010241814444444444
+    }
+  },
+  "hard": {
+    "deepseek alone (reasoning)": {
+      "acc": 0.9566666666666667,
+      "n": 300,
+      "unparsed": 13,
+      "usd_per_q": 0.0016541790536666666,
+      "latency_s": 16.613848510583242,
+      "out_tokens": 4094.8533333333335
+    },
+    "deepseek alone (no reasoning)": {
+      "acc": 0.8666666666666667,
+      "n": 300,
+      "unparsed": 22,
+      "usd_per_q": 0.00034193389299999995,
+      "latency_s": 3.493848419984182,
+      "out_tokens": 643.84
+    },
+    "llama-8B alone (chain of thought)": {
+      "acc": 0.47333333333333333,
+      "n": 300,
+      "unparsed": 80,
+      "usd_per_q": 0.0001137548,
+      "latency_s": 1.5595881660779318,
+      "out_tokens": 954.6766666666666
+    },
+    "deepseek extracts \u2192 LIMINAL (3 samples, confidence = agreement)": {
+      "acc": 0.9966666666666667,
+      "per_seed": [
+        0.9966666666666667,
+        0.9966666666666667
+      ],
+      "usd_per_q": 0.001310911852,
+      "latency_s": 3.6483842476209003,
+      "edge_recall@0.5": 0.9953480916578137,
+      "false_edges@0.5": 0.5266666666666666,
+      "json_failures": 0
+    },
+    "deepseek extracts \u2192 LIMINAL (3 samples, confidence = stated)": {
+      "acc": 1.0,
+      "per_seed": [
+        1.0,
+        1.0
+      ],
+      "usd_per_q": 0.001310911852,
+      "latency_s": 3.6483842476209003,
+      "edge_recall@0.5": 0.9953480916578137,
+      "false_edges@0.5": 0.016666666666666666,
+      "json_failures": 0
+    },
+    "deepseek extracts \u2192 LIMINAL (3 samples, no confidence)": {
+      "acc": 0.975,
+      "per_seed": [
+        0.98,
+        0.97
+      ],
+      "usd_per_q": 0.001310911852,
+      "latency_s": 3.6483842476209003,
+      "edge_recall@0.5": 0.9989171393953002,
+      "false_edges@0.5": 1.8033333333333332,
+      "json_failures": 0
+    },
+    "deepseek extracts \u2192 LIMINAL (1 sample, no confidence)": {
+      "acc": 0.99,
+      "per_seed": [
+        0.9966666666666667,
+        0.9833333333333333
+      ],
+      "usd_per_q": 0.00043697061733333334
+    },
+    "llama-8B extracts \u2192 LIMINAL (3 samples, confidence = agreement)": {
+      "acc": 0.7116666666666667,
+      "per_seed": [
+        0.72,
+        0.7033333333333334
+      ],
+      "usd_per_q": 0.00038775156666666664,
+      "latency_s": 2.495758817990621,
+      "edge_recall@0.5": 0.7118399569079188,
+      "false_edges@0.5": 8.4,
+      "json_failures": 0
+    },
+    "llama-8B extracts \u2192 LIMINAL (3 samples, confidence = stated)": {
+      "acc": 0.7150000000000001,
+      "per_seed": [
+        0.7133333333333334,
+        0.7166666666666667
+      ],
+      "usd_per_q": 0.00038775156666666664,
+      "latency_s": 2.495758817990621,
+      "edge_recall@0.5": 0.7062819666464996,
+      "false_edges@0.5": 6.216666666666667,
+      "json_failures": 0
+    },
+    "llama-8B extracts \u2192 LIMINAL (3 samples, no confidence)": {
+      "acc": 0.5866666666666667,
+      "per_seed": [
+        0.5733333333333334,
+        0.6
+      ],
+      "usd_per_q": 0.00038775156666666664,
+      "latency_s": 2.495758817990621,
+      "edge_recall@0.5": 0.9018848619513714,
+      "false_edges@0.5": 21.12,
+      "json_failures": 0
+    },
+    "llama-8B extracts \u2192 LIMINAL (1 sample, no confidence)": {
+      "acc": 0.5449999999999999,
+      "per_seed": [
+        0.5466666666666666,
+        0.5433333333333333
+      ],
+      "usd_per_q": 0.00012925052222222222
+    }
+  }
+}

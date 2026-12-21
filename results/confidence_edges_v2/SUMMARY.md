@@ -340,3 +340,32 @@ On training phrasings only (`test_in`) every LIMINAL variant scores 0.998–1.00
 1. Make the text harder in the ways real documents are: entity detection without oracle linking, coreference ("it", "the latter"), sentences with more than two entities, and multi-sentence claims. Then add an LLM extractor as an upper bound.
 2. Train LIMINAL on extractor outputs from cross-fitted classifiers, to see whether training on real noise beats training on simulated noise.
 3. Apply the fresh-data recipe to the official ProsQA track.
+
+## H. LLMs alone vs LLM-as-extractor + LIMINAL (OpenRouter, 2026-12-21)
+
+Script `scripts/llm_compare.py`; raw responses, costs and tables in `results/llm_compare/`. 300 questions
+per set, nonsense-word entities (so no world knowledge helps): **formal** (text test split, half unseen
+phrasings), **casual** (casual-speech split), **hard** (6-hop, 20-24 entities, 30% denied facts, 50%
+distractor sentences). Models: `deepseek/deepseek-v4.1-flash`, `meta-llama/llama-3.1-8b-instruct`.
+Extractor arms: the LLM lists the "is a" facts the text asserts (it never sees the question), 3 samples at
+T=0.7; LIMINAL = fresh-data×40 checkpoints (seeds 0,1, mean), trained only on simulated noise, zero-shot.
+Total API spend $2.92 for 8,100 calls.
+
+| arm | formal | casual | hard | $/1k q |
+|---|---|---|---|---|
+| DeepSeek alone, reasoning on | 0.967 | 0.983 | 0.957 | 1.1–1.7 |
+| DeepSeek alone, reasoning off | 0.910 | 0.880 | 0.867 | 0.3 |
+| Llama-8B alone, chain of thought | 0.477 | 0.533 | 0.473 | 0.1 |
+| DeepSeek extracts (1 sample) → LIMINAL | 0.998 | 0.995 | 0.990 | 0.4 |
+| DeepSeek extracts (3, stated conf.) → LIMINAL | 0.998 | 0.997 | **1.000** | 1.1–1.3 |
+| Llama-8B extracts (1 sample) → LIMINAL | 0.723 | 0.805 | 0.545 | 0.1 |
+| Llama-8B extracts (3, stated conf.) → LIMINAL | 0.868 | 0.923 | 0.715 | 0.3–0.4 |
+
+Ablation, same extracted facts, plain graph search (BFS, ties = coin flip) instead of LIMINAL:
+DeepSeek majority vote 0.988 / 0.975 / 0.953; Llama-8B majority vote 0.643 / 0.663 / 0.518.
+Confidence matters most for the weak extractor: Llama-8B 3 samples without confidence 0.768 / 0.852 / 0.587
+vs with stated confidence 0.868 / 0.923 / 0.715.
+Latency: DeepSeek reasoning ≈12 s/question; extraction ≈2–3 s + LIMINAL milliseconds.
+
+Caveats: this is LIMINAL's home task (category-chain puzzles of the training family), so it is not yet
+evidence for general everyday reasoning; 300 questions per cell (DeepSeek-reasoning hard: 13 errors vs 0).

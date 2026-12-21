@@ -45,7 +45,13 @@ SPLITS = {
     "valid": (400, 7102, ("train", "heldA"), 0.5, "eval"),
     "test": (800, 7103, ("train", "heldB"), 0.5, "eval"),
     "test_in": (800, 7104, ("train",), 0.0, "eval"),
+    # Casual speech (follow-up H): 6th field = style.
+    "casual_clf_train": (1500, 7201, ("train",), 0.0, "train", "casual"),
+    "casual_test": (800, 7203, ("train", "heldB"), 0.5, "eval", "casual"),
+    "casual_test_unseen": (800, 7204, ("heldB",), 1.0, "eval", "casual"),
 }
+TRAIN_SPLITS = {"": ["clf_train"], "_mix": ["clf_train", "casual_clf_train"]}
+TEST_SPLITS = ["test", "test_in", "casual_test", "casual_test_unseen"]
 MODEL_DIR = ROOT / "_hf" / "deberta-v3-small"
 
 
@@ -55,7 +61,10 @@ def load_splits():
 
 def cmd_data(a):
     OUT.mkdir(parents=True, exist_ok=True)
-    data = {k: generate_text_split(*v) for k, v in SPLITS.items()}
+    data = pickle.loads((OUT / "splits.pkl").read_bytes()) if (OUT / "splits.pkl").exists() else {}
+    for k, v in SPLITS.items():
+        if k not in data:   # existing splits are kept byte-for-byte
+            data[k] = generate_text_split(*v[:5], style=v[5] if len(v) > 5 else "formal")
     (OUT / "splits.pkl").write_bytes(pickle.dumps(data))
     stats = {}
     for k, rs in data.items():
@@ -133,12 +142,12 @@ def cmd_train(a, rd=None, keep=None):
     torch.set_num_threads(4)
     torch.manual_seed(a.seed)
     d = load_splits()
-    lab, cnt = unique_labelled(d["clf_train"])
+    lab, cnt = unique_labelled([r for sp in TRAIN_SPLITS[a.variant] for r in d[sp]])
     if keep is not None:
         lab = {t: v for t, v in lab.items() if t in keep}
     texts = sorted(lab)
     y = torch.tensor([float(lab[t]) for t in texts])
-    rd = rd or OUT / f"clf_{a.backend}"
+    rd = rd or OUT / f"clf_{a.backend}{a.variant}"
     rd.mkdir(parents=True, exist_ok=True)
     if (rd / "model.pt").exists():
         print("[skip] trained")
@@ -228,14 +237,14 @@ def cmd_calibrate(a):
     train on the other templates and score the held-out ones; fit (T, b) on those logits,
     which behave like logits on unseen phrasings."""
     d = load_splits()
-    pairs = [p for r in d["clf_train"] for p in masked_pairs(r)]
+    pairs = [p for sp in TRAIN_SPLITS[a.variant] for r in d[sp] for p in masked_pairs(r)]
     temps = sorted({p["template"] for p in pairs})
     rng = np.random.default_rng(0)
     fold = {t: int(f) for t, f in zip(temps, rng.permutation(len(temps)) % 3)}
     t0 = time.time()
     zs, ys = [], []
     for f in range(3):
-        rd = OUT / f"clf_{a.backend}_cv{f}"
+        rd = OUT / f"clf_{a.backend}{a.variant}_cv{f}"
         keep = {p["text"] for p in pairs if fold[p["template"]] != f}
         if not (rd / "model.pt").exists():
             a2 = argparse.Namespace(**{**vars(a), "max_sec": max(1, a.max_sec - (time.time() - t0)) if a.max_sec else 0})
@@ -255,7 +264,7 @@ def cmd_calibrate(a):
     pr = 1 / (1 + np.exp(-(zs / T + b)))
     res = {"T": T, "b": b, "cv_pairs": len(ys), "cv_acc@0.5": float(((pr > 0.5) == ys).mean()),
            "cv_ece_after": ece(pr, ys), "cv_ece_before": ece(1 / (1 + np.exp(-zs)), ys)}
-    (OUT / f"clf_{a.backend}" / "calibration_cv.json").write_text(json.dumps(res, indent=2))
+    (OUT / f"clf_{a.backend}{a.variant}" / "calibration_cv.json").write_text(json.dumps(res, indent=2))
     print(json.dumps(res, indent=1))
     return 0
 
@@ -264,11 +273,11 @@ def cmd_extract(a):
     torch.set_num_threads(4)
     t0 = time.time()
     d = load_splits()
-    rd = OUT / f"clf_{a.backend}"
+    rd = OUT / f"clf_{a.backend}{a.variant}"
     sv = torch.load(rd / "model.pt", weights_only=False)
     be = Backend(a.backend, state=sv)
     be.model.load_state_dict(sv["model"], strict=False)
-    all_pairs = {k: [p for r in rs for p in masked_pairs(r)] for k, rs in d.items() if k != "clf_train"}
+    all_pairs = {k: [p for r in rs for p in masked_pairs(r)] for k, rs in d.items() if k not in TRAIN_SPLITS[a.variant]}
     texts = [p["text"] for ps in all_pairs.values() for p in ps]
     cache = score(be, texts, rd / "logit_cache.json", a.max_sec, t0)
     if cache is None:
@@ -280,7 +289,7 @@ def cmd_extract(a):
         # on unfamiliar phrasings pulls the average away from 0/1; no temperature is fitted.
         caches = [cache]
         for f in range(3):
-            rdf = OUT / f"clf_{a.backend}_cv{f}"
+            rdf = OUT / f"clf_{a.backend}{a.variant}_cv{f}"
             svf = torch.load(rdf / "model.pt", weights_only=False)
             bef = Backend(a.backend, state=svf)
             bef.model.load_state_dict(svf["model"], strict=False)
@@ -315,7 +324,7 @@ def cmd_extract(a):
                 r[f"acc_{g}"] = float(((cal_p[m] > 0.5) == y[m]).mean())
         report[k] = r
     raws = {}
-    for k in ("train", "valid", "test", "test_in"):
+    for k in ("train", "valid", *TEST_SPLITS):
         out = []
         for rr in d[k]:
             probs = {}
@@ -330,10 +339,11 @@ def cmd_extract(a):
         fal = np.mean([sum(1 for s, t, c, ok in r["mentions"] if not ok and c >= 0.5) for r in rs])
         report[k]["graph_recall@0.5"] = float(rec)
         report[k]["false_edges@0.5_per_ex"] = float(fal)
-    od = OUT / f"liminal_{a.backend}{'_ens' if a.ensemble else ''}"
+    od = OUT / f"liminal_{a.backend}{a.variant}{'_ens' if a.ensemble else ''}"
     od.mkdir(parents=True, exist_ok=True)
     (od / "_raw_2000_400_800.pkl").write_bytes(pickle.dumps({"train": raws["train"], "valid": raws["valid"], "test": raws["test"]}))
-    (od / "_raw_test_in.pkl").write_bytes(pickle.dumps(raws["test_in"]))
+    for k in TEST_SPLITS[1:]:
+        (od / f"_raw_{k}.pkl").write_bytes(pickle.dumps(raws[k]))
     (rd / f"extraction_report{'_ens' if a.ensemble else ''}.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=1))
     return 0
@@ -347,6 +357,7 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-sec", type=float, default=0)
     ap.add_argument("--ensemble", action="store_true")
+    ap.add_argument("--variant", choices=["", "_mix"], default="", help="'' = formal training text; _mix = formal + casual")
     a = ap.parse_args()
     return {"data": cmd_data, "train": cmd_train, "calibrate": cmd_calibrate, "extract": cmd_extract}[a.cmd](a)
 

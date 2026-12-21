@@ -58,6 +58,40 @@ DISTRACT = {
 }
 FILLERS = ["As everyone knows, ", "Note that ", "Apparently, "]
 
+# --- Casual speech (exp/confidence-edges, follow-up H). Same three template groups. -------
+C_ISA = {
+    "train": ["yeah every {X} is {aY}", "so basically all {Xs} are {Ys}", "pretty sure any {X} is {aY} too",
+              "{Xs}? yeah they're {Ys}", "fun fact, every {X} counts as {aY} lol",
+              "ok so {Xs} are always {Ys}, right", "trust me, each {X} is {aY}",
+              "every {X} is {aY}, no doubt about it", "all {Xs} are {Ys} tbh", "honestly every single {X} is {aY}",
+              "if it's {aX} it's {aY}, simple as that", "{Ys} include every {X} btw",
+              "my teacher said all {Xs} are {Ys} and she's right", "lol yes, {Xs} are {Ys}",
+              "remember: every {X} = {aY}", "{aX}? that's {aY} for sure"],
+    "heldA": ["ngl every {X} is {aY}", "all {Xs} r {Ys}", "bro every {X} is literally {aY}",
+              "turns out {Xs} are {Ys} after all", "yep, {Xs} fall into the {Ys} bucket"],
+    "heldB": ["wait so every {X} is {aY}?? yes it is", "{Ys} - that's what {Xs} are",
+              "no joke, every {X} ends up being {aY}", "if u got {aX} u got {aY}",
+              "{Xs} are {Ys}, end of story", "lowkey every {X} is {aY}"],
+}
+C_PERSON = {
+    "train": ["{P}'s {aY}", "{P} is {aY} lol", "yeah {P} is one of the {Ys}", "{P}? def {aY}"],
+    "heldA": ["{P} is lowkey {aY}"],
+    "heldB": ["fun fact {P} is {aY}", "{P} = {aY}"],
+}
+C_RETRACT = {
+    "train": ["nah, {Xs} aren't {Ys}", "people say every {X} is {aY} but nope", "no way {aX} is {aY}",
+              "{Xs} are {Ys}? lol no"],
+    "heldA": ["hard disagree that {Xs} are {Ys}"],
+    "heldB": ["ppl keep saying {Xs} are {Ys}, they're wrong", "{Xs} aren't {Ys}, never were"],
+}
+C_DISTRACT = {
+    "train": ["every {X} kinda likes {aY}", "{Xs} hate {Ys} lol", "some {Xs} aren't {Ys} tho",
+              "each {X} wants to meet {aY}"],
+    "heldA": ["every {X} is obsessed with {aY}"],
+    "heldB": ["{Xs} are scared of {Ys} ngl", "every {X} is bigger than {aY}"],
+}
+STYLES = {"formal": (ISA, PERSON, RETRACT, DISTRACT), "casual": (C_ISA, C_PERSON, C_RETRACT, C_DISTRACT)}
+
 
 def _fill(t: str, X: str, Y: str) -> str:
     return (t.replace("{aX}", article(X)).replace("{aY}", article(Y)).replace("{Xs}", plural(X))
@@ -86,7 +120,8 @@ def _pick(groups: tuple[str, ...], bank: dict, rng: random.Random, p_held: float
 
 def render_example(ex: dict[str, Any], rng: random.Random, groups: tuple[str, ...] = ("train",),
                    p_held: float = 0.5, pool: str = "train", retract_frac: float = 0.15,
-                   distract_frac: float = 0.3) -> dict[str, Any]:
+                   distract_frac: float = 0.3, style: str = "formal") -> dict[str, Any]:
+    isa_b, per_b, ret_b, dis_b = STYLES[style]
     n = len(ex["idx_to_symbol"])
     edges = [tuple(e) for e in ex["edges"]]
     root, target, neg = ex["root"], ex["target"], ex["neg_target"]
@@ -99,13 +134,13 @@ def render_example(ex: dict[str, Any], rng: random.Random, groups: tuple[str, ..
         names[i] = w
     sents = []
     for s, d in edges:
-        bank = PERSON if s in persons else ISA
+        bank = per_b if s in persons else isa_b
         g, t = _pick(groups, bank, rng, p_held)
         sents.append({"text": _fill(t, names[s], names[d]), "nodes": (s, d), "edge": (s, d), "kind": "isa",
                       "group": g, "template": t})
     reach = {i: _reach(n, edges, i) for i in range(n)}
     banned = {root, target, neg}
-    for kind, bank, frac in (("retract", RETRACT, retract_frac), ("distract", DISTRACT, distract_frac)):
+    for kind, bank, frac in (("retract", ret_b, retract_frac), ("distract", dis_b, distract_frac)):
         k, tries = max(1, round(frac * len(edges))), 0
         while k > 0 and tries < 1000:
             tries += 1
@@ -119,6 +154,13 @@ def render_example(ex: dict[str, Any], rng: random.Random, groups: tuple[str, ..
                           "group": g, "template": t})
             k -= 1
     for s in sents:
+        if style == "casual":
+            # Casual surface noise: mostly no capitals, sometimes trailing punctuation or emphasis.
+            if rng.random() < 0.3:
+                s["text"] = sentence_case(s["text"])
+            if rng.random() < 0.2:
+                s["text"] += rng.choice([".", "!", "!!", " :)", "..."])
+            continue
         if rng.random() < 0.15:
             s["text"] = rng.choice(FILLERS) + s["text"][:1].lower() + s["text"][1:]
         s["text"] = sentence_case(s["text"])
@@ -147,14 +189,16 @@ def masked_pairs(r: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def generate_text_split(n: int, seed: int, groups: tuple[str, ...], p_held: float, pool: str,
-                        hops_range=(3, 6), nodes_range=(16, 24)) -> list[dict[str, Any]]:
-    rng = random.Random(f"text_noisy|{seed}|{groups}|{p_held}|{pool}")
+                        hops_range=(3, 6), nodes_range=(16, 24), style: str = "formal",
+                        **render_kw) -> list[dict[str, Any]]:
+    key = f"text_noisy|{seed}|{groups}|{p_held}|{pool}" + ("" if style == "formal" else f"|{style}")
+    rng = random.Random(key)
     out = []
     for _ in range(n):
         h = rng.randint(*hops_range)
         nn_ = rng.randint(max(nodes_range[0], 2 * (h + 1)), nodes_range[1])
         ex = generate_example(h, nn_, rng)
-        r = render_example(ex, rng, groups, p_held, pool)
+        r = render_example(ex, rng, groups, p_held, pool, style=style, **render_kw)
         r["hops"] = h
         out.append(r)
     return out

@@ -1,0 +1,20 @@
+{
+ "formal|deepseek|BFS 3 samples, majority vote (\u22652/3)": 0.9883333333333333,
+ "formal|deepseek|BFS 3 samples, any sample": 0.9516666666666667,
+ "formal|deepseek|BFS 1 sample": 0.9733333333333334,
+ "formal|llama8b|BFS 3 samples, majority vote (\u22652/3)": 0.6433333333333333,
+ "formal|llama8b|BFS 3 samples, any sample": 0.5833333333333334,
+ "formal|llama8b|BFS 1 sample": 0.5983333333333334,
+ "casual|deepseek|BFS 3 samples, majority vote (\u22652/3)": 0.975,
+ "casual|deepseek|BFS 3 samples, any sample": 0.96,
+ "casual|deepseek|BFS 1 sample": 0.9666666666666667,
+ "casual|llama8b|BFS 3 samples, majority vote (\u22652/3)": 0.6633333333333333,
+ "casual|llama8b|BFS 3 samples, any sample": 0.5733333333333334,
+ "casual|llama8b|BFS 1 sample": 0.6416666666666667,
+ "hard|deepseek|BFS 3 samples, majority vote (\u22652/3)": 0.9533333333333334,
+ "hard|deepseek|BFS 3 samples, any sample": 0.9066666666666666,
+ "hard|deepseek|BFS 1 sample": 0.94,
+ "hard|llama8b|BFS 3 samples, majority vote (\u22652/3)": 0.5183333333333333,
+ "hard|llama8b|BFS 3 samples, any sample": 0.5233333333333333,
+ "hard|llama8b|BFS 1 sample": 0.5116666666666667
+}
