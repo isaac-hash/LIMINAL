@@ -398,3 +398,26 @@ distribution; (2) relation types are essential; (3) LIMINAL and GINE tie in dist
 chains LIMINAL is more consistent across seeds (0.851/0.853 vs 0.877/0.792), means 0.852 vs 0.835 -
 not a significant difference with 2 seeds; (4) long kinship chains (composing 5-8 relations into one
 label) are the weak spot for both (0.58-0.68); location and age chains generalise.
+
+## J. Everyday stage 1b: making long chains work (2026-12-21)
+
+All variants fine-tune the stage-1 checkpoints for 12 epochs (lr 3e-4, fresh worlds), same recipe for
+LIMINAL and GINE. Test sets unchanged. Accuracy on 5-8 hop chains (never trained), reasoning steps T=8
+(seed 0 / seed 1); 1-4 hop accuracy stays 0.98-0.996 in every variant.
+
+| variant | LIMINAL all | LIMINAL kinship | GINE all | GINE kinship |
+|---|---|---|---|---|
+| stage 1 (fixed T=8) | 0.851 / 0.853 | 0.578 / 0.610 | 0.877 / 0.792 | 0.682 / 0.618 |
+| + random T in 6-16 | 0.847 / 0.866 | 0.578 / 0.678 | 0.883 / 0.764 | 0.680 / 0.598 |
+| + random T + per-person kinship loss (0.5) | 0.821 / 0.853 | 0.588 / 0.604 | 0.867 / 0.746 | 0.666 / 0.538 |
+| + random T + label-balanced kinship questions | 0.853 / **0.923** | 0.620 / **0.822** | 0.870 / 0.819 | 0.680 / 0.670 |
+
+- Random-T training removes the collapse at extra steps (stage 1: LIMINAL 0.85 -> 0.67 at T=16; now
+  0.82-0.89 at T=16), but extra steps still do not help on long chains.
+- Diagnosis: a symbolic solver (rules: spouse of a parent is a parent, siblings share parents) answers
+  100% of the long kinship questions, so they are solvable. Errors concentrate on labels that are rare
+  in 1-4 hop training worlds: great-grand* (0-24% correct) and cousin (69%). Balancing the kinship
+  labels in training (rejection-sampling worlds per target label) is the only change that moves long
+  kinship (LIMINAL seed 1: 0.61 -> 0.82), but seed variance is large.
+- LIMINAL vs GINE: still level. Means at T=8 with balanced labels 0.888 vs 0.845 (not significant with
+  2 seeds). GINE seed 1 remains unstable on long location chains (0.71-0.81).

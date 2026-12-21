@@ -1,0 +1,74 @@
+{
+ "liminal_s0_rtaux|T8|test": {
+  "acc": 0.9846666666666667,
+  "kinship": 0.962,
+  "town": 1.0,
+  "older": 0.992
+ },
+ "liminal_s0_rtaux|T8|test_long": {
+  "acc": 0.8206666666666667,
+  "kinship": 0.588,
+  "town": 0.894,
+  "older": 0.98
+ },
+ "liminal_s0_rtaux|T12|test": {
+  "acc": 0.9853333333333333,
+  "kinship": 0.966,
+  "town": 1.0,
+  "older": 0.99
+ },
+ "liminal_s0_rtaux|T12|test_long": {
+  "acc": 0.8386666666666667,
+  "kinship": 0.594,
+  "town": 0.942,
+  "older": 0.98
+ },
+ "liminal_s0_rtaux|T16|test": {
+  "acc": 0.984,
+  "kinship": 0.962,
+  "town": 1.0,
+  "older": 0.99
+ },
+ "liminal_s0_rtaux|T16|test_long": {
+  "acc": 0.836,
+  "kinship": 0.58,
+  "town": 0.946,
+  "older": 0.982
+ },
+ "liminal_s1_rtaux|T8|test": {
+  "acc": 0.9873333333333333,
+  "kinship": 0.972,
+  "town": 1.0,
+  "older": 0.99
+ },
+ "liminal_s1_rtaux|T8|test_long": {
+  "acc": 0.8533333333333334,
+  "kinship": 0.604,
+  "town": 0.986,
+  "older": 0.97
+ },
+ "liminal_s1_rtaux|T12|test": {
+  "acc": 0.988,
+  "kinship": 0.976,
+  "town": 1.0,
+  "older": 0.988
+ },
+ "liminal_s1_rtaux|T12|test_long": {
+  "acc": 0.856,
+  "kinship": 0.626,
+  "town": 0.968,
+  "older": 0.974
+ },
+ "liminal_s1_rtaux|T16|test": {
+  "acc": 0.9853333333333333,
+  "kinship": 0.974,
+  "town": 1.0,
+  "older": 0.982
+ },
+ "liminal_s1_rtaux|T16|test_long": {
+  "acc": 0.844,
+  "kinship": 0.628,
+  "town": 0.93,
+  "older": 0.974
+ }
+}

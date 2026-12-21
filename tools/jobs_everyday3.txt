@@ -1,0 +1,4 @@
+--processor liminal --seed 0 --tag _rt --init results/everyday/liminal_s0 --random-t 6,16 --epochs 12 --lr 3e-4
+--processor liminal --seed 1 --tag _rt --init results/everyday/liminal_s1 --random-t 6,16 --epochs 12 --lr 3e-4
+--processor gine --seed 0 --wd 0.1 --tag _rt --init results/everyday/gine_s0 --random-t 6,16 --epochs 12 --lr 3e-4
+--processor gine --seed 1 --wd 0.1 --tag _rt --init results/everyday/gine_s1 --random-t 6,16 --epochs 12 --lr 3e-4

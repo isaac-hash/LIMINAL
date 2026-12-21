@@ -1,0 +1,74 @@
+{
+ "gine_s0_rtaux|T8|test": {
+  "acc": 0.986,
+  "kinship": 0.972,
+  "town": 1.0,
+  "older": 0.986
+ },
+ "gine_s0_rtaux|T8|test_long": {
+  "acc": 0.8666666666666667,
+  "kinship": 0.666,
+  "town": 0.956,
+  "older": 0.978
+ },
+ "gine_s0_rtaux|T12|test": {
+  "acc": 0.9873333333333333,
+  "kinship": 0.976,
+  "town": 1.0,
+  "older": 0.986
+ },
+ "gine_s0_rtaux|T12|test_long": {
+  "acc": 0.854,
+  "kinship": 0.62,
+  "town": 0.956,
+  "older": 0.986
+ },
+ "gine_s0_rtaux|T16|test": {
+  "acc": 0.9793333333333333,
+  "kinship": 0.956,
+  "town": 1.0,
+  "older": 0.982
+ },
+ "gine_s0_rtaux|T16|test_long": {
+  "acc": 0.8506666666666667,
+  "kinship": 0.614,
+  "town": 0.958,
+  "older": 0.98
+ },
+ "gine_s1_rtaux|T8|test": {
+  "acc": 0.9806666666666667,
+  "kinship": 0.956,
+  "town": 0.998,
+  "older": 0.988
+ },
+ "gine_s1_rtaux|T8|test_long": {
+  "acc": 0.746,
+  "kinship": 0.538,
+  "town": 0.712,
+  "older": 0.988
+ },
+ "gine_s1_rtaux|T12|test": {
+  "acc": 0.9833333333333333,
+  "kinship": 0.96,
+  "town": 0.998,
+  "older": 0.992
+ },
+ "gine_s1_rtaux|T12|test_long": {
+  "acc": 0.6493333333333333,
+  "kinship": 0.618,
+  "town": 0.342,
+  "older": 0.988
+ },
+ "gine_s1_rtaux|T16|test": {
+  "acc": 0.978,
+  "kinship": 0.946,
+  "town": 0.998,
+  "older": 0.99
+ },
+ "gine_s1_rtaux|T16|test_long": {
+  "acc": 0.656,
+  "kinship": 0.602,
+  "town": 0.38,
+  "older": 0.986
+ }
+}

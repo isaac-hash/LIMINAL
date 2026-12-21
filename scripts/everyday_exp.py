@@ -40,7 +40,10 @@ def collate(rs):
     subj = torch.zeros(B, dtype=torch.long)
     obj = torch.full((B,), -1, dtype=torch.long)
     y = torch.zeros(B, dtype=torch.long)
+    aux = torch.full((B, N), -100, dtype=torch.long)
     for b, r in enumerate(rs):
+        for e, c in r.get("aux_kin", {}).items():
+            aux[b, r["slot"][e]] = c
         sl = r["slot"]
         for e, (k, g) in enumerate(zip(r["kinds"], r["gender"])):
             kind[b, sl[e]] = KINDS.index(k) + 1
@@ -57,7 +60,7 @@ def collate(rs):
             role[b, sl[r["obj"]]] = 2
         t, v = r["answer"]
         y[b] = sl[v] if t == "entity" else N + v
-    return dict(kind=kind, gen=gen, role=role, mask=mask, facts=fct, fmask=fm, qt=qt, subj=subj, obj=obj, y=y)
+    return dict(kind=kind, gen=gen, role=role, mask=mask, facts=fct, fmask=fm, qt=qt, subj=subj, obj=obj, y=y, aux=aux)
 
 
 class GINE(nn.Module):
@@ -133,6 +136,7 @@ class Reasoner(nn.Module):
         pl = self.ptr(torch.cat([V, vs.unsqueeze(1).expand_as(V), q.unsqueeze(1).expand_as(V)], -1)).squeeze(-1)
         pl = pl.masked_fill(b["mask"] == 0, -1e9)
         cl = self.cls(torch.cat([vs, vo, q], -1))
+        self.aux_logits = self.cls(torch.cat([vs.unsqueeze(1).expand_as(V), V, q.unsqueeze(1).expand_as(V)], -1))
         return torch.cat([pl, cl], -1)
 
 
@@ -183,6 +187,10 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--time-budget", type=float, default=0)
     ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--aux", type=float, default=0.0, help="weight of per-person kinship-to-subject loss")
+    ap.add_argument("--balance", action="store_true", help="kinship questions uniform over labels")
+    ap.add_argument("--init", default="", help="run dir whose best.pt initialises the model (fine-tuning)")
+    ap.add_argument("--random-t", default="", help="lo,hi: sample reasoning steps per batch during training")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     t0 = time.time()
@@ -206,6 +214,10 @@ def main():
     else:
         w, _ = matched_width(n_params(Reasoner("liminal", steps=a.steps)))
         model = Reasoner("gine", steps=a.steps, width=w)
+    if a.init:
+        model.load_state_dict(torch.load(ROOT / a.init / "best.pt"))
+    t_lo, t_hi = (int(x) for x in a.random_t.split(",")) if a.random_t else (a.steps, a.steps)
+    trng = np.random.default_rng(a.seed + 1000)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
     steps_per_ep = a.per_epoch // a.bs
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=a.epochs * steps_per_ep, pct_start=0.05)
@@ -220,11 +232,14 @@ def main():
     last = time.time()
     while st["epoch"] < a.epochs:
         ep = st["epoch"]
-        data = generate(a.per_epoch, f"train|{a.seed}|{ep}", (1, 4))
+        data = generate(a.per_epoch, f"train|{a.seed}|{ep}", (1, 4), balance_labels=a.balance)
         model.train()
         for bi in range(st["batch"], steps_per_ep):
             b = collate(data[bi * a.bs:(bi + 1) * a.bs])
+            model.steps = int(trng.integers(t_lo, t_hi + 1)) if a.random_t else a.steps
             loss = F.cross_entropy(model(b), b["y"])
+            if a.aux and (b["aux"] >= 0).any():
+                loss = loss + a.aux * F.cross_entropy(model.aux_logits.reshape(-1, K), b["aux"].reshape(-1), ignore_index=-100)
             opt.zero_grad(); loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step(); sched.step()
@@ -233,6 +248,7 @@ def main():
                 save(); last = time.time()
             if a.time_budget and time.time() - t0 > a.time_budget:
                 save(); print(f"[pause] ep {ep} batch {bi + 1}"); return 3
+        model.steps = a.steps
         v = evaluate(model, sets["valid"])
         st["log"].append({"epoch": ep, "valid": v["acc"], **{q: v[q] for q in QTYPES}})
         if v["acc"] > st["best"]:
@@ -244,6 +260,7 @@ def main():
         if a.time_budget and time.time() - t0 > a.time_budget:
             return 3
     model.load_state_dict(torch.load(run / "best.pt"))
+    model.steps = a.steps
     res = {"args": vars(a), "params": n_params(model), "width": model.d, "best_valid": st["best"], "log": st["log"]}
     for k in ("test", "test_long"):
         res[k] = evaluate(model, sets[k])

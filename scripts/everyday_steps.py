@@ -7,17 +7,20 @@ import everyday_exp as X
 torch.set_num_threads(4)
 sets = pickle.loads((ROOT / "results/everyday/_eval_sets.pkl").read_bytes())
 out = {}
-for run in sorted((ROOT / "results/everyday").glob("*_s*")):
+PAT = sys.argv[1] if len(sys.argv) > 1 else "*_s*"
+TS = [int(x) for x in sys.argv[2].split(",")] if len(sys.argv) > 2 else [8, 12, 16]
+OUTF = ROOT / "results/everyday" / (sys.argv[3] if len(sys.argv) > 3 else "test_time_steps.json")
+for run in sorted((ROOT / "results/everyday").glob(PAT)):
     if not (run / "result.json").exists():
         continue
     r = json.loads((run / "result.json").read_text())
     proc = r["args"]["processor"]
     m = X.Reasoner(proc, width=r["width"] if proc == "gine" else None)
     m.load_state_dict(torch.load(run / "best.pt"))
-    for T in (8, 12, 16):
+    for T in TS:
         m.steps = T
         for k in ("test", "test_long"):
             e = X.evaluate(m, sets[k])
             out[f"{run.name}|T{T}|{k}"] = {q: e[q] for q in ("acc", "kinship", "town", "older")}
             print(run.name, T, k, {q: round(e[q], 3) for q in ("acc", "kinship", "town", "older")}, flush=True)
-(ROOT / "results/everyday/test_time_steps.json").write_text(json.dumps(out, indent=1))
+OUTF.write_text(json.dumps(out, indent=1))

@@ -213,7 +213,7 @@ def _pick(items, rng, hop_pos):
     return rng.choice([it for it in items if it[hop_pos] == h])
 
 
-def make_question(w, rng, qtype, hop_range):
+def make_question(w, rng, qtype, hop_range, balance_labels=False):
     lo, hi = hop_range
     n_people = len(w["people"])
     if qtype == "kinship":
@@ -228,8 +228,18 @@ def make_question(w, rng, qtype, hop_range):
                         pairs.append((a, b, lab, h))
         if not pairs:
             return None
+        if balance_labels:  # a specific target label (str), chosen by the caller
+            pairs = [p for p in pairs if p[2] == balance_labels]
+            if not pairs:
+                return None
         a, b, lab, h = _pick(pairs, rng, -1)
-        return {"qtype": "kinship", "subj": a, "obj": b, "answer": ("class", CLASSES.index(lab)), "hops": h}
+        aux = {}
+        for x in range(n_people):
+            lx = kinship(a, x, w["people"], w["parents"], w["spouse"])
+            if lx:
+                aux[x] = CLASSES.index(lx)
+        return {"qtype": "kinship", "subj": a, "obj": b, "answer": ("class", CLASSES.index(lab)), "hops": h,
+                "aux_kin": aux}
     if qtype == "town":
         cands = []
         for x, k in enumerate(w["kinds"]):
@@ -256,14 +266,18 @@ def make_question(w, rng, qtype, hop_range):
     return {"qtype": "older", "subj": a, "obj": b, "answer": ("class", CLASSES.index("yes" if yes else "no")), "hops": h}
 
 
-def generate(n: int, seed, hop_range=(1, 4), qtypes=QTYPES, max_entities: int = 32):
+def generate(n: int, seed, hop_range=(1, 4), qtypes=QTYPES, max_entities: int = 32, balance_labels=False):
     """n examples, question types balanced in rotation; hops within hop_range (inclusive)."""
     rng = random.Random(f"everyday|{seed}|{hop_range}|{qtypes}")
     out = []
     while len(out) < n:
         qtype = qtypes[len(out) % len(qtypes)]
-        w = make_world(rng, max_entities)
-        q = make_question(w, rng, qtype, hop_range)
+        target = KIN[rng.randrange(len(KIN))] if (balance_labels and qtype == "kinship") else False
+        for _ in range(200 if target else 1):
+            w = make_world(rng, max_entities)
+            q = make_question(w, rng, qtype, hop_range, target)
+            if q is not None:
+                break
         if q is None:
             continue
         perm = list(range(max_entities))
