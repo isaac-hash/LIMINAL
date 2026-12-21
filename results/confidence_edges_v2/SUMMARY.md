@@ -457,3 +457,34 @@ Findings:
 4. Llama-8B is not a usable extractor for this schema (0.33-0.48); with it, the pipeline is worse than
    Llama alone.
 5. LIMINAL vs GINE on extracted facts: level (means 0.957 vs 0.960 short; 0.843 vs 0.837 long).
+
+## L. Heavy reasoning suite (OpenRouter, 2026-12-21)
+
+`scripts/heavy_suite.py`, results in `results/heavy_suite/`. 60 questions per category. LIMINAL arms use
+the frozen Stage-4e model (`models/frozen/liminal-4e-reach-s1`, 64 slots, T = 64), given the edges the
+LLM extracted (1 call, no confidences). DeepSeek alone: reasoning on, 24k-token output cap.
+
+| | deep logic (8/12/16 steps, 40-60 entities) | biology pathways (8-12 steps) | arithmetic (7-10 steps) | physics (3-4 steps) |
+|---|---|---|---|---|
+| DeepSeek alone | 0.700 (0.90 / 0.65 / 0.55) | **0.933** | **1.000** | **0.950** |
+| DeepSeek + LIMINAL | **0.950** (0.95 / 0.95 / 0.95) | 0.867 | n/a | n/a |
+| Llama-8B alone | 0.433 | 0.450 | 0.617 | 0.050 |
+| Llama-8B + LIMINAL | 0.483 | 0.533 | n/a | n/a |
+| LIMINAL on the true facts | 1.000 | 1.000 | | |
+| graph search (BFS) on the true facts | 1.000 | 1.000 | | |
+
+Cost per 1k questions / latency: deep logic DeepSeek alone $5.84 / 42 s vs DeepSeek + LIMINAL $1.18 / 7 s;
+pathways $3.78 / 29 s vs $0.97 / 6 s.
+
+- Deep logic: DeepSeek alone's accuracy falls with depth (0.90 -> 0.55). All 18 of its misses are runs
+  that hit the 24k-token cap before answering (it is right on every question it finishes); its mean
+  output is 12.4k tokens. DeepSeek + LIMINAL is flat at 0.95 across depths, 5x cheaper and 6x faster;
+  its errors are extraction errors (edge recall 0.999, 2.3 false edges per story).
+- Pathways: DeepSeek's extraction misses more conversions (edge recall 0.937, as low as 0.75), so the
+  pipeline (0.867) is below DeepSeek alone (0.933).
+- Llama-8B cannot extract 100+ sentence stories reliably; with it the pipeline is near chance.
+- LIMINAL itself is exact on the true facts at every depth - as is plain graph search (BFS); its
+  contribution here is reliable, cheap, depth-independent execution, not something BFS cannot do.
+- Arithmetic and physics: no LIMINAL arm (no numeric reasoning). DeepSeek solves these generated
+  problems (1.000 / 0.950); Llama-8B does not (0.617 / 0.050).
+- Sonnet 5.5 sample (12 per category) not run yet: the OpenRouter key's $5 limit was reached.
