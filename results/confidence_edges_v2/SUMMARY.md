@@ -544,3 +544,39 @@ repeated claims are independent, and that the categories form a layered hierarch
 
 Telling the LLMs the exact reliabilities does not help: Sonnet stays at 0.533, DeepSeek mostly runs out
 of budget trying to compute the probabilities. Suite spend $3.15 in total.
+
+## N. Real-word uncertain reasoning, three difficulty tiers (OpenRouter, 2026-12-22)
+
+`scripts/real_world_suite.py`, results in `results/real_world_suite/`; long-chain models in
+`results/long_conf/`. Plain English with ordinary names, three scenarios in rotation: supply chains
+("Shipping records show that Chen Farm supplies Rossi Kitchen"; contaminated batch: which shop could it
+reach?), chains of command ("HR's records show that X works under Y"; who is in X's management chain?) and
+bus routes ("A stranger at the pub claimed that a bus runs from A to B"; which town can you reach?).
+Claims and their reliabilities come from the calibrated simulator, five source tiers per scenario with
+true-rates 90/72/59/43/29%, told to every LLM; ~63 claims per story plus irrelevant sentences. 50 questions
+per tier: medium 4-6 steps / 18-24 entities, hard 7-8 / 24-30, very hard 9-10 / 27-31.
+
+New models: LIMINAL and GIN-max (conf condition) fine-tuned 15 epochs from the fresh-data x40 checkpoints on
+3-10 step graphs with 16-31 nodes, random T 8-14, evaluated at T=12. Simulator test (800, 3-10 steps):
+LIMINAL 0.768 / 0.775, GIN-max 0.713 / 0.718.
+
+| arm | all | medium | hard | very hard | cost per 1k | time |
+|---|---|---|---|---|---|---|
+| DeepSeek extracts -> LIMINAL (s0 / s1) | **0.647 / 0.687** | 0.76 / 0.80 | 0.62 / 0.66 | 0.56 / 0.60 | $1.27 | 5 s |
+| DeepSeek extracts -> GIN-max (s0 / s1) | 0.633 / 0.627 | 0.70 / 0.72 | 0.66 / 0.62 | 0.54 / 0.54 | $1.27 | 5 s |
+| DeepSeek extracts -> short-chain LIMINAL (s0 / s1) | 0.600 / 0.633 | 0.78 / 0.76 | 0.56 / 0.64 | 0.46 / 0.50 | | |
+| DeepSeek extracts -> graph search, any claim | 0.510 | 0.52 | 0.50 | 0.51 | | |
+| DeepSeek extracts -> probabilistic reasoner | 0.543 | 0.58 | 0.55 | 0.50 | | |
+| Sonnet 5.5 alone, reasoning on | 0.527 | 0.62 | 0.54 | 0.42 | $31.57 | 18 s |
+| DeepSeek alone, reasoning on | 0.247 (81/150 hit the 24k-token cap; 0.56 on the rest) | 0.40 | 0.18 | 0.16 | $10.80 | 65 s |
+
+- Extraction is not the bottleneck: DeepSeek matched every claim (63.2 per story) and, given the source
+  table, its confidences are calibrated (stated 0.90 -> 89% true, 0.59 -> 61%, 0.28 -> 28%).
+- LIMINAL leads every arm: +14 points over Sonnet 5.5 (0.667 vs 0.527 mean), +3.7 over GIN-max (0.667 vs
+  0.630); graph search and the independent-claims reasoner are near chance.
+- Accuracy falls with depth for everyone; LIMINAL stays above 0.56 at 9-10 steps where Sonnet is at 0.42.
+- Retraining on longer chains was needed: the 3-6-step model drops to 0.46-0.50 on the very hard tier.
+- First-reported Sonnet / DeepSeek numbers in an earlier scoring pass (0.32 / 0.13) were a parser bug
+  (one-word answers only); corrected here.
+- Caveats: claims and noise follow LIMINAL's training simulator; names and wording are realistic but the
+  scenarios are generated. Suite spend $6.55.

@@ -170,6 +170,9 @@ def main(argv=None) -> int:
     ap.add_argument("--random-t", default="", help="lo,hi reasoning steps sampled per batch (train only)")
     ap.add_argument("--msg-dropout", type=float, default=0.0, help="dropout on message/processor MLP outputs")
     ap.add_argument("--input-injection", action="store_true")
+    ap.add_argument("--hops", default="", help="lo,hi proof length (default 3,6)")
+    ap.add_argument("--nodes", default="", help="lo,hi graph size (default 16,24)")
+    ap.add_argument("--init", default="", help="checkpoint to start from (fine-tuning)")
     ap.add_argument("--latent-dim", type=int, default=0, help="override slot width (default 64)")
     ap.add_argument("--time-budget", type=float, default=0.0,
                     help="seconds; save state and exit 3 when exceeded (0 = no limit)")
@@ -200,12 +203,17 @@ def main(argv=None) -> int:
         ext["recall"] = a.recall
     if a.c_lo is not None:
         ext["c_lo"] = a.c_lo
+    shape = {}
+    if a.hops:
+        shape["hops_range"] = tuple(int(x) for x in a.hops.split(","))
+    if a.nodes:
+        shape["nodes_range"] = tuple(int(x) for x in a.nodes.split(","))
     (ROOT / a.out).mkdir(parents=True, exist_ok=True)
     cache = ROOT / a.out / f"_raw_{a.n_train}_{a.n_valid}_{a.n_test}.pkl"
     if cache.exists():
         raw = pickle.loads(cache.read_bytes())
     else:
-        raw = {sp: generate_raw_split(n, SPLIT_SEEDS[sp], **ext) for sp, n in
+        raw = {sp: generate_raw_split(n, SPLIT_SEEDS[sp], **shape, **ext) for sp, n in
                (("train", a.n_train), ("valid", a.n_valid), ("test", a.n_test))}
         tmp = cache.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_bytes(pickle.dumps(raw))
@@ -227,6 +235,8 @@ def main(argv=None) -> int:
             tgt = sum(p.numel() for p in LatentWorkspace(cfgl.model).parameters())
             over["processor_width"] = auto_width("gin", a.latent_dim, True, 1, tgt, "max")
     model = build(over, vocab, a.activity)
+    if a.init:
+        model.load_state_dict(torch.load(ROOT / a.init))
     nparams = sum(p.numel() for p in model.parameters())
     say(f"[start] {name} params={nparams} overrides={over} data={time.time()-t0:.1f}s")
 
@@ -268,7 +278,7 @@ def main(argv=None) -> int:
     def epoch_dataset(ep):
         if not dynamic:
             return ReasoningDataset(recs["train"], vocab)
-        base = generate_raw_split(a.n_train, 100_000 + ep, **ext) if a.online else raw["train"]
+        base = generate_raw_split(a.n_train, 100_000 + ep, **shape, **ext) if a.online else raw["train"]
         if a.drop_mention > 0 or a.conf_jitter > 0:
             base = apply_aug(base, _random.Random(f"aug|{a.seed}|{ep}"))
         nseed = a.seed * 10 + (1000 * (ep + 1) if a.relabel else 0)
