@@ -580,3 +580,22 @@ LIMINAL 0.768 / 0.775, GIN-max 0.713 / 0.718.
   (one-word answers only); corrected here.
 - Caveats: claims and noise follow LIMINAL's training simulator; names and wording are realistic but the
   scenarios are generated. Suite spend $6.55.
+
+## O. Arithmetic stage C1: exact values over given computation graphs (2026-12-22)
+
+`scripts/arith_exp.py`, results in `results/arith_c1/`. Graphs of 3-6 input quantities (1-99), a chain of
+operations (add, subtract, multiply by k, divide by k, add k; values kept in 0-9999) ending at the target,
+plus 2-8 distractor operations. Edges carry the op type, operand side and constant; inputs carry their value
+(scaled, log and digits). The model regresses log1p(target); exact = rounds to the true integer. Train 1-6
+steps (fresh graphs, 30 x 4000, random T 8-16), test 1-6 (2,000) and 7-12 (2,400) at T=14. Seed 0.
+
+| | exact, 1-6 steps | within 5%, 1-6 | exact, 7-12 | within 5%, 7-12 | exact at 1 step |
+|---|---|---|---|---|---|
+| LIMINAL (47.6k params) | 0.070 | 0.426 | 0.011 | 0.098 | 0.19 |
+| GINE (47.0k) | 0.038 | 0.220 | 0.003 | 0.067 | 0.09 |
+
+Kill criterion met (plan C1: "not exact past ~10 operations"): neither model is exact even at one step;
+LIMINAL is roughly twice as close as GINE but both degrade with every step. Learned message passing does
+not do exact arithmetic here. Next per plan: the hybrid route, with an exact executor doing the
+arithmetic; the reasoning part worth testing is the one LIMINAL has shown it can do - choosing among
+uncertain, conflicting quantities and links - rather than the arithmetic itself.

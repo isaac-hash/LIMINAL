@@ -1,0 +1,274 @@
+{
+ "args": {
+  "processor": "liminal",
+  "seed": 0,
+  "epochs": 30,
+  "per_epoch": 4000,
+  "bs": 32,
+  "lr": 0.001,
+  "wd": 0.01,
+  "random_t": "8,16",
+  "steps": 14,
+  "out": "results/arith_c1",
+  "time_budget": 150.0,
+  "threads": 2
+ },
+ "params": 47637,
+ "width": 64,
+ "log": [
+  {
+   "epoch": 0,
+   "exact": 0.002,
+   "within_1pct": 0.005,
+   "within_5pct": 0.043
+  },
+  {
+   "epoch": 1,
+   "exact": 0.003,
+   "within_1pct": 0.006,
+   "within_5pct": 0.053
+  },
+  {
+   "epoch": 2,
+   "exact": 0.002,
+   "within_1pct": 0.007,
+   "within_5pct": 0.041
+  },
+  {
+   "epoch": 3,
+   "exact": 0.013,
+   "within_1pct": 0.015,
+   "within_5pct": 0.085
+  },
+  {
+   "epoch": 4,
+   "exact": 0.013,
+   "within_1pct": 0.017,
+   "within_5pct": 0.083
+  },
+  {
+   "epoch": 5,
+   "exact": 0.016,
+   "within_1pct": 0.021,
+   "within_5pct": 0.136
+  },
+  {
+   "epoch": 6,
+   "exact": 0.015,
+   "within_1pct": 0.01,
+   "within_5pct": 0.067
+  },
+  {
+   "epoch": 7,
+   "exact": 0.023,
+   "within_1pct": 0.036,
+   "within_5pct": 0.138
+  },
+  {
+   "epoch": 8,
+   "exact": 0.022,
+   "within_1pct": 0.028,
+   "within_5pct": 0.181
+  },
+  {
+   "epoch": 9,
+   "exact": 0.021,
+   "within_1pct": 0.029,
+   "within_5pct": 0.164
+  },
+  {
+   "epoch": 10,
+   "exact": 0.023,
+   "within_1pct": 0.033,
+   "within_5pct": 0.156
+  },
+  {
+   "epoch": 11,
+   "exact": 0.031,
+   "within_1pct": 0.037,
+   "within_5pct": 0.176
+  },
+  {
+   "epoch": 12,
+   "exact": 0.026,
+   "within_1pct": 0.041,
+   "within_5pct": 0.184
+  },
+  {
+   "epoch": 13,
+   "exact": 0.052,
+   "within_1pct": 0.07,
+   "within_5pct": 0.254
+  },
+  {
+   "epoch": 14,
+   "exact": 0.037,
+   "within_1pct": 0.035,
+   "within_5pct": 0.202
+  },
+  {
+   "epoch": 15,
+   "exact": 0.052,
+   "within_1pct": 0.046,
+   "within_5pct": 0.24
+  },
+  {
+   "epoch": 16,
+   "exact": 0.036,
+   "within_1pct": 0.047,
+   "within_5pct": 0.205
+  },
+  {
+   "epoch": 17,
+   "exact": 0.037,
+   "within_1pct": 0.036,
+   "within_5pct": 0.202
+  },
+  {
+   "epoch": 18,
+   "exact": 0.043,
+   "within_1pct": 0.054,
+   "within_5pct": 0.266
+  },
+  {
+   "epoch": 19,
+   "exact": 0.067,
+   "within_1pct": 0.078,
+   "within_5pct": 0.314
+  },
+  {
+   "epoch": 20,
+   "exact": 0.058,
+   "within_1pct": 0.078,
+   "within_5pct": 0.325
+  },
+  {
+   "epoch": 21,
+   "exact": 0.069,
+   "within_1pct": 0.076,
+   "within_5pct": 0.308
+  },
+  {
+   "epoch": 22,
+   "exact": 0.045,
+   "within_1pct": 0.046,
+   "within_5pct": 0.26
+  },
+  {
+   "epoch": 23,
+   "exact": 0.053,
+   "within_1pct": 0.076,
+   "within_5pct": 0.34
+  },
+  {
+   "epoch": 24,
+   "exact": 0.063,
+   "within_1pct": 0.085,
+   "within_5pct": 0.355
+  },
+  {
+   "epoch": 25,
+   "exact": 0.062,
+   "within_1pct": 0.096,
+   "within_5pct": 0.378
+  },
+  {
+   "epoch": 26,
+   "exact": 0.058,
+   "within_1pct": 0.08,
+   "within_5pct": 0.401
+  },
+  {
+   "epoch": 27,
+   "exact": 0.083,
+   "within_1pct": 0.094,
+   "within_5pct": 0.398
+  },
+  {
+   "epoch": 28,
+   "exact": 0.067,
+   "within_1pct": 0.099,
+   "within_5pct": 0.405
+  },
+  {
+   "epoch": 29,
+   "exact": 0.068,
+   "within_1pct": 0.097,
+   "within_5pct": 0.402
+  }
+ ],
+ "test": {
+  "exact": 0.07,
+  "within_1pct": 0.095,
+  "within_5pct": 0.4265,
+  "by_hops": {
+   "1": [
+    0.19476744186046513,
+    0.686046511627907,
+    344
+   ],
+   "2": [
+    0.06050955414012739,
+    0.5668789808917197,
+    314
+   ],
+   "3": [
+    0.05539358600583091,
+    0.4402332361516035,
+    343
+   ],
+   "4": [
+    0.04899135446685879,
+    0.3688760806916426,
+    347
+   ],
+   "5": [
+    0.03374233128834356,
+    0.26993865030674846,
+    326
+   ],
+   "6": [
+    0.02147239263803681,
+    0.22085889570552147,
+    326
+   ]
+  }
+ },
+ "test_long": {
+  "exact": 0.01125,
+  "within_1pct": 0.017916666666666668,
+  "within_5pct": 0.0975,
+  "by_hops": {
+   "7": [
+    0.015306122448979591,
+    0.17857142857142858,
+    392
+   ],
+   "8": [
+    0.025380710659898477,
+    0.15228426395939088,
+    394
+   ],
+   "9": [
+    0.010362694300518135,
+    0.08808290155440414,
+    386
+   ],
+   "10": [
+    0.0072992700729927005,
+    0.0827250608272506,
+    411
+   ],
+   "11": [
+    0.0,
+    0.04415584415584416,
+    385
+   ],
+   "12": [
+    0.009259259259259259,
+    0.04398148148148148,
+    432
+   ]
+  }
+ }
+}
