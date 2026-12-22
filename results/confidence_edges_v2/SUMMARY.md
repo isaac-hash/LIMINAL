@@ -528,3 +528,19 @@ extracted claims feed every reasoner. Sonnet 5.5 on the first 60. Spend $1.54.
 - Caveat: this task is LIMINAL's home distribution: the claim structure and noise statistics are those of
   the simulator it was trained on, while the LLMs got only a verbal instruction. The LLMs were not told
   the tier probabilities. Synthetic, nonsense-word categories.
+
+### M addendum: LLMs told the cue reliabilities (2026-12-22)
+
+Same first 60 stories; the prompt adds how often each cue is actually true (90 / 72 / 59 / 43 / 29%), that
+repeated claims are independent, and that the categories form a layered hierarchy with no cycles.
+
+| arm (first 60 stories) | accuracy |
+|---|---|
+| DeepSeek extracts -> LIMINAL (s0 / s1) | **0.800 / 0.833** |
+| DeepSeek extracts -> GIN-max (s0 / s1) | 0.783 / 0.750 |
+| Sonnet 5.5 alone, plain instruction | 0.533 |
+| Sonnet 5.5 alone, told the reliabilities | 0.533 ($18.79 per 1k, 1.6k tokens) |
+| DeepSeek alone, told the reliabilities | 0.083: 49 of 60 runs hit the 16k-token cap (5 of the 11 answered are right) |
+
+Telling the LLMs the exact reliabilities does not help: Sonnet stays at 0.533, DeepSeek mostly runs out
+of budget trying to compute the probabilities. Suite spend $3.15 in total.

@@ -110,5 +110,19 @@
   "acc_first60": 0.5333333333333333,
   "usd_per_1k": 11.825933333333333,
   "latency_s": 6.987832800547282
+ },
+ "DeepSeek alone, told the cue reliabilities": {
+  "acc": 0.08333333333333333,
+  "n": 60,
+  "acc_first60": 0.08333333333333333,
+  "usd_per_1k": 7.959493268333334,
+  "latency_s": 52.886717740694685
+ },
+ "Sonnet 5.5 alone, told the cue reliabilities": {
+  "acc": 0.5333333333333333,
+  "n": 60,
+  "acc_first60": 0.5333333333333333,
+  "usd_per_1k": 18.785433333333334,
+  "latency_s": 11.353547247250875
  }
 }

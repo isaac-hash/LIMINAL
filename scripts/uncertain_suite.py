@@ -82,6 +82,20 @@ def alone_msgs(it):
         f"End your reply with a final line exactly: ANSWER: <{it['options'][0]} or {it['options'][1]}>")}]
 
 
+CAL_NOTE = ("How often each kind of claim is actually true: 'It has been confirmed' / 'Verified fact' 90%; "
+            "'A reliable source says' / 'According to a trusted textbook' 72%; 'Reportedly' / 'It is often said' 59%; "
+            "'Someone once claimed' / 'A forum post suggests' 43%; 'An unreliable rumour says' / 'A dubious website claims' 29%. "
+            "Repeated claims are independent reports. The categories form a layered hierarchy with no cycles, and "
+            "nothing is claimed to be the person.")
+
+
+def alone_cal_msgs(it):
+    m = alone_msgs(it)
+    m[0]["content"] = m[0]["content"].replace("Give the option that is most likely to be true.",
+                                              CAL_NOTE + " Give the option that is most likely to be true.")
+    return m
+
+
 def extract_msgs(it):
     numbered = "\n".join(f"{k + 1}. {s}" for k, s in enumerate(it["story"].split(". ")))
     return [{"role": "user", "content": (
@@ -98,7 +112,9 @@ def jobs(items):
         out.append((f"deepseek_alone|{it['id']}", "deepseek", "alone", it))
         out.append((f"deepseek_extract|{it['id']}", "deepseek", "extract", it))
         if k < N_SONNET:
+            out.append((f"deepseek_alonecal|{it['id']}", "deepseek", "alonecal", it))
             out.append((f"sonnet_alone|{it['id']}", "sonnet", "alone", it))
+            out.append((f"sonnet_alonecal|{it['id']}", "sonnet", "alonecal", it))
     return out
 
 
@@ -120,7 +136,7 @@ def cmd_run(a):
             if kind == "extract":
                 res = LC.call(key, MODELS[mk], extract_msgs(it), 0.0, reasoning=False, json_mode=True, max_tokens=6000)
             else:
-                res = LC.call(key, MODELS[mk], alone_msgs(it), 1.0 if mk == "sonnet" else 0.0, reasoning=True,
+                res = LC.call(key, MODELS[mk], (alone_cal_msgs if kind == "alonecal" else alone_msgs)(it), 1.0 if mk == "sonnet" else 0.0, reasoning=True,
                               max_tokens=16000)
         except Exception as e:  # noqa: BLE001
             return f"err {e} {getattr(e, 'read', lambda: b'')()[:200]}"
@@ -204,8 +220,10 @@ def cmd_score(a):
                     pc = 1.0 if pt > pn else 0.0
                 add(f"{name} -> constraint-aware reasoner", it["id"], pc, *c)
     for it in items:
-        for mk, lab in (("deepseek", "DeepSeek alone (reasoning)"), ("sonnet", "Sonnet 5.5 alone (reasoning)")):
-            g = res.get(f"{mk}_alone|{it['id']}")
+        for job, lab in (("deepseek_alone", "DeepSeek alone (reasoning)"), ("sonnet_alone", "Sonnet 5.5 alone (reasoning)"),
+                         ("deepseek_alonecal", "DeepSeek alone, told the cue reliabilities"),
+                         ("sonnet_alonecal", "Sonnet 5.5 alone, told the cue reliabilities")):
+            g = res.get(f"{job}|{it['id']}")
             if g:
                 add(lab, it["id"], LC.parse_answer(g["text"], it["options"]) == it["label"], g["cost"], g["latency"])
     sonnet_ids = [it["id"] for it in items[:N_SONNET]]
