@@ -1,0 +1,164 @@
+{
+ "DeepSeek + calculator": {
+  "arith": {
+   "acc": 0.9833333333333333,
+   "n": 60,
+   "no_answer": 1,
+   "usd_per_1k": 1.3586262366666666,
+   "latency_s": 11.746980349222818,
+   "by_level": {
+    "20-25 steps": 1.0,
+    "35-40 steps": 0.9666666666666667
+   }
+  },
+  "physics": {
+   "acc": 1.0,
+   "n": 60,
+   "no_answer": 0,
+   "usd_per_1k": 0.2546541683333333,
+   "latency_s": 3.179071052869161,
+   "by_level": {
+    "braking": 1.0,
+    "circuit": 1.0,
+    "collision": 1.0,
+    "heat": 1.0,
+    "projectile": 1.0
+   }
+  }
+ },
+ "DeepSeek alone": {
+  "arith": {
+   "acc": 1.0,
+   "n": 60,
+   "no_answer": 0,
+   "usd_per_1k": 0.7568029716666667,
+   "latency_s": 6.564088157812754,
+   "by_level": {
+    "20-25 steps": 1.0,
+    "35-40 steps": 1.0
+   }
+  },
+  "physics": {
+   "acc": 1.0,
+   "n": 60,
+   "no_answer": 0,
+   "usd_per_1k": 0.31860076666666665,
+   "latency_s": 4.456078636646271,
+   "by_level": {
+    "braking": 1.0,
+    "circuit": 1.0,
+    "collision": 1.0,
+    "heat": 1.0,
+    "projectile": 1.0
+   }
+  }
+ },
+ "Llama-8B + calculator": {
+  "arith": {
+   "acc": 0.21666666666666667,
+   "n": 60,
+   "no_answer": 12,
+   "usd_per_1k": 0.06327633333333332,
+   "latency_s": 1.1334276398022969,
+   "by_level": {
+    "20-25 steps": 0.3333333333333333,
+    "35-40 steps": 0.1
+   }
+  },
+  "physics": {
+   "acc": 0.05,
+   "n": 60,
+   "no_answer": 3,
+   "usd_per_1k": 0.02904783333333333,
+   "latency_s": 0.7439498424530029,
+   "by_level": {
+    "braking": 0.08333333333333333,
+    "circuit": 0.0,
+    "collision": 0.0,
+    "heat": 0.16666666666666666,
+    "projectile": 0.0
+   }
+  }
+ },
+ "Llama-8B alone": {
+  "arith": {
+   "acc": 0.15,
+   "n": 60,
+   "no_answer": 9,
+   "usd_per_1k": 0.11068416666666667,
+   "latency_s": 2.4105658729871116,
+   "by_level": {
+    "20-25 steps": 0.2,
+    "35-40 steps": 0.1
+   }
+  },
+  "physics": {
+   "acc": 0.1,
+   "n": 60,
+   "no_answer": 10,
+   "usd_per_1k": 0.09185983333333334,
+   "latency_s": 1.5796665986378988,
+   "by_level": {
+    "braking": 0.5,
+    "circuit": 0.0,
+    "collision": 0.0,
+    "heat": 0.0,
+    "projectile": 0.0
+   }
+  }
+ },
+ "Sonnet 5.5 + calculator": {
+  "arith": {
+   "acc": 1.0,
+   "n": 60,
+   "no_answer": 0,
+   "usd_per_1k": 8.548966666666667,
+   "latency_s": 4.47606327533722,
+   "by_level": {
+    "20-25 steps": 1.0,
+    "35-40 steps": 1.0
+   }
+  },
+  "physics": {
+   "acc": 1.0,
+   "n": 60,
+   "no_answer": 0,
+   "usd_per_1k": 3.2794000000000003,
+   "latency_s": 2.676817484696706,
+   "by_level": {
+    "braking": 1.0,
+    "circuit": 1.0,
+    "collision": 1.0,
+    "heat": 1.0,
+    "projectile": 1.0
+   }
+  }
+ },
+ "Sonnet 5.5 alone": {
+  "arith": {
+   "acc": 1.0,
+   "n": 60,
+   "no_answer": 0,
+   "usd_per_1k": 14.638633333333336,
+   "latency_s": 7.574145952860515,
+   "by_level": {
+    "20-25 steps": 1.0,
+    "35-40 steps": 1.0
+   }
+  },
+  "physics": {
+   "acc": 0.95,
+   "n": 60,
+   "no_answer": 0,
+   "usd_per_1k": 3.4347666666666665,
+   "latency_s": 3.0230624953905743,
+   "by_level": {
+    "braking": 1.0,
+    "circuit": 1.0,
+    "collision": 0.75,
+    "heat": 1.0,
+    "projectile": 1.0
+   }
+  }
+ }
+}

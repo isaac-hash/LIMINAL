@@ -690,3 +690,29 @@ question are separate small calls, run in parallel; ~26 calls per story).
 - With that extraction, Llama-8B + LIMINAL scores 0.88: from 0.21 on its own (+67 points), above
   Sonnet 5.5 alone (0.70) and DeepSeek alone (0.53), at $0.53 per 1,000 questions.
 - LIMINAL again matches exact Bayes (0.88 vs 0.87) and leads GINE slightly (0.86); local vote 0.53.
+
+## Q. Hard regular arithmetic and physics: LLM alone vs LLM + calculator (2026-12-22)
+
+`scripts/calc_suite.py`, results in `results/calc_suite/`. LIMINAL is not involved: every figure is
+certain, so there is nothing for it to decide, and it cannot compute exact values itself (section O).
+60 arithmetic word problems (three people's stamp collections; 30 with 20-25 operations, 30 with 35-40;
+exact integer answers) and 60 physics problems from five templates of 4-8 steps (block down a ramp,
+friction, sticky collision, friction to rest; battery with internal resistance and a series-parallel
+network; mixing plus heater; accelerate-cruise-brake distance; projectile impact speed), correct within 1%.
+"+ calculator": the model writes a short Python program that a sandboxed calculator runs (math, fractions
+and decimal allowed; a first scoring pass that blocked `fractions` imports was corrected).
+
+| arm | arithmetic | 20-25 steps | 35-40 steps | physics | cost per 1k (arith / physics) |
+|---|---|---|---|---|---|
+| DeepSeek alone | 1.000 | 1.00 | 1.00 | 1.000 | $0.76 / $0.32 |
+| DeepSeek + calculator | 0.983 | 1.00 | 0.97 | 1.000 | $1.36 / $0.25 |
+| Sonnet 5.5 alone | 1.000 | 1.00 | 1.00 | 0.950 (collision 0.75) | $14.64 / $3.43 |
+| Sonnet 5.5 + calculator | 1.000 | 1.00 | 1.00 | 1.000 | $8.55 / $3.28 |
+| Llama-8B alone | 0.150 | 0.20 | 0.10 | 0.100 | $0.11 / $0.09 |
+| Llama-8B + calculator | 0.217 | 0.33 | 0.10 | 0.050 | $0.06 / $0.03 |
+
+- Certain multi-step arithmetic (even 40 operations) and textbook physics are solved by DeepSeek and
+  Sonnet alone; a calculator fixes Sonnet's 3 collision misses and cuts its arithmetic cost by 40%.
+- Llama-8B fails both ways: with a calculator its programs run but encode the wrong steps (89 of its
+  120 programs give wrong values).
+- No LIMINAL claim follows from this test; its uncertain-arithmetic result (section P) stands separately.
