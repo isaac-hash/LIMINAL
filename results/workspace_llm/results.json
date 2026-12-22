@@ -47,6 +47,22 @@
   "medium": 0.82,
   "large": 0.58
  },
+ "DeepSeek picks values -> executor": {
+  "all": 0.52,
+  "n": 100,
+  "usd_per_1k": 6.6434462002000005,
+  "latency_s": 59.099650585651396,
+  "medium": 0.6,
+  "large": 0.44
+ },
+ "Sonnet 5.5 picks values -> executor": {
+  "all": 0.66,
+  "n": 100,
+  "usd_per_1k": 16.757300000000004,
+  "latency_s": 10.65105622291565,
+  "medium": 0.78,
+  "large": 0.54
+ },
  "LIMINAL workspace on the true statements": {
   "all": 0.91,
   "n": 100,

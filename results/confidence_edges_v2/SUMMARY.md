@@ -648,3 +648,21 @@ Plain English (100 stories, 50 per size; DeepSeek extracts the statements, never
 - Caveats: GINE in the same workspace is close (0.89); exact enumeration is still feasible at these
   sizes (up to ~60k combinations), so LIMINAL's advantage over a hand-written solver would need larger or
   unknown noise models; the noise follows the generator LIMINAL was trained on; 100 LLM questions.
+
+### P addendum: the same exact executor for the LLMs (2026-12-22)
+
+The LLMs read the story, decide the most likely true number of boxes for each supplier in the question
+and output them; the same executor computes k x the total. Same 100 stories, same reliability table.
+
+| arm | all | 4-8 suppliers | 9-12 suppliers | cost per 1k | time |
+|---|---|---|---|---|---|
+| DeepSeek extracts -> LIMINAL workspace -> executor | **0.91** | 0.92 | **0.90** | $0.38 | 2 s |
+| Sonnet 5.5 picks values -> executor | 0.66 | 0.78 | 0.54 | $16.76 | 11 s |
+| Sonnet 5.5 alone (does its own arithmetic) | 0.70 | 0.82 | 0.58 | $16.91 | 11 s |
+| DeepSeek picks values -> executor (28/100 gave no values: token cap) | 0.52 | 0.60 | 0.44 | $6.64 | 59 s |
+| DeepSeek alone (does its own arithmetic) | 0.53 | 0.58 | 0.48 | $6.07 | 51 s |
+
+The calculator does not help the LLMs (differences are within noise at n=100): their errors are in
+deciding which figures to believe, not in the arithmetic. Sonnet picks the right value for 92% of the
+suppliers in the question (LIMINAL 96-97% over all suppliers), but a question needs every one of them
+right. The gap to the pipeline is therefore the joint reasoning over reports and cross-checks.

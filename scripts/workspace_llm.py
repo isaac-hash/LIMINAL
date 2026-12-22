@@ -75,6 +75,18 @@ def alone_msgs(it):
         "End your reply with a final line exactly: ANSWER: <number>")}]
 
 
+def picks_msgs(it):
+    w = it["w"]
+    who = [it["names"][x] for x in w["target"]["qs"]]
+    return [{"role": "user", "content": (
+        f"{it['story']}\n\n"
+        f"Some statements are wrong, including some of the totals and differences. How often each kind of source is right: {TABLE}. "
+        "Wrong figures for a supplier tend to repeat the same few wrong numbers. Using all the statements together, decide the most "
+        f"likely true number of boxes delivered by each of these suppliers: {', '.join(who)}. "
+        "A calculator will compute the final answer from your numbers, so you do not need to do the final sum.\n"
+        'End your reply with a final line exactly: VALUES: {"<supplier>": <boxes>, ...}')}]
+
+
 def extract_msgs(it):
     return [{"role": "user", "content": (
         "Turn the statements below into JSON. Do not answer the question or decide which statements are true.\n"
@@ -95,7 +107,8 @@ def jobs(items):
     out = []
     for it in items:
         out += [(f"deepseek_extract2|{it['id']}", "deepseek", "extract", it), (f"deepseek_alone|{it['id']}", "deepseek", "alone", it),
-                (f"sonnet_alone|{it['id']}", "sonnet", "alone", it)]
+                (f"sonnet_alone|{it['id']}", "sonnet", "alone", it),
+                (f"deepseek_picks|{it['id']}", "deepseek", "picks", it), (f"sonnet_picks|{it['id']}", "sonnet", "picks", it)]
     return out
 
 
@@ -117,7 +130,7 @@ def cmd_run(a):
             if kind == "extract":
                 res = LC.call(key, MODELS[mk], extract_msgs(it), 0.0, reasoning=False, json_mode=True, max_tokens=6000)
             else:
-                res = LC.call(key, MODELS[mk], alone_msgs(it), 1.0 if mk == "sonnet" else 0.0, reasoning=True,
+                res = LC.call(key, MODELS[mk], (picks_msgs if kind == "picks" else alone_msgs)(it), 1.0 if mk == "sonnet" else 0.0, reasoning=True,
                               max_tokens=24000 if mk == "deepseek" else 16000)
         except Exception as e:  # noqa: BLE001
             return f"err {e} {getattr(e, 'read', lambda: b'')()[:200]}"
@@ -142,6 +155,22 @@ def num(text):
     try:
         return float(m[-1].replace(",", "")) if m else None
     except ValueError:
+        return None
+
+
+def picks_answer(text, it):
+    """Executor on the LLM's chosen values for the question's suppliers."""
+    m = re.findall(r"VALUES:\s*(\{.*\})", text or "")
+    if not m:
+        return None
+    try:
+        d = {str(k).strip().lower(): float(v) for k, v in json.loads(m[-1]).items()}
+    except Exception:  # noqa: BLE001
+        return None
+    w = it["w"]
+    try:
+        return w["target"]["mult"] * sum(d[it["names"][x].lower()] for x in w["target"]["qs"])
+    except KeyError:
         return None
 
 
@@ -237,6 +266,10 @@ def cmd_score(a):
             if g2:
                 v = num(g2["text"])
                 add(lab, it, v is not None and abs(v - truth) < 0.5, g2)
+        for mk, lab in (("deepseek", "DeepSeek picks values -> executor"), ("sonnet", "Sonnet 5.5 picks values -> executor")):
+            g2 = res.get(f"{mk}_picks|{it['id']}")
+            if g2:
+                add(lab, it, picks_answer(g2["text"], it) == truth, g2)
         # reference on the true world (no extraction)
         w = it["w"]
         rec = {**w, "slot": list(range(64))[:len(w["graph"]["nodes"])]}
