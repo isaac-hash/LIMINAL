@@ -1,0 +1,58 @@
+{
+ "DeepSeek extracts -> LIMINAL workspace -> executor": {
+  "all": 0.91,
+  "n": 100,
+  "usd_per_1k": 0.379814374,
+  "latency_s": 2.1495731329917906,
+  "medium": 0.92,
+  "large": 0.9
+ },
+ "DeepSeek extracts -> GIN workspace -> executor": {
+  "all": 0.89,
+  "n": 100,
+  "usd_per_1k": 0.379814374,
+  "latency_s": 2.1495731329917906,
+  "medium": 0.92,
+  "large": 0.86
+ },
+ "DeepSeek extracts -> local vote -> executor": {
+  "all": 0.55,
+  "n": 100,
+  "usd_per_1k": 0.379814374,
+  "latency_s": 2.1495731329917906,
+  "medium": 0.66,
+  "large": 0.44
+ },
+ "DeepSeek extracts -> exact Bayes -> executor": {
+  "all": 0.9,
+  "n": 100,
+  "usd_per_1k": 0.379814374,
+  "latency_s": 2.1495731329917906,
+  "medium": 0.94,
+  "large": 0.86
+ },
+ "DeepSeek alone (reasoning)": {
+  "all": 0.53,
+  "n": 100,
+  "usd_per_1k": 6.067370936999999,
+  "latency_s": 51.18569548368454,
+  "medium": 0.58,
+  "large": 0.48
+ },
+ "Sonnet 5.5 alone (reasoning)": {
+  "all": 0.7,
+  "n": 100,
+  "usd_per_1k": 16.908140000000003,
+  "latency_s": 10.684875736236572,
+  "medium": 0.82,
+  "large": 0.58
+ },
+ "LIMINAL workspace on the true statements": {
+  "all": 0.91,
+  "n": 100,
+  "usd_per_1k": 0.0,
+  "latency_s": 0.0,
+  "medium": 0.92,
+  "large": 0.9
+ }
+}

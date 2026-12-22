@@ -599,3 +599,52 @@ LIMINAL is roughly twice as close as GINE but both degrade with every step. Lear
 not do exact arithmetic here. Next per plan: the hybrid route, with an exact executor doing the
 arithmetic; the reasoning part worth testing is the one LIMINAL has shown it can do - choosing among
 uncertain, conflicting quantities and links - rather than the arithmetic itself.
+
+## P. Symbolic external workspace: LIMINAL chooses, an exact executor computes (2026-12-22)
+
+`src/data/uncertain_arith.py`, `scripts/workspace_exp.py`, `scripts/workspace_final.py`,
+`scripts/workspace_llm.py`; results in `results/workspace/` and `results/workspace_llm/`.
+
+Task (uncertain arithmetic): suppliers' deliveries are reported 1-3 times each by sources of five
+reliability tiers (90/72/59/43/29% right; wrong reports repeat 1-2 decoy values), plus cross-checks
+("A, B and C together delivered 143 boxes", "A delivered 13 fewer than B"), which can also be wrong. The
+question asks for k x the total of a subset (for example bottles = 3 x boxes). Correct = exact integer.
+
+Workspace: the executor builds a graph of candidate nodes (one per supplier and reported value, with the
+tier counts of agreeing and disagreeing reports) and factor nodes (one per cross-check and combination of
+candidates that reproduces its stated value, computed exactly). LIMINAL (MessagePassingLayer, max
+aggregation, typed edges, T = 12) picks a candidate per supplier; the executor computes the answer.
+Trained on worlds with 4-8 suppliers (fresh worlds; stopped at the valid plateau after 11 epochs, GINE 14).
+
+Given the true statements (2,000 test worlds each, seed 0):
+
+| | 4-8 suppliers | 9-12 suppliers (unseen size) |
+|---|---|---|
+| LIMINAL workspace | **0.874** | **0.826** |
+| GINE workspace (size-matched) | 0.873 | 0.822 |
+| exact Bayes (enumerates every combination) | 0.880 | 0.826 |
+| local vote (each supplier's own reports only) | 0.632 | 0.501 |
+
+Plain English (100 stories, 50 per size; DeepSeek extracts the statements, never sees the answer):
+
+| arm | all | 4-8 suppliers | 9-12 suppliers | cost per 1k | time |
+|---|---|---|---|---|---|
+| DeepSeek extracts -> **LIMINAL workspace** -> executor | **0.91** | 0.92 | **0.90** | $0.38 | 2 s |
+| DeepSeek extracts -> GINE workspace -> executor | 0.89 | 0.92 | 0.86 | $0.38 | 2 s |
+| DeepSeek extracts -> exact Bayes -> executor | 0.90 | 0.94 | 0.86 | $0.38 | 2 s |
+| DeepSeek extracts -> local vote -> executor | 0.55 | 0.66 | 0.44 | $0.38 | 2 s |
+| Sonnet 5.5 alone, reasoning on | 0.70 | 0.82 | 0.58 | $16.91 | 11 s |
+| DeepSeek alone, reasoning on (25/100 hit the 24k-token cap) | 0.53 | 0.58 | 0.48 | $6.07 | 51 s |
+| reference: LIMINAL workspace on the true statements | 0.91 | 0.92 | 0.90 | | |
+
+- With the executor doing exact arithmetic, LIMINAL's job is choosing which reported values to believe,
+  using all reports and cross-checks together; it matches exact Bayesian inference (within 0.6 points),
+  including on worlds bigger than any it trained on. Using each supplier's own reports alone loses
+  25-32 points, so the cross-check reasoning is doing the work.
+- End to end it beats Sonnet 5.5 by 21 points (32 on the larger worlds) at 1/44 of the cost.
+- Extraction: the first extraction prompt let DeepSeek copy each "together" total into every named
+  supplier's reports (pipeline 0.56). Tightening the prompt fixed it (reports exact in 97/100 stories,
+  cross-checks 99/100, questions 100/100); only the corrected run is used above. LLM-alone arms unchanged.
+- Caveats: GINE in the same workspace is close (0.89); exact enumeration is still feasible at these
+  sizes (up to ~60k combinations), so LIMINAL's advantage over a hand-written solver would need larger or
+  unknown noise models; the noise follows the generator LIMINAL was trained on; 100 LLM questions.

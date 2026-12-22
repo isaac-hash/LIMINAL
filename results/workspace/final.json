@@ -1,0 +1,46 @@
+{
+ "test_refs": {
+  "local_vote": 0.632,
+  "exact_bayes": 0.88,
+  "bayes_n": 2000
+ },
+ "test_big_refs": {
+  "local_vote": 0.5005,
+  "exact_bayes": 0.8255,
+  "bayes_n": 2000
+ },
+ "liminal": {
+  "params": 51907,
+  "epochs_trained": 11,
+  "best_valid": 0.875,
+  "test": {
+   "answer_exact": 0.874,
+   "quantity_acc": 0.9647559523809522
+  },
+  "test_big": {
+   "answer_exact": 0.8255,
+   "quantity_acc": 0.9676103535353536
+  },
+  "test_big_T20": {
+   "answer_exact": 0.8255,
+   "quantity_acc": 0.9675507575757576
+  }
+ },
+ "gine": {
+  "params": 49890,
+  "epochs_trained": 14,
+  "best_valid": 0.8725,
+  "test": {
+   "answer_exact": 0.873,
+   "quantity_acc": 0.9647761904761906
+  },
+  "test_big": {
+   "answer_exact": 0.8215,
+   "quantity_acc": 0.9673035353535354
+  },
+  "test_big_T20": {
+   "answer_exact": 0.8235,
+   "quantity_acc": 0.9672676767676768
+  }
+ }
+}
