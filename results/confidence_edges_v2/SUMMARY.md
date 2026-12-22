@@ -488,3 +488,12 @@ pathways $3.78 / 29 s vs $0.97 / 6 s.
 - Arithmetic and physics: no LIMINAL arm (no numeric reasoning). DeepSeek solves these generated
   problems (1.000 / 0.950); Llama-8B does not (0.617 / 0.050).
 - Sonnet 5.5 sample (12 per category) not run yet: the OpenRouter key's $5 limit was reached.
+
+### L addendum: Sonnet 5.5 (2026-12-22)
+
+`anthropic/claude-sonnet-5.5`, reasoning on: all 60 deep-logic and all 60 pathway questions, 12 each of
+everyday / arithmetic / physics. Deep logic **1.000** at 8 / 12 / 16 steps ($14.83 per 1k, 7.5 s, ~1.0k
+output tokens), pathways **1.000** ($18.81 per 1k, 8.8 s), everyday 0.917, arithmetic 1.000, physics
+1.000. Sonnet beats every arm, including DeepSeek + LIMINAL (0.950 / 0.867); the pipeline's advantage
+over Sonnet is cost only (deep logic $1.18 vs $14.83 per 1k, about 12x cheaper, similar latency).
+Total suite spend $3.00.

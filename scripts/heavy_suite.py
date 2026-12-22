@@ -245,7 +245,8 @@ def jobs(items):
             out.append((f"deepseek_extract|{it['id']}", "deepseek", "extract", it))
             out.append((f"llama8b_extract|{it['id']}", "llama8b", "extract", it))
     for c in ("logic", "pathway", "arith", "physics"):
-        for it in [x for x in items if x["cat"] == c][:N_SONNET]:
+        lim = None if c in ("logic", "pathway") else N_SONNET  # all depths for the chain tasks
+        for it in [x for x in items if x["cat"] == c][:lim]:
             out.append((f"sonnet_alone|{it['id']}", "sonnet", "alone", it))
     return out
 
