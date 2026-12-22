@@ -497,3 +497,34 @@ output tokens), pathways **1.000** ($18.81 per 1k, 8.8 s), everyday 0.917, arith
 1.000. Sonnet beats every arm, including DeepSeek + LIMINAL (0.950 / 0.867); the pipeline's advantage
 over Sonnet is cost only (deep logic $1.18 vs $14.83 per 1k, about 12x cheaper, similar latency).
 Total suite spend $3.00.
+
+## M. Uncertain claims: what LIMINAL adds over graph search (OpenRouter, 2026-12-22)
+
+`scripts/uncertain_suite.py`, results in `results/uncertain_suite/`. 150 stories of ~49 category claims,
+each with a reliability cue in one of five tiers (confirmed / reliable source / reportedly / someone
+claimed / unreliable rumour). True and false claims come from the calibrated simulator LIMINAL was trained
+on (a claim's tier matches its chance of being true); proofs 3-6 steps, 16-24 categories; exactly one
+option is true. DeepSeek extracts every claim with a stated confidence (never sees the question); the same
+extracted claims feed every reasoner. Sonnet 5.5 on the first 60. Spend $1.54.
+
+| arm | accuracy | cost per 1k | time |
+|---|---|---|---|
+| DeepSeek extracts -> **LIMINAL** (s0 / s1) | **0.793 / 0.813** | $0.91 | 4.6 s |
+| DeepSeek extracts -> GIN-max (s0 / s1) | 0.760 / 0.793 | $0.91 | 4.6 s |
+| DeepSeek extracts -> graph search, any claim | 0.503 | | |
+| DeepSeek extracts -> graph search, claims >= 0.5 | 0.543 | | |
+| DeepSeek extracts -> probabilistic reasoner (independent edges) | 0.587 | | |
+| DeepSeek alone, reasoning on | 0.493 (32/150 hit the 16k-token cap; 0.627 on the rest) | $4.64 | 30.7 s |
+| Sonnet 5.5 alone, reasoning on (n = 60) | 0.533 | $11.83 | 7.0 s |
+| reference: LIMINAL on the simulator's own confidences (s0 / s1) | 0.807 / 0.827 | | |
+
+- LIMINAL on DeepSeek's extracted claims is within ~1.5 points of LIMINAL on the true simulator
+  confidences: DeepSeek's stated confidences are usable (stated 0.92 -> 82% true, 0.53 -> 57%, 0.22 -> 35%).
+- Graph search on the same claims is at chance (every option is reachable through some claim), and the
+  independent-edge probabilistic reasoner reaches 0.59. Earlier, the constraint-aware sampler reached
+  0.779 on simulator data (section C, 800 examples); not rerun here.
+- DeepSeek alone and Sonnet 5.5 alone are near chance on this task (0.49 / 0.53).
+- LIMINAL vs GIN-max: +2.7 points on average (0.803 vs 0.777), the same direction as sections D-G.
+- Caveat: this task is LIMINAL's home distribution: the claim structure and noise statistics are those of
+  the simulator it was trained on, while the LLMs got only a verbal instruction. The LLMs were not told
+  the tier probabilities. Synthetic, nonsense-word categories.

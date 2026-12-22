@@ -1,0 +1,114 @@
+{
+ "DeepSeek extracts -> LIMINAL (s0)": {
+  "acc": 0.7933333333333333,
+  "n": 150,
+  "acc_first60": 0.8,
+  "usd_per_1k": 0.9056137926666666,
+  "latency_s": 4.582775084177653
+ },
+ "DeepSeek extracts -> LIMINAL (s1)": {
+  "acc": 0.8133333333333334,
+  "n": 150,
+  "acc_first60": 0.8333333333333334,
+  "usd_per_1k": 0.9056137926666666,
+  "latency_s": 4.582775084177653
+ },
+ "DeepSeek extracts -> GIN-max (s0)": {
+  "acc": 0.76,
+  "n": 150,
+  "acc_first60": 0.7833333333333333,
+  "usd_per_1k": 0.9056137926666666,
+  "latency_s": 4.582775084177653
+ },
+ "DeepSeek extracts -> GIN-max (s1)": {
+  "acc": 0.7933333333333333,
+  "n": 150,
+  "acc_first60": 0.75,
+  "usd_per_1k": 0.9056137926666666,
+  "latency_s": 4.582775084177653
+ },
+ "DeepSeek extracts -> graph search, any claim": {
+  "acc": 0.5033333333333333,
+  "n": 150,
+  "acc_first60": 0.49166666666666664,
+  "usd_per_1k": 0.9056137926666666,
+  "latency_s": 4.582775084177653
+ },
+ "DeepSeek extracts -> graph search, claims >= 0.5": {
+  "acc": 0.5433333333333333,
+  "n": 150,
+  "acc_first60": 0.5083333333333333,
+  "usd_per_1k": 0.9056137926666666,
+  "latency_s": 4.582775084177653
+ },
+ "DeepSeek extracts -> probabilistic reasoner (independent edges)": {
+  "acc": 0.5866666666666667,
+  "n": 150,
+  "acc_first60": 0.5,
+  "usd_per_1k": 0.9056137926666666,
+  "latency_s": 4.582775084177653
+ },
+ "simulator confidences (ceiling input) -> LIMINAL (s0)": {
+  "acc": 0.8066666666666666,
+  "n": 150,
+  "acc_first60": 0.7666666666666667,
+  "usd_per_1k": 0.0,
+  "latency_s": 0.0
+ },
+ "simulator confidences (ceiling input) -> LIMINAL (s1)": {
+  "acc": 0.8266666666666667,
+  "n": 150,
+  "acc_first60": 0.8,
+  "usd_per_1k": 0.0,
+  "latency_s": 0.0
+ },
+ "simulator confidences (ceiling input) -> GIN-max (s0)": {
+  "acc": 0.7733333333333333,
+  "n": 150,
+  "acc_first60": 0.8,
+  "usd_per_1k": 0.0,
+  "latency_s": 0.0
+ },
+ "simulator confidences (ceiling input) -> GIN-max (s1)": {
+  "acc": 0.78,
+  "n": 150,
+  "acc_first60": 0.7666666666666667,
+  "usd_per_1k": 0.0,
+  "latency_s": 0.0
+ },
+ "simulator confidences (ceiling input) -> graph search, any claim": {
+  "acc": 0.5033333333333333,
+  "n": 150,
+  "acc_first60": 0.49166666666666664,
+  "usd_per_1k": 0.0,
+  "latency_s": 0.0
+ },
+ "simulator confidences (ceiling input) -> graph search, claims >= 0.5": {
+  "acc": 0.55,
+  "n": 150,
+  "acc_first60": 0.5083333333333333,
+  "usd_per_1k": 0.0,
+  "latency_s": 0.0
+ },
+ "simulator confidences (ceiling input) -> probabilistic reasoner (independent edges)": {
+  "acc": 0.6,
+  "n": 150,
+  "acc_first60": 0.5166666666666667,
+  "usd_per_1k": 0.0,
+  "latency_s": 0.0
+ },
+ "DeepSeek alone (reasoning)": {
+  "acc": 0.49333333333333335,
+  "n": 150,
+  "acc_first60": 0.4,
+  "usd_per_1k": 4.642899678666666,
+  "latency_s": 30.7204465786616
+ },
+ "Sonnet 5.5 alone (reasoning)": {
+  "acc": 0.5333333333333333,
+  "n": 60,
+  "acc_first60": 0.5333333333333333,
+  "usd_per_1k": 11.825933333333333,
+  "latency_s": 6.987832800547282
+ }
+}
