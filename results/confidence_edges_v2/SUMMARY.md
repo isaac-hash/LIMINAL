@@ -666,3 +666,27 @@ The calculator does not help the LLMs (differences are within noise at n=100): t
 deciding which figures to believe, not in the arithmetic. Sonnet picks the right value for 92% of the
 suppliers in the question (LIMINAL 96-97% over all suppliers), but a question needs every one of them
 right. The gap to the pipeline is therefore the joint reasoning over reports and cross-checks.
+
+### P addendum 2: Llama-3.1-8B, and how much LIMINAL lifts a small model (2026-12-22)
+
+Same 100 stories. Llama-8B in four roles: alone (step-by-step prompt), picking values for the executor,
+extracting the whole story in one JSON call, and extracting one sentence per call (each sentence and the
+question are separate small calls, run in parallel; ~26 calls per story).
+
+| arm | all | 4-8 suppliers | 9-12 suppliers | cost per 1k |
+|---|---|---|---|---|
+| Llama-8B alone | 0.21 | 0.30 | 0.12 | $0.54 |
+| Llama-8B picks values -> executor | 0.13 | 0.14 | 0.12 | $0.57 |
+| Llama-8B whole-story extraction -> LIMINAL workspace | 0.32 | 0.54 | 0.10 | $0.24 |
+| Llama-8B sentence-by-sentence extraction -> **LIMINAL workspace** | **0.88** | 0.92 | **0.84** | $0.53 |
+| same extraction -> GINE workspace | 0.86 | 0.92 | 0.80 | $0.53 |
+| same extraction -> exact Bayes | 0.87 | 0.94 | 0.80 | $0.53 |
+| same extraction -> local vote | 0.53 | 0.66 | 0.40 | $0.53 |
+| (reference) Sonnet 5.5 alone / DeepSeek alone | 0.70 / 0.53 | | | $16.91 / $6.07 |
+
+- Whole-story extraction is too much for an 8B model (37/100 invalid JSON, reports exact in 2/100), so the
+  first pipeline only reaches 0.32. Asking about one sentence at a time fixes it: reports exact in 94/100
+  stories, cross-checks 91/100, questions 94/100 (6 question parses failed and count as wrong).
+- With that extraction, Llama-8B + LIMINAL scores 0.88: from 0.21 on its own (+67 points), above
+  Sonnet 5.5 alone (0.70) and DeepSeek alone (0.53), at $0.53 per 1,000 questions.
+- LIMINAL again matches exact Bayes (0.88 vs 0.87) and leads GINE slightly (0.86); local vote 0.53.

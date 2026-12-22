@@ -103,12 +103,39 @@ def extract_msgs(it):
         f"Statements: {it['story']}\nQuestion: {it['question']}")}]
 
 
+def split_sentences(story):
+    return [x.strip() + ("" if x.strip().endswith(".") else ".") for x in re.split(r"(?<=\.)\s+", story) if x.strip()]
+
+
+def sentence_msgs(sent, names):
+    tiers = "; ".join(f"tier {k}: {' / '.join(repr(c) for c in cs)}" for k, cs in enumerate(CUES))
+    return [{"role": "user", "content": (
+        f"Suppliers: {', '.join(names)}.\nSource tiers: {tiers}.\n"
+        f"Sentence: {sent}\n"
+        "Convert this one sentence to JSON. Use exactly one of these forms:\n"
+        '{"type": "report", "supplier": "<name>", "boxes": <int>, "tier": <0-4>}  (one supplier\'s own number)\n'
+        '{"type": "total", "suppliers": ["<name>", ...], "boxes": <int>, "tier": <0-4>}  (several suppliers together)\n'
+        '{"type": "difference", "more": "<name>", "less": "<name>", "boxes": <int>, "tier": <0-4>}  (X delivered N more/fewer than Y; '
+        "'more' is the one with more boxes; same number = 0)\nReply with the JSON only.")}]
+
+
+def question_msgs(it):
+    return [{"role": "user", "content": (
+        f"Suppliers: {', '.join(it['names'])}.\nQuestion: {it['question']}\n"
+        'Reply with JSON only: {"suppliers": ["<names the question asks about>"], "bottles_per_box": <int, 1 if it asks for boxes>}')}]
+
+
 def jobs(items):
     out = []
     for it in items:
         out += [(f"deepseek_extract2|{it['id']}", "deepseek", "extract", it), (f"deepseek_alone|{it['id']}", "deepseek", "alone", it),
                 (f"sonnet_alone|{it['id']}", "sonnet", "alone", it),
-                (f"deepseek_picks|{it['id']}", "deepseek", "picks", it), (f"sonnet_picks|{it['id']}", "sonnet", "picks", it)]
+                (f"deepseek_picks|{it['id']}", "deepseek", "picks", it), (f"sonnet_picks|{it['id']}", "sonnet", "picks", it),
+                (f"llama8b_extract2|{it['id']}", "llama8b", "extract", it), (f"llama8b_alone|{it['id']}", "llama8b", "alone", it),
+                (f"llama8b_picks|{it['id']}", "llama8b", "picks", it)]
+        for k, sent in enumerate(split_sentences(it["story"])):
+            out.append((f"llama8b_sent|{it['id']}|{k}", "llama8b", ("sent", sent), it))
+        out.append((f"llama8b_q|{it['id']}", "llama8b", "q", it))
     return out
 
 
@@ -127,10 +154,17 @@ def cmd_run(a):
         if spend.over() or time.time() - t0 > a.max_sec:
             return "skip"
         try:
-            if kind == "extract":
-                res = LC.call(key, MODELS[mk], extract_msgs(it), 0.0, reasoning=False, json_mode=True, max_tokens=6000)
+            if isinstance(kind, tuple) or kind == "q":
+                msgs = sentence_msgs(kind[1], it["names"]) if isinstance(kind, tuple) else question_msgs(it)
+                res = LC.call(key, MODELS[mk], msgs, 0.0, json_mode=True, max_tokens=300)
+            elif kind == "extract":
+                res = LC.call(key, MODELS[mk], extract_msgs(it), 0.0, reasoning=False if mk == "deepseek" else None,
+                              json_mode=True, max_tokens=6000)
             else:
-                res = LC.call(key, MODELS[mk], (picks_msgs if kind == "picks" else alone_msgs)(it), 1.0 if mk == "sonnet" else 0.0, reasoning=True,
+                msgs = (picks_msgs if kind == "picks" else alone_msgs)(it)
+                if mk == "llama8b":
+                    msgs[0]["content"] = msgs[0]["content"].replace("End your reply", "Think it through step by step, then end your reply")
+                res = LC.call(key, MODELS[mk], msgs, 1.0 if mk == "sonnet" else 0.0, reasoning=None if mk == "llama8b" else True,
                               max_tokens=24000 if mk == "deepseek" else 16000)
         except Exception as e:  # noqa: BLE001
             return f"err {e} {getattr(e, 'read', lambda: b'')()[:200]}"
@@ -184,6 +218,27 @@ def parse_json(text):
             return json.loads(m.group(0)) if m else None
         except Exception:  # noqa: BLE001
             return None
+
+
+def sentencewise(it, res):
+    d = {"reports": [], "totals": [], "differences": [], "question": None}
+    n = len(split_sentences(it["story"]))
+    for k in range(n):
+        g = res.get(f"llama8b_sent|{it['id']}|{k}")
+        j = parse_json(g["text"]) if g else None
+        if not isinstance(j, dict):
+            continue
+        t = j.get("type")
+        if t == "report":
+            d["reports"].append(j)
+        elif t == "total":
+            d["totals"].append(j)
+        elif t == "difference":
+            d["differences"].append(j)
+    g = res.get(f"llama8b_q|{it['id']}")
+    d["question"] = parse_json(g["text"]) if g else None
+    cost = sum(res[f"llama8b_sent|{it['id']}|{k}"]["cost"] for k in range(n) if f"llama8b_sent|{it['id']}|{k}" in res) + (g["cost"] if g else 0)
+    return d, {"cost": cost, "latency": max([res[f"llama8b_sent|{it['id']}|{k}"]["latency"] for k in range(n) if f"llama8b_sent|{it['id']}|{k}" in res] or [0])}
 
 
 def to_world(d, names):
@@ -242,35 +297,42 @@ def cmd_score(a):
 
     for it in items:
         truth = it["w"]["answer"]
-        g = res.get(f"deepseek_extract2|{it['id']}")
-        w2 = to_world(parse_json(g["text"]), it["names"]) if g else None
-        if w2 is not None and w2["target"]["qs"]:
-            graph = workspace_graph(w2)
-            ok_graph = len(graph["nodes"]) <= 64 and all(len(c) <= 3 for c in w2["cands"]) and w2["Q"] <= 12
-            rec = {**w2, "graph": graph, "slot": list(range(64))[:len(graph["nodes"])], "true": [c[0] for c in w2["cands"]]}
+        for ex_mk, ex_lab in (("deepseek", "DeepSeek"), ("llama8b", "Llama-8B"), ("llama8b_sent", "Llama-8B (sentence by sentence)")):
+            if ex_mk == "llama8b_sent":
+                if f"llama8b_q|{it['id']}" not in res:
+                    continue
+                dj, g = sentencewise(it, res)
+                w2 = to_world(dj, it["names"])
+            else:
+                g = res.get(f"{ex_mk}_extract2|{it['id']}")
+                if not g:
+                    continue
+                w2 = to_world(parse_json(g["text"]), it["names"])
+            ok_w = w2 is not None and bool(w2["target"]["qs"])
+            graph = workspace_graph(w2) if ok_w else None
+            fits = ok_w and len(graph["nodes"]) <= 64 and all(len(c) <= 3 for c in w2["cands"]) and w2["Q"] <= 12
             for proc, lab in (("liminal", "LIMINAL"), ("gine", "GIN")):
-                if ok_graph:
+                ok = False
+                if fits:
+                    rec = {**w2, "graph": graph, "slot": list(range(64))[:len(graph["nodes"])], "true": [c[0] for c in w2["cands"]]}
                     with torch.no_grad():
                         pk = W.picks_from(models[proc](W.collate([rec])), [rec])[0]
-                    add(f"DeepSeek extracts -> {lab} workspace -> executor", it, execute(w2, pk) == truth, g)
-                else:
-                    add(f"DeepSeek extracts -> {lab} workspace -> executor", it, False, g)
-            add("DeepSeek extracts -> local vote -> executor", it, execute(w2, local_vote(w2)) == truth, g)
-            bm = bayes_map(w2)
-            add("DeepSeek extracts -> exact Bayes -> executor", it, bm is not None and execute(w2, bm) == truth, g)
-        else:
-            for lab in ("LIMINAL workspace", "GIN workspace", "local vote", "exact Bayes"):
-                add(f"DeepSeek extracts -> {lab} -> executor", it, False, g)
-        for mk, lab in (("deepseek", "DeepSeek alone (reasoning)"), ("sonnet", "Sonnet 5.5 alone (reasoning)")):
+                    ok = execute(w2, pk) == truth
+                add(f"{ex_lab} extracts -> {lab} workspace -> executor", it, ok, g)
+            add(f"{ex_lab} extracts -> local vote -> executor", it, ok_w and execute(w2, local_vote(w2)) == truth, g)
+            bm = bayes_map(w2) if ok_w else None
+            add(f"{ex_lab} extracts -> exact Bayes -> executor", it, bm is not None and execute(w2, bm) == truth, g)
+        for mk, lab in (("deepseek", "DeepSeek alone (reasoning)"), ("sonnet", "Sonnet 5.5 alone (reasoning)"),
+                        ("llama8b", "Llama-8B alone (step by step)")):
             g2 = res.get(f"{mk}_alone|{it['id']}")
             if g2:
                 v = num(g2["text"])
                 add(lab, it, v is not None and abs(v - truth) < 0.5, g2)
-        for mk, lab in (("deepseek", "DeepSeek picks values -> executor"), ("sonnet", "Sonnet 5.5 picks values -> executor")):
+        for mk, lab in (("deepseek", "DeepSeek picks values -> executor"), ("sonnet", "Sonnet 5.5 picks values -> executor"),
+                        ("llama8b", "Llama-8B picks values -> executor")):
             g2 = res.get(f"{mk}_picks|{it['id']}")
             if g2:
                 add(lab, it, picks_answer(g2["text"], it) == truth, g2)
-        # reference on the true world (no extraction)
         w = it["w"]
         rec = {**w, "slot": list(range(64))[:len(w["graph"]["nodes"])]}
         with torch.no_grad():
@@ -280,8 +342,8 @@ def cmd_score(a):
     for arm, rs in rows.items():
         row = {"all": float(np.mean([r[1] for r in rs])), "n": len(rs), "usd_per_1k": 1000 * float(np.mean([r[2] for r in rs])),
                "latency_s": float(np.mean([r[3] for r in rs]))}
-        for s in ("medium", "large"):
-            row[s] = float(np.mean([r[1] for r in rs if r[0] == s]))
+        for sz in ("medium", "large"):
+            row[sz] = float(np.mean([r[1] for r in rs if r[0] == sz]))
         table[arm] = row
         print(f"{arm:55s} all {row['all']:.3f} | 4-8 suppliers {row['medium']:.2f} | 9-12 suppliers {row['large']:.2f} | ${row['usd_per_1k']:.2f}/1k {row['latency_s']:.0f}s n={row['n']}")
     (OUT / "results.json").write_text(json.dumps(table, indent=1))

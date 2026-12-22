@@ -31,6 +31,70 @@
   "medium": 0.94,
   "large": 0.86
  },
+ "Llama-8B extracts -> LIMINAL workspace -> executor": {
+  "all": 0.32,
+  "n": 100,
+  "usd_per_1k": 0.2366498,
+  "latency_s": 9.604170105457307,
+  "medium": 0.54,
+  "large": 0.1
+ },
+ "Llama-8B extracts -> GIN workspace -> executor": {
+  "all": 0.33,
+  "n": 100,
+  "usd_per_1k": 0.2366498,
+  "latency_s": 9.604170105457307,
+  "medium": 0.56,
+  "large": 0.1
+ },
+ "Llama-8B extracts -> local vote -> executor": {
+  "all": 0.26,
+  "n": 100,
+  "usd_per_1k": 0.2366498,
+  "latency_s": 9.604170105457307,
+  "medium": 0.44,
+  "large": 0.08
+ },
+ "Llama-8B extracts -> exact Bayes -> executor": {
+  "all": 0.33,
+  "n": 100,
+  "usd_per_1k": 0.2366498,
+  "latency_s": 9.604170105457307,
+  "medium": 0.54,
+  "large": 0.12
+ },
+ "Llama-8B (sentence by sentence) extracts -> LIMINAL workspace -> executor": {
+  "all": 0.88,
+  "n": 100,
+  "usd_per_1k": 0.5312210999999999,
+  "latency_s": 2.918438889980316,
+  "medium": 0.92,
+  "large": 0.84
+ },
+ "Llama-8B (sentence by sentence) extracts -> GIN workspace -> executor": {
+  "all": 0.86,
+  "n": 100,
+  "usd_per_1k": 0.5312210999999999,
+  "latency_s": 2.918438889980316,
+  "medium": 0.92,
+  "large": 0.8
+ },
+ "Llama-8B (sentence by sentence) extracts -> local vote -> executor": {
+  "all": 0.53,
+  "n": 100,
+  "usd_per_1k": 0.5312210999999999,
+  "latency_s": 2.918438889980316,
+  "medium": 0.66,
+  "large": 0.4
+ },
+ "Llama-8B (sentence by sentence) extracts -> exact Bayes -> executor": {
+  "all": 0.87,
+  "n": 100,
+  "usd_per_1k": 0.5312210999999999,
+  "latency_s": 2.918438889980316,
+  "medium": 0.94,
+  "large": 0.8
+ },
  "DeepSeek alone (reasoning)": {
   "all": 0.53,
   "n": 100,
@@ -47,6 +111,14 @@
   "medium": 0.82,
   "large": 0.58
  },
+ "Llama-8B alone (step by step)": {
+  "all": 0.21,
+  "n": 100,
+  "usd_per_1k": 0.5422955,
+  "latency_s": 9.250915777683257,
+  "medium": 0.3,
+  "large": 0.12
+ },
  "DeepSeek picks values -> executor": {
   "all": 0.52,
   "n": 100,
@@ -62,6 +134,14 @@
   "latency_s": 10.65105622291565,
   "medium": 0.78,
   "large": 0.54
+ },
+ "Llama-8B picks values -> executor": {
+  "all": 0.13,
+  "n": 100,
+  "usd_per_1k": 0.5747176,
+  "latency_s": 7.372562718391419,
+  "medium": 0.14,
+  "large": 0.12
  },
  "LIMINAL workspace on the true statements": {
   "all": 0.91,
