@@ -1,0 +1,120 @@
+[
+ {
+  "test": "Deep logic chains (8-16 steps)",
+  "n": 60,
+  "deepseek_alone": 0.967,
+  "deepseek_liminal": 0.95,
+  "usd_per_1k_alone": 7.91,
+  "usd_per_1k_pair": 1.18,
+  "note": "",
+  "wins_losses_per_seed": [
+   "2/3"
+  ],
+  "sign_test_p_per_seed": [
+   1.0
+  ],
+  "deepseek_finished": 58,
+  "finished_only": {
+   "n": 58,
+   "deepseek_alone": 1.0,
+   "deepseek_liminal": 0.948,
+   "sign_test_p_per_seed": [
+    0.25
+   ]
+  }
+ },
+ {
+  "test": "Biology pathways (8-12 steps)",
+  "n": 60,
+  "deepseek_alone": 1.0,
+  "deepseek_liminal": 0.867,
+  "usd_per_1k_alone": 4.03,
+  "usd_per_1k_pair": 0.97,
+  "note": "",
+  "wins_losses_per_seed": [
+   "0/8"
+  ],
+  "sign_test_p_per_seed": [
+   0.0078
+  ],
+  "deepseek_finished": 60
+ },
+ {
+  "test": "Uncertain claims, made-up words",
+  "n": 150,
+  "deepseek_alone": 0.593,
+  "deepseek_liminal": 0.803,
+  "usd_per_1k_alone": 5.99,
+  "usd_per_1k_pair": 0.91,
+  "note": "",
+  "wins_losses_per_seed": [
+   "40/10",
+   "41/8"
+  ],
+  "sign_test_p_per_seed": [
+   0.0,
+   0.0
+  ],
+  "deepseek_finished": 147,
+  "finished_only": {
+   "n": 147,
+   "deepseek_alone": 0.605,
+   "deepseek_liminal": 0.806,
+   "sign_test_p_per_seed": [
+    0.0001,
+    0.0
+   ]
+  }
+ },
+ {
+  "test": "Real-world uncertain (supply chains, command, bus routes)",
+  "n": 150,
+  "deepseek_alone": 0.473,
+  "deepseek_liminal": 0.667,
+  "usd_per_1k_alone": 20.44,
+  "usd_per_1k_pair": 1.27,
+  "note": "",
+  "wins_losses_per_seed": [
+   "39/13",
+   "47/15"
+  ],
+  "sign_test_p_per_seed": [
+   0.0004,
+   0.0001
+  ],
+  "deepseek_finished": 120,
+  "finished_only": {
+   "n": 120,
+   "deepseek_alone": 0.592,
+   "deepseek_liminal": 0.679,
+   "sign_test_p_per_seed": [
+    0.2295,
+    0.066
+   ]
+  }
+ },
+ {
+  "test": "Uncertain arithmetic (conflicting figures)",
+  "n": 100,
+  "deepseek_alone": 0.59,
+  "deepseek_liminal": 0.91,
+  "usd_per_1k_alone": 9.51,
+  "usd_per_1k_pair": 0.38,
+  "note": "",
+  "wins_losses_per_seed": [
+   "33/1"
+  ],
+  "sign_test_p_per_seed": [
+   0.0
+  ],
+  "deepseek_finished": 95,
+  "finished_only": {
+   "n": 95,
+   "deepseek_alone": 0.621,
+   "deepseek_liminal": 0.905,
+   "sign_test_p_per_seed": [
+    0.0
+   ]
+  }
+ }
+]

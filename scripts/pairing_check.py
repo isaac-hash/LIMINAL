@@ -32,6 +32,24 @@ def sign_p(w, l):
     return 1.0 if n == 0 else min(1.0, 2 * sum(comb(n, k) for k in range(min(w, l) + 1)) / 2 ** n)
 
 
+BIG = {}
+_bp = ROOT / "results/bigcap/responses.jsonl"
+if _bp.exists():
+    for _l in open(_bp, encoding="utf-8"):
+        _j = json.loads(_l); BIG[_j["job"]] = _j
+
+
+def with_big(suite, alone, correct_fn, parse_ok_fn):
+    """DeepSeek alone with its 48k re-run substituted wherever it had not finished; also who finished at 48k."""
+    a2, fin2, extra = dict(alone), {}, {}
+    for i in alone:
+        g = BIG.get(f"{suite}|{i}")
+        fin2[i] = True
+        if g is not None:
+            a2[i] = float(correct_fn(i, g["text"])); fin2[i] = parse_ok_fn(i, g["text"]); extra[i] = g["cost"]
+    return a2, fin2, extra
+
+
 def compare(name, ids, alone, pairs, finished, cost_alone, cost_pair, note=""):
     """alone: {id: 0/1}; pairs: list (one per seed) of {id: 0/1}; finished: {id: bool}."""
     row = {"test": name, "n": len(ids), "deepseek_alone": round(float(np.mean([alone[i] for i in ids])), 3),
@@ -106,11 +124,58 @@ def main():
                         mean_cost(res, [[f"deepseek_doc|{i}|{k}" for k in range(len(R[i]["documents"]))] for i in ids]),
                         "real-world-style documents; ambiguity, misinformation, noise"))
     OUT.write_text(json.dumps(rows, indent=1))
+    big_rows = big_compare()
+    (ROOT / "results" / "pairing_check_48k.json").write_text(json.dumps(big_rows, indent=1))
+    print("\n-- DeepSeek alone with a 48k cap on the questions it had not finished --")
+    for r in big_rows:
+        fo = r.get("finished_only")
+        print(f"{r['test'][:55]:55s} n={r['n']:3d} alone {r['deepseek_alone']:.3f} pair {r['deepseek_liminal']:.3f} "
+              f"W/L {r['wins_losses_per_seed']} p {r['sign_test_p_per_seed']} ${r['usd_per_1k_alone']}->${r['usd_per_1k_pair']}"
+              + (f" | finished {fo['n']}: alone {fo['deepseek_alone']:.3f} pair {fo['deepseek_liminal']:.3f} p {fo['sign_test_p_per_seed']}" if fo else " | DeepSeek finished all"))
     for r in rows:
         fo = r.get("finished_only")
         print(f"{r['test'][:55]:55s} n={r['n']:3d} alone {r['deepseek_alone']:.3f} pair {r['deepseek_liminal']:.3f} "
               f"W/L {r['wins_losses_per_seed']} p {r['sign_test_p_per_seed']} ${r['usd_per_1k_alone']}->${r['usd_per_1k_pair']}"
               + (f" | finished {fo['n']}: alone {fo['deepseek_alone']:.3f} pair {fo['deepseek_liminal']:.3f} p {fo['sign_test_p_per_seed']}" if fo else " | DeepSeek finished all"))
+
+
+def big_compare():
+    import real_world_suite as RW, workspace_llm as WL
+    rows = []
+    res = resp("heavy_suite"); per = json.loads((ROOT / "results/heavy_suite/per_item.json").read_text())
+    items = {i["id"]: i for i in pickle.loads((ROOT / "results/heavy_suite/items.pkl").read_bytes())}
+    for cat, lab in (("logic", "Deep logic chains (8-16 steps)"), ("pathway", "Biology pathways (8-12 steps)")):
+        a = per[f"DeepSeek alone|{cat}"]; ids = sorted(a)
+        a2, fin, extra = with_big("heavy_suite", a, lambda i, t: LC.parse_answer(t, items[i]["options"]) == items[i]["label"],
+                                  lambda i, t: LC.parse_answer(t, items[i]["options"]) is not None)
+        c = mean_cost(res, [[f"deepseek_alone|{i}"] for i in ids]) + 1000 * sum(extra.values()) / len(ids)
+        rows.append(compare(lab, ids, a2, [per[f"DeepSeek + LIMINAL|{cat}"]], fin, c, mean_cost(res, [[f"deepseek_extract|{i}"] for i in ids])))
+    res = resp("uncertain_suite"); per = json.loads((ROOT / "results/uncertain_suite/per_item.json").read_text())
+    items = {i["id"]: i for i in pickle.loads((ROOT / "results/uncertain_suite/items.pkl").read_bytes())}
+    a = per["DeepSeek alone (reasoning)"]; ids = sorted(a)
+    a2, fin, extra = with_big("uncertain_suite", a, lambda i, t: LC.parse_answer(t, items[i]["options"]) == items[i]["label"],
+                              lambda i, t: LC.parse_answer(t, items[i]["options"]) is not None)
+    c = mean_cost(res, [[f"deepseek_alone|{i}"] for i in ids]) + 1000 * sum(extra.values()) / len(ids)
+    rows.append(compare("Uncertain claims, made-up words", ids, a2, [per["DeepSeek extracts -> LIMINAL (s0)"], per["DeepSeek extracts -> LIMINAL (s1)"]],
+                        fin, c, mean_cost(res, [[f"deepseek_extract|{i}"] for i in ids])))
+    res = resp("real_world_suite"); per = json.loads((ROOT / "results/real_world_suite/per_item.json").read_text())
+    items = {i["id"]: i for i in pickle.loads((ROOT / "results/real_world_suite/items.pkl").read_bytes())}
+    a = per["DeepSeek alone (reasoning)"]; ids = sorted(a)
+    a2, fin, extra = with_big("real_world_suite", a, lambda i, t: RW.parse_choice(t, items[i]["options"]) == items[i]["label"],
+                              lambda i, t: RW.parse_choice(t, items[i]["options"]) is not None)
+    c = mean_cost(res, [[f"deepseek_alone|{i}"] for i in ids]) + 1000 * sum(extra.values()) / len(ids)
+    rows.append(compare("Real-world uncertain (supply chains, command, bus routes)", ids, a2,
+                        [per["DeepSeek extracts -> LIMINAL (s0)"], per["DeepSeek extracts -> LIMINAL (s1)"]], fin, c,
+                        mean_cost(res, [[f"deepseek_extract|{i}"] for i in ids])))
+    res = resp("workspace_llm"); per = json.loads((ROOT / "results/workspace_llm/per_item.json").read_text())
+    items = {i["id"]: i for i in pickle.loads((ROOT / "results/workspace_llm/items.pkl").read_bytes())}
+    a = per["DeepSeek alone (reasoning)"]; ids = sorted(a)
+    a2, fin, extra = with_big("workspace_llm", a, lambda i, t: WL.num(t) is not None and abs(WL.num(t) - items[i]["w"]["answer"]) < 0.5,
+                              lambda i, t: WL.num(t) is not None)
+    c = mean_cost(res, [[f"deepseek_alone|{i}"] for i in ids]) + 1000 * sum(extra.values()) / len(ids)
+    rows.append(compare("Uncertain arithmetic (conflicting figures)", ids, a2, [per["DeepSeek extracts -> LIMINAL workspace -> executor"]], fin, c,
+                        mean_cost(res, [[f"deepseek_extract2|{i}"] for i in ids])))
+    return rows
 
 
 if __name__ == "__main__":

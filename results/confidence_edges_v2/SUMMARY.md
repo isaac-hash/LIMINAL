@@ -846,3 +846,25 @@ easier questions, so it favours DeepSeek alone; the truth lies between the two c
   0.88, significant). The deep-logic gain is entirely from the cap; the pair's advantage there is that it always
   finishes, 5x cheaper and about 6x faster.
 - RAMDocs: no difference in accuracy, 6x cheaper.
+
+### U2. Same comparison after re-running DeepSeek alone with a 48k thinking cap (2026-12-23)
+
+`scripts/bigcap_rerun.py` re-ran DeepSeek alone with max_tokens 48,000 (2x the 24k cap; 3x the 16k cap on the
+made-up-words set) on all 163 questions it had not finished ($2.13); 35 still did not finish. `results/pairing_check_48k.json`.
+DeepSeek-alone cost includes both attempts (what retrying costs in practice). 48k is the most that fits the
+laptop's 3-minute call window.
+
+| test | DeepSeek alone (48k retry) | + LIMINAL | wins / losses | p | cost / 1k | DeepSeek finished: alone vs pair (p) |
+|---|---|---|---|---|---|---|
+| Deep logic chains | 0.967 | 0.950 | 2/3 | 1.0 | $7.91 vs $1.18 | 58: 1.000 vs 0.948 (0.25) |
+| Biology pathways | **1.000** | 0.867 | 0/8 | 0.008 | $4.03 vs $0.97 | all finished |
+| Uncertain claims, made-up words | 0.593 | **0.803** | 40/10, 41/8 | <0.001 | $5.99 vs $0.91 | 147: 0.605 vs 0.806 (<0.001) |
+| Real-world uncertain | 0.473 | **0.667** | 39/13, 47/15 | <0.001 | $20.44 vs $1.27 | 120: 0.592 vs 0.679 (0.23, 0.07) |
+| Uncertain arithmetic | 0.590 | **0.910** | 33/1 | <0.001 | $9.51 vs $0.38 | 95: 0.621 vs 0.905 (<0.001) |
+| RAMDocs (outside) | 0.564 | 0.553 | tie | 0.4-1.0 | $1.34 vs $0.23 | |
+
+- With more thinking time, DeepSeek alone catches up on certain-fact chains (deep logic: tie) and is better on
+  biology pathways (1.00 vs 0.87): do not route certain-fact chains to LIMINAL.
+- On weighing unreliable evidence the pairing still wins clearly and significantly: uncertain claims +21 points,
+  uncertain arithmetic +32, real-world uncertain +19 overall (+9 on the questions DeepSeek finished, p = 0.07-0.23),
+  at 6-25x lower cost.
