@@ -25,3 +25,27 @@ to GPT-6.1 Sol 0.628 at $3.71 (GPT alone 0.604 at $3.96); to Sonnet 0.648 at $4.
 Reading: on conflicting-evidence questions where reliabilities are cued (our three suites) DeepSeek + LIMINAL beats
 both frontier models by 9-24 points at 1-4% of Opus's cost. On RAMDocs, Opus 5.5 is best outright; LIMINAL's
 cascade keeps 96% of Opus's accuracy for 62% of its cost, and beats GPT-6.1 Sol alone while costing less.
+
+## Y. Analyscope A/B, live (2026-12-23)
+
+Two full eval runs on the user's machine, same 10 ideas, DeepSeek v4.1 Flash, one run each: `2026-12-23T1035Z` (no LIMINAL)
+and `2026-12-23T1125Z` (LIMINAL server on :8088, feat/liminal-triangulation).
+
+| | no LIMINAL | with LIMINAL |
+|---|---|---|
+| passed checks | 9/10 (tailor-booking-aba failed report validation, customer_math, unrelated to market size) | 10/10 |
+| mean score, all 10 | 72 | 81 |
+| mean score, the 9 both finished | 80.0 | 80.4 |
+| mean cost / time | ₦87 / 4.9 min | ₦85 / 4.7 min |
+
+What LIMINAL did: triangulation ran in 8 of 10 ideas (2 were "not_needed"). It changed **no** input in any run: in every
+case its pick equalled the analyst's figure. Trust labels: 5 "trust", 27 "check" across 32 inputs. Most inputs had a single
+candidate (nothing to weigh); customer counts in pharmacy-stock-abuja and poultry-feed-ogun had three candidates of equal
+reliability (probability 0.33 each), so it kept the analyst's figure and flagged "check". One market-size report was passed
+(tailor-booking-aba), and it disagreed with the computed TAM.
+
+Reading: no measurable effect on scores; the score gap and the 6 verdict changes are run-to-run variation (n=1 per idea),
+since no figure changed. The bottleneck is the input, not LIMINAL: the analyst passes only 1-3 alternative figures and
+rarely a published market-size report, so there is little conflict to resolve. Next: (1) collect every figure the search
+step finds for each input automatically instead of relying on the analyst, (2) show LIMINAL's "check" flags and
+candidate figures in the report, (3) repeat runs (3 per idea) before reading score differences.
