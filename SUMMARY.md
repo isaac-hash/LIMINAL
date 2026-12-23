@@ -49,3 +49,25 @@ since no figure changed. The bottleneck is the input, not LIMINAL: the analyst p
 rarely a published market-size report, so there is little conflict to resolve. Next: (1) collect every figure the search
 step finds for each input automatically instead of relying on the analyst, (2) show LIMINAL's "check" flags and
 candidate figures in the report, (3) repeat runs (3 per idea) before reading score differences.
+
+## Z. Analyscope A/B with harvesting, 3 runs per idea (2026-12-23)
+
+Analyscope e9b187e (LIMINAL reads rival figures off the pages found; report shows verify flags). Batches
+`2026-12-23T1256Z` (no LIMINAL) and `2026-12-23T1344Z` (LIMINAL + harvest), 10 ideas x 3 runs, all 60 completed.
+
+- Mean score 79.8 -> 81.1 (+1.3). Per idea 5 up, 5 down; sign-flip permutation on idea means p=0.26. No measurable effect.
+- Cost ₦55 -> ₦56 per check; time 4.6 -> 5.2 min.
+- LIMINAL ran in 28/30; harvesting added 18 figures; labels on 112 inputs: 11 "trust", 101 "check".
+- It changed 7 inputs in 6 runs, **every one labelled "check"** (confidence 0.39-0.76):
+  - reasonable (2): poultry share 1.0 -> 0.699 (published farm-size band); Aba tailors 20,000 -> 50,000 (two pages vs one).
+  - debatable (1): Abuja pharmacies 450 (guess) -> 193 (one council only, a floor).
+  - wrong (4): candidate measured something else. Founder's own price replaced by a competitor's price (₦500 -> ₦25,000,
+    ₦35,000 -> ₦50,000, the latter a 0.39/0.39 tie); "founders who would pay" 4m -> 39.65m all MSMEs; "share with the
+    problem" 0.12 -> 0.85, which was the share of Lagos residents on the mainland.
+- The two KILL verdicts (cold-room #1, pharmacy #3) had no changed inputs.
+
+Reading: LIMINAL weighs claims that measure the same thing; the errors come from candidates that measure a different
+quantity or population (scope mismatch), and from treating the founder's own price as a contestable claim. The eval
+score does not check market-size correctness and slightly rewards a change (a sourced input replaces an assumed one).
+Fix to make next: change an input only when LIMINAL says "trust"; otherwise keep the analyst's figure and show the
+alternatives as "verify"; never contest inputs that come from the brief.
