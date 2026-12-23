@@ -1,0 +1,16 @@
+{
+ "split": 2,
+ "n_scored_items": 200,
+ "copy_pairs": 88,
+ "majority": 0.77,
+ "accu_unsup": 0.93,
+ "weighted_audited": 0.93,
+ "mlp": {
+  "mean": 0.93,
+  "seeds": [
+   0.93
+  ],
+  "params": 7633
+ },
+ "sec": 9
+}

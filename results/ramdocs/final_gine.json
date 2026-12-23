@@ -1,0 +1,32 @@
+{
+ "sel": {
+  "epochs": 20,
+  "thr": 0.5,
+  "cv_acc": 0.538
+ },
+ "seeds": {
+  "0": {
+   "deepseek": 0.54,
+   "llama8b": 0.48
+  },
+  "1": {
+   "deepseek": 0.568,
+   "llama8b": 0.468
+  },
+  "2": {
+   "deepseek": 0.588,
+   "llama8b": 0.484
+  }
+ },
+ "params": 31058,
+ "deepseek": {
+  "mean": 0.565,
+  "std": 0.02,
+  "oracle": 0.744
+ },
+ "llama8b": {
+  "mean": 0.477,
+  "std": 0.007,
+  "oracle": 0.752
+ }
+}

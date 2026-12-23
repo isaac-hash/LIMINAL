@@ -716,3 +716,67 @@ and decimal allowed; a first scoring pass that blocked `fractions` imports was c
 - Llama-8B fails both ways: with a calculator its programs run but encode the wrong steps (89 of its
   120 programs give wrong values).
 - No LIMINAL claim follows from this test; its uncertain-arithmetic result (section P) stands separately.
+
+## R. Real benchmark 1: RAMDocs, conflicting retrieved documents (OpenRouter, 2026-12-23)
+
+`scripts/ramdocs_llm.py`, `src/data/ramdocs_graph.py`, `scripts/ramdocs_exp.py`; results in `results/ramdocs/`.
+RAMDocs (Wang, Prasad, Stengel-Eskin, Bansal 2025; MIT; 500 questions, 2-12 retrieved documents each,
+mixing ambiguity (2-3 correct answers for 80% of questions), misinformation (entity-swapped copies of a
+correct document) and noise). Scoring follows the paper: correct only if the output contains every gold
+answer and nothing that is not gold (normalised containment match). A fixed shuffle puts 250 questions in
+dev (all tuning, CV, selection) and 250 in test (scored once). The "alone" arms use one prompt in the
+paper's prompt-based style (our wording, one few-shot example). Our scorer and prompt are more lenient than
+the paper's: Llama-3.3-70B alone scores 0.48 here (0.516 on test) vs 32.6 in the paper, so only arms run
+here are compared with each other.
+Pipeline: the LLM reads ONE document at a time and returns {answer, entity}; an exact executor builds the
+graph (document and candidate-answer nodes; says, near-copy (text Jaccard > 0.3, strength = overlap) and
+same-entity-rival edges with strengths); the reasoner marks each candidate true/false. Reasoners are trained
+on the dev graphs of both extractors (250 questions), 5-fold CV on dev picks epochs and threshold, 3 seeds.
+
+| arm (test, n=250) | accuracy | strict (exact set) | cost per 1k questions |
+|---|---|---|---|
+| Sonnet 5.5 alone | **0.624** | 0.444 | $6.52 |
+| DeepSeek alone | 0.564 | 0.444 | $1.34 |
+| DeepSeek extracts + LIMINAL | 0.553 +/- 0.015 | 0.436 (seed 0) | $0.23 |
+| DeepSeek extracts + GINE (width-matched) | 0.565 +/- 0.020 | 0.436 (seed 0) | $0.23 |
+| DeepSeek extracts + no-graph MLP (ablation) | 0.352 | | $0.23 |
+| Llama-3.3-70B alone | 0.516 | 0.396 | $0.77 |
+| Llama-8B extracts + LIMINAL | 0.460 +/- 0.012 | 0.344 (seed 0) | $0.09 |
+| Llama-8B extracts + GINE | 0.477 +/- 0.007 | 0.400 (seed 0) | $0.09 |
+| Llama-8B alone | 0.328 | 0.228 | $0.07 |
+| perfect selection over the extracted candidates | 0.744 (DeepSeek) / 0.752 (Llama-8B) | | |
+
+CV on dev (pooled extractors): GINE 0.538, LIMINAL 0.498, no-graph 0.304. Simple rules over the same
+extractions on dev: majority 0.16, all candidates 0.29, support >= 2 0.24.
+- Small-model boost holds on outside data: Llama-8B 0.328 -> 0.460 (LIMINAL) / 0.477 (GINE), close to
+  Llama-70B alone (0.516) at about 1/9 of its cost.
+- DeepSeek + graph reasoner matches DeepSeek alone (0.553-0.565 vs 0.564) at about 1/6 of the cost; it does
+  not beat it, and Sonnet 5.5 alone is best (0.624).
+- Message passing is what helps (0.35 without it); LIMINAL and GINE are within noise of each other.
+- The reasoner leaves a lot on the table (0.74 possible from the same extractions) with only 250 training
+  questions; better training data, not a better reader, is the bottleneck.
+
+## S. Real benchmark 2: truth discovery across 38 flight websites (2026-12-23)
+
+`scripts/flight_truth.py`, results in `results/flight_truth/` (`report.json`). Flight data of Li, Dong,
+Lyons, Meng, Srivastava (VLDB 2012), via the BigDaMa/raha mirror: 36 sites with parseable values report
+4 times for 100 flights (400 items, 2.2 distinct values and 17.7 reports per item); truth from the
+airlines; the truth is among the reported values for 97.5% of items (ceiling). Semi-supervised: truth known
+for half the flights, the other half scored; 5 random splits x 3 seeds. The executor computes per-site
+accuracy on the audited half, vote shares and site-copying links (pairs agreeing >= 90% on >= 20 shared
+items: 88 pairs); LIMINAL / GINE / MLP choose a value per item (trained by hiding 30% of audited labels;
+training length picked on 10 held-out audited flights).
+
+| method (scored half, mean of 5 splits) | accuracy |
+|---|---|
+| majority vote | 0.789 |
+| unsupervised trust-weighted vote (ACCU/TruthFinder style) | 0.934 |
+| vote weighted by audited site accuracy | 0.932 |
+| no-graph MLP on the same features | 0.932 |
+| LIMINAL | 0.936 (splits 0.935 / 0.918 / 0.930 / 0.968 / 0.928) |
+| GINE (width-matched) | 0.947 (0.935 / 0.915 / 0.967 / 0.983 / 0.933) |
+| ceiling (truth reported by some site) | 0.975 |
+
+- On real web data with real unreliable and copying sources, LIMINAL matches the classic truth-discovery
+  methods (0.936 vs 0.932-0.934) and does not beat them; GINE is ahead on two splits. Neither is a
+  replacement for the other; the honest claim is parity with the standard methods, not an advance.

@@ -1,0 +1,68 @@
+{
+ "deepseek_concat/dev": {
+  "acc": 0.556,
+  "n": 250,
+  "unparsed": 6,
+  "usd_per_1k": 1.33
+ },
+ "deepseek_concat/test": {
+  "acc": 0.564,
+  "n": 250,
+  "unparsed": 5,
+  "usd_per_1k": 1.34
+ },
+ "deepseek_concat/all": {
+  "acc": 0.56,
+  "n": 500,
+  "unparsed": 11,
+  "usd_per_1k": 1.34
+ },
+ "llama8b_concat/dev": {
+  "acc": 0.316,
+  "n": 250,
+  "unparsed": 8,
+  "usd_per_1k": 0.07
+ },
+ "llama8b_concat/test": {
+  "acc": 0.328,
+  "n": 250,
+  "unparsed": 11,
+  "usd_per_1k": 0.07
+ },
+ "llama8b_concat/all": {
+  "acc": 0.322,
+  "n": 500,
+  "unparsed": 19,
+  "usd_per_1k": 0.07
+ },
+ "llama70b_concat/dev": {
+  "acc": 0.444,
+  "n": 250,
+  "unparsed": 2,
+  "usd_per_1k": 0.78
+ },
+ "llama70b_concat/test": {
+  "acc": 0.516,
+  "n": 250,
+  "unparsed": 1,
+  "usd_per_1k": 0.77
+ },
+ "llama70b_concat/all": {
+  "acc": 0.48,
+  "n": 500,
+  "unparsed": 3,
+  "usd_per_1k": 0.78
+ },
+ "sonnet_concat/test": {
+  "acc": 0.624,
+  "n": 250,
+  "unparsed": 0,
+  "usd_per_1k": 6.52
+ },
+ "sonnet_concat/all": {
+  "acc": 0.624,
+  "n": 250,
+  "unparsed": 0,
+  "usd_per_1k": 6.52
+ }
+}
