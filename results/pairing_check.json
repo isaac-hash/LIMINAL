@@ -1,0 +1,158 @@
+[
+ {
+  "test": "Deep logic chains (8-16 steps)",
+  "n": 60,
+  "deepseek_alone": 0.7,
+  "deepseek_liminal": 0.95,
+  "usd_per_1k_alone": 5.84,
+  "usd_per_1k_pair": 1.18,
+  "note": "certain facts, no unreliable sources",
+  "wins_losses_per_seed": [
+   "18/3"
+  ],
+  "sign_test_p_per_seed": [
+   0.0015
+  ],
+  "deepseek_finished": 42,
+  "finished_only": {
+   "n": 42,
+   "deepseek_alone": 1.0,
+   "deepseek_liminal": 0.929,
+   "sign_test_p_per_seed": [
+    0.25
+   ]
+  }
+ },
+ {
+  "test": "Biology pathways (8-12 steps)",
+  "n": 60,
+  "deepseek_alone": 0.933,
+  "deepseek_liminal": 0.867,
+  "usd_per_1k_alone": 3.78,
+  "usd_per_1k_pair": 0.97,
+  "note": "certain facts, no unreliable sources",
+  "wins_losses_per_seed": [
+   "3/7"
+  ],
+  "sign_test_p_per_seed": [
+   0.3438
+  ],
+  "deepseek_finished": 56,
+  "finished_only": {
+   "n": 56,
+   "deepseek_alone": 1.0,
+   "deepseek_liminal": 0.875,
+   "sign_test_p_per_seed": [
+    0.0156
+   ]
+  }
+ },
+ {
+  "test": "Uncertain claims, made-up words",
+  "n": 150,
+  "deepseek_alone": 0.493,
+  "deepseek_liminal": 0.803,
+  "usd_per_1k_alone": 4.64,
+  "usd_per_1k_pair": 0.91,
+  "note": "unreliable sources",
+  "wins_losses_per_seed": [
+   "54/9",
+   "55/7"
+  ],
+  "sign_test_p_per_seed": [
+   0.0,
+   0.0
+  ],
+  "deepseek_finished": 118,
+  "finished_only": {
+   "n": 118,
+   "deepseek_alone": 0.627,
+   "deepseek_liminal": 0.792,
+   "sign_test_p_per_seed": [
+    0.0039,
+    0.0005
+   ]
+  }
+ },
+ {
+  "test": "Real-world uncertain (supply chains, command, bus routes)",
+  "n": 150,
+  "deepseek_alone": 0.247,
+  "deepseek_liminal": 0.667,
+  "usd_per_1k_alone": 10.8,
+  "usd_per_1k_pair": 1.27,
+  "note": "unreliable sources, 4-10 steps",
+  "wins_losses_per_seed": [
+   "66/6",
+   "73/7"
+  ],
+  "sign_test_p_per_seed": [
+   0.0,
+   0.0
+  ],
+  "deepseek_finished": 66,
+  "finished_only": {
+   "n": 66,
+   "deepseek_alone": 0.561,
+   "deepseek_liminal": 0.659,
+   "sign_test_p_per_seed": [
+    0.3323,
+    0.1338
+   ]
+  }
+ },
+ {
+  "test": "Uncertain arithmetic (conflicting figures)",
+  "n": 100,
+  "deepseek_alone": 0.53,
+  "deepseek_liminal": 0.91,
+  "usd_per_1k_alone": 6.07,
+  "usd_per_1k_pair": 0.38,
+  "note": "LIMINAL picks figures, a calculator computes; one LIMINAL model",
+  "wins_losses_per_seed": [
+   "38/0"
+  ],
+  "sign_test_p_per_seed": [
+   0.0
+  ],
+  "deepseek_finished": 75,
+  "finished_only": {
+   "n": 75,
+   "deepseek_alone": 0.707,
+   "deepseek_liminal": 0.907,
+   "sign_test_p_per_seed": [
+    0.0001
+   ]
+  }
+ },
+ {
+  "test": "RAMDocs, outside benchmark (test half)",
+  "n": 250,
+  "deepseek_alone": 0.564,
+  "deepseek_liminal": 0.553,
+  "usd_per_1k_alone": 1.34,
+  "usd_per_1k_pair": 0.23,
+  "note": "real-world-style documents; ambiguity, misinformation, noise",
+  "wins_losses_per_seed": [
+   "39/39",
+   "36/44",
+   "39/39"
+  ],
+  "sign_test_p_per_seed": [
+   1.0,
+   0.434,
+   1.0
+  ],
+  "deepseek_finished": 245,
+  "finished_only": {
+   "n": 245,
+   "deepseek_alone": 0.576,
+   "deepseek_liminal": 0.562,
+   "sign_test_p_per_seed": [
+    1.0,
+    0.3682,
+    1.0
+   ]
+  }
+ }
+]

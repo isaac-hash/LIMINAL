@@ -235,6 +235,7 @@ def cmd_score(a):
                       "usd_per_1k": 1000 * float(np.mean([x[1] for x in v])), "latency_s": float(np.mean([x[2] for x in v]))}
         print(f"{arm:70s} acc {table[arm]['acc']:.3f} (n={len(v)})  first60 {table[arm]['acc_first60']:.3f}  ${table[arm]['usd_per_1k']:.2f}/1k  {table[arm]['latency_s']:.1f}s")
     (OUT / "results.json").write_text(json.dumps(table, indent=1))
+    (OUT / "per_item.json").write_text(json.dumps({arm: {k: v[0] for k, v in d.items()} for arm, d in rows.items()}))
 
 
 def main():

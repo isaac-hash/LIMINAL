@@ -334,8 +334,12 @@ def cmd_score(a):
                                   root=Path.home() / "mnt/LIMINAL/models/frozen")
     rows = {}
 
-    def add(arm, cat, ok, cost=0.0, lat=0.0, hops=None):
+    per_item = {}
+
+    def add(arm, cat, ok, cost=0.0, lat=0.0, hops=None, iid=None):
         rows.setdefault((arm, cat), []).append((bool(ok), cost, lat, hops))
+        if iid is not None:
+            per_item.setdefault(f"{arm}|{cat}", {})[iid] = float(bool(ok))
 
     def liminal(raws):
         recs = to_records(raws, "binary", "heavy", seed=7, num_slots=64)
@@ -360,7 +364,7 @@ def cmd_score(a):
                     raws.append(pathway_raw(i, facts))
                 meta.append(g)
             for i, ok, g in zip(its, liminal(raws), meta):
-                add(f"{lab} + LIMINAL", cat, ok and g is not None, g["cost"] if g else 0, g["latency"] if g else 0, i["hops"])
+                add(f"{lab} + LIMINAL", cat, ok and g is not None, g["cost"] if g else 0, g["latency"] if g else 0, i["hops"], iid=i["id"])
     for i in items:
         cat = i["cat"]
         for mk, lab in (("deepseek", "DeepSeek alone"), ("llama8b", "Llama-8B alone"), ("sonnet", "Sonnet 5.5 alone")):
@@ -377,7 +381,7 @@ def cmd_score(a):
             else:
                 v = num_answer(g["text"])
                 ok = v is not None and abs(v - i["answer_num"]) <= 0.02 * abs(i["answer_num"]) + 1e-6
-            add(lab, cat, ok, g["cost"], g["latency"], i.get("hops"))
+            add(lab, cat, ok, g["cost"], g["latency"], i.get("hops"), iid=i["id"])
     # everyday arms already run in results/everyday_llm (long set, first 60 items)
     ev = json.loads((ROOT / "results/everyday_llm/results.json").read_text())
     table = {}
@@ -389,6 +393,7 @@ def cmd_score(a):
         if hs:
             table[arm][cat]["by_hops"] = {str(h): float(np.mean([r[0] for r in rs if r[3] == h])) for h in hs}
     (OUT / "results.json").write_text(json.dumps(table, indent=1))
+    (OUT / "per_item.json").write_text(json.dumps(per_item))
     for arm, d in table.items():
         print(f"{arm:38s} " + "  ".join(f"{c} {v['acc']:.3f} (n={v['n']}, ${v['usd_per_1k']:.2f}/1k, {v['latency_s']:.0f}s)" for c, v in d.items()))
         for c, v in d.items():

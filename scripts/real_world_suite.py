@@ -235,8 +235,11 @@ def cmd_score(a):
         d = json.loads(l); res[d["job"]] = d
     rows = {}
 
+    per_item = {}
+
     def add(arm, it, ok, cost=0.0, lat=0.0):
         rows.setdefault(arm, []).append((it["tier"], it["domain"], float(ok), cost, lat))
+        per_item.setdefault(arm, {})[it["id"]] = float(ok)
 
     def learned(raws, ckpt, proc, T, s):
         recs = to_records(raws, "conf", "test", seed=s * 10 + 2)
@@ -281,6 +284,7 @@ def cmd_score(a):
         print(f"{arm:62s} all {row['all']:.3f} | medium {row['medium']:.2f} hard {row['hard']:.2f} very hard {row['very hard']:.2f}"
               f" | supply {row['supply']:.2f} company {row['company']:.2f} travel {row['travel']:.2f} | ${row['usd_per_1k']:.2f}/1k {row['latency_s']:.0f}s n={row['n']}")
     (OUT / "results.json").write_text(json.dumps(table, indent=1))
+    (OUT / "per_item.json").write_text(json.dumps(per_item))
 
 
 def main():

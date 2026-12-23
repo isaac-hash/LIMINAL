@@ -292,8 +292,11 @@ def cmd_score(a):
         models[proc] = m
     rows = {}
 
+    per_item = {}
+
     def add(arm, it, ok, g=None):
         rows.setdefault(arm, []).append((it["size"], float(ok), g["cost"] if g else 0.0, g["latency"] if g else 0.0))
+        per_item.setdefault(arm, {})[it["id"]] = float(ok)
 
     for it in items:
         truth = it["w"]["answer"]
@@ -347,6 +350,7 @@ def cmd_score(a):
         table[arm] = row
         print(f"{arm:55s} all {row['all']:.3f} | 4-8 suppliers {row['medium']:.2f} | 9-12 suppliers {row['large']:.2f} | ${row['usd_per_1k']:.2f}/1k {row['latency_s']:.0f}s n={row['n']}")
     (OUT / "results.json").write_text(json.dumps(table, indent=1))
+    (OUT / "per_item.json").write_text(json.dumps(per_item))
 
 
 def main():

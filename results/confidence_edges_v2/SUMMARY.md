@@ -820,3 +820,29 @@ questions) they are right 78%, the same as Sonnet on those questions (77%), so p
 - A graph reasoner over per-document extractions is a better check than majority vote and slightly better and
   cheaper than Llama-70B, but GINE does it as well as LIMINAL.
 - For Llama-8B the cascade sends 74% of questions to Sonnet (0.608 at $5.19 / 1k): not worth it.
+
+## U. Does pairing really help? DeepSeek alone vs DeepSeek + LIMINAL, question by question (2026-12-23)
+
+`scripts/pairing_check.py` -> `results/pairing_check.json`; saved answers only. The heavy, uncertain, real-world and
+workspace scoring scripts now also write `per_item.json` (their `results.json` reproduce exactly). Wins/losses count
+questions where exactly one setup is right; p is an exact two-sided sign test. "Finished" = DeepSeek alone gave a
+parseable answer before its thinking-token cap (24k; 16k on the made-up-words set). That subset is biased towards
+easier questions, so it favours DeepSeek alone; the truth lies between the two columns.
+
+| test | n | DeepSeek alone | + LIMINAL | wins / losses (per seed) | p | cost / 1k | DeepSeek finished: alone vs pair (p) |
+|---|---|---|---|---|---|---|---|
+| Deep logic chains (8-16 steps) | 60 | 0.700 | 0.950 | 18/3 | 0.0015 | $5.84 -> $1.18 | 42: 1.000 vs 0.929 (0.25) |
+| Biology pathways (8-12 steps) | 60 | 0.933 | 0.867 | 3/7 | 0.34 | $3.78 -> $0.97 | 56: 1.000 vs 0.875 (0.016) |
+| Uncertain claims, made-up words | 150 | 0.493 | 0.803 | 54/9, 55/7 | <0.001 | $4.64 -> $0.91 | 118: 0.627 vs 0.792 (0.004, 0.0005) |
+| Real-world uncertain | 150 | 0.247 | 0.667 | 66/6, 73/7 | <0.001 | $10.80 -> $1.27 | 66: 0.561 vs 0.659 (0.33, 0.13) |
+| Uncertain arithmetic | 100 | 0.530 | 0.910 | 38/0 | <0.001 | $6.07 -> $0.38 | 75: 0.707 vs 0.907 (0.0001) |
+| RAMDocs test (outside) | 250 | 0.564 | 0.553 | 39/39, 36/44, 39/39 | 0.43-1.0 | $1.34 -> $0.23 | 245: 0.576 vs 0.562 (0.37-1.0) |
+
+- Pairing clearly helps, beyond DeepSeek running out of tokens, where evidence is unreliable and must be weighed:
+  uncertain claims and uncertain arithmetic (significant even on the finished subset), at 5-16x lower cost.
+- Real-world uncertain: the large overall gain is mostly DeepSeek hitting its token cap (84 of 150); on the
+  questions it finished, the pair is ahead by 10 points but not significantly.
+- Certain-fact chains: DeepSeek alone is better whenever it finishes (deep logic 1.00 vs 0.93; pathways 1.00 vs
+  0.88, significant). The deep-logic gain is entirely from the cap; the pair's advantage there is that it always
+  finishes, 5x cheaper and about 6x faster.
+- RAMDocs: no difference in accuracy, 6x cheaper.
