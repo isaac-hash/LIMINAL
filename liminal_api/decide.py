@@ -48,9 +48,11 @@ class Claim(BaseModel):
 
 
 class Check(BaseModel):
-    kind: Literal["sum", "diff"]
-    quantities: list[str] = Field(min_length=2, max_length=3)
+    kind: Literal["sum", "diff", "product"]
+    quantities: list[str] = Field(min_length=2, max_length=4)
     value: float
+    scale: float = Field(default=1.0, description="multiplies the combined value (e.g. to convert units)")
+    tolerance: float = Field(default=0.01, ge=0, le=0.5, description="relative gap allowed between the check and a combination")
     source: str | None = None
     source_type: str | None = None
     reliability: float | None = Field(default=None, gt=0, lt=1)
@@ -169,8 +171,8 @@ class Engine:
             t = [0] * 5; t[tier(reliability(ch))] = 1
             for combo in itertools.product(*[gidx[pos[q]] for q in ch.quantities]):
                 vals = [groups[ch.quantities[j]][gidx[pos[ch.quantities[j]]].index(n)]["value"] for j, n in enumerate(combo)]
-                v = vals[0] - vals[1] if ch.kind == "diff" else sum(vals)
-                if _same(v, ch.value, 0.01) and used < MAX_FACTORS:
+                v = vals[0] - vals[1] if ch.kind == "diff" else math.prod(vals) if ch.kind == "product" else sum(vals)
+                if _same(v * ch.scale, ch.value, ch.tolerance) and used < MAX_FACTORS:
                     nodes.append({"kind": "factor", "feat": t + [len(ch.quantities) / 3.0, 1.0, 0, 0, 0, 0]})
                     used += 1
                     for n in combo:

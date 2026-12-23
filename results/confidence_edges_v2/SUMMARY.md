@@ -906,3 +906,31 @@ DeepSeek costs about $0.0009 per figure here.
 - LIMINAL's measured edge remains weighing many unreliable claims that interact (cross-checks, multi-step
   chains), not resolving one figure from a few dated sources.
 - Small set (n = 13); a direction, not a precise number.
+
+## W. Market-size triangulation, and LIMINAL inside Analyscope (2026-12-23)
+
+`liminal/decide` now takes product cross-checks (up to 4 inputs, with a tolerance and a scale), computed by the
+executor; the model is unchanged (it never sees what kind of arithmetic a check is). `scripts/triangulation_check.py`,
+`results/triangulation/`: worlds shaped like market sizing (customers 2-40m, share with the problem, annual spend
+NGN 50k-2m; 1-3 sourced reports per input from 90/72/59/43/29% sources, wrong ones repeating 1-2 decoys; 1-3
+published market totals, right ones within 10%, wrong ones off 30-200%). Correct = all three inputs right.
+
+| method (400 worlds) | right |
+|---|---|
+| LIMINAL with market totals as cross-checks | 0.895 |
+| exact Bayes (reference) | 0.900 |
+| LIMINAL without the totals / reliability-weighted vote | 0.680 |
+| trust label: 56% "trust", right 94%; "check" right 84% | |
+
+DeepSeek alone, same information (first 100): 0.80, but 13 of 100 ran out of thinking tokens (24k); on the 87 it
+finished, DeepSeek 0.92 vs LIMINAL 0.91 (2 wins / 3 losses, p = 1.0); LIMINAL was right on 11 of the 13 it did not
+finish. DeepSeek costs $5.90 per 1k; LIMINAL needs no LLM call for this step.
+
+Analyscope (branch `feat/liminal-triangulation`, commit c249b07, bundle in `_confidence_exp/`): size_market gains
+optional `alternatives` and `market_size_reports`; with VRDCT_LIMINAL_BASE_URL set it calls liminal/decide like any
+OpenAI-compatible model, with each claim's reliability taken from Analyscope's own evidence layers (official, web,
+survey, your data, brief, assumed); picked values keep their own sources; off / slow / failing keeps the analyst's
+inputs with the reason recorded. Full Analyscope suite passes (290 + 304 in two halves; test_layers.py fails when run
+alone on the original code too, an existing import-order quirk). End-to-end with the real LIMINAL server: the blog's
+11m customers replaced by NBS's 3,329,156 (confidence 0.88, trust), and the resulting TAM (NGN 499.4bn) agreeing with
+the published NGN 499bn report.

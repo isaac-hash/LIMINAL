@@ -1,0 +1,16 @@
+{
+ "liminal": 0.895,
+ "liminal_no_checks": 0.68,
+ "vote": 0.68,
+ "bayes": 0.9,
+ "trust_share": 0.555,
+ "acc_when_trust": 0.941,
+ "acc_when_check": 0.837,
+ "n": 400,
+ "first100": {
+  "liminal": 0.9,
+  "liminal_no_checks": 0.73,
+  "vote": 0.73,
+  "bayes": 0.92
+ }
+}
