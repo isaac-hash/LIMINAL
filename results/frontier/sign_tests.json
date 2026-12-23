@@ -1,0 +1,58 @@
+[
+ {
+  "set": "uncertain_claims",
+  "model": "anthropic/claude-opus-5.5",
+  "liminal_wins": 40,
+  "frontier_wins": 10,
+  "sign_p": 2e-05
+ },
+ {
+  "set": "uncertain_claims",
+  "model": "openai/gpt-6.1-sol",
+  "liminal_wins": 38,
+  "frontier_wins": 9,
+  "sign_p": 2e-05
+ },
+ {
+  "set": "real_world",
+  "model": "anthropic/claude-opus-5.5",
+  "liminal_wins": 29,
+  "frontier_wins": 11,
+  "sign_p": 0.00643
+ },
+ {
+  "set": "real_world",
+  "model": "openai/gpt-6.1-sol",
+  "liminal_wins": 31,
+  "frontier_wins": 17,
+  "sign_p": 0.05946
+ },
+ {
+  "set": "uncertain_arith",
+  "model": "anthropic/claude-opus-5.5",
+  "liminal_wins": 23,
+  "frontier_wins": 1,
+  "sign_p": 0.0
+ },
+ {
+  "set": "uncertain_arith",
+  "model": "openai/gpt-6.1-sol",
+  "liminal_wins": 24,
+  "frontier_wins": 0,
+  "sign_p": 0.0
+ },
+ {
+  "set": "ramdocs",
+  "model": "anthropic/claude-opus-5.5",
+  "liminal_wins": 18,
+  "frontier_wins": 55,
+  "sign_p": 2e-05
+ },
+ {
+  "set": "ramdocs",
+  "model": "openai/gpt-6.1-sol",
+  "liminal_wins": 36,
+  "frontier_wins": 45,
+  "sign_p": 0.37417
+ }
+]
