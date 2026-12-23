@@ -868,3 +868,41 @@ laptop's 3-minute call window.
 - On weighing unreliable evidence the pairing still wins clearly and significantly: uncertain claims +21 points,
   uncertain arithmetic +32, real-world uncertain +19 overall (+9 on the questions DeepSeek finished, p = 0.07-0.23),
   at 6-25x lower cost.
+
+## V. LIMINAL API, and a real Nigerian figure check (2026-12-23)
+
+Branch `feat/liminal-api` (from `exp/confidence-edges`). `liminal_api/`: an OpenAI-compatible provider
+(`/v1/models`, `/v1/chat/completions`, streaming, bearer keys) with two models: `liminal/decide` (conflicting sourced
+figures -> value to believe, trust/check label, audit trail; the symbolic-workspace model) and `liminal/documents`
+(question + documents; an upstream LLM reads each document, the RAMDocs reasoner decides; optional verify).
+9 tests (`tests/test_liminal_api.py`). Through the API, `decide` reproduces the workspace model on its test worlds:
+96.6% of quantities right; "trust" answers (80%) right 99%, "check" answers 86%. Fixes found while building: the
+reliability-weighted vote first used log-odds (negative for sources under 50%, so agreeing weak sources counted
+against a value); now each claim adds log(r / ((1-r)/2)), the evidence model LIMINAL was trained on.
+
+Figure check (`data/ng_figures/figures.json`, `scripts/ng_figures_check.py`, `results/ng_figures/results.json`):
+13 Nigerian figures a founder uses (MPR, inflation, MSME count, unemployment, minimum wage, VAT, pension rate,
+income-tax threshold, 2024 GDP, development levy, CIT rate, Q3 2026 growth, mobile subscriptions), 92 real claims from
+web sources (each a value the source stated, with type and date; stale values included), truth from the official
+source. Two disputed figures (small-company threshold NGN 100m vs 50m; Band A tariff) are listed, not scored. Every
+arm sees the same claims with sources and dates.
+
+| arm | figures right (of 13) |
+|---|---|
+| DeepSeek alone (3 runs each) | 13 (all runs) |
+| Sonnet 5.5 alone (3 runs each) | 13 (all runs) |
+| LIMINAL decide, no dates | 11 |
+| LIMINAL decide + prefer_recent (rule fixed before the run) | 11 |
+| reliability-weighted vote | 11 |
+| majority of sources | 10 |
+
+LIMINAL's misses: it believed smedan.gov.ng quoting the 2017 MSME count (41.5m) over newer reports of the 2020
+count; without dates it took October's inflation (14.06, CBN) over November's (13.92); with the recency rule it took
+a newer fact-check's quote of the pre-rebasing GDP. Its trust label held: "trust" 5/5 right, "check" 6/8.
+DeepSeek costs about $0.0009 per figure here.
+
+- On single figures with dated, labelled sources, the deciding information is dates and what each source refers
+  to; DeepSeek reads both, LIMINAL v1 uses neither. Here the LLM alone is the right tool.
+- LIMINAL's measured edge remains weighing many unreliable claims that interact (cross-checks, multi-step
+  chains), not resolving one figure from a few dated sources.
+- Small set (n = 13); a direction, not a precise number.

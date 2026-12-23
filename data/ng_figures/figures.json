@@ -1,0 +1,753 @@
+{
+ "about": "Nigerian figures a founder uses in market sizing and business plans, with what different web sources claimed (collected by web search, 23 Dec 2026) and the truth from the official source. 'prefer_recent' marks figures where the newest official reading is the right one. Disputed items are listed but not scored. Every claim is a value a source stated for that figure at its date (stale values included); proposals, historical notes and other quantities were excluded.",
+ "figures": [
+  {
+   "id": "mpr",
+   "question": "What is the Central Bank of Nigeria's Monetary Policy Rate (MPR) now, in per cent?",
+   "unit": "%",
+   "prefer_recent": true,
+   "truth": 23.0,
+   "truth_source": "CBN MPC Communique No. 165, 24 Nov 2026 (cbn.gov.ng)",
+   "accept": [
+    22.99,
+    23.01
+   ],
+   "claims": [
+    {
+     "value": 23.0,
+     "source": "cbn.gov.ng MPC communique No.165",
+     "source_type": "official",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 23.0,
+     "source": "proshare.co",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 23.0,
+     "source": "thenigerialawyer.com",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 23.0,
+     "source": "tribuneonlineng.com",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 23.0,
+     "source": "nannews.ng",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 27.0,
+     "source": "cbn.gov.ng MPC communique No.160",
+     "source_type": "official",
+     "as_of": "2025-11"
+    },
+    {
+     "value": 27.0,
+     "source": "vanguardngr.com",
+     "source_type": "news",
+     "as_of": "2025-11"
+    },
+    {
+     "value": 27.0,
+     "source": "magzter / The Business NG",
+     "source_type": "news",
+     "as_of": "2025-11"
+    },
+    {
+     "value": 27.25,
+     "source": "allafrica.com",
+     "source_type": "news",
+     "as_of": "2024-09"
+    }
+   ]
+  },
+  {
+   "id": "inflation",
+   "question": "What is Nigeria's latest year-on-year headline inflation rate, in per cent?",
+   "unit": "%",
+   "prefer_recent": true,
+   "truth": 13.92,
+   "truth_source": "NBS CPI report, November 2026 (released 15 Dec 2026)",
+   "accept": [
+    13.91,
+    13.93
+   ],
+   "claims": [
+    {
+     "value": 13.92,
+     "source": "nairametrics.com (citing NBS)",
+     "source_type": "news",
+     "as_of": "2026-12"
+    },
+    {
+     "value": 13.92,
+     "source": "dailytrust.com (citing NBS)",
+     "source_type": "news",
+     "as_of": "2026-12"
+    },
+    {
+     "value": 13.92,
+     "source": "brandspurng.com",
+     "source_type": "blog",
+     "as_of": "2026-12"
+    },
+    {
+     "value": 14.06,
+     "source": "cbn.gov.ng CBN Update Nov 2026",
+     "source_type": "official",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 14.06,
+     "source": "techeconomy.ng",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 15.15,
+     "source": "cbn.gov.ng MPC activities report",
+     "source_type": "official",
+     "as_of": "2025-12"
+    },
+    {
+     "value": 14.45,
+     "source": "guardian.ng (citing NBS)",
+     "source_type": "news",
+     "as_of": "2025-12"
+    },
+    {
+     "value": 14.45,
+     "source": "leadership.ng",
+     "source_type": "news",
+     "as_of": "2025-12"
+    },
+    {
+     "value": 14.45,
+     "source": "arise.tv",
+     "source_type": "news",
+     "as_of": "2025-12"
+    }
+   ]
+  },
+  {
+   "id": "msmes",
+   "question": "How many micro, small and medium enterprises (MSMEs) are there in Nigeria, per the latest official count?",
+   "unit": "businesses",
+   "prefer_recent": false,
+   "truth": 39654385,
+   "truth_source": "SMEDAN/NBS National MSME Survey (count as of Dec 2020, published 2021)",
+   "accept": [
+    39000000,
+    40300000
+   ],
+   "claims": [
+    {
+     "value": 39654385,
+     "source": "guardian.ng (SMEDAN/NBS report)",
+     "source_type": "news",
+     "as_of": "2021-12"
+    },
+    {
+     "value": 39654385,
+     "source": "pwc.com MSME survey 2024 (citing NBS)",
+     "source_type": "research",
+     "as_of": "2024-07"
+    },
+    {
+     "value": 39700000,
+     "source": "ifc.org market bite (SMEDAN 2020 survey)",
+     "source_type": "international",
+     "as_of": "2022-11"
+    },
+    {
+     "value": 39654385,
+     "source": "brandspurng.com",
+     "source_type": "blog",
+     "as_of": "2026-12"
+    },
+    {
+     "value": 41500000,
+     "source": "smedan.gov.ng (2017 survey)",
+     "source_type": "official",
+     "as_of": "2019-07"
+    },
+    {
+     "value": 41543028,
+     "source": "vanguardngr.com (2017 survey)",
+     "source_type": "news",
+     "as_of": "2019-07"
+    },
+    {
+     "value": 41500000,
+     "source": "businessday.ng (2017 survey)",
+     "source_type": "news",
+     "as_of": "2019-08"
+    },
+    {
+     "value": 41000000,
+     "source": "statista.com (NBS 2017)",
+     "source_type": "research",
+     "as_of": "2019-07"
+    },
+    {
+     "value": 37000000,
+     "source": "vanguardngr.com (2013 survey)",
+     "source_type": "news",
+     "as_of": "2016-01"
+    }
+   ]
+  },
+  {
+   "id": "unemployment",
+   "question": "What is Nigeria's unemployment rate under the NBS's current (ILO-aligned) methodology, in per cent?",
+   "unit": "%",
+   "prefer_recent": true,
+   "truth": 4.3,
+   "truth_source": "NBS Nigeria Labour Force Survey, Q2 2024 (current methodology); recent readings 4.1-5.4",
+   "accept": [
+    3.5,
+    6.0
+   ],
+   "claims": [
+    {
+     "value": 4.3,
+     "source": "leadership.ng (NBS NLFS Q2 2024)",
+     "source_type": "news",
+     "as_of": "2025-01"
+    },
+    {
+     "value": 5.3,
+     "source": "nairametrics.com (NBS NLFS Q1 2024)",
+     "source_type": "news",
+     "as_of": "2024-09"
+    },
+    {
+     "value": 5.3,
+     "source": "allafrica.com (NBS NLFS Q1 2024)",
+     "source_type": "news",
+     "as_of": "2024-09"
+    },
+    {
+     "value": 5.0,
+     "source": "businessday.ng (NBS NLFS Q3 2023)",
+     "source_type": "news",
+     "as_of": "2024-02"
+    },
+    {
+     "value": 4.9,
+     "source": "tradingeconomics.com",
+     "source_type": "research",
+     "as_of": "2026-01"
+    },
+    {
+     "value": 3.16,
+     "source": "euaa.europa.eu (2025 estimate)",
+     "source_type": "international",
+     "as_of": "2025-08"
+    },
+    {
+     "value": 33.3,
+     "source": "allafrica.com (NBS Q4 2020, old methodology)",
+     "source_type": "news",
+     "as_of": "2021-03"
+    },
+    {
+     "value": 33.3,
+     "source": "businessday.ng (all-time high, old methodology)",
+     "source_type": "news",
+     "as_of": "2024-02"
+    },
+    {
+     "value": 23.1,
+     "source": "businessday.ng (Q3 2018, old methodology)",
+     "source_type": "news",
+     "as_of": "2019-08"
+    }
+   ]
+  },
+  {
+   "id": "min_wage",
+   "question": "What is Nigeria's national minimum wage per month, in naira?",
+   "unit": "NGN/month",
+   "prefer_recent": true,
+   "truth": 70000,
+   "truth_source": "National Minimum Wage (Amendment) Act 2024, in force from July 2024",
+   "accept": [
+    70000,
+    70000
+   ],
+   "claims": [
+    {
+     "value": 70000,
+     "source": "wageindicator.org",
+     "source_type": "research",
+     "as_of": "2026-04"
+    },
+    {
+     "value": 70000,
+     "source": "abcnews.go.com",
+     "source_type": "news",
+     "as_of": "2024-07"
+    },
+    {
+     "value": 70000,
+     "source": "allafrica.com",
+     "source_type": "news",
+     "as_of": "2026-06"
+    },
+    {
+     "value": 70000,
+     "source": "tradingeconomics.com",
+     "source_type": "research",
+     "as_of": "2026-01"
+    },
+    {
+     "value": 30000,
+     "source": "statista.com",
+     "source_type": "research",
+     "as_of": "2024-07"
+    },
+    {
+     "value": 30000,
+     "source": "theconversation.com",
+     "source_type": "news",
+     "as_of": "2024-05"
+    },
+    {
+     "value": 30000,
+     "source": "africanews.com",
+     "source_type": "news",
+     "as_of": "2024-05"
+    },
+    {
+     "value": 18000,
+     "source": "minimum-wage.org",
+     "source_type": "blog",
+     "as_of": "2026-01"
+    }
+   ]
+  },
+  {
+   "id": "vat",
+   "question": "What is Nigeria's standard VAT rate, in per cent?",
+   "unit": "%",
+   "prefer_recent": false,
+   "truth": 7.5,
+   "truth_source": "Nigeria Tax Act 2025 (retains 7.5%)",
+   "accept": [
+    7.5,
+    7.5
+   ],
+   "claims": [
+    {
+     "value": 7.5,
+     "source": "bakermckenzie.com",
+     "source_type": "research",
+     "as_of": "2026-01"
+    },
+    {
+     "value": 7.5,
+     "source": "pwc.com tax reform summary",
+     "source_type": "research",
+     "as_of": "2025-07"
+    },
+    {
+     "value": 7.5,
+     "source": "forvismazars.com",
+     "source_type": "research",
+     "as_of": "2025-08"
+    },
+    {
+     "value": 7.5,
+     "source": "taxsummaries.pwc.com",
+     "source_type": "research",
+     "as_of": "2026-05"
+    },
+    {
+     "value": 7.5,
+     "source": "trykintsugi.com",
+     "source_type": "blog",
+     "as_of": "2026-01"
+    }
+   ]
+  },
+  {
+   "id": "pension_total",
+   "question": "What is the minimum total pension contribution rate (employer + employee) under Nigeria's contributory pension scheme, in per cent of monthly emolument?",
+   "unit": "%",
+   "prefer_recent": false,
+   "truth": 18.0,
+   "truth_source": "Pension Reform Act 2014 s.4(1): employer 10% + employee 8% (pencom.gov.ng)",
+   "accept": [
+    18.0,
+    18.0
+   ],
+   "claims": [
+    {
+     "value": 18.0,
+     "source": "pencom.gov.ng FAQ",
+     "source_type": "official",
+     "as_of": "2020-06"
+    },
+    {
+     "value": 18.0,
+     "source": "taxsummaries.pwc.com",
+     "source_type": "research",
+     "as_of": "2026-05"
+    },
+    {
+     "value": 18.0,
+     "source": "kpmg.com flash alert",
+     "source_type": "research",
+     "as_of": "2014-07"
+    },
+    {
+     "value": 18.0,
+     "source": "standardbank community blog",
+     "source_type": "blog",
+     "as_of": "2014-07"
+    },
+    {
+     "value": 15.0,
+     "source": "pwc.com tax bites (2004 Act rate)",
+     "source_type": "research",
+     "as_of": "2013-06"
+    }
+   ]
+  },
+  {
+   "id": "pit_exempt",
+   "question": "Under the Nigeria Tax Act 2025, up to what annual taxable income (naira) is an individual exempt from personal income tax?",
+   "unit": "NGN/year",
+   "prefer_recent": false,
+   "truth": 800000,
+   "truth_source": "Nigeria Tax Act 2025, Fourth Schedule: first NGN 800,000 at 0%",
+   "accept": [
+    800000,
+    800000
+   ],
+   "claims": [
+    {
+     "value": 800000,
+     "source": "taxsummaries.pwc.com",
+     "source_type": "research",
+     "as_of": "2026-05"
+    },
+    {
+     "value": 800000,
+     "source": "pwc.com top 20 changes",
+     "source_type": "research",
+     "as_of": "2025-07"
+    },
+    {
+     "value": 800000,
+     "source": "guardian.ng explainer",
+     "source_type": "news",
+     "as_of": "2025-07"
+    },
+    {
+     "value": 800000,
+     "source": "nairametrics.com",
+     "source_type": "news",
+     "as_of": "2025-10"
+    },
+    {
+     "value": 1200000,
+     "source": "allafrica.com (gross income)",
+     "source_type": "news",
+     "as_of": "2025-11"
+    },
+    {
+     "value": 1200000,
+     "source": "thecable.ng (gross income)",
+     "source_type": "news",
+     "as_of": "2025-12"
+    }
+   ]
+  },
+  {
+   "id": "gdp_2024",
+   "question": "What was Nigeria's nominal GDP in 2024, in trillion naira (current official estimate)?",
+   "unit": "NGN trillion",
+   "prefer_recent": true,
+   "truth": 372.82,
+   "truth_source": "NBS rebased GDP report, July 2025 (base year 2019)",
+   "accept": [
+    372.0,
+    373.5
+   ],
+   "claims": [
+    {
+     "value": 372.82,
+     "source": "microdata.nigerianstat.gov.ng rebasing report",
+     "source_type": "official",
+     "as_of": "2025-07"
+    },
+    {
+     "value": 372.82,
+     "source": "nairametrics.com",
+     "source_type": "news",
+     "as_of": "2025-07"
+    },
+    {
+     "value": 372.8,
+     "source": "bloomberg.com",
+     "source_type": "news",
+     "as_of": "2025-07"
+    },
+    {
+     "value": 372.82,
+     "source": "thisdaylive.com",
+     "source_type": "news",
+     "as_of": "2025-07"
+    },
+    {
+     "value": 277.5,
+     "source": "africacheck.org (pre-rebasing estimate)",
+     "source_type": "research",
+     "as_of": "2025-08"
+    },
+    {
+     "value": 80.3,
+     "source": "businessday.ng (2014 rebasing article)",
+     "source_type": "news",
+     "as_of": "2014-04"
+    }
+   ]
+  },
+  {
+   "id": "dev_levy",
+   "question": "What is the current rate of the education/development levy on a (non-small) Nigerian company's assessable profits, in per cent?",
+   "unit": "%",
+   "prefer_recent": true,
+   "truth": 4.0,
+   "truth_source": "Nigeria Tax Act 2025 s.59: 4% development levy (replaces TET 3%, NITDA, NASENI, PTF)",
+   "accept": [
+    4.0,
+    4.0
+   ],
+   "claims": [
+    {
+     "value": 4.0,
+     "source": "pwc.com",
+     "source_type": "research",
+     "as_of": "2025-07"
+    },
+    {
+     "value": 4.0,
+     "source": "ey.com",
+     "source_type": "research",
+     "as_of": "2025-07"
+    },
+    {
+     "value": 4.0,
+     "source": "taxsummaries.pwc.com",
+     "source_type": "research",
+     "as_of": "2026-05"
+    },
+    {
+     "value": 4.0,
+     "source": "businessday.ng",
+     "source_type": "news",
+     "as_of": "2026-01"
+    },
+    {
+     "value": 3.0,
+     "source": "deloitte.com 2025 highlights (tertiary education tax)",
+     "source_type": "research",
+     "as_of": "2025-03"
+    },
+    {
+     "value": 3.0,
+     "source": "thecable.ng (education tax, pre-reform)",
+     "source_type": "news",
+     "as_of": "2025-09"
+    },
+    {
+     "value": 2.0,
+     "source": "mondaq.com (Education Tax Act, older)",
+     "source_type": "research",
+     "as_of": "2019-01"
+    }
+   ]
+  },
+  {
+   "id": "cit_large",
+   "question": "What is the companies income tax rate for a large (non-small) Nigerian company under the current law, in per cent?",
+   "unit": "%",
+   "prefer_recent": true,
+   "truth": 30.0,
+   "truth_source": "Nigeria Tax Act 2025 s.56: 30% (may be cut to 25% only by presidential order)",
+   "accept": [
+    30.0,
+    30.0
+   ],
+   "claims": [
+    {
+     "value": 30.0,
+     "source": "taxsummaries.pwc.com",
+     "source_type": "research",
+     "as_of": "2026-05"
+    },
+    {
+     "value": 30.0,
+     "source": "deloitte.com 2025 highlights",
+     "source_type": "research",
+     "as_of": "2025-03"
+    },
+    {
+     "value": 30.0,
+     "source": "pwc.com 2019 tax data card",
+     "source_type": "research",
+     "as_of": "2019-01"
+    },
+    {
+     "value": 25.0,
+     "source": "techpoint.africa guide (new regime table)",
+     "source_type": "blog",
+     "as_of": "2026-03"
+    }
+   ]
+  },
+  {
+   "id": "gdp_growth_q3",
+   "question": "What was Nigeria's real GDP growth rate (year on year) in Q3 2026, in per cent?",
+   "unit": "%",
+   "prefer_recent": false,
+   "truth": 4.99,
+   "truth_source": "NBS GDP report Q3 2026 (30 Nov 2026)",
+   "accept": [
+    4.98,
+    5.0
+   ],
+   "claims": [
+    {
+     "value": 4.99,
+     "source": "thisdaylive.com (NBS)",
+     "source_type": "news",
+     "as_of": "2026-12"
+    },
+    {
+     "value": 4.99,
+     "source": "nairametrics.com (NBS)",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 4.99,
+     "source": "zawya / Reuters",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 5.0,
+     "source": "economicconfidential.com (Afrinvest)",
+     "source_type": "news",
+     "as_of": "2026-12"
+    },
+    {
+     "value": 3.98,
+     "source": "allafrica.com (Q3 2025 article)",
+     "source_type": "news",
+     "as_of": "2025-12"
+    },
+    {
+     "value": 3.98,
+     "source": "guardian.ng (Q3 2025)",
+     "source_type": "news",
+     "as_of": "2025-12"
+    }
+   ]
+  },
+  {
+   "id": "mobile_subs",
+   "question": "How many active mobile subscriptions does Nigeria have, per the latest NCC monthly data?",
+   "unit": "subscriptions",
+   "prefer_recent": true,
+   "truth": 203200000,
+   "truth_source": "NCC data for October 2026 (via CSL Research / proshare.co, 3 Dec 2026)",
+   "accept": [
+    202500000,
+    204000000
+   ],
+   "claims": [
+    {
+     "value": 203200000,
+     "source": "proshare.co (CSL Research, NCC Oct 2026)",
+     "source_type": "news",
+     "as_of": "2026-12"
+    },
+    {
+     "value": 200300000,
+     "source": "dailytrust.com (NCC)",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 200340000,
+     "source": "leadership.ng (NCC Sep 2026)",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 200102038,
+     "source": "nairametrics.com (NCC Sep 2026)",
+     "source_type": "news",
+     "as_of": "2026-11"
+    },
+    {
+     "value": 195110000,
+     "source": "guardian.ng (NCC Jul 2026)",
+     "source_type": "news",
+     "as_of": "2026-09"
+    },
+    {
+     "value": 195108814,
+     "source": "arise.tv (NCC Jul 2026)",
+     "source_type": "news",
+     "as_of": "2026-09"
+    },
+    {
+     "value": 189680000,
+     "source": "businessday.ng (NCC May 2026)",
+     "source_type": "news",
+     "as_of": "2026-07"
+    },
+    {
+     "value": 182200000,
+     "source": "vanguardngr.com (NCC Jan 2026)",
+     "source_type": "news",
+     "as_of": "2026-03"
+    },
+    {
+     "value": 179640000,
+     "source": "guardian.ng (NCC Dec 2025)",
+     "source_type": "news",
+     "as_of": "2026-02"
+    }
+   ]
+  }
+ ],
+ "disputed": [
+  {
+   "id": "small_company_threshold",
+   "question": "Annual turnover ceiling for a 'small company' (0% CIT) under the Nigeria Tax Act 2025",
+   "claims": "NGN 100m (PwC, Guardian, Techpoint, policyvault, Mondaq) vs NGN 50m (KPMG harmonised-text update, BusinessDay); TheCable reports the NTA and NTAA contradict each other",
+   "note": "no single truth; not scored"
+  },
+  {
+   "id": "band_a_tariff",
+   "question": "Band A electricity tariff per kWh",
+   "claims": "NGN 209.5 (NERC order, July 2024), NGN 225 (April 2024 rate, still quoted in 2026 pages), NGN 160 (Enugu state regulator, Aug 2025); states now regulate",
+   "note": "varies by state and date; not scored"
+  }
+ ]
+}

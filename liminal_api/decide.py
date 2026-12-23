@@ -6,7 +6,7 @@ check), and the model picks one candidate per quantity. Everything the model saw
 """
 from __future__ import annotations
 
-import itertools, math, sys
+import itertools, math, re, sys
 from pathlib import Path
 from typing import Literal
 
@@ -34,6 +34,7 @@ class Quantity(BaseModel):
     id: str = Field(max_length=80)
     label: str | None = Field(default=None, max_length=300)
     tolerance: float = Field(default=0.02, ge=0, le=0.5, description="values within this relative gap count as the same value")
+    prefer_recent: bool = Field(default=False, description="a 'latest reading' figure: claims dated before the newest month are treated as stale")
 
 
 class Claim(BaseModel):
@@ -82,6 +83,32 @@ def _weight(r: float) -> float:
     return math.log(r / ((1 - r) / 2))
 
 
+STALE_R = 0.29  # a stale reading of a 'latest' figure counts as weakly as a rumour
+
+
+def _month(as_of: str | None) -> str | None:
+    if not as_of:
+        return None
+    m = re.match(r"(\d{4})(?:-(\d{1,2}))?", as_of.strip())
+    return f"{m.group(1)}-{int(m.group(2) or 1):02d}" if m else None
+
+
+def effective(req: "DecideRequest", qs: dict) -> tuple[list[float], list[bool]]:
+    """Reliability of every claim after the prefer_recent rule; and which claims were marked stale."""
+    rel = [reliability(c) for c in req.claims]
+    stale = [False] * len(req.claims)
+    newest = {}
+    for c in req.claims:
+        m = _month(c.as_of)
+        if m and qs[c.quantity].prefer_recent:
+            newest[c.quantity] = max(newest.get(c.quantity, m), m)
+    for k, c in enumerate(req.claims):
+        m = _month(c.as_of)
+        if c.quantity in newest and m and m < newest[c.quantity]:
+            rel[k] = min(rel[k], STALE_R); stale[k] = True
+    return rel, stale
+
+
 class Engine:
     def __init__(self, path: Path):
         self.model = Workspace("liminal", steps=12)
@@ -103,11 +130,12 @@ class Engine:
             else:
                 groups[c.quantity].append({"anchor": c.value, "claims": [k]})
         notes = {}
+        self.rel, self.stale = effective(req, qs)
         for qid, cls in groups.items():
-            for cl in cls:                            # representative value: the most reliable claim's
-                best = max(cl["claims"], key=lambda k: (reliability(req.claims[k]), -k))
+            for cl in cls:                            # representative value: the most reliable, then most recent, claim's
+                best = max(cl["claims"], key=lambda k: (self.rel[k], _month(req.claims[k].as_of) or "", -k))
                 cl["value"] = req.claims[best].value
-                cl["support"] = sum(_weight(reliability(req.claims[k])) for k in cl["claims"])
+                cl["support"] = sum(_weight(self.rel[k]) for k in cl["claims"])
             cls.sort(key=lambda cl: -cl["support"])
             if len(cls) > C:
                 notes[qid] = f"{len(cls)} distinct values; the {C} best-supported were weighed, the rest dropped"
@@ -123,7 +151,7 @@ class Engine:
                 agree, dis = [0] * 5, [0] * 5
                 for cl2 in groups[qid]:
                     for k in cl2["claims"]:
-                        t = tier(reliability(req.claims[k]))
+                        t = tier(self.rel[k])
                         (agree if cl2 is cl else dis)[t] += 1
                 agree = [min(x, COUNT_CAP) for x in agree]; dis = [min(x, COUNT_CAP) for x in dis]
                 nodes.append({"kind": "cand", "v": cl["value"], "feat": agree + dis + [len(groups[qid]) / 3.0]}); g.append(len(nodes) - 1)
@@ -204,7 +232,7 @@ class Engine:
                 if pick != vote and p[pick] < FALLBACK_BELOW:
                     reason.append(f"too close to call ({p[pick]:.2f}); used the reliability-weighted vote instead")
                     pick, fallback = vote, True
-                best_rel = max(reliability(req.claims[k]) for k in cls[pick]["claims"])
+                best_rel = max(self.rel[k] for k in cls[pick]["claims"])
                 conf = p[pick]
                 trust = "trust" if (not fallback and (conf >= 0.9 or (conf >= 0.8 and pick == vote))
                                     and (n_claims > 1 or best_rel >= 0.72)) else "check"
@@ -217,7 +245,7 @@ class Engine:
                 cands = []
                 for i, cl in enumerate(cls):
                     cands.append({"value": cl["value"], "probability": round(p[i], 4),
-                                  "supported_by": [_cite(req.claims[k], k) for k in cl["claims"]]})
+                                  "supported_by": [_cite(req.claims[k], k, self.rel[k], self.stale[k]) for k in cl["claims"]]})
                 out.append({"quantity": qid, "label": qs[qid].label, "value": cls[pick]["value"],
                             "confidence": round(conf, 4), "trust": trust, "reasons": reason, "decided_by": "weighted vote (fallback)" if fallback else "liminal",
                             "weighted_vote_value": cls[vote]["value"], "candidates": cands,
@@ -225,6 +253,6 @@ class Engine:
         return {"decisions": out, "engine": "liminal-workspace-v1", "tiers": RATES}
 
 
-def _cite(c: Claim, k: int) -> dict:
-    return {"claim": k, "source": c.source, "source_type": c.source_type, "reliability": round(reliability(c), 2),
-            "tier": tier(reliability(c)), "evidence_id": c.evidence_id, "as_of": c.as_of, "value": c.value}
+def _cite(c: Claim, k: int, rel: float, stale: bool) -> dict:
+    return {"claim": k, "source": c.source, "source_type": c.source_type, "reliability": round(rel, 2),
+            "tier": tier(rel), "stale": stale, "evidence_id": c.evidence_id, "as_of": c.as_of, "value": c.value}

@@ -1,0 +1,453 @@
+{
+ "table": {
+  "majority of sources": {
+   "acc": 0.769,
+   "per_figure": {
+    "mpr": 1.0,
+    "inflation": 0.0,
+    "msmes": 1.0,
+    "unemployment": 0.0,
+    "min_wage": 1.0,
+    "vat": 1.0,
+    "pension_total": 1.0,
+    "pit_exempt": 1.0,
+    "gdp_2024": 1.0,
+    "dev_levy": 1.0,
+    "cit_large": 1.0,
+    "gdp_growth_q3": 1.0,
+    "mobile_subs": 0.0
+   }
+  },
+  "reliability-weighted vote": {
+   "acc": 0.846,
+   "per_figure": {
+    "mpr": 1.0,
+    "inflation": 0.0,
+    "msmes": 0.0,
+    "unemployment": 1.0,
+    "min_wage": 1.0,
+    "vat": 1.0,
+    "pension_total": 1.0,
+    "pit_exempt": 1.0,
+    "gdp_2024": 1.0,
+    "dev_levy": 1.0,
+    "cit_large": 1.0,
+    "gdp_growth_q3": 1.0,
+    "mobile_subs": 1.0
+   }
+  },
+  "LIMINAL (no dates)": {
+   "acc": 0.846,
+   "per_figure": {
+    "mpr": 1.0,
+    "inflation": 0.0,
+    "msmes": 0.0,
+    "unemployment": 1.0,
+    "min_wage": 1.0,
+    "vat": 1.0,
+    "pension_total": 1.0,
+    "pit_exempt": 1.0,
+    "gdp_2024": 1.0,
+    "dev_levy": 1.0,
+    "cit_large": 1.0,
+    "gdp_growth_q3": 1.0,
+    "mobile_subs": 1.0
+   }
+  },
+  "LIMINAL + prefer_recent": {
+   "acc": 0.846,
+   "per_figure": {
+    "mpr": 1.0,
+    "inflation": 1.0,
+    "msmes": 0.0,
+    "unemployment": 1.0,
+    "min_wage": 1.0,
+    "vat": 1.0,
+    "pension_total": 1.0,
+    "pit_exempt": 1.0,
+    "gdp_2024": 0.0,
+    "dev_levy": 1.0,
+    "cit_large": 1.0,
+    "gdp_growth_q3": 1.0,
+    "mobile_subs": 1.0
+   }
+  },
+  "DeepSeek alone (3 runs)": {
+   "acc": 1.0,
+   "per_figure": {
+    "mpr": 1.0,
+    "inflation": 1.0,
+    "msmes": 1.0,
+    "unemployment": 1.0,
+    "min_wage": 1.0,
+    "vat": 1.0,
+    "pension_total": 1.0,
+    "pit_exempt": 1.0,
+    "gdp_2024": 1.0,
+    "dev_levy": 1.0,
+    "cit_large": 1.0,
+    "gdp_growth_q3": 1.0,
+    "mobile_subs": 1.0
+   }
+  },
+  "Sonnet 5.5 alone (3 runs)": {
+   "acc": 1.0,
+   "per_figure": {
+    "mpr": 1.0,
+    "inflation": 1.0,
+    "msmes": 1.0,
+    "unemployment": 1.0,
+    "min_wage": 1.0,
+    "vat": 1.0,
+    "pension_total": 1.0,
+    "pit_exempt": 1.0,
+    "gdp_2024": 1.0,
+    "dev_levy": 1.0,
+    "cit_large": 1.0,
+    "gdp_growth_q3": 1.0,
+    "mobile_subs": 1.0
+   }
+  },
+  "liminal_trust_label": {
+   "trust_n": 5,
+   "trust_correct": 5,
+   "check_n": 8,
+   "check_correct": 6
+  },
+  "liminal_recent_trust_label": {
+   "trust_n": 4,
+   "trust_correct": 4,
+   "check_n": 9,
+   "check_correct": 7
+  },
+  "deepseek_usd_per_question": 0.00092,
+  "sonnet_usd_per_question": 0.00616
+ },
+ "rows": [
+  {
+   "id": "mpr",
+   "truth": 23.0,
+   "prefer_recent": true,
+   "majority": 23.0,
+   "weighted_vote": 23.0,
+   "liminal": 23.0,
+   "liminal_trust": "check",
+   "liminal_conf": 0.5,
+   "liminal_recent": 23.0,
+   "liminal_recent_trust": "trust",
+   "liminal_recent_conf": 0.9876,
+   "deepseek": [
+    23.0,
+    23.0,
+    23.0
+   ],
+   "deepseek_cost": 0.00015938833333333332,
+   "sonnet": [
+    23.0,
+    23.0,
+    23.0
+   ],
+   "sonnet_cost": 0.00386
+  },
+  {
+   "id": "inflation",
+   "truth": 13.92,
+   "prefer_recent": true,
+   "majority": 14.45,
+   "weighted_vote": 14.06,
+   "liminal": 14.06,
+   "liminal_trust": "check",
+   "liminal_conf": 0.6287,
+   "liminal_recent": 13.92,
+   "liminal_recent_trust": "check",
+   "liminal_recent_conf": 0.6188,
+   "deepseek": [
+    13.92,
+    13.92,
+    13.92
+   ],
+   "deepseek_cost": 0.0004145683333333333,
+   "sonnet": [
+    13.92,
+    13.92,
+    13.92
+   ],
+   "sonnet_cost": 0.006338666666666666
+  },
+  {
+   "id": "msmes",
+   "truth": 39654385,
+   "prefer_recent": false,
+   "majority": 39654385,
+   "weighted_vote": 41500000.0,
+   "liminal": 41500000.0,
+   "liminal_trust": "check",
+   "liminal_conf": 0.7538,
+   "liminal_recent": 41500000.0,
+   "liminal_recent_trust": "check",
+   "liminal_recent_conf": 0.7538,
+   "deepseek": [
+    39654385.0,
+    39654385.0,
+    39654385.0
+   ],
+   "deepseek_cost": 0.0007309533333333334,
+   "sonnet": [
+    39654385.0,
+    39654385.0,
+    39654385.0
+   ],
+   "sonnet_cost": 0.005507999999999999
+  },
+  {
+   "id": "unemployment",
+   "truth": 4.3,
+   "prefer_recent": true,
+   "majority": 33.3,
+   "weighted_vote": 4.9,
+   "liminal": 4.9,
+   "liminal_trust": "check",
+   "liminal_conf": 0.4522,
+   "liminal_recent": 4.9,
+   "liminal_recent_trust": "check",
+   "liminal_recent_conf": 0.5691,
+   "deepseek": [
+    4.9,
+    4.9,
+    4.9
+   ],
+   "deepseek_cost": 0.0028168497333333335,
+   "sonnet": [
+    4.9,
+    4.9,
+    4.9
+   ],
+   "sonnet_cost": 0.009626666666666667
+  },
+  {
+   "id": "min_wage",
+   "truth": 70000,
+   "prefer_recent": true,
+   "majority": 70000,
+   "weighted_vote": 70000.0,
+   "liminal": 70000.0,
+   "liminal_trust": "check",
+   "liminal_conf": 0.6709,
+   "liminal_recent": 70000.0,
+   "liminal_recent_trust": "check",
+   "liminal_recent_conf": 0.46,
+   "deepseek": [
+    70000.0,
+    70000.0,
+    70000.0
+   ],
+   "deepseek_cost": 0.00032595666666666666,
+   "sonnet": [
+    70000.0,
+    70000.0,
+    70000.0
+   ],
+   "sonnet_cost": 0.005327999999999999
+  },
+  {
+   "id": "vat",
+   "truth": 7.5,
+   "prefer_recent": false,
+   "majority": 7.5,
+   "weighted_vote": 7.5,
+   "liminal": 7.5,
+   "liminal_trust": "trust",
+   "liminal_conf": 1.0,
+   "liminal_recent": 7.5,
+   "liminal_recent_trust": "trust",
+   "liminal_recent_conf": 1.0,
+   "deepseek": [
+    7.5,
+    7.5,
+    7.5
+   ],
+   "deepseek_cost": 0.0003061133333333333,
+   "sonnet": [
+    7.5,
+    7.5,
+    7.5
+   ],
+   "sonnet_cost": 0.004628
+  },
+  {
+   "id": "pension_total",
+   "truth": 18.0,
+   "prefer_recent": false,
+   "majority": 18.0,
+   "weighted_vote": 18.0,
+   "liminal": 18.0,
+   "liminal_trust": "trust",
+   "liminal_conf": 0.9378,
+   "liminal_recent": 18.0,
+   "liminal_recent_trust": "trust",
+   "liminal_recent_conf": 0.9378,
+   "deepseek": [
+    18.0,
+    18.0,
+    18.0
+   ],
+   "deepseek_cost": 0.00022050733333333334,
+   "sonnet": [
+    18.0,
+    18.0,
+    18.0
+   ],
+   "sonnet_cost": 0.005273333333333334
+  },
+  {
+   "id": "pit_exempt",
+   "truth": 800000,
+   "prefer_recent": false,
+   "majority": 800000,
+   "weighted_vote": 800000.0,
+   "liminal": 800000.0,
+   "liminal_trust": "trust",
+   "liminal_conf": 0.8731,
+   "liminal_recent": 800000.0,
+   "liminal_recent_trust": "trust",
+   "liminal_recent_conf": 0.8731,
+   "deepseek": [
+    800000.0,
+    800000.0,
+    800000.0
+   ],
+   "deepseek_cost": 0.0011497133333333333,
+   "sonnet": [
+    800000.0,
+    800000.0,
+    800000.0
+   ],
+   "sonnet_cost": 0.007519333333333334
+  },
+  {
+   "id": "gdp_2024",
+   "truth": 372.82,
+   "prefer_recent": true,
+   "majority": 372.82,
+   "weighted_vote": 372.82,
+   "liminal": 372.82,
+   "liminal_trust": "trust",
+   "liminal_conf": 0.8322,
+   "liminal_recent": 277.5,
+   "liminal_recent_trust": "check",
+   "liminal_recent_conf": 0.6644,
+   "deepseek": [
+    372.82,
+    372.82,
+    372.82
+   ],
+   "deepseek_cost": 0.00022240733333333333,
+   "sonnet": [
+    372.82,
+    372.82,
+    372.82
+   ],
+   "sonnet_cost": 0.0050420000000000005
+  },
+  {
+   "id": "dev_levy",
+   "truth": 4.0,
+   "prefer_recent": true,
+   "majority": 4.0,
+   "weighted_vote": 4.0,
+   "liminal": 4.0,
+   "liminal_trust": "check",
+   "liminal_conf": 0.7342,
+   "liminal_recent": 4.0,
+   "liminal_recent_trust": "check",
+   "liminal_recent_conf": 0.5069,
+   "deepseek": [
+    4.0,
+    4.0,
+    4.0
+   ],
+   "deepseek_cost": 0.0007942066666666667,
+   "sonnet": [
+    4.0,
+    4.0,
+    4.0
+   ],
+   "sonnet_cost": 0.004461333333333334
+  },
+  {
+   "id": "cit_large",
+   "truth": 30.0,
+   "prefer_recent": true,
+   "majority": 30.0,
+   "weighted_vote": 30.0,
+   "liminal": 30.0,
+   "liminal_trust": "trust",
+   "liminal_conf": 0.9428,
+   "liminal_recent": 30.0,
+   "liminal_recent_trust": "check",
+   "liminal_recent_conf": 0.634,
+   "deepseek": [
+    30.0,
+    30.0,
+    30.0
+   ],
+   "deepseek_cost": 0.003662123333333333,
+   "sonnet": [
+    30.0,
+    30.0,
+    30.0
+   ],
+   "sonnet_cost": 0.0075780000000000005
+  },
+  {
+   "id": "gdp_growth_q3",
+   "truth": 4.99,
+   "prefer_recent": false,
+   "majority": 4.99,
+   "weighted_vote": 5.0,
+   "liminal": 5.0,
+   "liminal_trust": "check",
+   "liminal_conf": 0.6078,
+   "liminal_recent": 5.0,
+   "liminal_recent_trust": "check",
+   "liminal_recent_conf": 0.6078,
+   "deepseek": [
+    4.99,
+    4.99,
+    4.99
+   ],
+   "deepseek_cost": 0.0003537316666666667,
+   "sonnet": [
+    4.99,
+    4.99,
+    4.99
+   ],
+   "sonnet_cost": 0.005510666666666666
+  },
+  {
+   "id": "mobile_subs",
+   "truth": 203200000,
+   "prefer_recent": true,
+   "majority": 195110000,
+   "weighted_vote": 203200000.0,
+   "liminal": 203200000.0,
+   "liminal_trust": "check",
+   "liminal_conf": 0.4202,
+   "liminal_recent": 203200000.0,
+   "liminal_recent_trust": "check",
+   "liminal_recent_conf": 0.4471,
+   "deepseek": [
+    203200000.0,
+    203200000.0,
+    203200000.0
+   ],
+   "deepseek_cost": 0.0008477103333333334,
+   "sonnet": [
+    203200000.0,
+    203200000.0,
+    203200000.0
+   ],
+   "sonnet_cost": 0.009378666666666665
+  }
+ ]
+}
