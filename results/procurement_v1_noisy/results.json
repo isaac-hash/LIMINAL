@@ -1,0 +1,37 @@
+{
+ "DeepSeek alone (reasoning)": {
+  "acc": 0.207,
+  "n": 150
+ },
+ "DeepSeek extracts -> LIMINAL decide": {
+  "acc": 0.173,
+  "n": 150
+ },
+ "DeepSeek extracts -> LIMINAL, trust-labelled subset": {
+  "acc": 0.875,
+  "n": 8
+ },
+ "DeepSeek extracts -> weighted vote": {
+  "acc": 0.173,
+  "n": 150
+ },
+ "DeepSeek extracts -> LIMINAL, no register check": {
+  "acc": 0.173,
+  "n": 150
+ },
+ "extraction ceiling": {
+  "acc": 0.7,
+  "n": 150
+ },
+ "_paired": {
+  "n": 150,
+  "liminal_only_right": 4,
+  "alone_only_right": 9,
+  "sign_p": 0.26685
+ },
+ "_cost_per_1k_usd": {
+  "alone": 2.09,
+  "pair": 0.38
+ },
+ "_alone_unparsed": 3
+}

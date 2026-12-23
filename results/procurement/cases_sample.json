@@ -1,0 +1,369 @@
+[
+ {
+  "id": "pm000",
+  "lines": [
+   {
+    "item": "Aluminium roofing sheets",
+    "ordered": 30,
+    "delivered": 25,
+    "price": 7500
+   },
+   {
+    "item": "Floor tiles (cartons)",
+    "ordered": 25,
+    "delivered": 15,
+    "price": 9050
+   },
+   {
+    "item": "Roofing nails (kg)",
+    "ordered": 145,
+    "delivered": 145,
+    "price": 1850
+   },
+   {
+    "item": "Dangote cement 50kg bags",
+    "ordered": 185,
+    "delivered": 185,
+    "price": 13650
+   }
+  ],
+  "docs": {
+   "po": [
+    {
+     "item": "Aluminium roofing sheets",
+     "ordered": 30,
+     "price": 8100
+    },
+    {
+     "item": "Floor tiles (cartons)",
+     "ordered": 25,
+     "price": 9050
+    },
+    {
+     "item": "Roofing nails (kg)",
+     "ordered": 145,
+     "price": 1850
+    },
+    {
+     "item": "Dangote cement 50kg bags",
+     "ordered": 185,
+     "price": 13650
+    }
+   ],
+   "grn": [
+    {
+     "item": "Aluminium roofing sheets",
+     "qty": 25
+    },
+    {
+     "item": "Floor tiles (cartons)",
+     "qty": 15
+    },
+    {
+     "item": "Roofing nails (kg)",
+     "qty": 145
+    }
+   ],
+   "invoice": [
+    {
+     "item": "Aluminium roofing sheets",
+     "qty": 30,
+     "price": 7500
+    },
+    {
+     "item": "Floor tiles (cartons)",
+     "qty": 15,
+     "price": 9050
+    },
+    {
+     "item": "Roofing nails (kg)",
+     "qty": 145,
+     "price": 1850
+    },
+    {
+     "item": "Dangote cement 50kg bags",
+     "qty": 185,
+     "price": 13650
+    }
+   ],
+   "waybill": [
+    {
+     "item": "Aluminium roofing sheets",
+     "qty": 25
+    },
+    {
+     "item": "Floor tiles (cartons)",
+     "qty": 15
+    },
+    {
+     "item": "Roofing nails (kg)",
+     "qty": 145
+    },
+    {
+     "item": "Dangote cement 50kg bags",
+     "qty": 581
+    }
+   ],
+   "whatsapp": [
+    {
+     "item": "Roofing nails (kg)",
+     "qty": 145,
+     "price": 1850
+    },
+    {
+     "item": "Dangote cement 50kg bags",
+     "qty": 185,
+     "price": 13650
+    }
+   ]
+  },
+  "register": 370,
+  "truth": 3116750,
+  "text": "PURCHASE ORDER PO-2400 (issued by our procurement team)\n  1. Aluminium roofing sheets - qty 30 @ N8,100\n  2. Floor tiles (cartons) - qty 25 @ N9,050\n  3. Roofing nails (kg) - qty 145 @ N1,850\n  4. Dangote cement 50kg bags - qty 185 @ N13,650\n\nGOODS-RECEIVED NOTE GRN-8100 (warehouse, signed by storekeeper)\n  Aluminium roofing sheets: received 25\n  Floor tiles (cartons): received 15\n  Roofing nails (kg): received 145\n\nSUPPLIER INVOICE INV-5000\n  Aluminium roofing sheets | 30 x N7,500 = N225,000\n  Floor tiles (cartons) | 15 x N9,050 = N135,750\n  Roofing nails (kg) | 145 x N1,850 = N268,250\n  Dangote cement 50kg bags | 185 x N13,650 = N2,525,250\n  TOTAL DUE: N3,154,250\n\nDRIVER'S WAYBILL WB-300 (handwritten, scanned): Aluminium roofing sheets 25; Floor tiles 15; Roofing nails 145; Dangote cement 50kg bags 581\n\nSUPPLIER WHATSAPP MESSAGE: \"We dropped 145 roofing nails at N1,850 each. We dropped 185 dangote cement 50kg bags at N13,650 each.\"\n\nSTOCK REGISTER ENTRY: total units received for this order: 370"
+ },
+ {
+  "id": "pm001",
+  "lines": [
+   {
+    "item": "4-inch PVC pipes",
+    "ordered": 15,
+    "delivered": 5,
+    "price": 3950
+   },
+   {
+    "item": "Floor tiles (cartons)",
+    "ordered": 45,
+    "delivered": 45,
+    "price": 10250
+   },
+   {
+    "item": "Roofing nails (kg)",
+    "ordered": 100,
+    "delivered": 100,
+    "price": 1850
+   },
+   {
+    "item": "Aluminium roofing sheets",
+    "ordered": 135,
+    "delivered": 115,
+    "price": 6500
+   }
+  ],
+  "docs": {
+   "po": [
+    {
+     "item": "4-inch PVC pipes",
+     "ordered": 15,
+     "price": 3950
+    },
+    {
+     "item": "Floor tiles (cartons)",
+     "ordered": 45,
+     "price": 10250
+    },
+    {
+     "item": "Roofing nails (kg)",
+     "ordered": 100,
+     "price": 2000
+    },
+    {
+     "item": "Aluminium roofing sheets",
+     "ordered": 135,
+     "price": 6500
+    }
+   ],
+   "grn": [
+    {
+     "item": "4-inch PVC pipes",
+     "qty": 5
+    },
+    {
+     "item": "Floor tiles (cartons)",
+     "qty": 45
+    },
+    {
+     "item": "Roofing nails (kg)",
+     "qty": 100
+    }
+   ],
+   "invoice": [
+    {
+     "item": "4-inch PVC pipes",
+     "qty": 5,
+     "price": 3950
+    },
+    {
+     "item": "Floor tiles (cartons)",
+     "qty": 54,
+     "price": 10250
+    },
+    {
+     "item": "Roofing nails (kg)",
+     "qty": 100,
+     "price": 1850
+    },
+    {
+     "item": "Aluminium roofing sheets",
+     "qty": 115,
+     "price": 6500
+    }
+   ],
+   "waybill": [
+    {
+     "item": "4-inch PVC pipes",
+     "qty": 5
+    },
+    {
+     "item": "Floor tiles (cartons)",
+     "qty": 54
+    },
+    {
+     "item": "Roofing nails (kg)",
+     "qty": 110
+    }
+   ],
+   "whatsapp": [
+    {
+     "item": "4-inch PVC pipes",
+     "qty": 5,
+     "price": 3950
+    },
+    {
+     "item": "Floor tiles (cartons)",
+     "qty": 45,
+     "price": 10250
+    },
+    {
+     "item": "Aluminium roofing sheets",
+     "qty": 115,
+     "price": 7000
+    }
+   ]
+  },
+  "register": 265,
+  "truth": 1413500,
+  "text": "PURCHASE ORDER PO-2401 (issued by our procurement team)\n  1. 4-inch PVC pipes - qty 15 @ N3,950\n  2. Floor tiles (cartons) - qty 45 @ N10,250\n  3. Roofing nails (kg) - qty 100 @ N2,000\n  4. Aluminium roofing sheets - qty 135 @ N6,500\n\nGOODS-RECEIVED NOTE GRN-8101 (warehouse, signed by storekeeper)\n  4-inch PVC pipes: received 5\n  Floor tiles (cartons): received 45\n  Roofing nails (kg): received 100\n\nSUPPLIER INVOICE INV-5001\n  4-inch PVC pipes | 5 x N3,950 = N19,750\n  Floor tiles (cartons) | 54 x N10,250 = N553,500\n  Roofing nails (kg) | 100 x N1,850 = N185,000\n  Aluminium roofing sheets | 115 x N6,500 = N747,500\n  TOTAL DUE: N1,505,750\n\nDRIVER'S WAYBILL WB-301 (handwritten, scanned): 4-inch PVC pipes 5; Floor tiles 54; Roofing nails 110\n\nSUPPLIER WHATSAPP MESSAGE: \"We dropped 5 4-inch pvc pipes at N3,950 each. We dropped 45 floor tiles at N10,250 each. We dropped 115 aluminium roofing sheets at N7,000 each.\"\n\nSTOCK REGISTER ENTRY: total units received for this order: 265"
+ },
+ {
+  "id": "pm002",
+  "lines": [
+   {
+    "item": "Aluminium roofing sheets",
+    "ordered": 125,
+    "delivered": 125,
+    "price": 8150
+   },
+   {
+    "item": "Dangote cement 50kg bags",
+    "ordered": 15,
+    "delivered": 5,
+    "price": 14400
+   },
+   {
+    "item": "12mm iron rods (lengths)",
+    "ordered": 35,
+    "delivered": 20,
+    "price": 9700
+   },
+   {
+    "item": "4-inch PVC pipes",
+    "ordered": 60,
+    "delivered": 60,
+    "price": 4100
+   }
+  ],
+  "docs": {
+   "po": [
+    {
+     "item": "Aluminium roofing sheets",
+     "ordered": 125,
+     "price": 8150
+    },
+    {
+     "item": "Dangote cement 50kg bags",
+     "ordered": 15,
+     "price": 16550
+    },
+    {
+     "item": "12mm iron rods (lengths)",
+     "ordered": 35,
+     "price": 9700
+    },
+    {
+     "item": "4-inch PVC pipes",
+     "ordered": 60,
+     "price": 4100
+    }
+   ],
+   "grn": [
+    {
+     "item": "Aluminium roofing sheets",
+     "qty": 125
+    },
+    {
+     "item": "Dangote cement 50kg bags",
+     "qty": 5
+    },
+    {
+     "item": "12mm iron rods (lengths)",
+     "qty": 20
+    },
+    {
+     "item": "4-inch PVC pipes",
+     "qty": 60
+    }
+   ],
+   "invoice": [
+    {
+     "item": "Aluminium roofing sheets",
+     "qty": 125,
+     "price": 8150
+    },
+    {
+     "item": "Dangote cement 50kg bags",
+     "qty": 5,
+     "price": 17300
+    },
+    {
+     "item": "12mm iron rods (lengths)",
+     "qty": 20,
+     "price": 9700
+    },
+    {
+     "item": "4-inch PVC pipes",
+     "qty": 60,
+     "price": 4100
+    }
+   ],
+   "waybill": [
+    {
+     "item": "Aluminium roofing sheets",
+     "qty": 135
+    },
+    {
+     "item": "Dangote cement 50kg bags",
+     "qty": 1
+    },
+    {
+     "item": "12mm iron rods (lengths)",
+     "qty": 20
+    }
+   ],
+   "whatsapp": [
+    {
+     "item": "Aluminium roofing sheets",
+     "qty": 521,
+     "price": 8150
+    },
+    {
+     "item": "Dangote cement 50kg bags",
+     "qty": 5,
+     "price": 12950
+    }
+   ]
+  },
+  "register": 210,
+  "truth": 1530750,
+  "text": "PURCHASE ORDER PO-2402 (issued by our procurement team)\n  1. Aluminium roofing sheets - qty 125 @ N8,150\n  2. Dangote cement 50kg bags - qty 15 @ N16,550\n  3. 12mm iron rods (lengths) - qty 35 @ N9,700\n  4. 4-inch PVC pipes - qty 60 @ N4,100\n\nGOODS-RECEIVED NOTE GRN-8102 (warehouse, signed by storekeeper)\n  Aluminium roofing sheets: received 125\n  Dangote cement 50kg bags: received 5\n  12mm iron rods (lengths): received 20\n  4-inch PVC pipes: received 60\n\nSUPPLIER INVOICE INV-5002\n  Aluminium roofing sheets | 125 x N8,150 = N1,018,750\n  Dangote cement 50kg bags | 5 x N17,300 = N86,500\n  12mm iron rods (lengths) | 20 x N9,700 = N194,000\n  4-inch PVC pipes | 60 x N4,100 = N246,000\n  TOTAL DUE: N1,545,250\n\nDRIVER'S WAYBILL WB-302 (handwritten, scanned): Aluminium roofing sheets 135; Dangote cement 50kg bags 1; 12mm iron rods 20\n\nSUPPLIER WHATSAPP MESSAGE: \"We dropped 521 aluminium roofing sheets at N8,150 each. We dropped 5 dangote cement 50kg bags at N12,950 each.\"\n\nSTOCK REGISTER ENTRY: total units received for this order: 210"
+ }
+]

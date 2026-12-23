@@ -98,3 +98,32 @@ the right figure was never found (pharmacies: no run found PCN's 1,084; candidat
 193, 246, 3,768). The tailor runs that used 237.5m (Nigeria's population) follow the brief's two-sided customer
 ("fashion buyers across Nigeria and Aba tailors"), so that brief is ambiguous. Bottleneck: retrieval and definitions,
 not the decision. LIMINAL can only choose among the figures it is given.
+
+## AC. Use case with natural conflict: three-way match of PO, delivery records and invoice (2026-12-23)
+
+`scripts/procurement_match.py` (gen / run / score); `results/procurement/` (v2, realistic) and
+`results/procurement_v1_noisy/` (v1). 150 synthetic building-materials orders, 3-4 lines each (v1: 3-5). Documents:
+purchase order (agreed price; its quantity is ORDERED, a scope trap), warehouse goods-received note, supplier invoice,
+handwritten driver's waybill, supplier WhatsApp message, stock-register total (a sum check). Each document is wrong
+per figure at its own rate, the way paperwork goes wrong (invoice bills the ordered quantity, waybill digits reversed,
+old prices). Answer: amount to pay = sum(delivered x agreed price), exact to the naira. Both arms are told the same
+document reliabilities. DeepSeek v4.1 Flash for both. Spend $0.66 in total.
+
+v2, realistic error rates (GRN 95%, register 95%, PO 93%, invoice 85%, waybill 70%, WhatsApp 60%):
+
+| method | right | cost / 1k |
+|---|---|---|
+| DeepSeek alone (reasoning) | 0.733 | $1.62 |
+| DeepSeek extracts -> LIMINAL decide (register check) | **0.753** | **$0.34** |
+| same, without the register check | 0.693 | |
+| reliability-weighted vote | 0.693 | |
+| extraction ceiling (truth among extractions) | 0.927 | |
+
+- Paired: LIMINAL right where DeepSeek was wrong 9, the reverse 6 (p=0.61): a tie in accuracy at 79% lower cost.
+- The register check is worth +6 points (0.693 -> 0.753): the structural constraint is where LIMINAL earns its keep.
+- Auto-approve lane: LIMINAL labelled every figure "trust" in 59/150 orders (39%), and all 59 were right (DeepSeek
+  alone was also right on those: they are the clean orders, but DeepSeek gives no signal for which ones they are).
+  On the other 91: LIMINAL 54, DeepSeek 51.
+- v1 (noisy paperwork: invoice and PO each 72%): every method ~0.17-0.21 (DeepSeek 0.207, LIMINAL = vote 0.173);
+  equal-reliability PO and invoice disagreeing on price is a coin toss, so no method can do much. Kept as a control.
+Synthetic: realistic-looking paperwork with our error rates; report it as a demonstration of the pattern.
