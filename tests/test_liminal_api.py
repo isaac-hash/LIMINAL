@@ -113,3 +113,21 @@ def test_documents_verify_and_plain_text(fake_documents):
     assert set(json.loads(body["choices"][0]["message"]["content"])) == {"answers", "trust"}
     v = chat("liminal/documents", json.dumps({**DOCS, "verify": True})).json()["liminal"]
     assert v["verified"] and v["llm_alone_answers"] == ["Mahesh Bhatt"] and v["trust"] in ("trust", "check")
+
+
+def test_rate_limit_per_key_and_model(monkeypatch):
+    monkeypatch.setenv("LIMINAL_API_KEYS", "k1,k2")
+    monkeypatch.setenv("LIMINAL_RPM_DECIDE", "3")
+    A._limiter.buckets.clear()
+    h1, h2 = {"Authorization": "Bearer k1"}, {"Authorization": "Bearer k2"}
+    body = {"model": "liminal/decide", "messages": [{"role": "user", "content": json.dumps(DECIDE)}]}
+    codes = [C.post("/v1/chat/completions", json=body, headers=h1).status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429]
+    r = C.post("/v1/chat/completions", json=body, headers=h1)
+    assert r.status_code == 429 and int(r.headers["Retry-After"]) >= 1
+    assert r.json()["error"]["type"] == "rate_limit_error"
+    ok = C.post("/v1/chat/completions", json=body, headers=h2)  # another key has its own bucket
+    assert ok.status_code == 200 and ok.headers["x-ratelimit-limit-requests"] == "3"
+    monkeypatch.setenv("LIMINAL_RPM_DECIDE", "0")  # 0 = no limit
+    assert C.post("/v1/chat/completions", json=body, headers=h1).status_code == 200
+    A._limiter.buckets.clear()

@@ -16,10 +16,13 @@ Environment:
   LIMINAL_UPSTREAM_KEY    key for the upstream reader LLM (documents model only); OPENROUTER_API_KEY also works
   LIMINAL_UPSTREAM_BASE   default https://openrouter.ai/api/v1
   LIMINAL_UPSTREAM_MODEL  default deepseek/deepseek-v4.1-flash
+  LIMINAL_RPM_DECIDE      requests per minute per key for liminal/decide (default 600; 0 = no limit)
+  LIMINAL_RPM_DOCUMENTS   requests per minute per key for liminal/documents (default 60; 0 = no limit)
+Rate limits are kept in memory per process: behind several workers or a gateway, set the gateway's limits too.
 """
 from __future__ import annotations
 
-import json, os, re, time, uuid
+import json, math, os, re, threading, time, uuid
 from pathlib import Path
 
 import torch
@@ -50,8 +53,44 @@ MODEL_CARDS = [
 ]
 
 
-def _err(status: int, message: str, kind: str = "invalid_request_error") -> JSONResponse:
-    return JSONResponse(status_code=status, content={"error": {"message": message, "type": kind, "code": status}})
+def _err(status: int, message: str, kind: str = "invalid_request_error", headers: dict | None = None) -> JSONResponse:
+    return JSONResponse(status_code=status, content={"error": {"message": message, "type": kind, "code": status}},
+                        headers=headers)
+
+
+class RateLimiter:
+    """Token bucket per (key, model): `rpm` requests a minute, refilled continuously, burst up to `rpm`."""
+
+    def __init__(self):
+        self.lock, self.buckets = threading.Lock(), {}
+
+    @staticmethod
+    def rpm(model: str) -> int:
+        name = {"liminal/decide": "LIMINAL_RPM_DECIDE", "liminal/documents": "LIMINAL_RPM_DOCUMENTS"}.get(model)
+        default = {"liminal/decide": "600", "liminal/documents": "60"}.get(model, "0")
+        return int(os.environ.get(name or "", default) or 0)
+
+    def take(self, who: str, model: str) -> tuple[bool, dict]:
+        rpm = self.rpm(model)
+        if rpm <= 0:
+            return True, {}
+        now = time.monotonic()
+        with self.lock:
+            tokens, t = self.buckets.get((who, model), (float(rpm), now))
+            tokens = min(float(rpm), tokens + (now - t) * rpm / 60.0)
+            ok = tokens >= 1.0
+            if ok:
+                tokens -= 1.0
+            self.buckets[(who, model)] = (tokens, now)
+        reset = 0.0 if tokens >= 1.0 else (1.0 - tokens) * 60.0 / rpm
+        headers = {"x-ratelimit-limit-requests": str(rpm), "x-ratelimit-remaining-requests": str(int(tokens)),
+                   "x-ratelimit-reset-requests": f"{reset:.1f}s"}
+        if not ok:
+            headers["Retry-After"] = str(max(1, math.ceil(reset)))
+        return ok, headers
+
+
+_limiter = RateLimiter()
 
 
 def _authorised(authorization: str | None) -> bool:
@@ -135,6 +174,11 @@ async def chat(request: Request, authorization: str | None = Header(default=None
     except json.JSONDecodeError:
         return _err(400, "body must be JSON")
     model = (body.get("model") or "").removeprefix("liminal:")
+    who = (authorization or "").removeprefix("Bearer ").strip() or (request.client.host if request.client else "anon")
+    allowed, rl_headers = _limiter.take(who, model)
+    if not allowed:
+        return _err(429, f"rate limit reached for {model}: {_limiter.rpm(model)} requests per minute; "
+                         f"retry after {rl_headers['Retry-After']}s", "rate_limit_error", rl_headers)
     text = _last_user_text(body.get("messages"))
     want_json = (body.get("response_format") or {}).get("type") in ("json_object", "json_schema")
     approx = lambda s: max(1, len(s) // 4)  # noqa: E731
@@ -166,5 +210,5 @@ async def chat(request: Request, authorization: str | None = Header(default=None
         return _err(502, f"upstream or engine error: {type(e).__name__}: {str(e)[:200]}", "api_error")
     out = _completion(body.get("model"), content, result, usage)
     if body.get("stream"):
-        return StreamingResponse(_stream(out), media_type="text/event-stream")
-    return out
+        return StreamingResponse(_stream(out), media_type="text/event-stream", headers=rl_headers)
+    return JSONResponse(out, headers=rl_headers)

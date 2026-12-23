@@ -76,7 +76,7 @@ class Engine:
         def one(d):
             text, u = self.up.chat(RL.doc_msgs(r, d), json_mode=True, reasoning=False, max_tokens=200)
             return parse_json(text), u
-        with cf.ThreadPoolExecutor(min(8, len(r["documents"]))) as ex:
+        with cf.ThreadPoolExecutor(min(24, len(r["documents"]))) as ex:
             outs = list(ex.map(one, r["documents"]))
         for _, u in outs:
             usage["prompt_tokens"] += u.get("prompt_tokens", 0); usage["completion_tokens"] += u.get("completion_tokens", 0)

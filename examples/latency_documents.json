@@ -1,0 +1,34 @@
+[
+ {
+  "case": "documents 5 docs",
+  "n": 6,
+  "p50_ms": 819,
+  "max_ms": 2509,
+  "upstream_cost_usd_mean": 0.000114,
+  "answers": [
+   "Brooklyn"
+  ]
+ },
+ {
+  "case": "documents 12 docs",
+  "n": 6,
+  "p50_ms": 972,
+  "max_ms": 2026,
+  "upstream_cost_usd_mean": 0.00027,
+  "answers": [
+   "Brooklyn",
+   "Wilmington, North Carolina"
+  ]
+ },
+ {
+  "case": "documents 24 docs",
+  "n": 4,
+  "p50_ms": 1270,
+  "max_ms": 1464,
+  "upstream_cost_usd_mean": 0.000533,
+  "answers": [
+   "Brooklyn",
+   "Wilmington, North Carolina"
+  ]
+ }
+]
