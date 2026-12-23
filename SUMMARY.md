@@ -84,3 +84,17 @@ Diagnosis: (1) three of four inputs are assumptions no page prints, so nothing t
 are same-tier sources that differ in definition (population, year, place), which LIMINAL cannot see, so it is unsure;
 (3) the cross-check that drove its triangulation gain (published totals: 0.895 with vs 0.68 without) is almost never
 present; (4) the eval score does not measure market-size correctness, so even right changes would not show.
+
+## AB. Analyscope answer key: are the customer counts right? (2026-12-23)
+
+`results/analyscope_key/answer_key.json`, `scripts/analyscope_key_check.py`. Only 4 of 10 ideas have a published count
+for their customer: Lagos micro enterprises 3,224,324 (NBS/SMEDAN 2013, a ceiling); Abuja pharmacy premises 1,084 (PCN,
+Dec 2024); Abuja short-term rental listings ~1,000 (AirDNA, range 250-3,500 by definition); Aba tailors ~20,000
+(50,000 by the association's own claim). The other six have no public count; the right behaviour is "assumed".
+
+Customer counts in range, 3 runs x 4 ideas: no LIMINAL 8/12, ungated 8/12, gated 9/12 (no meaningful difference).
+Key finding: when the right figure was among the candidates, the analyst had already picked it; when the run was wrong,
+the right figure was never found (pharmacies: no run found PCN's 1,084; candidates were enforcement-sweep counts such as
+193, 246, 3,768). The tailor runs that used 237.5m (Nigeria's population) follow the brief's two-sided customer
+("fashion buyers across Nigeria and Aba tailors"), so that brief is ambiguous. Bottleneck: retrieval and definitions,
+not the decision. LIMINAL can only choose among the figures it is given.

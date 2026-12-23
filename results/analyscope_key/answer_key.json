@@ -1,0 +1,42 @@
+{
+ "solar-shops-lagos": {
+  "best": 3224324,
+  "range": [
+   100000,
+   3400000
+  ],
+  "source": "NBS/SMEDAN 2013: 3,224,324 micro enterprises in Lagos (ceiling; shops are a subset)"
+ },
+ "pharmacy-stock-abuja": {
+  "best": 1084,
+  "range": [
+   700,
+   1500
+  ],
+  "source": "PCN court filing: 1,084 registered, licensed, operating pharmacy premises in Abuja, Dec 2024"
+ },
+ "shortlet-cleaning-abuja": {
+  "best": 1000,
+  "range": [
+   250,
+   3500
+  ],
+  "source": "AirDNA: 913-1,032 active STR listings in Abuja (Aug-Oct 2026); Airbnb-only 255-396; listed 2.4k-3.5k"
+ },
+ "tailor-booking-aba": {
+  "best": 20000,
+  "range": [
+   15000,
+   55000
+  ],
+  "source": "BusinessDay ~20,000; Stears 21,000; ATFAD claims 50,000 members"
+ },
+ "no_published_count": [
+  "cold-room-kano",
+  "laundry-pickup-lagos",
+  "school-fees-ibadan",
+  "poultry-feed-ogun",
+  "analyscope",
+  "hostel-with-sales-data"
+ ]
+}
