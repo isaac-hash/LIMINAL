@@ -71,3 +71,16 @@ quantity or population (scope mismatch), and from treating the founder's own pri
 score does not check market-size correctness and slightly rewards a change (a sourced input replaces an assumed one).
 Fix to make next: change an input only when LIMINAL says "trust"; otherwise keep the analyst's figure and show the
 alternatives as "verify"; never contest inputs that come from the brief.
+
+## AA. Analyscope A/B, trust-gated (2026-12-23)
+
+Analyscope 5d04dca (change only on "trust", never the founder's figure). Batch `2026-12-23T1510Z` (LIMINAL + harvest,
+gated) vs `2026-12-23T1256Z` (no LIMINAL), 10 ideas x 3 runs, all completed.
+- Mean score 79.8 -> 82.0 (+2.1); 7 ideas up, 3 down; sign-flip p=0.07. LIMINAL changed **no** input (6 picks held:
+  4 unsure, 2 founder's figure), so the gap is run-to-run variation, not LIMINAL.
+- Candidates per input (27 runs): customer_count had rivals in 22/27; share_with_problem 5/27; annual_spend 5/27;
+  share_can_pay 2/27. Labels: 10 "trust", 98 "check". Harvest found 19 figures (9 counts, 8 spends, 2 shares).
+Diagnosis: (1) three of four inputs are assumptions no page prints, so nothing to weigh; (2) where rivals exist they
+are same-tier sources that differ in definition (population, year, place), which LIMINAL cannot see, so it is unsure;
+(3) the cross-check that drove its triangulation gain (published totals: 0.895 with vs 0.68 without) is almost never
+present; (4) the eval score does not measure market-size correctness, so even right changes would not show.
