@@ -1,0 +1,230 @@
+"""liminal/decide: pick the value to believe for each quantity from conflicting, sourced claims.
+
+The executor (this file) groups claims into candidate values, builds the symbolic-workspace graph that the trained
+LIMINAL model expects (one node per candidate value, one node per cross-check combination that reproduces the
+check), and the model picks one candidate per quantity. Everything the model saw is returned as an audit trail.
+"""
+from __future__ import annotations
+
+import itertools, math, sys
+from pathlib import Path
+from typing import Literal
+
+import torch
+from pydantic import BaseModel, Field
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
+from workspace_exp import C, G, N, Workspace, collate  # noqa: E402
+
+RATES = [0.90, 0.72, 0.59, 0.43, 0.29]          # the reliability tiers LIMINAL was trained on
+SOURCE_TYPES = {                                # default reliability by kind of source
+    "official": 0.90, "government": 0.90, "regulator": 0.90, "audited": 0.90,
+    "international": 0.72, "research": 0.72, "filing": 0.72, "invoice": 0.72,
+    "news": 0.59, "industry": 0.59, "survey": 0.59,
+    "company": 0.43, "marketplace": 0.43, "blog": 0.43, "unknown": 0.43,
+    "social": 0.29, "forum": 0.29, "rumour": 0.29, "assumed": 0.29,
+}
+MAX_FACTORS = 48
+FALLBACK_BELOW = 0.6                             # model unsure AND disagrees with the vote -> use the vote
+COUNT_CAP = 3                                   # training worlds had at most 3 reports per quantity
+
+
+class Quantity(BaseModel):
+    id: str = Field(max_length=80)
+    label: str | None = Field(default=None, max_length=300)
+    tolerance: float = Field(default=0.02, ge=0, le=0.5, description="values within this relative gap count as the same value")
+
+
+class Claim(BaseModel):
+    quantity: str
+    value: float
+    source: str | None = Field(default=None, max_length=300)
+    source_type: str | None = Field(default=None, description=f"one of {sorted(SOURCE_TYPES)}")
+    reliability: float | None = Field(default=None, gt=0, lt=1, description="overrides source_type")
+    evidence_id: str | None = Field(default=None, max_length=120)
+    as_of: str | None = Field(default=None, max_length=40)
+
+
+class Check(BaseModel):
+    kind: Literal["sum", "diff"]
+    quantities: list[str] = Field(min_length=2, max_length=3)
+    value: float
+    source: str | None = None
+    source_type: str | None = None
+    reliability: float | None = Field(default=None, gt=0, lt=1)
+
+
+class DecideRequest(BaseModel):
+    quantities: list[Quantity] | None = None
+    claims: list[Claim] = Field(min_length=1, max_length=2000)
+    checks: list[Check] = Field(default_factory=list, max_length=200)
+
+
+def reliability(x) -> float:
+    if x.reliability is not None:
+        return float(x.reliability)
+    return SOURCE_TYPES.get((x.source_type or "unknown").lower(), 0.43)
+
+
+def tier(r: float) -> int:
+    return min(range(len(RATES)), key=lambda t: abs(RATES[t] - r))
+
+
+def _same(a: float, b: float, tol: float) -> bool:
+    return abs(a - b) <= tol * max(abs(a), abs(b), 1e-9)
+
+
+def _weight(r: float) -> float:
+    """Evidence one claim adds for its value: log P(says v | v true) - log P(says v | v false), with wrong
+    claims spread over 2 rival values (the model LIMINAL was trained on). Positive for every claim."""
+    r = min(max(r, 0.02), 0.98)
+    return math.log(r / ((1 - r) / 2))
+
+
+class Engine:
+    def __init__(self, path: Path):
+        self.model = Workspace("liminal", steps=12)
+        self.model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+        self.model.eval()
+
+    # ------------------------------------------------------------------ candidates
+    def _candidates(self, req: DecideRequest):
+        qs = {q.id: q for q in (req.quantities or [])}
+        for c in req.claims:
+            qs.setdefault(c.quantity, Quantity(id=c.quantity))
+        order = list(qs)
+        groups = {qid: [] for qid in order}          # qid -> list of clusters {value, claims}
+        for k, c in enumerate(req.claims):
+            tol = qs[c.quantity].tolerance
+            for cl in groups[c.quantity]:
+                if _same(cl["anchor"], c.value, tol):
+                    cl["claims"].append(k); break
+            else:
+                groups[c.quantity].append({"anchor": c.value, "claims": [k]})
+        notes = {}
+        for qid, cls in groups.items():
+            for cl in cls:                            # representative value: the most reliable claim's
+                best = max(cl["claims"], key=lambda k: (reliability(req.claims[k]), -k))
+                cl["value"] = req.claims[best].value
+                cl["support"] = sum(_weight(reliability(req.claims[k])) for k in cl["claims"])
+            cls.sort(key=lambda cl: -cl["support"])
+            if len(cls) > C:
+                notes[qid] = f"{len(cls)} distinct values; the {C} best-supported were weighed, the rest dropped"
+                groups[qid] = cls[:C]
+        return qs, order, groups, notes
+
+    # ------------------------------------------------------------------ graph
+    def _graph(self, req, order, groups):
+        nodes, gidx, edges = [], [], []
+        for qid in order:
+            g = []
+            for cl in groups[qid]:
+                agree, dis = [0] * 5, [0] * 5
+                for cl2 in groups[qid]:
+                    for k in cl2["claims"]:
+                        t = tier(reliability(req.claims[k]))
+                        (agree if cl2 is cl else dis)[t] += 1
+                agree = [min(x, COUNT_CAP) for x in agree]; dis = [min(x, COUNT_CAP) for x in dis]
+                nodes.append({"kind": "cand", "v": cl["value"], "feat": agree + dis + [len(groups[qid]) / 3.0]}); g.append(len(nodes) - 1)
+            gidx.append(g)
+        for i in range(len(gidx)):
+            for a in gidx[i]:
+                for b in gidx[i]:
+                    if a != b:
+                        edges.append((a, b, "rival"))
+        pos = {qid: i for i, qid in enumerate(order)}
+        used = 0
+        for ch in req.checks:
+            if any(q not in pos for q in ch.quantities):
+                continue
+            t = [0] * 5; t[tier(reliability(ch))] = 1
+            for combo in itertools.product(*[gidx[pos[q]] for q in ch.quantities]):
+                vals = [groups[ch.quantities[j]][gidx[pos[ch.quantities[j]]].index(n)]["value"] for j, n in enumerate(combo)]
+                v = vals[0] - vals[1] if ch.kind == "diff" else sum(vals)
+                if _same(v, ch.value, 0.01) and used < MAX_FACTORS:
+                    nodes.append({"kind": "factor", "feat": t + [len(ch.quantities) / 3.0, 1.0, 0, 0, 0, 0]})
+                    used += 1
+                    for n in combo:
+                        edges.append((n, len(nodes) - 1, "supports"))
+        return {"nodes": nodes, "groups": gidx, "edges": edges}
+
+    def _components(self, req, order):
+        """Split quantities into independent chunks the model can take (<= G quantities, <= N nodes)."""
+        parent = {q: q for q in order}
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]; x = parent[x]
+            return x
+        for ch in req.checks:
+            qs = [q for q in ch.quantities if q in parent]
+            for a, b in zip(qs, qs[1:]):
+                parent[find(a)] = find(b)
+        comps = {}
+        for q in order:
+            comps.setdefault(find(q), []).append(q)
+        chunks = []
+        for comp in comps.values():
+            for i in range(0, len(comp), G):
+                chunks.append(comp[i:i + G])
+        merged, cur = [], []
+        for ch in chunks:                              # pack small independent chunks together
+            if len(cur) + len(ch) <= G:
+                cur += ch
+            else:
+                merged.append(cur); cur = list(ch)
+        if cur:
+            merged.append(cur)
+        return merged
+
+    # ------------------------------------------------------------------ decide
+    def decide(self, req: DecideRequest) -> dict:
+        qs, order, groups, notes = self._candidates(req)
+        out = []
+        for chunk in self._components(req, order):
+            sub = {q: groups[q] for q in chunk}
+            g = self._graph(req, chunk, sub)
+            while len(g["nodes"]) > N and req.checks:  # too many cross-check nodes: drop checks for this chunk
+                g = self._graph(DecideRequest(claims=req.claims, quantities=req.quantities, checks=[]), chunk, sub)
+                notes.setdefault("_", "cross-checks dropped for a large group")
+            if len(g["nodes"]) > N:
+                raise ValueError("too many candidate values in one request; split it")
+            world = {"Q": len(chunk), "graph": g, "slot": list(range(len(g["nodes"]))),
+                     "true": [sub[q][0]["value"] for q in chunk], "cands": [[cl["value"] for cl in sub[q]] for q in chunk]}
+            with torch.no_grad():
+                lg = self.model(collate([world]))[0]   # [G, C]
+            for qi, qid in enumerate(chunk):
+                cls = sub[qid]
+                p = torch.softmax(lg[qi, :len(cls)], -1).tolist()
+                pick = max(range(len(cls)), key=lambda i: p[i])
+                vote = max(range(len(cls)), key=lambda i: cls[i]["support"])
+                n_claims = sum(len(cl["claims"]) for cl in cls)
+                reason, fallback = [], False
+                if pick != vote and p[pick] < FALLBACK_BELOW:
+                    reason.append(f"too close to call ({p[pick]:.2f}); used the reliability-weighted vote instead")
+                    pick, fallback = vote, True
+                best_rel = max(reliability(req.claims[k]) for k in cls[pick]["claims"])
+                conf = p[pick]
+                trust = "trust" if (not fallback and (conf >= 0.9 or (conf >= 0.8 and pick == vote))
+                                    and (n_claims > 1 or best_rel >= 0.72)) else "check"
+                if pick != vote:
+                    reason.append("LIMINAL overruled the reliability-weighted vote (cross-checks or source mix)")
+                if conf < 0.8 and not fallback:
+                    reason.append(f"low confidence ({conf:.2f})")
+                if n_claims == 1 and best_rel < 0.72:
+                    reason.append("only one claim, from a weak source")
+                cands = []
+                for i, cl in enumerate(cls):
+                    cands.append({"value": cl["value"], "probability": round(p[i], 4),
+                                  "supported_by": [_cite(req.claims[k], k) for k in cl["claims"]]})
+                out.append({"quantity": qid, "label": qs[qid].label, "value": cls[pick]["value"],
+                            "confidence": round(conf, 4), "trust": trust, "reasons": reason, "decided_by": "weighted vote (fallback)" if fallback else "liminal",
+                            "weighted_vote_value": cls[vote]["value"], "candidates": cands,
+                            **({"note": notes[qid]} if qid in notes else {})})
+        return {"decisions": out, "engine": "liminal-workspace-v1", "tiers": RATES}
+
+
+def _cite(c: Claim, k: int) -> dict:
+    return {"claim": k, "source": c.source, "source_type": c.source_type, "reliability": round(reliability(c), 2),
+            "tier": tier(reliability(c)), "evidence_id": c.evidence_id, "as_of": c.as_of, "value": c.value}

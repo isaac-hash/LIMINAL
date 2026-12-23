@@ -1,0 +1,40 @@
+"""Build the model files the API serves (run once from the repo root):
+
+    python -m liminal_api.build_models
+
+- models/api/decide_liminal.pt: the symbolic-workspace LIMINAL (results/workspace/liminal_s0/best.pt), copied.
+- models/api/documents_liminal.pt: the RAMDocs reasoner retrained on ALL 500 RAMDocs questions (both extractors),
+  with the epochs and threshold chosen by cross-validation in section R. Because it has seen all of RAMDocs, it
+  must not be scored on RAMDocs again; the section R test numbers come from the model trained on the dev half only.
+"""
+from __future__ import annotations
+
+import json, shutil, sys
+from pathlib import Path
+
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
+OUT = ROOT / "models" / "api"
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / "results/workspace/liminal_s0/best.pt", OUT / "decide_liminal.pt")
+    import ramdocs_exp as X
+    torch.set_num_threads(4)
+    sel = json.loads((X.OUT / "sel_liminal.json").read_text())
+    G = X.graphs()
+    model, _ = X.train("liminal", 7, G, sel["epochs"])
+    torch.save(model.state_dict(), OUT / "documents_liminal.pt")
+    (OUT / "manifest.json").write_text(json.dumps({
+        "decide": {"file": "decide_liminal.pt", "source": "results/workspace/liminal_s0/best.pt",
+                   "test_quantity_acc": 0.965, "steps": 12},
+        "documents": {"file": "documents_liminal.pt", "trained_on": "RAMDocs, all 500 questions, DeepSeek + Llama-8B extractions",
+                      "epochs": sel["epochs"], "threshold": sel["thr"]}}, indent=1))
+    print("saved", sorted(p.name for p in OUT.iterdir()))
+
+
+if __name__ == "__main__":
+    main()

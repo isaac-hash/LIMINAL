@@ -1,0 +1,14 @@
+{
+ "decide": {
+  "file": "decide_liminal.pt",
+  "source": "results/workspace/liminal_s0/best.pt",
+  "test_quantity_acc": 0.965,
+  "steps": 12
+ },
+ "documents": {
+  "file": "documents_liminal.pt",
+  "trained_on": "RAMDocs, all 500 questions, DeepSeek + Llama-8B extractions",
+  "epochs": 35,
+  "threshold": 0.3
+ }
+}
