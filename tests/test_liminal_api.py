@@ -131,3 +131,69 @@ def test_rate_limit_per_key_and_model(monkeypatch):
     monkeypatch.setenv("LIMINAL_RPM_DECIDE", "0")  # 0 = no limit
     assert C.post("/v1/chat/completions", json=body, headers=h1).status_code == 200
     A._limiter.buckets.clear()
+
+
+@pytest.fixture
+def billing(monkeypatch, tmp_path):
+    from liminal_api import billing as B
+    monkeypatch.setenv("LIMINAL_DB", str(tmp_path / "b.db"))
+    monkeypatch.setenv("LIMINAL_BILLING", "1")
+    monkeypatch.setenv("LIMINAL_API_KEYS", "admin-key")
+    A._limiter.buckets.clear()
+    return B
+
+
+def test_billing_prepaid_decide_and_402(billing):
+    B = billing
+    key = B.create_key("acme", 0.00025)  # 2.5 decide calls at $0.10 per 1,000
+    h = {"Authorization": f"Bearer {key}"}
+    body = {"model": "liminal/decide", "messages": [{"role": "user", "content": json.dumps(DECIDE)}]}
+    r = C.post("/v1/chat/completions", json=body, headers=h)
+    assert r.status_code == 200 and r.json()["usage"]["charged_usd"] == 0.0001
+    assert float(r.headers["x-liminal-credit-remaining-usd"]) == pytest.approx(0.00015)
+    assert C.post("/v1/chat/completions", json=body, headers=h).status_code == 200
+    r = C.post("/v1/chat/completions", json=body, headers=h)
+    assert r.status_code == 402 and r.json()["error"]["type"] == "insufficient_quota"
+    u = C.get("/v1/usage", headers=h).json()
+    assert u["metered"] and u["by_model"]["liminal/decide"]["requests"] == 2
+    assert u["credit_remaining_usd"] == pytest.approx(0.00005)
+    # unknown and disabled keys are refused; env keys stay unmetered
+    assert C.post("/v1/chat/completions", json=body, headers={"Authorization": "Bearer nope"}).status_code == 401
+    B.set_active("acme", False)
+    assert C.post("/v1/chat/completions", json=body, headers=h).status_code == 401
+    r = C.post("/v1/chat/completions", json=body, headers={"Authorization": "Bearer admin-key"})
+    assert r.status_code == 200 and "charged_usd" not in r.json()["usage"]
+
+
+def test_billing_documents_no_upstream_call_without_credit(billing, fake_documents, monkeypatch):
+    B = billing
+    calls = []
+    real = A._documents.answer
+    monkeypatch.setattr(A._documents, "answer", lambda *a, **k: (calls.append(1), real(*a, **k))[1])
+    key = B.create_key("poor", 0.0001)  # 4 documents cost $0.0004
+    h = {"Authorization": f"Bearer {key}"}
+    r = C.post("/v1/chat/completions", json={"model": "liminal/documents", "messages": [{"role": "user", "content": json.dumps(DOCS)}]}, headers=h)
+    assert r.status_code == 402 and not calls  # refused before anything was spent
+    B.top_up("poor", 1.0)
+    r = C.post("/v1/chat/completions", json={"model": "liminal/documents", "messages": [{"role": "user", "content": json.dumps(DOCS)}]}, headers=h)
+    assert r.status_code == 200 and calls
+    assert r.json()["usage"]["charged_usd"] == pytest.approx(0.0004)  # 4 docs x $0.10/1k (above upstream x 1.5)
+    adm = B.admin_usage("poor")["by_model"]["liminal/documents"]
+    assert adm["documents"] == 4 and adm["margin_usd"] > 0
+
+
+def test_byok_reads_on_the_callers_key_and_charges_less(billing, fake_documents, monkeypatch):
+    B = billing
+    seen = {}
+
+    class ByokUp(FakeUp):
+        def __init__(self, key=None, base=None, model=None):
+            seen.update(key=key, base=base, model=model)
+    monkeypatch.setattr(DOC, "Upstream", ByokUp)
+    key = B.create_key("byok", 1.0)
+    r = C.post("/v1/chat/completions", headers={"Authorization": f"Bearer {key}", "X-Upstream-Key": "sk-or-theirs",
+                                                "X-Upstream-Model": "meta-llama/llama-3.1-8b-instruct"},
+               json={"model": "liminal/documents", "messages": [{"role": "user", "content": json.dumps(DOCS)}]})
+    assert r.status_code == 200 and seen == {"key": "sk-or-theirs", "base": None, "model": "meta-llama/llama-3.1-8b-instruct"}
+    u = r.json()["usage"]
+    assert u["upstream_billed_to"] == "caller" and u["charged_usd"] == pytest.approx(0.00012)  # 4 x $0.03/1k

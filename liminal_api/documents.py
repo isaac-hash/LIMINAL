@@ -45,9 +45,11 @@ def upstream_key() -> str:
 
 
 class Upstream:
-    def __init__(self):
-        self.base = os.environ.get("LIMINAL_UPSTREAM_BASE", "https://openrouter.ai/api/v1").rstrip("/")
-        self.model = os.environ.get("LIMINAL_UPSTREAM_MODEL", "deepseek/deepseek-v4.1-flash")
+    def __init__(self, key: str | None = None, base: str | None = None, model: str | None = None):
+        """key/base/model override the server's own upstream (bring-your-own-key calls)."""
+        self.key = key
+        self.base = (base or os.environ.get("LIMINAL_UPSTREAM_BASE", "https://openrouter.ai/api/v1")).rstrip("/")
+        self.model = model or os.environ.get("LIMINAL_UPSTREAM_MODEL", "deepseek/deepseek-v4.1-flash")
         self.http = httpx.Client(timeout=170)
 
     def chat(self, messages, json_mode=False, reasoning=None, max_tokens=4000):
@@ -57,7 +59,7 @@ class Upstream:
         if reasoning is not None:
             body["reasoning"] = {"enabled": bool(reasoning)}
         r = self.http.post(f"{self.base}/chat/completions", json=body,
-                           headers={"Authorization": f"Bearer {upstream_key()}", "X-Title": "LIMINAL API"})
+                           headers={"Authorization": f"Bearer {self.key or upstream_key()}", "X-Title": "LIMINAL API"})
         r.raise_for_status()
         j = r.json(); u = j.get("usage", {}) or {}
         return j["choices"][0]["message"].get("content") or "", u
@@ -70,11 +72,12 @@ class Engine:
         self.model.eval()
         self.up = upstream or Upstream()
 
-    def extract(self, r: dict) -> tuple[list, dict]:
+    def extract(self, r: dict, up: Upstream | None = None) -> tuple[list, dict]:
         usage = {"prompt_tokens": 0, "completion_tokens": 0, "cost": 0.0}
+        up = up or self.up
 
         def one(d):
-            text, u = self.up.chat(RL.doc_msgs(r, d), json_mode=True, reasoning=False, max_tokens=200)
+            text, u = up.chat(RL.doc_msgs(r, d), json_mode=True, reasoning=False, max_tokens=200)
             return parse_json(text), u
         with cf.ThreadPoolExecutor(min(24, len(r["documents"]))) as ex:
             outs = list(ex.map(one, r["documents"]))
@@ -83,12 +86,13 @@ class Engine:
             usage["cost"] += float(u.get("cost") or 0)
         return [o for o, _ in outs], usage
 
-    def answer(self, req: DocumentsRequest, extracted: list | None = None) -> dict:
+    def answer(self, req: DocumentsRequest, extracted: list | None = None, up: Upstream | None = None) -> dict:
         t0 = time.time()
+        up = up or self.up
         r = {"question": req.question, "documents": [{"text": t} for t in req.documents], "gold_answers": []}
         usage = {"prompt_tokens": 0, "completion_tokens": 0, "cost": 0.0}
         if extracted is None:
-            extracted, usage = self.extract(r)
+            extracted, usage = self.extract(r, up)
         g = build(r, extracted)
         g = {"r": r, "mk": "api", **g}
         if g["cands"]:
@@ -102,7 +106,7 @@ class Engine:
                "per_document": [{"document": i + 1, "answer": (e or {}).get("answer"), "about": (e or {}).get("entity")}
                                 for i, e in enumerate(extracted)]}
         if req.verify:
-            text, u = self.up.chat(RL.concat_msgs(r), reasoning=True, max_tokens=12000)
+            text, u = up.chat(RL.concat_msgs(r), reasoning=True, max_tokens=12000)
             for k in ("prompt_tokens", "completion_tokens"):
                 usage[k] += u.get(k, 0)
             usage["cost"] += float(u.get("cost") or 0)

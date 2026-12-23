@@ -47,6 +47,12 @@ Per API key and model, a token bucket: `LIMINAL_RPM_DECIDE` (default 600 request
 (`rate_limit_error`) with `Retry-After` in seconds. Limits live in memory per process: behind several workers or a
 gateway, set the gateway's limits too.
 
+## Billing, bring-your-own-key, deployment
+
+Prepaid credits per key (`LIMINAL_BILLING=1`, admin CLI `python -m liminal_api.admin`), HTTP 402 before any upstream
+spend, `GET /v1/usage`, BYOK headers for `liminal/documents`: see `liminal_api/billing.py`. VPS deployment with Docker
+and automatic HTTPS (Caddy): `deploy/DEPLOY.md`.
+
 ## Examples (`examples/`, each runs against a live server)
 
 `01_decide.py` pick a figure; `02_checks.py` worked `sum` and `product` checks (three-way match, market size);
