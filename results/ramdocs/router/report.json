@@ -1,0 +1,344 @@
+{
+ "deepseek": {
+  "dev": {
+   "always_alone": {
+    "acc": 0.556,
+    "usd_per_1k": 1.33,
+    "share": {
+     "alone": 1.0,
+     "lim": 0.0,
+     "son": 0.0
+    }
+   },
+   "always_liminal": {
+    "acc": 0.524,
+    "usd_per_1k": 0.24,
+    "share": {
+     "alone": 0.0,
+     "lim": 1.0,
+     "son": 0.0
+    }
+   },
+   "conflict": {
+    "acc": 0.536,
+    "usd_per_1k": 0.37,
+    "share": {
+     "alone": 0.14,
+     "lim": 0.86,
+     "son": 0.0
+    }
+   },
+   "confidence": {
+    "acc": 0.556,
+    "usd_per_1k": 1.17,
+    "share": {
+     "alone": 0.62,
+     "lim": 0.38,
+     "son": 0.0
+    }
+   },
+   "cascade_agree": {
+    "acc": 0.596,
+    "usd_per_1k": 5.1,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.5,
+     "son": 0.5
+    }
+   },
+   "cascade_conf": {
+    "acc": 0.564,
+    "usd_per_1k": 4.59,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.38,
+     "son": 0.62
+    }
+   },
+   "always_sonnet": {
+    "acc": 0.58,
+    "usd_per_1k": 6.68,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.0,
+     "son": 1.0
+    }
+   }
+  },
+  "test": {
+   "always_alone": {
+    "acc": 0.564,
+    "acc_seeds": [
+     0.564,
+     0.564,
+     0.564
+    ],
+    "usd_per_1k": 1.34,
+    "share": {
+     "alone": 1.0,
+     "lim": 0.0,
+     "son": 0.0
+    }
+   },
+   "always_liminal": {
+    "acc": 0.553,
+    "acc_seeds": [
+     0.564,
+     0.532,
+     0.564
+    ],
+    "usd_per_1k": 0.23,
+    "share": {
+     "alone": 0.0,
+     "lim": 1.0,
+     "son": 0.0
+    }
+   },
+   "conflict": {
+    "acc": 0.569,
+    "acc_seeds": [
+     0.58,
+     0.548,
+     0.58
+    ],
+    "usd_per_1k": 0.44,
+    "share": {
+     "alone": 0.16,
+     "lim": 0.84,
+     "son": 0.0
+    }
+   },
+   "confidence": {
+    "acc": 0.552,
+    "acc_seeds": [
+     0.556,
+     0.544,
+     0.556
+    ],
+    "usd_per_1k": 1.24,
+    "share": {
+     "alone": 0.65,
+     "lim": 0.35,
+     "son": 0.0
+    }
+   },
+   "cascade_agree": {
+    "acc": 0.648,
+    "acc_seeds": [
+     0.648,
+     0.652,
+     0.644
+    ],
+    "usd_per_1k": 4.88,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.53,
+     "son": 0.47
+    }
+   },
+   "cascade_conf": {
+    "acc": 0.593,
+    "acc_seeds": [
+     0.6,
+     0.584,
+     0.596
+    ],
+    "usd_per_1k": 4.72,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.35,
+     "son": 0.65
+    }
+   },
+   "always_sonnet": {
+    "acc": 0.624,
+    "acc_seeds": [
+     0.624,
+     0.624,
+     0.624
+    ],
+    "usd_per_1k": 6.52,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.0,
+     "son": 1.0
+    }
+   }
+  },
+  "tau": {
+   "confidence": 0.3,
+   "cascade_conf": 0.3
+  }
+ },
+ "llama8b": {
+  "dev": {
+   "always_alone": {
+    "acc": 0.316,
+    "usd_per_1k": 0.07,
+    "share": {
+     "alone": 1.0,
+     "lim": 0.0,
+     "son": 0.0
+    }
+   },
+   "always_liminal": {
+    "acc": 0.468,
+    "usd_per_1k": 0.09,
+    "share": {
+     "alone": 0.0,
+     "lim": 1.0,
+     "son": 0.0
+    }
+   },
+   "conflict": {
+    "acc": 0.46,
+    "usd_per_1k": 0.09,
+    "share": {
+     "alone": 0.1,
+     "lim": 0.9,
+     "son": 0.0
+    }
+   },
+   "confidence": {
+    "acc": 0.464,
+    "usd_per_1k": 0.09,
+    "share": {
+     "alone": 0.07,
+     "lim": 0.93,
+     "son": 0.0
+    }
+   },
+   "cascade_agree": {
+    "acc": 0.572,
+    "usd_per_1k": 5.03,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.3,
+     "son": 0.7
+    }
+   },
+   "cascade_conf": {
+    "acc": 0.548,
+    "usd_per_1k": 4.96,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.31,
+     "son": 0.69
+    }
+   },
+   "always_sonnet": {
+    "acc": 0.58,
+    "usd_per_1k": 6.68,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.0,
+     "son": 1.0
+    }
+   }
+  },
+  "test": {
+   "always_alone": {
+    "acc": 0.328,
+    "acc_seeds": [
+     0.328,
+     0.328,
+     0.328
+    ],
+    "usd_per_1k": 0.07,
+    "share": {
+     "alone": 1.0,
+     "lim": 0.0,
+     "son": 0.0
+    }
+   },
+   "always_liminal": {
+    "acc": 0.46,
+    "acc_seeds": [
+     0.444,
+     0.464,
+     0.472
+    ],
+    "usd_per_1k": 0.09,
+    "share": {
+     "alone": 0.0,
+     "lim": 1.0,
+     "son": 0.0
+    }
+   },
+   "conflict": {
+    "acc": 0.468,
+    "acc_seeds": [
+     0.452,
+     0.472,
+     0.48
+    ],
+    "usd_per_1k": 0.09,
+    "share": {
+     "alone": 0.1,
+     "lim": 0.9,
+     "son": 0.0
+    }
+   },
+   "confidence": {
+    "acc": 0.453,
+    "acc_seeds": [
+     0.436,
+     0.46,
+     0.464
+    ],
+    "usd_per_1k": 0.09,
+    "share": {
+     "alone": 0.07,
+     "lim": 0.93,
+     "son": 0.0
+    }
+   },
+   "cascade_agree": {
+    "acc": 0.608,
+    "acc_seeds": [
+     0.604,
+     0.608,
+     0.612
+    ],
+    "usd_per_1k": 5.19,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.26,
+     "son": 0.74
+    }
+   },
+   "cascade_conf": {
+    "acc": 0.548,
+    "acc_seeds": [
+     0.556,
+     0.544,
+     0.544
+    ],
+    "usd_per_1k": 4.63,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.35,
+     "son": 0.65
+    }
+   },
+   "always_sonnet": {
+    "acc": 0.624,
+    "acc_seeds": [
+     0.624,
+     0.624,
+     0.624
+    ],
+    "usd_per_1k": 6.52,
+    "share": {
+     "alone": 0.0,
+     "lim": 0.0,
+     "son": 1.0
+    }
+   }
+  },
+  "tau": {
+   "confidence": 0.05,
+   "cascade_conf": 0.3
+  }
+ }
+}

@@ -780,3 +780,43 @@ training length picked on 10 held-out audited flights).
 - On real web data with real unreliable and copying sources, LIMINAL matches the classic truth-discovery
   methods (0.936 vs 0.932-0.934) and does not beat them; GINE is ahead on two splits. Neither is a
   replacement for the other; the honest claim is parity with the standard methods, not an advance.
+
+## T. When to call LIMINAL: routers and cascades on RAMDocs (2026-12-23)
+
+`scripts/ramdocs_router.py` (`probs`, `eval`, `ablation`); results in `results/ramdocs/router/` (`report.json`,
+`cascade_ablation.json`). Uses the saved section-R answers plus Sonnet 5.5 on the dev half (added for tuning,
+$1.67). LIMINAL probabilities: out-of-fold on dev (the same 5 folds as the CV), and the 3 final models on test
+(retrained; they reproduce section R exactly: 0.564 / 0.532 / 0.564). Router thresholds picked on dev; test
+scored once, mean of the 3 LIMINAL seeds.
+
+Cheap routers (DeepSeek alone vs DeepSeek extracts + LIMINAL, decided per question):
+
+| router (test) | DeepSeek | Llama-8B | cost / 1k (DeepSeek) |
+|---|---|---|---|
+| always LLM alone | 0.564 | 0.328 | $1.34 |
+| always LLM extracts + LIMINAL | 0.553 | 0.460 | $0.23 |
+| conflict rule: LIMINAL if the extracted answers conflict, else LLM alone | 0.569 | 0.468 | $0.44 |
+| confidence rule: LIMINAL unless it is unsure | 0.552 | 0.453 | $1.24 |
+
+On dev the conflict rule was below the LLM alone (0.536 vs 0.556). Choosing between the cheap arms gives no
+reliable gain here.
+
+Cascade: run DeepSeek alone and a second cheap opinion; if they give the same answer set, answer; otherwise ask
+Sonnet 5.5. Which second opinion (test, 250):
+
+| setup | accuracy | sent to Sonnet | cost / 1k | vs Sonnet alone (wins / losses, sign test) |
+|---|---|---|---|---|
+| Sonnet 5.5 alone | 0.624 | 100% | $6.52 | |
+| + DeepSeek extracts + LIMINAL | **0.648** (0.648 / 0.652 / 0.644) | 48% | **$4.98** | 13 / 7, p = 0.26 |
+| + DeepSeek extracts + GINE | 0.652 | 52% | $5.31 | 12 / 5, p = 0.14 |
+| + Llama-70B alone | 0.640 | 42% | $5.10 | 12 / 8, p = 0.50 |
+| + DeepSeek extracts + majority vote | 0.608 | 73% | $6.66 | 3 / 7, p = 0.34 |
+
+(Dev: LIMINAL cascade 0.596 vs Sonnet alone 0.580.) When DeepSeek alone and LIMINAL agree (about half the
+questions) they are right 78%, the same as Sonnet on those questions (77%), so paying Sonnet there buys nothing.
+- The useful pattern is agreement-checking plus escalation, not choosing between cheap arms. With a graph-reasoner
+  check it matches or slightly beats Sonnet alone at about 75% of its cost (about 26% cheaper per correct answer);
+  the gain over Sonnet is not statistically significant at n = 250.
+- A graph reasoner over per-document extractions is a better check than majority vote and slightly better and
+  cheaper than Llama-70B, but GINE does it as well as LIMINAL.
+- For Llama-8B the cascade sends 74% of questions to Sonnet (0.608 at $5.19 / 1k): not worth it.

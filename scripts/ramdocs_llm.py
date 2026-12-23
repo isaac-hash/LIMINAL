@@ -69,8 +69,7 @@ def jobs(R):
     for r in R:
         for mk in ("deepseek", "llama8b", "llama70b"):
             out.append((f"{mk}_concat|{r['id']}", mk, "concat", r, None))
-        if r["split"] == "test":
-            out.append((f"sonnet_concat|{r['id']}", "sonnet", "concat", r, None))
+        out.append((f"sonnet_concat|{r['id']}", "sonnet", "concat", r, None))  # dev half added for router tuning
         for k, d in enumerate(r["documents"]):
             for mk in ("deepseek", "llama8b"):
                 out.append((f"{mk}_doc|{r['id']}|{k}", mk, "doc", r, d))

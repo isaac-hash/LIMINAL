@@ -1,0 +1,66 @@
+{
+ "sonnet_alone": {
+  "acc": 0.624,
+  "usd_per_1k": 6.52
+ },
+ "DeepSeek extracts + LIMINAL": {
+  "acc": 0.648,
+  "acc_seeds": [
+   0.648,
+   0.652,
+   0.644
+  ],
+  "to_sonnet": 0.48,
+  "usd_per_1k": 4.98,
+  "vs_sonnet_alone_seed0": {
+   "wins": 13,
+   "losses": 7,
+   "sign_test_p": 0.26
+  }
+ },
+ "DeepSeek extracts + GINE (seed 0)": {
+  "acc": 0.652,
+  "acc_seeds": [
+   0.652,
+   0.652,
+   0.652
+  ],
+  "to_sonnet": 0.52,
+  "usd_per_1k": 5.31,
+  "vs_sonnet_alone_seed0": {
+   "wins": 12,
+   "losses": 5,
+   "sign_test_p": 0.14
+  }
+ },
+ "DeepSeek extracts + majority vote": {
+  "acc": 0.608,
+  "acc_seeds": [
+   0.608,
+   0.608,
+   0.608
+  ],
+  "to_sonnet": 0.73,
+  "usd_per_1k": 6.66,
+  "vs_sonnet_alone_seed0": {
+   "wins": 3,
+   "losses": 7,
+   "sign_test_p": 0.34
+  }
+ },
+ "Llama-70B alone": {
+  "acc": 0.64,
+  "acc_seeds": [
+   0.64,
+   0.64,
+   0.64
+  ],
+  "to_sonnet": 0.42,
+  "usd_per_1k": 5.1,
+  "vs_sonnet_alone_seed0": {
+   "wins": 12,
+   "losses": 8,
+   "sign_test_p": 0.5
+  }
+ }
+}
