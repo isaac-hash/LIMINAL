@@ -1,0 +1,47 @@
+{
+ "title": "Raised price and a smudged waybill",
+ "story": "The invoice charges a higher rate for tiles than the order agreed; the supplier's WhatsApp quotes yet another price; the waybill has a reversed digit; there is no goods-received entry for the cable.",
+ "files": [
+  {
+   "file": "purchase_order.pdf",
+   "kind": "po"
+  },
+  {
+   "file": "goods_received_photo.jpg",
+   "kind": "grn"
+  },
+  {
+   "file": "invoice.pdf",
+   "kind": "invoice"
+  },
+  {
+   "file": "waybill_photo.jpg",
+   "kind": "waybill"
+  },
+  {
+   "file": "whatsapp.png",
+   "kind": "whatsapp"
+  }
+ ],
+ "expected": {
+  "amount_to_pay": 2544500,
+  "invoice_total": 2630900,
+  "lines": [
+   {
+    "item": "Floor tiles (cartons)",
+    "delivered": 64,
+    "price": 11250
+   },
+   {
+    "item": "Electrical cable 2.5mm (rolls)",
+    "delivered": 25,
+    "price": 47500
+   },
+   {
+    "item": "Plywood sheets 18mm",
+    "delivered": 35,
+    "price": 18200
+   }
+  ]
+ }
+}

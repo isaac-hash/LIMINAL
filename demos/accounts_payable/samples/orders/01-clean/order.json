@@ -1,0 +1,47 @@
+{
+ "title": "Clean order",
+ "story": "Everything agrees: the delivery matches the order and the invoice bills what arrived.",
+ "files": [
+  {
+   "file": "purchase_order.pdf",
+   "kind": "po"
+  },
+  {
+   "file": "goods_received_photo.jpg",
+   "kind": "grn"
+  },
+  {
+   "file": "invoice.pdf",
+   "kind": "invoice"
+  },
+  {
+   "file": "waybill_photo.jpg",
+   "kind": "waybill"
+  },
+  {
+   "file": "stock_register.csv",
+   "kind": "register"
+  }
+ ],
+ "expected": {
+  "amount_to_pay": 2651000,
+  "invoice_total": 2651000,
+  "lines": [
+   {
+    "item": "Dangote cement 50kg bags",
+    "delivered": 120,
+    "price": 11800
+   },
+   {
+    "item": "12mm iron rods (lengths)",
+    "delivered": 60,
+    "price": 9650
+   },
+   {
+    "item": "Aluminium roofing sheets",
+    "delivered": 80,
+    "price": 8200
+   }
+  ]
+ }
+}

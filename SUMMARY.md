@@ -127,3 +127,78 @@ v2, realistic error rates (GRN 95%, register 95%, PO 93%, invoice 85%, waybill 7
 - v1 (noisy paperwork: invoice and PO each 72%): every method ~0.17-0.21 (DeepSeek 0.207, LIMINAL = vote 0.173);
   equal-reliability PO and invoice disagreeing on price is a coin toss, so no method can do much. Kept as a control.
 Synthetic: realistic-looking paperwork with our error rates; report it as a demonstration of the pattern.
+
+## AD. Is LIMINAL's trust label more trustworthy than a GINE's? (2026-12-24)
+
+`scripts/calibration_vs_gine.py`; `results/calibration_vs_gine/`. The production decide model
+(`results/workspace/liminal_s0/best.pt`, byte-identical to `models/api/decide_liminal.pt`) against the size-matched
+GINE trained on the same synthetic worlds by `workspace_exp.py` (~50k params each, checkpoint chosen on the same
+validation set). Both run through `liminal_api.decide.Engine`, so grouping, cross-check factors, vote fallback and
+the trust rule are identical; only the message-passing processor differs. One seed each. No API calls.
+
+| data | figures | accuracy L / G | trust share L / G | trust errors L / G | AURC L / G | ECE L / G |
+|---|---|---|---|---|---|---|
+| synthetic held-out (4-12 quantities; conf >= 0.9 as trust) | 32,999 | 0.967 / 0.967 | 0.886 / 0.902 | 111 / 156 | 0.0018 / 0.0018 | 0.004 / 0.002 |
+| 150 three-way-match orders (DeepSeek reads) | 1,060 | 0.961 / 0.962 | 0.877 / 0.879 | 4 / 5 | 0.0050 / 0.0048 | 0.023 / 0.020 |
+| AP orders, clean paperwork (perfect reading) | 4,190 | 0.995 / 0.995 | 0.990 / 0.990 | 1 / 1 | 0 / 0 | 0.003 / 0.002 |
+| AP orders, typical-messy | 4,208 | 0.989 / 0.989 | 0.975 / 0.975 | 3 / 3 | 0.0002 / 0.0002 | 0.006 / 0.005 |
+| AP orders, messy | 4,200 | 0.979 / 0.979 | 0.929 / 0.929 | 7 / 7 | 0.0013 / 0.0012 | 0.013 / 0.010 |
+| AP orders, study level | 4,146 | 0.957 / 0.959 | 0.884 / 0.884 | 21 / 24 | 0.0050 / 0.0049 | 0.019 / 0.018 |
+| Nigerian figures, real web sources (13 figures x with/without prefer-recent) | 26 | 0.846 / 0.846 | 0.346 / 0.423 | 0 / 2 | 0.122 / 0.130 | 0.23 / 0.27 |
+
+Paired bootstrap (95% CI, LIMINAL minus GINE) includes 0 for every set, for both AURC and trust errors.
+
+Reading: **a tie.** With the same training worlds and the same engine, GINE's trust label is as trustworthy as
+LIMINAL's. At equal coverage the selective risk is the same, and GINE's confidence is slightly better calibrated
+(lower ECE). On the synthetic set, LIMINAL is slightly more cautious at the 0.9 threshold: lower coverage, fewer
+errors, same risk at 90% coverage. On real Nigerian figures LIMINAL had no trust errors against GINE's 2, but 13
+figures is far too few to conclude anything. This matches Stage 5 (given-graph reachability) and RAMDocs (GINE as
+the second opinion): on these tasks the processor is not where the value lies. The value is the shared design:
+the training-world generator, the claim / cross-check graph, the vote fallback and the trust rule, which transfer to
+real data without domain training. Caveats: one seed per model; LIMINAL's measured architectural advantages (exact
+at T = hops on long chains, halting, step-overshoot stability; Stages 4e and 7E) are not exercised by these
+shallow decide graphs.
+
+## AE. Deep chains: LIMINAL vs GINE on long chains of cross-checked, conflicting figures (2026-12-24)
+
+`scripts/deep_chain.py`; `results/deep_chain/` (mixed links) and `results/deep_chain_strong/` (strong links). Same two
+checkpoints and engine graph builder as AD. Chain q0..qH linked by difference checks; only q0 is settled (official
+claims); every other figure has equally strong reports for the true value and a decoy shifted consistently along the
+chain. Local evidence is therefore a coin toss, and only the anchor, H links away, decides it. Both models were
+trained on shallow worlds (4-8 quantities, random T 6-14) and are tested zero-shot. Slot and quantity limits are
+raised for the test. 150-200 worlds per H. Exact chain inference (DP) is the reference: it always picks the truth,
+but its confidence shrinks with distance.
+
+Far-end accuracy, strong links (3 official anchor claims, every check at the 0.90 tier):
+
+| links H | exact posterior | LIMINAL T12 / T24 / T48 | GINE T12 / T24 / T48 |
+|---|---|---|---|
+| 4 | 0.82 | 1.00 / 1.00 / 1.00 | 0.99 / 0.98 / **0.20** |
+| 6 | 0.76 | 0.37 / 0.91 / **1.00** | 0.63 / 0.94 / **0.30** |
+| 8 | 0.71 | 0.42 / 0.54 / 0.83 | 0.49 / 0.84 / **0.30** |
+| 12 | 0.63 | 0.52 / 0.53 / 0.56 (T96 0.57) | 0.55 / 0.54 / 0.46 (T96 0.57) |
+
+Mixed links (checks 0.72 or 0.90, 1-3 anchor claims): far-end evidence decays faster (exact posterior 0.80, 0.68,
+0.61, 0.57, 0.53, 0.51 at H = 2, 4, 6, 8, 12, 16). The same pattern holds:
+- GINE is better at T = 12-24 on short chains (H4: 0.92 / 0.96 vs 0.73 / 0.81).
+- GINE drops at T = 48 (H6: 0.39).
+- LIMINAL improves steadily with T (H6: 0.56 → 0.59 → 0.69).
+- Both are at chance from H = 12, where exact inference is itself barely above 0.5.
+
+Reading:
+- **Run for more steps, LIMINAL only gets better; GINE collapses below chance.** GINE at T = 48 picks the decoy 70-80%
+  of the time, so it is systematically wrong, not just unsure. This reproduces Stage 7E's step-overshoot result in
+  the decide setting.
+- **At each model's best T they tie in reach.** LIMINAL needs more steps per link (best at T48) and GINE peaks at T24.
+  At H6: 1.00 vs 0.94. At H8: 0.83 vs 0.84.
+- **Practical consequence.** Chain depth is not known in advance in production. With LIMINAL, steps can be set
+  generously (e.g. T = 6x the longest chain of linked checks) without tuning. GINE needs T matched to depth, and
+  overshooting is worse than undershooting. The production engine uses T = 12, which only reaches about 4 links for
+  either model; an adaptive T is a cheap improvement for LIMINAL.
+- **Calibration under depth.** Neither model is confidently wrong (conf >= 0.9) at the far end; GINE's overshoot
+  errors come with confidence of about 0.5, so they would be labelled `check`. LIMINAL had 0.5-4% confident errors at
+  positions 1-2 next to the anchor (GINE 0%), a small blemish worth checking with more seeds.
+- **Limits.** Neither model reaches 12+ links, although signal remains (exact 0.63): both were trained on at most
+  ~8 shallow quantities. One seed per model.
+- **Next.** Train both on deeper chains (random depth, random T) to test whether LIMINAL's stability turns into
+  greater reach. That needs a multi-hour CPU run.

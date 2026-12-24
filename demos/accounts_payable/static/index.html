@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIMINAL · Accounts payable</title>
+<style>
+  :root { --bg:#0a0a0b; --panel:#121214; --line:#26262b; --text:#ececef; --mute:#8b8b94; --ok:#3ddc97; --warn:#ffb547; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; align-items:baseline; gap:14px; padding:22px 32px; border-bottom:1px solid var(--line); }
+  header b { letter-spacing:.32em; font-size:15px; }
+  header span { color:var(--mute); font-size:13px; }
+  main { display:grid; grid-template-columns: 380px 1fr; gap:0; min-height:calc(100vh - 66px); }
+  aside { border-right:1px solid var(--line); padding:22px 24px; }
+  section { padding:26px 36px; }
+  h2 { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--mute); margin:0 0 12px; font-weight:600; }
+  .sample { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; cursor:pointer; background:var(--panel); }
+  .sample:hover, .sample.on { border-color:#5a5a64; }
+  .sample b { display:block; font-size:14px; }
+  .sample small { color:var(--mute); display:block; margin-top:3px; }
+  .chips { margin-top:8px; display:flex; flex-wrap:wrap; gap:5px; }
+  .chip { font-size:11px; border:1px solid var(--line); border-radius:20px; padding:1px 8px; color:var(--mute); text-decoration:none; }
+  a.chip:hover { color:var(--text); }
+  .drop { border:1.5px dashed #3a3a42; border-radius:10px; padding:18px; text-align:center; color:var(--mute); margin-top:22px; cursor:pointer; }
+  .drop.over { border-color:var(--text); color:var(--text); }
+  .flist div { display:flex; gap:8px; align-items:center; margin-top:8px; font-size:13px; }
+  .flist span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  select, button { font:inherit; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:7px; padding:5px 8px; }
+  button.go { width:100%; margin-top:14px; padding:10px; background:var(--text); color:#000; border:0; font-weight:600; cursor:pointer; }
+  button.go:disabled { opacity:.4; cursor:default; }
+  .empty { color:var(--mute); margin-top:12vh; text-align:center; }
+  .verdict { display:flex; align-items:center; gap:28px; padding-bottom:22px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .lane { font-size:12px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; padding:7px 14px; border-radius:30px; }
+  .lane.auto { background:rgba(61,220,151,.12); color:var(--ok); border:1px solid rgba(61,220,151,.4); }
+  .lane.review { background:rgba(255,181,71,.1); color:var(--warn); border:1px solid rgba(255,181,71,.4); }
+  .pay small { display:block; color:var(--mute); font-size:12px; }
+  .pay b { font-size:34px; font-weight:600; letter-spacing:-.01em; }
+  .summary { color:var(--text); max-width:520px; }
+  table { width:100%; border-collapse:collapse; margin-top:22px; }
+  th { text-align:left; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--line); }
+  td { padding:12px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .fig { cursor:pointer; white-space:nowrap; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; vertical-align:1px; }
+  .dot.trust { background:var(--ok); } .dot.check { background:var(--warn); } .dot.none { background:var(--bad); }
+  .cands { display:none; font-size:12px; color:var(--mute); margin-top:6px; white-space:normal; text-align:left; }
+  .fig.open .cands { display:block; }
+  .flags { margin-top:26px; }
+  .flags li { margin-bottom:8px; }
+  .docs { margin-top:26px; display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+  .doc { border:1px solid var(--line); border-radius:9px; padding:10px 12px; font-size:13px; background:var(--panel); }
+  .doc small { color:var(--mute); display:block; }
+  .foot { margin-top:28px; color:var(--mute); font-size:12px; }
+  .expect { margin-top:10px; font-size:13px; color:var(--mute); }
+  .spin { display:inline-block; width:14px; height:14px; border:2px solid var(--mute); border-top-color:transparent; border-radius:50%; animation:s 0.8s linear infinite; vertical-align:-2px; margin-right:8px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  .err { color:var(--bad); }
+  .toggle { display:block; margin-top:18px; font-size:14px; cursor:pointer; }
+  .toggle small { color:var(--mute); margin-left:24px; display:block; }
+  .toggle input { margin-right:8px; accent-color:#fff; }
+  .code { font:12px ui-monospace, Menlo, Consolas, monospace; letter-spacing:.04em; padding:5px 10px; border-radius:6px; border:1px solid var(--line); }
+  .code.ok { color:var(--ok); border-color:rgba(61,220,151,.4); } .code.no { color:var(--warn); border-color:rgba(255,181,71,.4); }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-top:24px; background:var(--panel); }
+  .panel h3 { margin:0 0 6px; font-size:15px; }
+  .muted { color:var(--mute); }
+  td.bad { color:var(--warn); }
+  @media (max-width: 860px) { main { grid-template-columns:1fr; } aside { border-right:0; border-bottom:1px solid var(--line); } section { padding:22px; } }
+</style>
+</head>
+<body>
+<header><b>LIMINAL</b><span>Accounts payable · standard three-way match, with LIMINAL as an add-on</span></header>
+<main>
+  <aside>
+    <h2>Sample orders</h2>
+    <div id="samples"></div>
+    <h2 style="margin-top:26px">Or your own paperwork</h2>
+    <div class="drop" id="drop">Drop PDFs, photos or text files here<br><small>or click to choose · up to 10</small></div>
+    <input type="file" id="picker" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.csv">
+    <div class="flist" id="flist"></div>
+    <button class="go" id="go" disabled>Match these documents</button>
+    <label class="toggle"><input type="checkbox" id="lim" checked> LIMINAL add-on<br>
+      <small>Clears held invoices the other paperwork settles; audits approvals before payment.</small></label>
+  </aside>
+  <section id="out"><div class="empty">Pick a sample order or upload one order's paperwork.<br><br>
+    LIMINAL reads every document, decides which figures to believe,<br>and says what to pay and what a person must check.</div></section>
+</main>
+<script>
+const KINDS = [["", "Detect"], ["po", "Purchase order"], ["grn", "Goods-received note"], ["invoice", "Invoice"],
+  ["waybill", "Waybill"], ["whatsapp", "Supplier message"], ["register", "Stock register"], ["other", "Other"]];
+const N = v => v == null ? "—" : "₦" + Math.round(v).toLocaleString("en-NG");
+const Q = v => v == null ? "—" : Math.round(v).toLocaleString("en-NG");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let files = [];
+
+async function loadSamples() {
+  const list = await (await fetch("/api/samples")).json();
+  document.getElementById("samples").innerHTML = list.map(s => `
+    <div class="sample" data-id="${s.id}"><b>${esc(s.title)}</b><small>${esc(s.story)}</small>
+    <div class="chips">${s.files.map(f => `<a class="chip" target="_blank" href="/api/samples/${s.id}/${encodeURIComponent(f.name)}" onclick="event.stopPropagation()">${esc(f.name)}</a>`).join("")}</div></div>`).join("");
+  document.querySelectorAll(".sample").forEach(el => el.onclick = () => {
+    document.querySelectorAll(".sample").forEach(x => x.classList.remove("on")); el.classList.add("on");
+    run(fetch(`/api/samples/${el.dataset.id}/match?liminal=${document.getElementById("lim").checked}`, {method: "POST"}));
+  });
+}
+
+function drawFiles() {
+  document.getElementById("flist").innerHTML = files.map((f, i) => `<div><span title="${esc(f.file.name)}">${esc(f.file.name)}</span>
+    <select data-i="${i}">${KINDS.map(([k, l]) => `<option value="${k}" ${k === f.kind ? "selected" : ""}>${l}</option>`).join("")}</select></div>`).join("");
+  document.querySelectorAll("#flist select").forEach(s => s.onchange = () => files[s.dataset.i].kind = s.value);
+  document.getElementById("go").disabled = !files.length;
+}
+function add(list) { for (const f of list) if (files.length < 10) files.push({file: f, kind: ""}); drawFiles(); }
+const drop = document.getElementById("drop"), picker = document.getElementById("picker");
+drop.onclick = () => picker.click(); picker.onchange = () => add(picker.files);
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); add(e.dataTransfer.files); };
+document.getElementById("go").onclick = () => {
+  const fd = new FormData(); files.forEach(f => fd.append("files", f.file));
+  fd.append("kinds", JSON.stringify(files.map(f => f.kind || null)));
+  fd.append("liminal", document.getElementById("lim").checked);
+  document.querySelectorAll(".sample").forEach(x => x.classList.remove("on"));
+  run(fetch("/api/match", {method: "POST", body: fd}));
+};
+
+async function run(req) {
+  const out = document.getElementById("out");
+  out.innerHTML = `<div class="empty"><span class="spin"></span>Reading the documents and weighing the figures…</div>`;
+  try {
+    const r = await req, d = await r.json();
+    if (!r.ok || d.error || d.detail) throw new Error(d.error || d.detail || r.statusText);
+    out.innerHTML = render(d);
+    out.querySelectorAll(".fig").forEach(el => el.onclick = () => el.classList.toggle("open"));
+  } catch (e) { out.innerHTML = `<div class="empty err">${esc(e.message)}</div>`; }
+}
+
+function fig(f, fmt) {
+  if (!f) return `<span class="dot none"></span>missing`;
+  const others = f.candidates.filter(c => c.value !== f.value);
+  const cands = f.candidates.map(c => `${fmt(c.value)} · ${Math.round(c.probability * 100)}% · ${c.sources.map(esc).join("; ")}`).join("<br>");
+  return `<div class="fig"><span class="dot ${f.trust}"></span>${fmt(f.value)}${others.length ? ` <small style="color:var(--mute)">(+${others.length})</small>` : ""}
+    <div class="cands">${cands}${f.reasons.length ? "<br>" + f.reasons.map(esc).join("; ") : ""}</div></div>`;
+}
+
+function render(d) {
+  const st = d.standard, lim = d.liminal, o = d.outcome, pay = o.decision === "pay";
+  const okCode = st.verdict.startsWith("APPROVED");
+  const exp = d.expected ? `<div class="expect">Sample's true amount for delivered goods: ${N(d.expected.amount_to_pay)}</div>` : "";
+  const v = x => x == null ? "—" : Q(x);
+  const rows = st.lines.map(l => {
+    const qbad = l.billed != null && ((l.received != null && l.billed > l.received) || (l.ordered != null && l.billed > l.ordered));
+    const pbad = l.billed_price != null && l.po_price != null && l.billed_price > l.po_price * 1.01;
+    return `<tr><td>${esc(l.item)}${l.ordered == null ? ' <small class="muted">(not on PO)</small>' : ""}</td>
+      <td class="num">${v(l.ordered)}</td><td class="num">${v(l.received)}${l.rejected ? ` <small class="muted">(${v(l.rejected)} rejected)</small>` : ""}</td>
+      <td class="num ${qbad ? "bad" : ""}">${v(l.billed)}</td><td class="num">${N(l.po_price)}</td><td class="num ${pbad ? "bad" : ""}">${N(l.billed_price)}</td></tr>`;
+  }).join("");
+  let limPanel = "";
+  if (lim && lim.lines.length) {
+    limPanel = `<div class="panel"><h3>LIMINAL add-on: ${esc(o.by)}</h3><div class="muted">${esc(o.why)}</div>
+      <table><thead><tr><th>Item</th><th class="num">Delivered (LIMINAL)</th><th class="num">Agreed price (LIMINAL)</th><th class="num">Amount</th></tr></thead>
+      <tbody>${lim.lines.map(l => `<tr><td>${esc(l.item)}</td><td class="num">${fig(l.qty, Q)}</td><td class="num">${fig(l.price, N)}</td><td class="num">${N(l.amount)}</td></tr>`).join("")}</tbody></table>
+      <div class="foot"><span class="dot trust"></span>trust <span class="dot check" style="margin-left:14px"></span>check · click a figure to see every value the documents gave, with its source. Uses all paperwork, including waybills, messages and the stock register.</div>
+      ${lim.flags.length ? `<ul style="margin-top:12px">${lim.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</div>`;
+  } else if (lim) {
+    limPanel = `<div class="panel muted">LIMINAL add-on: no figures to weigh.</div>`;
+  }
+  return `
+  <div class="verdict">
+    <span class="lane ${pay ? "auto" : "review"}">${pay ? "Pay" : "Hold"}</span>
+    <div class="pay"><small>Amount to release</small><b>${o.amount == null ? "—" : N(o.amount)}</b></div>
+    <div class="pay"><small>Invoice asks</small><b style="color:var(--mute)">${N((d.liminal && d.liminal.invoice_total) || (st.amount_released))}</b></div>
+    <div class="summary"><small class="muted">Decided by</small><br>${esc(o.by)}${exp}</div>
+  </div>
+  <h2 style="margin-top:24px">Standard three-way match <span class="code ${okCode ? "ok" : "no"}" style="margin-left:10px">${esc(st.verdict)}</span></h2>
+  <table><thead><tr><th>Invoice line</th><th class="num">Ordered</th><th class="num">Received</th><th class="num">Billed</th><th class="num">PO price</th><th class="num">Invoice price</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  ${st.issues.length ? `<ul class="flags">${st.issues.map(([c, t]) => `<li><span class="code no">${esc(c)}</span> ${esc(t)}</li>`).join("")}</ul>` : `<div class="foot">All checks passed: on the PO, received, quantities and prices within policy.</div>`}
+  ${limPanel}
+  <h2 style="margin-top:28px">Documents read</h2>
+  <div class="docs">${d.documents.map(x => `<div class="doc">${esc(x.name)}<small>${esc(x.type)}${x.reference ? " · " + esc(x.reference) : ""}</small>
+    <small>read as ${x.read_as} · ${x.lines} lines</small></div>`).join("")}</div>
+  <div class="foot">${d.reader_cost_usd > 0 ? `Reading cost $${d.reader_cost_usd.toFixed(4)}` : "Read earlier (cached), no reading cost"}${lim ? " · LIMINAL runs on CPU" : ""}.</div>`;
+}
+loadSamples();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+ "clean": {
+  "n": 600,
+  "standard_exception_rate": 0.198,
+  "liminal_cleared_of_blocked": 0.63,
+  "A": {
+   "touchless": 0.802,
+   "wrong_payments_per_1000": 10.0,
+   "clerk_touches_per_1000": 198
+  },
+  "B": {
+   "touchless": 0.927,
+   "wrong_payments_per_1000": 11.7,
+   "clerk_touches_per_1000": 73
+  },
+  "C": {
+   "touchless": 0.792,
+   "wrong_payments_per_1000": 0.0,
+   "clerk_touches_per_1000": 208
+  },
+  "D": {
+   "touchless": 0.917,
+   "wrong_payments_per_1000": 1.7,
+   "clerk_touches_per_1000": 83
+  }
+ },
+ "typical": {
+  "n": 600,
+  "standard_exception_rate": 0.368,
+  "liminal_cleared_of_blocked": 0.543,
+  "A": {
+   "touchless": 0.632,
+   "wrong_payments_per_1000": 13.3,
+   "clerk_touches_per_1000": 368
+  },
+  "B": {
+   "touchless": 0.832,
+   "wrong_payments_per_1000": 15.0,
+   "clerk_touches_per_1000": 168
+  },
+  "C": {
+   "touchless": 0.62,
+   "wrong_payments_per_1000": 1.7,
+   "clerk_touches_per_1000": 380
+  },
+  "D": {
+   "touchless": 0.82,
+   "wrong_payments_per_1000": 3.3,
+   "clerk_touches_per_1000": 180
+  }
+ },
+ "messy": {
+  "n": 600,
+  "standard_exception_rate": 0.66,
+  "liminal_cleared_of_blocked": 0.371,
+  "A": {
+   "touchless": 0.34,
+   "wrong_payments_per_1000": 20.0,
+   "clerk_touches_per_1000": 660
+  },
+  "B": {
+   "touchless": 0.585,
+   "wrong_payments_per_1000": 21.7,
+   "clerk_touches_per_1000": 415
+  },
+  "C": {
+   "touchless": 0.318,
+   "wrong_payments_per_1000": 0.0,
+   "clerk_touches_per_1000": 682
+  },
+  "D": {
+   "touchless": 0.563,
+   "wrong_payments_per_1000": 1.7,
+   "clerk_touches_per_1000": 437
+  }
+ },
+ "study": {
+  "n": 600,
+  "standard_exception_rate": 0.827,
+  "liminal_cleared_of_blocked": 0.292,
+  "A": {
+   "touchless": 0.173,
+   "wrong_payments_per_1000": 21.7,
+   "clerk_touches_per_1000": 827
+  },
+  "B": {
+   "touchless": 0.415,
+   "wrong_payments_per_1000": 26.7,
+   "clerk_touches_per_1000": 585
+  },
+  "C": {
+   "touchless": 0.147,
+   "wrong_payments_per_1000": 1.7,
+   "clerk_touches_per_1000": 853
+  },
+  "D": {
+   "touchless": 0.388,
+   "wrong_payments_per_1000": 6.7,
+   "clerk_touches_per_1000": 612
+  }
+ }
+}

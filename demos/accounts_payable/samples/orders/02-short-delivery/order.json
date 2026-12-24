@@ -1,0 +1,47 @@
+{
+ "title": "Short delivery, billed in full",
+ "story": "Only 95 of 120 bags of cement arrived (the goods-received note and the waybill agree), but the invoice bills all 120.",
+ "files": [
+  {
+   "file": "purchase_order.pdf",
+   "kind": "po"
+  },
+  {
+   "file": "goods_received_photo.jpg",
+   "kind": "grn"
+  },
+  {
+   "file": "invoice.pdf",
+   "kind": "invoice"
+  },
+  {
+   "file": "waybill_photo.jpg",
+   "kind": "waybill"
+  },
+  {
+   "file": "stock_register.csv",
+   "kind": "register"
+  }
+ ],
+ "expected": {
+  "amount_to_pay": 2561000,
+  "invoice_total": 2856000,
+  "lines": [
+   {
+    "item": "Dangote cement 50kg bags",
+    "delivered": 95,
+    "price": 11800
+   },
+   {
+    "item": "Emulsion paint 20L",
+    "delivered": 30,
+    "price": 26500
+   },
+   {
+    "item": "4-inch PVC pipes",
+    "delivered": 150,
+    "price": 4300
+   }
+  ]
+ }
+}

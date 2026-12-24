@@ -1,0 +1,25 @@
+{
+ "n": 500,
+ "verdict_accuracy": 0.996,
+ "pay_decision": {
+  "right": 498,
+  "paid_but_should_stop": 0,
+  "stopped_but_should_pay": 2
+ },
+ "by_scenario": {
+  "damaged_rejected_goods": "30/30",
+  "duplicate_invoice": "25/25",
+  "exact_match": "109/110",
+  "invoice_math_or_tax_error": "30/30",
+  "missing_warehouse_receipt": "25/25",
+  "over_shipment_billed": "30/30",
+  "short_shipment_overbilled": "50/50",
+  "short_shipment_properly_billed": "29/30",
+  "unapproved_freight_or_surcharge": "35/35",
+  "unit_price_hike": "50/50",
+  "unordered_line_item": "25/25",
+  "within_tolerance_match": "40/40",
+  "wrong_po_or_vendor_mismatch": "20/20"
+ },
+ "reading_cost_usd": 0.542
+}

@@ -1,0 +1,169 @@
+{
+ "H": 4,
+ "worlds": 200,
+ "exact_acc_by_distance": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "exact_mean_posterior_by_distance": [
+  0.978,
+  0.874,
+  0.791,
+  0.727,
+  0.68
+ ],
+ "local_vote_by_distance": [
+  1.0,
+  0.5,
+  0.5,
+  0.5,
+  0.5
+ ],
+ "liminal_T12": {
+  "acc_by_distance": [
+   1.0,
+   0.895,
+   0.85,
+   0.785,
+   0.735
+  ],
+  "confident_wrong_by_distance": [
+   0.0,
+   0.0,
+   0.02,
+   0.0,
+   0.0
+  ],
+  "mean_conf_by_distance": [
+   0.978,
+   0.909,
+   0.775,
+   0.587,
+   0.514
+  ],
+  "max_nodes": 18
+ },
+ "liminal_T24": {
+  "acc_by_distance": [
+   1.0,
+   0.895,
+   0.86,
+   0.84,
+   0.805
+  ],
+  "confident_wrong_by_distance": [
+   0.0,
+   0.03,
+   0.04,
+   0.0,
+   0.0
+  ],
+  "mean_conf_by_distance": [
+   0.971,
+   0.909,
+   0.808,
+   0.649,
+   0.562
+  ],
+  "max_nodes": 18
+ },
+ "liminal_T48": {
+  "acc_by_distance": [
+   1.0,
+   0.885,
+   0.865,
+   0.86,
+   0.845
+  ],
+  "confident_wrong_by_distance": [
+   0.0,
+   0.03,
+   0.035,
+   0.0,
+   0.0
+  ],
+  "mean_conf_by_distance": [
+   0.964,
+   0.891,
+   0.816,
+   0.7,
+   0.627
+  ],
+  "max_nodes": 18
+ },
+ "gine_T12": {
+  "acc_by_distance": [
+   1.0,
+   0.995,
+   0.99,
+   0.98,
+   0.915
+  ],
+  "confident_wrong_by_distance": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean_conf_by_distance": [
+   0.998,
+   0.934,
+   0.699,
+   0.523,
+   0.502
+  ],
+  "max_nodes": 18
+ },
+ "gine_T24": {
+  "acc_by_distance": [
+   1.0,
+   0.95,
+   0.955,
+   0.955,
+   0.96
+  ],
+  "confident_wrong_by_distance": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean_conf_by_distance": [
+   0.994,
+   0.893,
+   0.752,
+   0.586,
+   0.542
+  ],
+  "max_nodes": 18
+ },
+ "gine_T48": {
+  "acc_by_distance": [
+   1.0,
+   0.82,
+   0.7,
+   0.55,
+   0.645
+  ],
+  "confident_wrong_by_distance": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean_conf_by_distance": [
+   0.973,
+   0.594,
+   0.576,
+   0.524,
+   0.512
+  ],
+  "max_nodes": 18
+ }
+}

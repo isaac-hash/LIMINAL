@@ -1,0 +1,65 @@
+{
+ "n": 150,
+ "standard_exception_reasons": {
+  "NO_RECEIPT": 66,
+  "PRICE_VARIANCE": 88,
+  "QTY_OVER_RECEIPT": 54
+ },
+ "standard_blocked": 122,
+ "liminal_on_blocked": {
+  "all_trust": 32,
+  "all_trust_and_right": 32
+ },
+ "arms": {
+  "A standard": {
+   "auto": 28,
+   "auto_right": 25,
+   "touch": 122,
+   "wrong": 3,
+   "over": 2603900,
+   "under": 120500,
+   "auto_share": 0.187,
+   "final_right_if_clerks_right": 0.98
+  },
+  "B +LIMINAL clears exceptions": {
+   "auto": 60,
+   "auto_right": 57,
+   "touch": 90,
+   "wrong": 3,
+   "over": 2603900,
+   "under": 120500,
+   "auto_share": 0.4,
+   "final_right_if_clerks_right": 0.98
+  },
+  "C +LIMINAL audits payments": {
+   "auto": 25,
+   "auto_right": 25,
+   "touch": 125,
+   "wrong": 0,
+   "over": 0,
+   "under": 0,
+   "auto_share": 0.167,
+   "final_right_if_clerks_right": 1.0
+  },
+  "D +LIMINAL both": {
+   "auto": 57,
+   "auto_right": 57,
+   "touch": 93,
+   "wrong": 0,
+   "over": 0,
+   "under": 0,
+   "auto_share": 0.38,
+   "final_right_if_clerks_right": 1.0
+  },
+  "E DeepSeek alone": {
+   "auto": 149,
+   "auto_right": 110,
+   "touch": 1,
+   "wrong": 39,
+   "over": 5793750,
+   "under": 1792250,
+   "auto_share": 0.993,
+   "final_right_if_clerks_right": 0.74
+  }
+ }
+}

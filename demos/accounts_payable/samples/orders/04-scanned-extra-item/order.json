@@ -1,0 +1,42 @@
+{
+ "title": "Scanned invoice with an extra item",
+ "story": "The invoice is a scan with no text layer, and it bills 20 kg of roofing nails that were never ordered.",
+ "files": [
+  {
+   "file": "purchase_order.pdf",
+   "kind": "po"
+  },
+  {
+   "file": "goods_received_photo.jpg",
+   "kind": "grn"
+  },
+  {
+   "file": "invoice_scan.pdf",
+   "kind": "invoice"
+  },
+  {
+   "file": "waybill_photo.jpg",
+   "kind": "waybill"
+  },
+  {
+   "file": "stock_register.csv",
+   "kind": "register"
+  }
+ ],
+ "expected": {
+  "amount_to_pay": 2561000,
+  "invoice_total": 2603000,
+  "lines": [
+   {
+    "item": "Aluminium roofing sheets",
+    "delivered": 200,
+    "price": 8350
+   },
+   {
+    "item": "12mm iron rods (lengths)",
+    "delivered": 90,
+    "price": 9900
+   }
+  ]
+ }
+}

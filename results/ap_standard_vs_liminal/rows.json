@@ -1,0 +1,1532 @@
+[
+ {
+  "id": "pm000",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm001",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm002",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm003",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm004",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm005",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm006",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm007",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm008",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm009",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm010",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm011",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm012",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm013",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm014",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": false,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm015",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm016",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm017",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm018",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm019",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm020",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm021",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm022",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm023",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm024",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm025",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm026",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm027",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm028",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm029",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm030",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm031",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm032",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm033",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": false,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm034",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm035",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm036",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm037",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm038",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm039",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm040",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm041",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm042",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm043",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm044",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm045",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm046",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm047",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm048",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm049",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm050",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm051",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm052",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm053",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm054",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm055",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm056",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm057",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm058",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm059",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm060",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm061",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm062",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm063",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm064",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm065",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm066",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm067",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm068",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm069",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm070",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm071",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm072",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm073",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm074",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm075",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm076",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm077",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm078",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm079",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm080",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm081",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm082",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm083",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm084",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm085",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm086",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm087",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm088",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm089",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm090",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm091",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm092",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm093",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm094",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm095",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": false,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm096",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm097",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm098",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm099",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm100",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm101",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm102",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm103",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm104",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm105",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm106",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm107",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm108",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm109",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm110",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm111",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm112",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm113",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm114",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm115",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm116",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm117",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm118",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm119",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm120",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm121",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm122",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm123",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm124",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm125",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm126",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm127",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm128",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm129",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm130",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm131",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm132",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm133",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm134",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm135",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm136",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm137",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm138",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm139",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm140",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": false,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm141",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm142",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm143",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm144",
+  "standard": "blocked",
+  "reasons": [
+   "PRICE_VARIANCE"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ },
+ {
+  "id": "pm145",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm146",
+  "standard": "blocked",
+  "reasons": [
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm147",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm148",
+  "standard": "pay",
+  "reasons": [],
+  "standard_right": true,
+  "liminal_amount_right": true,
+  "liminal_trust": true
+ },
+ {
+  "id": "pm149",
+  "standard": "blocked",
+  "reasons": [
+   "NO_RECEIPT",
+   "PRICE_VARIANCE",
+   "QTY_OVER_RECEIPT"
+  ],
+  "standard_right": null,
+  "liminal_amount_right": true,
+  "liminal_trust": false
+ }
+]
