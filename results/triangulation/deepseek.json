@@ -1,0 +1,12 @@
+{
+ "deepseek_alone": 0.8,
+ "n": 100,
+ "answered": 87,
+ "usd_per_1k": 5.9,
+ "same_100_offline": {
+  "liminal": 0.9,
+  "liminal_no_checks": 0.73,
+  "vote": 0.73,
+  "bayes": 0.92
+ }
+}

@@ -1,0 +1,12 @@
+.git
+.env
+*.env
+_confidence_exp/
+results/
+data/
+models/frozen/
+models/dev/
+**/__pycache__/
+*.pyc
+tests/
+examples/
