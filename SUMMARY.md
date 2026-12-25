@@ -202,3 +202,32 @@ Reading:
   ~8 shallow quantities. One seed per model.
 - **Next.** Train both on deeper chains (random depth, random T) to test whether LIMINAL's stability turns into
   greater reach. That needs a multi-hour CPU run.
+
+## AF. Adaptive reasoning steps and a tie-aware vote fallback in liminal/decide (2026-12-25)
+
+Branch `exp/adaptive-steps-deep-chains`. Two changes in `liminal_api/decide.py`:
+- **Adaptive steps.** `steps_for` sets T = max(12, 8 x D), capped at 96, where D is the longest chain of cross-check
+  links among the quantities solved together. Requests with 0-1 links keep the trained 12 steps. This follows from
+  AE: more steps never hurt LIMINAL.
+- **Tie-aware fallback.** The rule "model unsure and disagrees with the vote → use the vote" now applies only when
+  the vote actually favours its pick. A tied vote carries no information, so it no longer overrides the model.
+
+Through the production engine (normal limits, fallback and trust rule), strong-link chains, 120 worlds per H,
+far-end accuracy (all positions in brackets):
+
+| links | before (T12, old fallback) | T12 + tie fix | adaptive T + tie fix | steps used | ms / request |
+|---|---|---|---|---|---|
+| 2 | 1.00 | 1.00 (1.00) | 1.00 (1.00) | 16 | 12 |
+| 4 | 0.42 | 1.00 (1.00) | 1.00 (1.00) | 32 | 22 |
+| 6 | 0.51 | 0.37 (0.81) | **1.00 (1.00)** | 48 | 34 |
+| 8 | 0.55 | 0.46 (0.71) | **0.93 (0.98)** | 64 | 44 |
+| 11 | 0.50 | 0.50 (0.67) | 0.52 (0.85) | 88 | 65 |
+
+- **Trust is unchanged where it matters.** No wrong trust labels anywhere. Deep-chain answers stay `check`, which is
+  right: the exact posterior there is only 0.6-0.8.
+- **No regressions.** Re-running AD's 150 AP orders, study-level orders and Nigerian figures changed 0 figures. API
+  tests 13/13 pass, plus 3 new tests (`tests/test_decide_adaptive.py`).
+- **Latency** rises only for long chains: 12 → 44 ms at 8 links on the laptop VM. That is within the documented
+  13-60 ms.
+- **Limit.** Chains longer than 12 quantities are still split into separate chunks (G = 12), so very long chains
+  lose links. The deeper-training run (AG) tests whether more reach is learnable.

@@ -27,6 +27,7 @@ SOURCE_TYPES = {                                # default reliability by kind of
 }
 MAX_FACTORS = 48
 FALLBACK_BELOW = 0.6                             # model unsure AND disagrees with the vote -> use the vote
+STEPS_BASE, STEPS_PER_LINK, STEPS_MAX = 12, 8, 96   # adaptive reasoning steps (see steps_for)
 COUNT_CAP = 3                                   # training worlds had at most 3 reports per quantity
 
 
@@ -222,6 +223,7 @@ class Engine:
                 raise ValueError("too many candidate values in one request; split it")
             world = {"Q": len(chunk), "graph": g, "slot": list(range(len(g["nodes"]))),
                      "true": [sub[q][0]["value"] for q in chunk], "cands": [[cl["value"] for cl in sub[q]] for q in chunk]}
+            self.model.steps = steps_for(req, chunk)
             with torch.no_grad():
                 lg = self.model(collate([world]))[0]   # [G, C]
             for qi, qid in enumerate(chunk):
@@ -231,7 +233,8 @@ class Engine:
                 vote = max(range(len(cls)), key=lambda i: cls[i]["support"])
                 n_claims = sum(len(cl["claims"]) for cl in cls)
                 reason, fallback = [], False
-                if pick != vote and p[pick] < FALLBACK_BELOW:
+                # a tied vote carries no information, so it never overrides the model
+                if pick != vote and p[pick] < FALLBACK_BELOW and cls[vote]["support"] > cls[pick]["support"] + 1e-9:
                     reason.append(f"too close to call ({p[pick]:.2f}); used the reliability-weighted vote instead")
                     pick, fallback = vote, True
                 best_rel = max(self.rel[k] for k in cls[pick]["claims"])
@@ -248,11 +251,39 @@ class Engine:
                 for i, cl in enumerate(cls):
                     cands.append({"value": cl["value"], "probability": round(p[i], 4),
                                   "supported_by": [_cite(req.claims[k], k, self.rel[k], self.stale[k]) for k in cl["claims"]]})
-                out.append({"quantity": qid, "label": qs[qid].label, "value": cls[pick]["value"],
+                out.append({"quantity": qid, "label": qs[qid].label, "value": cls[pick]["value"], "steps": self.model.steps,
                             "confidence": round(conf, 4), "trust": trust, "reasons": reason, "decided_by": "weighted vote (fallback)" if fallback else "liminal",
                             "weighted_vote_value": cls[vote]["value"], "candidates": cands,
                             **({"note": notes[qid]} if qid in notes else {})})
         return {"decisions": out, "engine": "liminal-workspace-v1", "tiers": RATES}
+
+
+def chain_depth(req: "DecideRequest", chunk: list[str]) -> int:
+    """Longest chain of cross-check links (graph diameter) among the quantities solved together."""
+    inq = set(chunk); adj = {q: set() for q in chunk}
+    for ch in req.checks:
+        qs = [q for q in ch.quantities if q in inq]
+        for a in qs:
+            adj[a].update(b for b in qs if b != a)
+    best = 0
+    for src in chunk:
+        dist = {src: 0}; frontier = [src]
+        while frontier:
+            nxt = []
+            for a in frontier:
+                for b in adj[a]:
+                    if b not in dist:
+                        dist[b] = dist[a] + 1; nxt.append(b)
+            frontier = nxt
+        best = max(best, max(dist.values()))
+    return best
+
+
+def steps_for(req: "DecideRequest", chunk: list[str]) -> int:
+    """Reasoning steps for a chunk: the trained 12 for shallow problems, about 8 per link for long chains of checks.
+    More steps never hurt this model (SUMMARY AE: accuracy is flat or rising from T 12 to 48), so this is safe to
+    over-provision; capped for latency."""
+    return int(min(STEPS_MAX, max(STEPS_BASE, STEPS_PER_LINK * chain_depth(req, chunk))))
 
 
 def _cite(c: Claim, k: int, rel: float, stale: bool) -> dict:
