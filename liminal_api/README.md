@@ -15,6 +15,31 @@ Results are in `choices[0].message.content`, and the full structured result in t
 `stream: true` is supported (one content chunk, then `[DONE]`). `GET /v1/models` lists the models; `GET /health`.
 Every decide result names the `model` that answered and, per quantity, the reasoning `steps` it used.
 
+### Scope: make sure every claim counts the same thing
+
+Give a quantity a `scope` (what it must count) and each claim the `scope` its source states. Claims whose scope
+disagrees are excluded before LIMINAL weighs anything, and listed per decision under `excluded` with the reason.
+
+```json
+{"quantities": [{"id": "ng_msmes", "scope": {"place": "Nigeria", "survey": 2020}}],
+ "claims": [{"quantity": "ng_msmes", "value": 39654385, "source": "guardian.ng (SMEDAN/NBS report)", "source_type": "news",
+             "scope": {"place": "Nigeria", "survey": 2020}},
+            {"quantity": "ng_msmes", "value": 41500000, "source": "smedan.gov.ng (2017 survey)", "source_type": "official",
+             "scope": {"survey": 2017}}]}
+```
+
+- **Keys** are free: place, year, survey, unit, counts, base_year, and so on. Matching is case-insensitive.
+- **Lists and ranges:** a list accepts any of its values, and `{"min": .., "max": ..}` gives a numeric range.
+- **Wording:** a text value passes if every word the quantity asks for appears in the claim's value (`"micro
+  enterprises"` matches `"registered micro enterprises"`).
+- **Unstated keys:** a claim that doesn't state a key passes, unless the quantity sets `"scope_strict": true`.
+- **Nothing in scope:** if no claim matches, the decision comes back with `value: null` and `check`.
+- **No scope, no change:** requests without `scope` behave exactly as before.
+
+Get the scope from your extractor: ask it what each figure counts, as well as its value (developer notes, section 8).
+On 13 real Nigerian figures, adding scope where the source names stated it took both decide models from 22 to 25 of
+26 right, with zero trust errors.
+
 ### Which decide model
 
 - `liminal/decide` (also `liminal/decide-1`, a pinned name that will never change): the first model; every published

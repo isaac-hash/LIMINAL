@@ -1,0 +1,162 @@
+{
+ "decide no scope": {
+  "right": 22,
+  "n": 26,
+  "trust": 9,
+  "trust_wrong": 0,
+  "changed_rows": [
+   [
+    "msmes",
+    false,
+    false,
+    false,
+    0.75,
+    0
+   ],
+   [
+    "msmes",
+    true,
+    false,
+    false,
+    0.75,
+    0
+   ],
+   [
+    "gdp_2024",
+    false,
+    true,
+    true,
+    0.83,
+    0
+   ],
+   [
+    "gdp_2024",
+    true,
+    false,
+    false,
+    0.66,
+    0
+   ]
+  ]
+ },
+ "decide with scope": {
+  "right": 25,
+  "n": 26,
+  "trust": 12,
+  "trust_wrong": 0,
+  "changed_rows": [
+   [
+    "msmes",
+    false,
+    true,
+    true,
+    1.0,
+    5
+   ],
+   [
+    "msmes",
+    true,
+    true,
+    true,
+    1.0,
+    5
+   ],
+   [
+    "gdp_2024",
+    false,
+    true,
+    true,
+    1.0,
+    2
+   ],
+   [
+    "gdp_2024",
+    true,
+    true,
+    true,
+    1.0,
+    2
+   ]
+  ]
+ },
+ "decide-2 no scope": {
+  "right": 22,
+  "n": 26,
+  "trust": 9,
+  "trust_wrong": 0,
+  "changed_rows": [
+   [
+    "msmes",
+    false,
+    false,
+    false,
+    0.72,
+    0
+   ],
+   [
+    "msmes",
+    true,
+    false,
+    false,
+    0.72,
+    0
+   ],
+   [
+    "gdp_2024",
+    false,
+    true,
+    true,
+    0.83,
+    0
+   ],
+   [
+    "gdp_2024",
+    true,
+    false,
+    false,
+    0.67,
+    0
+   ]
+  ]
+ },
+ "decide-2 with scope": {
+  "right": 25,
+  "n": 26,
+  "trust": 12,
+  "trust_wrong": 0,
+  "changed_rows": [
+   [
+    "msmes",
+    false,
+    true,
+    true,
+    1.0,
+    5
+   ],
+   [
+    "msmes",
+    true,
+    true,
+    true,
+    1.0,
+    5
+   ],
+   [
+    "gdp_2024",
+    false,
+    true,
+    true,
+    1.0,
+    2
+   ],
+   [
+    "gdp_2024",
+    true,
+    true,
+    true,
+    1.0,
+    2
+   ]
+  ]
+ }
+}

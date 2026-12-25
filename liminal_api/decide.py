@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import itertools, math, re, sys
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import torch
 from pydantic import BaseModel, Field
@@ -36,6 +36,10 @@ class Quantity(BaseModel):
     label: str | None = Field(default=None, max_length=300)
     tolerance: float = Field(default=0.02, ge=0, le=0.5, description="values within this relative gap count as the same value")
     prefer_recent: bool = Field(default=False, description="a 'latest reading' figure: claims dated before the newest month are treated as stale")
+    scope: dict[str, Any] | None = Field(default=None, description=(
+        "what this quantity must count, e.g. {'place': 'Nigeria', 'survey': 2020, 'unit': 'businesses'}. A value can be "
+        "a list of accepted values or {'min': .., 'max': ..}. Claims whose scope disagrees are excluded and reported."))
+    scope_strict: bool = Field(default=False, description="also exclude claims that do not state a scope key this quantity sets")
 
 
 class Claim(BaseModel):
@@ -46,6 +50,7 @@ class Claim(BaseModel):
     reliability: float | None = Field(default=None, gt=0, lt=1, description="overrides source_type")
     evidence_id: str | None = Field(default=None, max_length=120)
     as_of: str | None = Field(default=None, max_length=40)
+    scope: dict[str, Any] | None = Field(default=None, description="what this figure counts, as the source states it (same keys as the quantity's scope)")
 
 
 class Check(BaseModel):
@@ -224,6 +229,40 @@ class Engine:
 
     # ------------------------------------------------------------------ decide
     def decide(self, req: DecideRequest) -> dict:
+        """Scope filter (if any quantity sets a scope), then the model. Without scopes this is exactly _decide."""
+        scoped = {q.id: q for q in (req.quantities or []) if q.scope}
+        if not scoped:
+            return self._decide(req)
+        keep, excluded = [], {}
+        for k, c in enumerate(req.claims):
+            q = scoped.get(c.quantity)
+            ok, why = scope_match(q.scope, c.scope or {}, q.scope_strict) if q else (True, "")
+            if ok:
+                keep.append(k)
+            else:
+                excluded.setdefault(c.quantity, []).append(
+                    {"claim": k, "source": c.source, "value": c.value, "scope": c.scope, "reason": why})
+        kept_q = {req.claims[k].quantity for k in keep}
+        empty = [q for q in scoped if q not in kept_q]
+        out = {"decisions": [], "engine": "liminal-workspace-v1", "tiers": RATES}
+        if keep:
+            sub = req.model_copy(update={"claims": [req.claims[k] for k in keep],
+                                         "quantities": [q for q in (req.quantities or []) if q.id in kept_q]})
+            out = self._decide(sub)
+            for d in out["decisions"]:
+                for cand in d["candidates"]:
+                    for cite in cand["supported_by"]:
+                        cite["claim"] = keep[cite["claim"]]          # back to the caller's claim numbering
+        for d in out["decisions"]:
+            d["excluded"] = excluded.get(d["quantity"], [])
+        for q in empty:
+            out["decisions"].append({"quantity": q, "label": scoped[q].label, "value": None, "confidence": 0.0,
+                                     "trust": "check", "reasons": ["no claim matches this quantity's scope"],
+                                     "decided_by": "scope filter", "weighted_vote_value": None, "candidates": [],
+                                     "excluded": excluded.get(q, [])})
+        return out
+
+    def _decide(self, req: DecideRequest) -> dict:
         qs, order, groups, notes = self._candidates(req)
         out = []
         for chunk in self._components(req, order):
@@ -273,6 +312,46 @@ class Engine:
                             "weighted_vote_value": cls[vote]["value"], "candidates": cands,
                             **({"note": notes[qid]} if qid in notes else {})})
         return {"decisions": out, "engine": "liminal-workspace-v1", "tiers": RATES}
+
+
+def _scope_norm(x):
+    if isinstance(x, bool):
+        return str(x).lower()
+    if isinstance(x, (int, float)):
+        return float(x)
+    try:
+        return float(str(x).replace(",", ""))
+    except ValueError:
+        return re.sub(r"[^a-z0-9]+", " ", str(x).lower()).strip()
+
+
+def _scope_value_ok(have, want) -> bool:
+    if isinstance(want, dict):                       # numeric range
+        try:
+            h = float(str(have).replace(",", ""))
+        except ValueError:
+            return False
+        return (want.get("min") is None or h >= float(want["min"])) and (want.get("max") is None or h <= float(want["max"]))
+    for w in (want if isinstance(want, list) else [want]):
+        a, b = _scope_norm(have), _scope_norm(w)
+        if a == b:
+            return True
+        if isinstance(a, str) and isinstance(b, str) and b and set(b.split()) <= set(a.split()):
+            return True                              # every word the quantity asks for appears in the claim's scope
+    return False
+
+
+def scope_match(qscope: dict, cscope: dict, strict: bool = False) -> tuple[bool, str]:
+    """Does a claim's stated scope fit the quantity's? Keys the claim leaves out pass unless strict."""
+    for key, want in qscope.items():
+        have = cscope.get(key)
+        if have in (None, ""):
+            if strict:
+                return False, f"does not state {key}"
+            continue
+        if not _scope_value_ok(have, want):
+            return False, f"{key} is {have!r}, this quantity needs {want!r}"
+    return True, ""
 
 
 def chain_depth(req: "DecideRequest", chunk: list[str]) -> int:

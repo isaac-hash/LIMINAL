@@ -402,3 +402,29 @@ The fix is robust across seeds.
 - **The MSME miss is a data problem, not a calibration problem.** The sources disagree on what is counted (the same
   scope issue as in Analyscope, developer notes section 4), so no reliability weighting can recover the right value.
   The fix is scope-tagging at extraction.
+
+## AL. Scope filter in liminal/decide (2026-12-26)
+
+`liminal_api/decide.py`. Quantities take `scope` (what they must count) and `scope_strict`; claims take `scope` (what
+the source says it counts).
+- **Exclusion:** claims whose scope disagrees are excluded before the model runs and returned per decision under
+  `excluded`, with a reason. Citations keep the caller's claim numbering.
+- **Nothing in scope:** if no claim fits, the decision is `value: null`, `check`.
+- **No scope:** requests without scope take the old path unchanged; 0 of 1,060 AP figures changed.
+
+**Real Nigerian figures** (`scripts/scope_ng_eval.py`, `results/scope_ng.json`; 13 figures x with/without
+prefer-recent). Scope was added only where the source's own name states it: MSME survey edition, and GDP base year
+and period.
+
+| model | no scope: right / trust / trust errors | with scope: right / trust / trust errors |
+|---|---|---|
+| liminal/decide | 22/26 / 9 / 0 | **25/26 / 12 / 0** |
+| liminal/decide-2 | 22/26 / 9 / 0 | **25/26 / 12 / 0** |
+
+- **The MSME count, wrong for every model in AK, is now right with confidence 1.0.** The five 2017 and 2013 survey
+  figures are excluded with reasons.
+- **GDP 2024 is also fixed.** The pre-rebasing estimate and the 2014 article are excluded, so prefer-recent no
+  longer treats the official July 2025 figure as stale.
+- **What's left:** inflation, where no source states which month it measures.
+
+Tests: 25 pass, including the new `tests/test_decide_scope.py`.
