@@ -231,3 +231,46 @@ far-end accuracy (all positions in brackets):
   13-60 ms.
 - **Limit.** Chains longer than 12 quantities are still split into separate chunks (G = 12), so very long chains
   lose links. The deeper-training run (AG) tests whether more reach is learnable.
+
+## AG. Both processors trained on deeper chains (2026-12-25)
+
+`scripts/train_deep.py`, `scripts/eval_deep.py`; `results/deep_train/`. Same recipe for LIMINAL and the size-matched
+GINE, seed 0, from scratch, 24 epochs:
+- each epoch is half the original shallow worlds and half cross-checked chains of 2-10 links (strong or mixed links);
+- random T in [6, 48];
+- selection on shallow answer accuracy plus chain far-end accuracy at T = 8 x links.
+
+Validation at the end: shallow about 0.885 for both, chains 1.00 for both.
+
+Far-end accuracy on strong-link chains (120 worlds; 80 at 16-20 links). Chains above 10 links were never trained on.
+
+| links | LIMINAL T12 / T24 / T48 / T96 | GINE T12 / T24 / T48 / T96 |
+|---|---|---|
+| 8 | 0.53 / 1.00 / 1.00 / 1.00 | 0.51 / 1.00 / 1.00 / 1.00 |
+| 12 | 0.53 / 1.00 / 1.00 / 1.00 | 0.44 / 1.00 / 1.00 / 1.00 |
+| 16 | 0.43 / 0.44 / 0.96 / 0.96 | 0.50 / 0.50 / 1.00 / 1.00 |
+| 20 | 0.46 / 0.60 / **0.50 / 0.50** | 0.35 / 0.35 / **1.00 / 1.00** |
+
+Mixed-link chains: both 1.00 at 6 links (all T) and at 12 links (T >= 24).
+
+- **GINE's overshoot collapse in AE was a training artifact.** Trained with T up to 48, GINE is stable to T = 96
+  and reaches 20 links perfectly.
+- **LIMINAL reaches about 15 links, then fails *confidently*.** At 20 links, positions 16-20 are at chance, with
+  mean confidence 0.94-0.99. That gives 19-49% confident-wrong (conf >= 0.9) answers by position, against 0% for GINE.
+  This is the failure that matters most for a trust label, and it appears only out of distribution (more than 1.5x
+  the training depth).
+- **No change on ordinary requests.** On AD's sets the deep-trained models match the originals and each other:
+  - AP orders: accuracy 0.960 / 0.960, trust errors 4 / 4;
+  - study-level orders: trust errors 23 / 22;
+  - Nigerian figures: 0 / 0 trust errors.
+- **Reading.** With matched training, depth does not favour LIMINAL's processor. GINE (max aggregation, residual +
+  LayerNorm) reaches further and stays calibrated beyond its training depth. This is consistent with Stage 5, where
+  tied GIN-max without the probe beat LIMINAL 4d in depth, and LIMINAL's exact extrapolation came with the
+  reachability probe (4e, process supervision). AE's "LIMINAL is stable, GINE collapses" holds only for models
+  trained shallow.
+- **Caveats.** One seed per processor. The "exact posterior" reference assumes checks can be wrong (0.90), while in
+  these worlds checks are always right, so full confidence on reachable positions is justified.
+- **Production.** The served decide model is unchanged (the shallow-trained LIMINAL with AF's adaptive steps). The
+  deep-trained checkpoints bring no gain on ordinary requests, and the engine splits problems at 12 quantities anyway.
+- **Next (research).** More seeds. A per-node "anchor reached" auxiliary target (process supervision like 4e) for
+  both processors, to test whether it restores LIMINAL's extrapolation and its calibration beyond the training depth.
