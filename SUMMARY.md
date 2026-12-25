@@ -353,3 +353,35 @@ The API now serves two decide models. `liminal/decide` is unchanged (also pinned
 **Tests:** 19 pass (`tests/test_decide2_api.py` is new; the model-list test is updated).
 
 **Before it becomes the default:** more training seeds and a real-data benchmark (CONFLICTS, from 15 January 2027).
+
+## AJ. Reach-probe fix, seeds 1 and 2 (2026-12-25)
+
+Same recipe as AH (`train_deep.py --reach-weight 1.0 --seed 1|2`); `results/deep_train/liminal_s{1,2}_reach/`.
+
+**Long chains (strong links, far end; positions beyond the 10-link training depth):**
+
+| seed | 20 links, T48 | 20 links, T96 | 32 links, T96 | confident-wrong |
+|---|---|---|---|---|
+| 0 (AH) | 1.00 | 1.00 | 1.00 | 0 |
+| 1 | 1.00 | 1.00 | 1.00 | 0 |
+| 2 | 1.00 | 1.00 | 1.00 | 0 |
+
+The fix is robust across seeds.
+
+**Ordinary requests:**
+
+| model | shallow answers | AP acc / trust share / trust errors | study-level trust errors | Nigerian figures trust errors |
+|---|---|---|---|---|
+| liminal/decide (served) | 0.874 | 0.961 / 0.877 / 4 | 21 | 0 |
+| seed 0 = liminal/decide-2 | 0.874 | 0.962 / 0.861 / 4 | 19 | 0 |
+| seed 1 | 0.874 | 0.962 / 0.880 / 4 | 25 | 2 |
+| seed 2 | 0.866 | 0.962 / 0.880 / 4 | 22 | 2 |
+
+- **Accuracy matches the served model on every set, for every seed.**
+- **Confidence varies by seed.** Seeds 1 and 2's two Nigerian trust errors are one figure (the MSME count, scored
+  with and without prefer-recent). All four models pick the same wrong value; decide and seed 0 are unsure there
+  (0.72-0.75, check), while seeds 1 and 2 are confident (0.89-0.94, trust).
+- **Reading.** decide-2 (seed 0) stays as served. Before it becomes the default, check its calibration on real
+  conflicting data (CONFLICTS, from 15 January 2027).
+- **Possible fix for the seed-to-seed spread:** average the probabilities of several seeds (a small ensemble; the
+  models are tiny). Not tested yet.
