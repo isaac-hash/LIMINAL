@@ -41,7 +41,8 @@ def chain_world(H, rng, strong):
     g = eng._graph(r, order, groups)
     truth = {f"q{k}": vals[k] for k in range(H + 1)}
     return {"Q": len(order), "graph": g, "slot": list(range(len(g["nodes"]))), "true": [truth[q] for q in order],
-            "cands": [[c["value"] for c in groups[q]] for q in order], "H": H, "order": order}
+            "cands": [[c["value"] for c in groups[q]] for q in order], "H": H, "order": order,
+            "anchor": order.index("q0")}
 
 
 _B = None
@@ -54,7 +55,47 @@ def _builder():
     return _B
 
 
+def forward_states(model, b):
+    """Workspace.forward, also returning the node states after every step (for the reach probe)."""
+    B = b["feat"].shape[0]; N = W.N
+    V0 = model.inp(b["feat"]) * b["mask"].unsqueeze(-1)
+    m = b["em"] > 0
+    bb = torch.arange(B).unsqueeze(1).expand_as(b["em"])[m]
+    s_, d_, t_ = b["ed"][..., 0][m], b["ed"][..., 1][m], b["ed"][..., 2][m]
+    rd = model.rel.embedding_dim
+    idx = (torch.cat([bb, bb]), torch.cat([d_, s_]), torch.cat([s_, d_]))
+    Er = torch.zeros(B, N, N, rd).index_put(idx, torch.cat([model.rel(2 * t_), model.rel(2 * t_ + 1)]), accumulate=True)
+    E0 = torch.zeros(B, N, N); E0[idx] = 1.0
+    E = torch.cat([E0.unsqueeze(-1), Er], -1)
+    V, states = V0, []
+    for _ in range(model.steps):
+        V = model.mp(V, E, b["mask"], V0); states.append(V)
+    sc = model.score(torch.cat([V, V0], -1)).squeeze(-1)
+    lg = torch.gather(sc, 1, b["grp"].view(B, -1)).view(B, W.G, W.C).masked_fill(b["gm"] == 0, -1e9)
+    return lg, states, E0
+
+
+def reach_targets(rs, b, E0, T):
+    """r_t[b, n] = 1 if node n is within t hops of the anchor quantity's candidate nodes (undirected edges)."""
+    B, N = b["mask"].shape
+    r = torch.zeros(B, N); w = torch.zeros(B, N)
+    for k, x in enumerate(rs):
+        if x.get("anchor") is None:
+            continue
+        for n in x["graph"]["groups"][x["anchor"]]:
+            r[k, x["slot"][n]] = 1.0
+        w[k] = b["mask"][k]
+    A = (E0 > 0).float(); out = []
+    for _ in range(T):
+        r = ((r + torch.einsum("bij,bj->bi", A, r)) > 0).float() * b["mask"]
+        out.append(r)
+    return torch.stack(out), w
+
+
 def build(processor, steps=12):
+    if processor == "liminal_ln":
+        import liminal_variants as LV
+        return LV.make(W, "liminal_ln", steps)
     if processor == "liminal":
         return W.Workspace("liminal", steps=steps)
     tgt = W.n_params(W.Workspace("liminal"))
@@ -85,7 +126,7 @@ def chain_far_acc(model, rs):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--processor", choices=["liminal", "gine"], required=True)
+    ap.add_argument("--processor", choices=["liminal", "gine", "liminal_ln"], required=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--epochs", type=int, default=24)
     ap.add_argument("--per-epoch", type=int, default=4000)
@@ -95,13 +136,16 @@ def main():
     ap.add_argument("--t-range", default="6,48")
     ap.add_argument("--time-budget", type=float, default=0)
     ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--reach-weight", type=float, default=0.0, help="Stage 4e-style per-step reach probe on chain worlds")
     a = ap.parse_args()
     torch.set_num_threads(a.threads); t0 = time.time()
-    run = OUT / f"{a.processor}_s{a.seed}"; run.mkdir(parents=True, exist_ok=True)
+    run = OUT / (f"{a.processor}_s{a.seed}" + ("_reach" if a.reach_weight > 0 else "")); run.mkdir(parents=True, exist_ok=True)
     if (run / "done").exists():
         print("[done]"); return 0
     vs = valid_sets()
     torch.manual_seed(a.seed); model = build(a.processor)
+    if a.reach_weight > 0:
+        model.reach_head = nn.Linear(model.d, 1)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=a.wd)
     spe = a.per_epoch // a.bs
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, a.lr, total_steps=a.epochs * spe, pct_start=0.05)
@@ -128,8 +172,19 @@ def main():
         for bi in range(st["batch"], spe):
             b = W.collate(data[bi * a.bs:(bi + 1) * a.bs])
             model.steps = int(trng.integers(lo, hi + 1))
-            lg = model(b)
+            batch = data[bi * a.bs:(bi + 1) * a.bs]
+            if a.reach_weight > 0:
+                lg, states, E0 = forward_states(model, b)
+            else:
+                lg = model(b)
             loss = (F.cross_entropy(lg.view(-1, W.C), b["y"].view(-1), reduction="none") * b["qm"].view(-1)).sum() / b["qm"].sum()
+            if a.reach_weight > 0:
+                tg, wt = reach_targets(batch, b, E0, model.steps)
+                if wt.sum() > 0:
+                    pl = model.reach_head(torch.stack(states)).squeeze(-1)          # [T, B, N]
+                    bce = F.binary_cross_entropy_with_logits(pl, tg, reduction="none")
+                    wv = wt.unsqueeze(0).expand_as(bce)
+                    loss = loss + a.reach_weight * (bce * wv).sum() / wv.sum()
             opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); sched.step()
             st["batch"] = bi + 1
             if time.time() - last > 40:
@@ -141,7 +196,8 @@ def main():
         score = (sh + ch) / 2
         st["log"].append({"epoch": ep, "shallow_answer": sh, "chain_far": ch, "score": score})
         if score > st["best"]:
-            st["best"] = score; torch.save(model.state_dict(), run / "best.pt")
+            st["best"] = score
+            torch.save({k: v for k, v in model.state_dict().items() if not k.startswith("reach_head")}, run / "best.pt")
         print(f"ep {ep} shallow {sh:.3f} chain-far {ch:.3f} score {score:.3f}", flush=True)
         st["epoch"] += 1; st["batch"] = 0; save(); last = time.time()
         (run / "log.json").write_text(json.dumps(st["log"], indent=1))

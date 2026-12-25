@@ -15,16 +15,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 import calibration_vs_gine as CG  # noqa: E402
 
-CG.CK = {p: ROOT / f"results/deep_train/{p}_s0/best.pt" for p in ("liminal", "gine")}
-BASE = ROOT / "results" / "deep_train"
+TAG = "_reach" if "--reach" in sys.argv else ""          # --reach: the reach-probe-trained checkpoints
+CG.CK = {p: ROOT / f"results/deep_train/{p}_s0{TAG}/best.pt" for p in ("liminal", "gine")}
+BASE = ROOT / "results" / "deep_train" / ("reach" if TAG else "")
 
 
 def chain(H, strong):
     import deep_chain as DC
     DC.STRONG_CHAIN = strong
     DC.TS = (12, 24, 48, 96)
+    if H >= 24:
+        DC.TS = (48, 96)
+    if H >= 30:
+        DC.TS = (96, 160)
     DC.OUT = BASE / ("eval_chain_strong" if strong else "eval_chain"); DC.OUT.mkdir(parents=True, exist_ok=True)
-    DC.run(H, 80 if H >= 16 else 120)
+    DC.run(H, 40 if H >= 30 else 80 if H >= 16 else 120)
 
 
 def calib(part):

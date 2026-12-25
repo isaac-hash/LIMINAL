@@ -274,3 +274,48 @@ Mixed-link chains: both 1.00 at 6 links (all T) and at 12 links (T >= 24).
   deep-trained checkpoints bring no gain on ordinary requests, and the engine splits problems at 12 quantities anyway.
 - **Next (research).** More seeds. A per-node "anchor reached" auxiliary target (process supervision like 4e) for
   both processors, to test whether it restores LIMINAL's extrapolation and its calibration beyond the training depth.
+
+## AH. Fixing LIMINAL's long-chain failure: a per-step reach probe (2026-12-25)
+
+`scripts/train_deep.py --reach-weight 1.0`, `scripts/eval_deep.py --reach`; `results/deep_train/*_s0_reach/`,
+`results/deep_train/reach/`. Same recipe as AG (24 epochs, chains of 2-10 links plus shallow worlds, T 6-48, seed 0),
+plus a Stage 4e-style auxiliary probe:
+- At every reasoning step, a linear head on each node state predicts whether the anchor's evidence has reached that
+  node yet.
+- The target is graph distance from the anchor quantity's candidates within t hops. Labels come free from the
+  synthetic worlds, and the probe is applied on chain worlds only.
+- The head is dropped from the saved checkpoint, so serving is unchanged.
+- GINE got the identical probe.
+
+Far-end accuracy on strong-link chains (chains above 10 links never trained):
+
+| links | AG LIMINAL (no probe), T48 / T96 | LIMINAL + probe | GINE + probe |
+|---|---|---|---|
+| 16 | 0.96 / 0.96 | (not run; 20+ shown) | |
+| 20 | 0.50 / 0.50, up to 49% confident-wrong | T48 1.00, T96 1.00 | T48 1.00, T96 1.00 |
+| 24 | | T48 1.00, T96 1.00 | T48 1.00, T96 1.00 |
+| 32 | | T96 1.00, T160 1.00 | T96 1.00, T160 1.00 |
+
+- **The probe fixes LIMINAL.** It is exact to 32 links (3.2x the training depth) and stable to T = 160, with no
+  confident-wrong answers. With too few steps (20 links at T24: 0.36) it is unsure rather than confidently wrong
+  (0% confident-wrong).
+- **GINE with the same probe is equally exact.** The fix closes LIMINAL's gap; it does not open a lead. As in Stage 4e,
+  process supervision is what makes depth extrapolation exact, for either processor.
+- **No harm on ordinary requests:**
+
+  | set | LIMINAL + probe | GINE + probe |
+  |---|---|---|
+  | shallow held-out answers | 0.874 | 0.871 |
+  | AP orders: accuracy / trust errors | 0.962 / 4 | 0.961 / 4 |
+  | study-level orders: trust errors | 19 | 18 |
+  | Nigerian figures: trust errors | 0 | 0 |
+
+  The served model scores 0.874 on shallow worlds and 21 trust errors on study-level orders.
+- **Candidate for serving.** `liminal_s0_reach` matches the served decide model on every ordinary set and adds exact
+  reach on long chains. To use that reach in production, the engine's 12-quantity chunk limit (G) and slot limit (N)
+  would need raising for chained requests, and the adaptive-step rule could drop from 8 to about 2-3 steps per link.
+  Not done here; it needs the user's go-ahead.
+- **Also tried: LIMINAL + LayerNorm after the GRU update, no probe.** Paused at epoch 9 of 24 once the probe worked;
+  resumable with `--processor liminal_ln`.
+- **Caveats.** One seed per arm. Chains are synthetic. The anchor is a single settled quantity; requests with several
+  anchors or conflicting anchors are untested.

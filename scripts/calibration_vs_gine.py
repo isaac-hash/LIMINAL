@@ -36,6 +36,11 @@ torch.set_num_threads(4)
 
 
 def build(name):
+    if name == "liminal_ln":
+        import liminal_variants as LV
+        m = LV.make(W, "liminal_ln", 12)
+        m.load_state_dict(torch.load(CK[name], map_location="cpu", weights_only=True)); m.eval()
+        return m
     if name == "liminal":
         m = W.Workspace("liminal", steps=12)
     else:
