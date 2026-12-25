@@ -8,10 +8,28 @@ base URL and a model name. Nothing in it is specific to one customer.
 | model | send (last user message) | get back |
 |---|---|---|
 | `liminal/decide` | JSON: `quantities` (optional), `claims` (quantity, value, source, source_type or reliability, evidence_id, as_of), `checks` (optional sums/differences) | the value to believe per quantity, confidence, `trust`/`check`, every candidate with the claims behind it |
+| `liminal/decide-2` | same as `liminal/decide` | same as `liminal/decide`, plus long chains of linked checks (see below) |
 | `liminal/documents` | JSON `{"question", "documents": [...], "verify": false}` or plain text `Question: ...` then `Document 1: ...` | the answer(s), `trust`/`check`, candidates with the documents behind them, what each document said |
 
 Results are in `choices[0].message.content`, and the full structured result in the top-level `liminal` field.
-`stream: true` is supported (one content chunk, then `[DONE]`). `GET /v1/models` lists both models; `GET /health`.
+`stream: true` is supported (one content chunk, then `[DONE]`). `GET /v1/models` lists the models; `GET /health`.
+Every decide result names the `model` that answered and, per quantity, the reasoning `steps` it used.
+
+### Which decide model
+
+- `liminal/decide` (also `liminal/decide-1`, a pinned name that will never change): the first model; every published
+  number so far was measured on it. Default for now.
+- `liminal/decide-2`: trained also on long chains of cross-checks, with a per-step reach probe (SUMMARY.md AH).
+  - **Long chains:** exact in tests to 32 linked figures, against about 4-8 for `decide`. Up to 48 figures can be
+    linked in one group.
+  - **Ordinary requests:** the same answers as `decide`. It is a little more cautious: on 150 accounts-payable orders
+    it labelled 86.1% of figures `trust` against 87.7%, with the same 4 `trust` errors.
+  - **Latency (laptop VM, HTTP round trip):** 12 ms on an ordinary request vs 16 ms; 66 ms on a 20-link chain vs
+    116 ms.
+  - Same price and rate limit. It will become the default (`liminal/decide`) once more training seeds and a
+    real-data benchmark agree; `liminal/decide-1` will keep the first model.
+- Steps: both choose reasoning steps from the longest chain of linked checks in a request: `decide` uses
+  max(12, 8 per link), up to 96; `decide-2` uses max(12, 3 per link), up to 160.
 
 `source_type` reliabilities (override with `reliability`, 0-1): official / government / regulator / audited 0.90;
 international / research / filing / invoice 0.72; news / industry / survey 0.59; company / marketplace / blog /

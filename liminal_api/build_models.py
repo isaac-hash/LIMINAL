@@ -22,6 +22,9 @@ OUT = ROOT / "models" / "api"
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / "results/workspace/liminal_s0/best.pt", OUT / "decide_liminal.pt")
+    d2 = ROOT / "results/deep_train/liminal_s0_reach/best.pt"   # liminal/decide-2 (SUMMARY AH)
+    if d2.exists():
+        shutil.copy(d2, OUT / "decide2_liminal.pt")
     import ramdocs_exp as X
     torch.set_num_threads(4)
     sel = json.loads((X.OUT / "sel_liminal.json").read_text())
@@ -31,6 +34,9 @@ def main():
     (OUT / "manifest.json").write_text(json.dumps({
         "decide": {"file": "decide_liminal.pt", "source": "results/workspace/liminal_s0/best.pt",
                    "test_quantity_acc": 0.965, "steps": 12},
+        "decide-2": {"file": "decide2_liminal.pt", "source": "results/deep_train/liminal_s0_reach/best.pt",
+                     "trained": "shallow worlds + chains of 2-10 links, T 6-48, per-step reach probe (SUMMARY AH)",
+                     "limits": {"slots": 160, "quantities": 48, "max_factors": 400, "steps": [12, 3, 160]}},
         "documents": {"file": "documents_liminal.pt", "trained_on": "RAMDocs, all 500 questions, DeepSeek + Llama-8B extractions",
                       "epochs": sel["epochs"], "threshold": sel["thr"]}}, indent=1))
     print("saved", sorted(p.name for p in OUT.iterdir()))

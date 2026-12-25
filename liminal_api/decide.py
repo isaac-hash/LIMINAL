@@ -113,10 +113,23 @@ def effective(req: "DecideRequest", qs: dict) -> tuple[list[float], list[bool]]:
 
 
 class Engine:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, slots: int | None = None, quantities: int | None = None,
+                 max_factors: int | None = None, steps: tuple[int, int, int] | None = None, fit_batch: bool = False):
+        """slots / quantities / max_factors: graph size limits per chunk (defaults: the trained N, G, MAX_FACTORS).
+        steps: (base, per link, max) for steps_for (default STEPS_BASE, STEPS_PER_LINK, STEPS_MAX)."""
+        self.limits = {"slots": slots, "quantities": quantities, "max_factors": max_factors, "steps": steps}
+        self.fit_batch = fit_batch          # size each forward pass to the chunk (padding does not change the result)
         self.model = Workspace("liminal", steps=12)
         self.model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         self.model.eval()
+
+    def _lim(self, name):
+        """This engine's limit, or the module default (read at call time, so tests can still patch N/G)."""
+        v = (getattr(self, "limits", None) or {}).get(name)
+        if v is not None:
+            return v
+        return {"slots": N, "quantities": G, "max_factors": MAX_FACTORS,
+                "steps": (STEPS_BASE, STEPS_PER_LINK, STEPS_MAX)}[name]
 
     # ------------------------------------------------------------------ candidates
     def _candidates(self, req: DecideRequest):
@@ -173,7 +186,7 @@ class Engine:
             for combo in itertools.product(*[gidx[pos[q]] for q in ch.quantities]):
                 vals = [groups[ch.quantities[j]][gidx[pos[ch.quantities[j]]].index(n)]["value"] for j, n in enumerate(combo)]
                 v = vals[0] - vals[1] if ch.kind == "diff" else math.prod(vals) if ch.kind == "product" else sum(vals)
-                if _same(v * ch.scale, ch.value, ch.tolerance) and used < MAX_FACTORS:
+                if _same(v * ch.scale, ch.value, ch.tolerance) and used < self._lim("max_factors"):
                     nodes.append({"kind": "factor", "feat": t + [len(ch.quantities) / 3.0, 1.0, 0, 0, 0, 0]})
                     used += 1
                     for n in combo:
@@ -197,11 +210,11 @@ class Engine:
             comps.setdefault(find(q), []).append(q)
         chunks = []
         for comp in comps.values():
-            for i in range(0, len(comp), G):
-                chunks.append(comp[i:i + G])
+            for i in range(0, len(comp), self._lim("quantities")):
+                chunks.append(comp[i:i + self._lim("quantities")])
         merged, cur = [], []
         for ch in chunks:                              # pack small independent chunks together
-            if len(cur) + len(ch) <= G:
+            if len(cur) + len(ch) <= self._lim("quantities"):
                 cur += ch
             else:
                 merged.append(cur); cur = list(ch)
@@ -216,16 +229,20 @@ class Engine:
         for chunk in self._components(req, order):
             sub = {q: groups[q] for q in chunk}
             g = self._graph(req, chunk, sub)
-            while len(g["nodes"]) > N and req.checks:  # too many cross-check nodes: drop checks for this chunk
+            while len(g["nodes"]) > self._lim("slots") and req.checks:  # too many cross-check nodes: drop checks for this chunk
                 g = self._graph(DecideRequest(claims=req.claims, quantities=req.quantities, checks=[]), chunk, sub)
                 notes.setdefault("_", "cross-checks dropped for a large group")
-            if len(g["nodes"]) > N:
+            if len(g["nodes"]) > self._lim("slots"):
                 raise ValueError("too many candidate values in one request; split it")
             world = {"Q": len(chunk), "graph": g, "slot": list(range(len(g["nodes"]))),
                      "true": [sub[q][0]["value"] for q in chunk], "cands": [[cl["value"] for cl in sub[q]] for q in chunk]}
-            self.model.steps = steps_for(req, chunk)
+            self.model.steps = steps_for(req, chunk, *self._lim("steps"))
             with torch.no_grad():
-                lg = self.model(collate([world]))[0]   # [G, C]
+                if getattr(self, "fit_batch", False):
+                    n_, g_ = -(-len(g["nodes"]) // 16) * 16, len(chunk)
+                else:
+                    n_, g_ = self._lim("slots"), self._lim("quantities")
+                lg = self.model(collate([world], n=n_, g=g_))[0]   # [G, C]
             for qi, qid in enumerate(chunk):
                 cls = sub[qid]
                 p = torch.softmax(lg[qi, :len(cls)], -1).tolist()
@@ -279,11 +296,15 @@ def chain_depth(req: "DecideRequest", chunk: list[str]) -> int:
     return best
 
 
-def steps_for(req: "DecideRequest", chunk: list[str]) -> int:
+def steps_for(req: "DecideRequest", chunk: list[str], base: int | None = None, per_link: int | None = None,
+              cap: int | None = None) -> int:
     """Reasoning steps for a chunk: the trained 12 for shallow problems, about 8 per link for long chains of checks.
     More steps never hurt this model (SUMMARY AE: accuracy is flat or rising from T 12 to 48), so this is safe to
     over-provision; capped for latency."""
-    return int(min(STEPS_MAX, max(STEPS_BASE, STEPS_PER_LINK * chain_depth(req, chunk))))
+    base = STEPS_BASE if base is None else base
+    per_link = STEPS_PER_LINK if per_link is None else per_link
+    cap = STEPS_MAX if cap is None else cap
+    return int(min(cap, max(base, per_link * chain_depth(req, chunk))))
 
 
 def _cite(c: Claim, k: int, rel: float, stale: bool) -> dict:

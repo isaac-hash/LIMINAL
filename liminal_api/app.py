@@ -45,11 +45,22 @@ torch.set_num_threads(int(os.environ.get("LIMINAL_THREADS", "2")))
 
 app = FastAPI(title="LIMINAL API", version="0.1.0")
 _decide = D.Engine(MODELS / "decide_liminal.pt")
+# liminal/decide-2: trained on deep cross-checked chains with a per-step reach probe (SUMMARY AH). Exact to 32 links in
+# tests, same results as liminal/decide on ordinary requests. Larger graph limits and ~3 steps per link.
+_decide2 = D.Engine(MODELS / "decide2_liminal.pt", slots=160, quantities=48, max_factors=400, steps=(12, 3, 160),
+                   fit_batch=True) \
+    if (MODELS / "decide2_liminal.pt").exists() else None
+DECIDE = {"liminal/decide": lambda: _decide, "liminal/decide-1": lambda: _decide, "liminal/decide-2": lambda: _decide2}
 _documents = None  # loaded on first use (needs no upstream key until called)
 
 MODEL_CARDS = [
     {"id": "liminal/decide", "object": "model", "owned_by": "liminal", "created": 1798000000,
      "description": "Pick the value to believe for each quantity from conflicting, sourced claims; trust label + audit trail.",
+     "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"}, "context_length": 65536,
+     "supported_features": ["json_mode"]},
+    {"id": "liminal/decide-2", "object": "model", "owned_by": "liminal", "created": 1798156800,
+     "description": "As liminal/decide, also for long chains of cross-checks (tested exact to 32 linked figures; up to 48 "
+                    "per linked group). Same results as liminal/decide on ordinary requests. Pin liminal/decide-1 to stay on the first model.",
      "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"}, "context_length": 65536,
      "supported_features": ["json_mode"]},
     {"id": "liminal/documents", "object": "model", "owned_by": "liminal", "created": 1798000000,
@@ -72,8 +83,9 @@ class RateLimiter:
 
     @staticmethod
     def rpm(model: str) -> int:
-        name = {"liminal/decide": "LIMINAL_RPM_DECIDE", "liminal/documents": "LIMINAL_RPM_DOCUMENTS"}.get(model)
-        default = {"liminal/decide": "600", "liminal/documents": "60"}.get(model, "0")
+        name = {"liminal/decide": "LIMINAL_RPM_DECIDE", "liminal/decide-1": "LIMINAL_RPM_DECIDE", "liminal/decide-2": "LIMINAL_RPM_DECIDE",
+                "liminal/documents": "LIMINAL_RPM_DOCUMENTS"}.get(model)
+        default = {"liminal/decide": "600", "liminal/decide-1": "600", "liminal/decide-2": "600", "liminal/documents": "60"}.get(model, "0")
         return int(os.environ.get(name or "", default) or 0)
 
     def take(self, who: str, model: str) -> tuple[bool, dict]:
@@ -224,10 +236,13 @@ async def chat(request: Request, authorization: str | None = Header(default=None
                 raise PermissionError(f"insufficient credit: this call costs ${est:.5f}; top up your balance")
             bill.update(estimate=est, documents=documents, verify=verify)
     try:
-        if model == "liminal/decide":
+        if model in DECIDE:
+            eng = DECIDE[model]()
+            if eng is None:
+                return _err(404, f"{model} is not installed on this server (models/api/decide2_liminal.pt missing)", "not_found_error")
             req = D.DecideRequest(**_json_from(text))
             afford(0, False)
-            result = _decide.decide(req)
+            result = {**eng.decide(req), "model": model}
             content = json.dumps(result)
             usage = {"prompt_tokens": approx(text), "completion_tokens": approx(content), "total_tokens": approx(text) + approx(content)}
         elif model == "liminal/documents":

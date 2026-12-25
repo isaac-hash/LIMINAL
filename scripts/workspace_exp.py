@@ -24,12 +24,13 @@ N, G, C = 64, 12, 3  # slots, max quantities, max candidates per quantity
 ETYPES = ["rival", "supports"]
 
 
-def collate(rs):
-    B = len(rs)
+def collate(rs, n=None, g=None):
+    """n, g: slot and quantity limits (default: the module values N, G)."""
+    B = len(rs); n = n or N; g = g or G
     E_ = max(len(r["graph"]["edges"]) for r in rs)
-    feat = torch.zeros(B, N, 13); mask = torch.zeros(B, N)
+    feat = torch.zeros(B, n, 13); mask = torch.zeros(B, n)
     ed = torch.zeros(B, E_, 3, dtype=torch.long); em = torch.zeros(B, E_)
-    grp = torch.zeros(B, G, C, dtype=torch.long); gm = torch.zeros(B, G, C); y = torch.zeros(B, G, dtype=torch.long); qm = torch.zeros(B, G)
+    grp = torch.zeros(B, g, C, dtype=torch.long); gm = torch.zeros(B, g, C); y = torch.zeros(B, g, dtype=torch.long); qm = torch.zeros(B, g)
     for b, r in enumerate(rs):
         sl = r["slot"]; g = r["graph"]
         for i, nd in enumerate(g["nodes"]):
@@ -62,21 +63,21 @@ class Workspace(nn.Module):
         self.score = nn.Sequential(nn.Linear(2 * w, w), nn.ReLU(), nn.Linear(w, 1))
 
     def forward(self, b):
-        B = b["feat"].shape[0]
+        B, n = b["feat"].shape[:2]; g = b["grp"].shape[1]     # sizes come from the batch
         V0 = self.inp(b["feat"]) * b["mask"].unsqueeze(-1)
         m = b["em"] > 0
         bb = torch.arange(B).unsqueeze(1).expand_as(b["em"])[m]
         s, d, t = b["ed"][..., 0][m], b["ed"][..., 1][m], b["ed"][..., 2][m]
         rd = self.rel.embedding_dim
         idx = (torch.cat([bb, bb]), torch.cat([d, s]), torch.cat([s, d]))
-        Er = torch.zeros(B, N, N, rd).index_put(idx, torch.cat([self.rel(2 * t), self.rel(2 * t + 1)]), accumulate=True)
-        E0 = torch.zeros(B, N, N); E0[idx] = 1.0
+        Er = torch.zeros(B, n, n, rd).index_put(idx, torch.cat([self.rel(2 * t), self.rel(2 * t + 1)]), accumulate=True)
+        E0 = torch.zeros(B, n, n); E0[idx] = 1.0
         E = torch.cat([E0.unsqueeze(-1), Er], -1)
         V = V0
         for _ in range(self.steps):
             V = self.mp(V, E, b["mask"], V0)
         sc = self.score(torch.cat([V, V0], -1)).squeeze(-1)            # [B, N]
-        lg = torch.gather(sc, 1, b["grp"].view(B, -1)).view(B, G, C)
+        lg = torch.gather(sc, 1, b["grp"].view(B, -1)).view(B, g, C)
         return lg.masked_fill(b["gm"] == 0, -1e9)
 
 

@@ -319,3 +319,37 @@ Far-end accuracy on strong-link chains (chains above 10 links never trained):
   resumable with `--processor liminal_ln`.
 - **Caveats.** One seed per arm. Chains are synthetic. The anchor is a single settled quantity; requests with several
   anchors or conflicting anchors are untested.
+
+## AI. liminal/decide-2 served next to liminal/decide (2026-12-25)
+
+The API now serves two decide models. `liminal/decide` is unchanged (also pinned as `liminal/decide-1`).
+`liminal/decide-2` is the AH reach-probe model (`models/api/decide2_liminal.pt`, from
+`results/deep_train/liminal_s0_reach/best.pt`).
+
+**decide-2's own settings:**
+- graph limits of 160 slots, 48 linked quantities and 400 cross-check factors per chunk;
+- steps of max(12, 3 per link), capped at 160;
+- each forward pass sized to its chunk. Padding does not change results: 0 of 1,060 AP figures differ, and a
+  20-link chain is identical. This halved its run time.
+
+**Refactor:** the engine's limits and step rule are now per-engine. `workspace_exp` takes its sizes from the batch.
+`liminal/decide` gives identical results (0 of 1,060 AP figures changed).
+
+**Behaviour:**
+- **Long chains:** a 20-link chain is solved fully in one call (all 21 figures right, 60 steps).
+- **Ordinary requests:** the same values as decide, a little more cautious.
+  - In the README example the PO total fits both readings. The exact posterior there is about 0.88: decide-2 says
+    0.76 (check) where decide says 0.94 (trust).
+  - On 150 AP orders: trust share 86.1% vs 87.7%, same 4 trust errors.
+- **Latency (HTTP round trip, laptop VM):**
+
+  | | ordinary request | 20-link chain |
+  |---|---|---|
+  | decide-2 | 12 ms | 66 ms |
+  | decide | 16 ms | 116 ms |
+
+- **Price and rate limit:** the same as decide. Billing accepts all three names.
+
+**Tests:** 19 pass (`tests/test_decide2_api.py` is new; the model-list test is updated).
+
+**Before it becomes the default:** more training seeds and a real-data benchmark (CONFLICTS, from 15 January 2027).
