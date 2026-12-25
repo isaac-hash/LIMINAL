@@ -385,3 +385,20 @@ The fix is robust across seeds.
   conflicting data (CONFLICTS, from 15 January 2027).
 - **Possible fix for the seed-to-seed spread:** average the probabilities of several seeds (a small ensemble; the
   models are tiny). Not tested yet.
+
+## AK. Seed ensemble for liminal/decide-2 (2026-12-25)
+
+`scripts/ensemble_eval.py`: the mean of the three reach-probe seeds' probabilities, through the same engine.
+
+| model | Nigerian figures: trust errors | AP acc / trust share / trust errors | study-level trust errors | shallow answers | 20 / 32 links |
+|---|---|---|---|---|---|
+| liminal/decide | 0 | 0.961 / 0.877 / 4 | 21 | 0.874 | (about 4-8 links max) |
+| decide-2 (seed 0) | 0 | 0.962 / 0.861 / 4 | 19 | 0.874 | 1.00 / 1.00 |
+| ensemble of 3 seeds | 2 | 0.963 / 0.876 / 4 | 22 | 0.880 | 1.00 / 1.00 |
+
+- **The ensemble does not fix the seed spread on the one real figure.** On the MSME count, every model picks the same
+  wrong value. The ensemble's mean confidence is about 0.85 and the vote agrees, so the trust rule still says
+  trust. It is slightly better on shallow worlds, but costs 3x the compute. Not adopted; decide-2 stays seed 0 alone.
+- **The MSME miss is a data problem, not a calibration problem.** The sources disagree on what is counted (the same
+  scope issue as in Analyscope, developer notes section 4), so no reliability weighting can recover the right value.
+  The fix is scope-tagging at extraction.
