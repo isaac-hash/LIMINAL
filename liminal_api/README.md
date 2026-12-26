@@ -67,6 +67,23 @@ Measured (see results/confidence_edges_v2/SUMMARY.md):
 - `documents`: on RAMDocs it matched DeepSeek alone at about 1/6 the cost.
 - Don't use it for chains of certain facts: there the LLM alone is as good or better.
 
+### Bounds: what a quantity cannot exceed or fall below
+
+A count of a wider group is a ceiling for a narrower one: all Lagos residents (13.49m) for "working adults on the
+Lagos mainland". Send it as a bound, not as a rival claim:
+
+```json
+"bounds": [{"quantity": "customers", "max": 13491804, "source": "Lagos population (UNFPA 2022)", "source_type": "official"}]
+```
+
+- Bounds are applied by code, not by the model (LIMINAL was trained on equalities). A claim outside a bound (beyond its
+  `tolerance`, default 2%) is excluded when the bound's source is at least as reliable as the claim; excluded claims come
+  back under `excluded` with `"by": "bound"`.
+- A weaker bound never removes a stronger claim: it adds `bound_warnings` and makes the decision `check`.
+- If every claim breaks a bound, `value` is null and `trust` is `check`.
+- Only send a bound you know is complete: a census or register is a ceiling; one website's listings or a directory is
+  not (it can miss most of the group), and is not a safe floor either (listings are not active units).
+
 ## Latency (measured 2026-12-23, laptop VM, 4 cores, 2 torch threads; HTTP round trip on localhost)
 
 | request | p50 | p95 |

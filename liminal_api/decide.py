@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import torch
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
@@ -64,10 +64,41 @@ class Check(BaseModel):
     reliability: float | None = Field(default=None, gt=0, lt=1)
 
 
+class Bound(BaseModel):
+    """A figure the quantity cannot exceed (max) or fall below (min): a count of a wider group is a ceiling, e.g. all
+    Lagos residents for 'working adults on the Lagos mainland'. Applied by code, not by the model (LIMINAL was trained
+    on equalities): a claim outside a bound is excluded when the bound's source is at least as reliable as the claim;
+    a weaker bound only warns and makes the decision 'check'."""
+    quantity: str
+    max: float | None = None
+    min: float | None = None
+    tolerance: float = Field(default=0.02, ge=0, le=0.5)
+    source: str | None = Field(default=None, max_length=300)
+    source_type: str | None = None
+    reliability: float | None = Field(default=None, gt=0, lt=1)
+    evidence_id: str | None = Field(default=None, max_length=120)
+
+    @model_validator(mode="after")
+    def _one_side(self):
+        if self.max is None and self.min is None:
+            raise ValueError("a bound needs max or min")
+        return self
+
+
 class DecideRequest(BaseModel):
     quantities: list[Quantity] | None = None
     claims: list[Claim] = Field(min_length=1, max_length=2000)
     checks: list[Check] = Field(default_factory=list, max_length=200)
+    bounds: list[Bound] = Field(default_factory=list, max_length=200)
+
+
+def bound_breach(value: float, b: "Bound") -> str:
+    """'' when value is inside the bound (with its tolerance), else why not."""
+    if b.max is not None and value > b.max * (1 + b.tolerance):
+        return f"above the ceiling {b.max:,.6g} ({b.source or 'bound'})"
+    if b.min is not None and value < b.min * (1 - b.tolerance):
+        return f"below the floor {b.min:,.6g} ({b.source or 'bound'})"
+    return ""
 
 
 def reliability(x) -> float:
@@ -231,19 +262,31 @@ class Engine:
     def decide(self, req: DecideRequest) -> dict:
         """Scope filter (if any quantity sets a scope), then the model. Without scopes this is exactly _decide."""
         scoped = {q.id: q for q in (req.quantities or []) if q.scope}
-        if not scoped:
+        if not scoped and not req.bounds:
             return self._decide(req)
-        keep, excluded = [], {}
+        bounds: dict[str, list[Bound]] = {}
+        for bd in req.bounds:
+            bounds.setdefault(bd.quantity, []).append(bd)
+        keep, excluded, warn = [], {}, {}
         for k, c in enumerate(req.claims):
             q = scoped.get(c.quantity)
             ok, why = scope_match(q.scope, c.scope or {}, q.scope_strict) if q else (True, "")
+            by = "scope"
+            if ok:
+                for bd in bounds.get(c.quantity, []):
+                    if breach := bound_breach(c.value, bd):
+                        if reliability(bd) >= reliability(c):   # a bound at least as reliable as the claim wins
+                            ok, why, by = False, breach, "bound"
+                            break
+                        warn.setdefault(c.quantity, []).append(
+                            {"claim": k, "value": c.value, "reason": breach + ", a weaker source than the claim"})
             if ok:
                 keep.append(k)
             else:
                 excluded.setdefault(c.quantity, []).append(
-                    {"claim": k, "source": c.source, "value": c.value, "scope": c.scope, "reason": why})
+                    {"claim": k, "source": c.source, "value": c.value, "scope": c.scope, "reason": why, "by": by})
         kept_q = {req.claims[k].quantity for k in keep}
-        empty = [q for q in scoped if q not in kept_q]
+        empty = [q for q in {*scoped, *excluded} if q not in kept_q]
         out = {"decisions": [], "engine": "liminal-workspace-v1", "tiers": RATES}
         if keep:
             sub = req.model_copy(update={"claims": [req.claims[k] for k in keep],
@@ -253,13 +296,25 @@ class Engine:
                 for cand in d["candidates"]:
                     for cite in cand["supported_by"]:
                         cite["claim"] = keep[cite["claim"]]          # back to the caller's claim numbering
+        labels = {q.id: q.label for q in (req.quantities or [])}
         for d in out["decisions"]:
-            d["excluded"] = excluded.get(d["quantity"], [])
+            q = d["quantity"]
+            d["excluded"] = excluded.get(q, [])
+            if q in bounds:
+                d["bounds"] = [{"max": bd.max, "min": bd.min, "source": bd.source, "evidence_id": bd.evidence_id}
+                               for bd in bounds[q]]
+            if d.get("value") is not None and any(_same(w["value"], d["value"], 0.02) for w in warn.get(q, [])):
+                d["trust"] = "check"
+                d.setdefault("reasons", []).append("the picked value breaks a bound from a weaker source; verify")
+                d["bound_warnings"] = warn[q]
         for q in empty:
-            out["decisions"].append({"quantity": q, "label": scoped[q].label, "value": None, "confidence": 0.0,
-                                     "trust": "check", "reasons": ["no claim matches this quantity's scope"],
-                                     "decided_by": "scope filter", "weighted_vote_value": None, "candidates": [],
-                                     "excluded": excluded.get(q, [])})
+            kinds = {x["by"] for x in excluded.get(q, [])}
+            out["decisions"].append({"quantity": q, "label": labels.get(q), "value": None, "confidence": 0.0,
+                                     "trust": "check",
+                                     "reasons": ["no claim matches this quantity's scope" if kinds == {"scope"}
+                                                 else "every claim is outside a bound or this quantity's scope"],
+                                     "decided_by": "scope filter" if kinds == {"scope"} else "scope and bounds",
+                                     "weighted_vote_value": None, "candidates": [], "excluded": excluded.get(q, [])})
         return out
 
     def _decide(self, req: DecideRequest) -> dict:
