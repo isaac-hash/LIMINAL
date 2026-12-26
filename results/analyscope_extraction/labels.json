@@ -1,0 +1,9 @@
+{"_note": "Hand labels (2026-12-26) for the customer counts in figures.jsonl, by line index: does the figure count the same customers as the run's unit, and for which place. Ambiguous ones (17: 3m not in the stored excerpt; 45: 200 PAN-registered farms vs farms of 500-5,000 birds) are left out.",
+ "0": ["other", "nigeria"], "2": ["narrower", "kano"], "3": ["broader", "lagos"], "4": ["same", "lagos"],
+ "7": ["narrower", "abuja"], "8": ["narrower", "abuja"], "9": ["narrower", "abuja"], "10": ["narrower", "abuja"],
+ "11": ["narrower", "abuja"], "12": ["narrower", "abuja"], "13": ["narrower", "abuja"], "14": ["narrower", "abuja"],
+ "15": ["narrower", "abuja"], "16": ["narrower", "abuja"], "24": ["broader", "lagos"], "25": ["other", "lagos"],
+ "26": ["broader", "lagos"], "27": ["broader", "lagos"], "32": ["same", "nigeria"], "33": ["narrower", "elere"],
+ "34": ["narrower", "abuja"], "35": ["narrower", "abuja"], "36": ["narrower", "abuja"], "38": ["broader", "nigeria"],
+ "39": ["same", "lagos"], "46": ["narrower", "elere"], "47": ["broader", "nigeria"], "48": ["narrower", "ogun"],
+ "49": ["narrower", "ajegunle"], "53": ["narrower", "abuja"]}

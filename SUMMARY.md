@@ -452,3 +452,27 @@ scoped (a spend from Ibadan is evidence for Oyo State; words cannot tell). Repla
 the laundry change is set aside, the Ibadan/Abuja wrong exclusions disappear, the poultry ones stay. (3) needs a new run.
 Reading: at this layer LIMINAL's errors come from what it is given (definitions, derivations), not from weighing; the fixes
 are code at extraction, as in AL.
+
+## AN. Typed extraction for Analyscope + labelled extraction set (2026-12-26)
+
+Analyscope 7db0159 + next: `app/figures.py`. (1) Shape: harvest replies are validated against `HarvestFigure` (input and
+`fits_unit` are closed sets, `unknown` always allowed); a reply that fails goes back once with the errors. (2) Code checks:
+the number must be on the cited page (as before); the place must appear on the page, else `unverified` (no target place
+matches it); a stated derivation must equal base x factors within 2%. (3) Provenance: size_market inputs may give
+`derived_from` (base with evidence id + factors); a customer count whose text cites a page but gives neither
+`evidence_id` nor `derived_from` is sent back to the model; a derivation's base is never a rival. (4) A count labelled
+`same` is confirmed by a second call, else `unknown`. 64 Analyscope tests on these paths pass (586 in the full suite;
+4 fail only for packages missing in the test VM).
+
+Labelled set: `results/analyscope_extraction/` (55 harvested figures from the three LIMINAL batches, 30 customer counts
+hand-labelled; `scripts/extraction_collect.py`, `scripts/extraction_eval.py`, run model deepseek-v4.1-flash, 2 passes).
+- Ground truth: only 3/30 harvested counts measure the same customers as the unit (and those 3 are arguable); 18 are
+  narrower (one website's listings, one market, one programme's beneficiaries), 7 broader, 2 other. The old prompt asked
+  for same-unit figures only and the model ignored it.
+- Exact label right 21/30 (one pass); the two passes agree 22/30. Most errors confuse narrower/other/broader, which all
+  exclude a count. Place right 27/30. Schema retries 6/60, none still invalid.
+- Decision metric (only `same` competes): one pass let a non-same count compete 0/30 (pass 1) and 1/30 (pass 2: 285
+  PropertyPro flats for "shortlet units in Abuja"); two passes 0/30. It never confirmed the 3 arguable `same` counts.
+Reading: with typed extraction almost no harvested count reaches LIMINAL as a rival, which is right: pages rarely print
+the target population. The information in broader/narrower counts is not lost by design but unused so far; the next step
+is to send them as bounds (broader = ceiling, narrower = floor) via a new bound check in liminal/decide.
