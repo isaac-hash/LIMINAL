@@ -4,7 +4,7 @@ Needs: a VPS with 2 vCPU / 2 GB RAM or more (no GPU), Docker with the compose pl
 
 1. DNS: add an A record `api.yourdomain.com` -> the VPS IP.
 2. Firewall: allow only 22, 80, 443 (`ufw allow 22,80,443/tcp && ufw enable`).
-3. Copy the repo to the server, **including `models/api/*.pt`** (they are gitignored; copy them separately, e.g. `scp`).
+3. Copy the repo to the server, **including `models/api/*.pt`** (they are gitignored; copy them separately, e.g. `scp`). The server checks each file against `models/api/manifest.json` at start and refuses to run on a mismatch; `curl /ready` after deploying.
 4. `cp deploy/env.example deploy/.env` and fill it in on the server. Put your domain in `deploy/Caddyfile`.
 5. Start: `docker compose -f deploy/docker-compose.yml up -d --build`
 6. Check: `curl https://api.yourdomain.com/health`

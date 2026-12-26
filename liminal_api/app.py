@@ -22,14 +22,17 @@ Rate limits are kept in memory per process: behind several workers or a gateway,
   LIMINAL_BILLING=1       prepaid keys from the billing database (see liminal_api/billing.py and liminal_api.admin);
                           keys in LIMINAL_API_KEYS stay valid and unmetered. A call the balance cannot cover gets 402
                           before any upstream call is made.
+  LIMINAL_THREADS / LIMINAL_ENGINE_COPIES / LIMINAL_MAX_BODY_BYTES / LIMINAL_UPSTREAM_TIMEOUT / LIMINAL_LOG_LEVEL /
+  LIMINAL_SKIP_INTEGRITY: see liminal_api/README.md, "Running in production".
 Bring your own upstream key (liminal/documents): send X-Upstream-Key (optionally X-Upstream-Base, X-Upstream-Model);
 the documents are then read on your key and only the LIMINAL fee is charged.
 """
 from __future__ import annotations
 
-import json, math, os, re, threading, time, uuid
+import hashlib, json, logging, math, os, queue, re, threading, time, traceback, uuid
 from pathlib import Path
 
+import httpx
 import torch
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -44,28 +47,79 @@ ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models" / "api"
 torch.set_num_threads(int(os.environ.get("LIMINAL_THREADS", "2")))
 
-app = FastAPI(title="LIMINAL API", version="0.1.0")
-_decide = D.Engine(MODELS / "decide_liminal.pt")
-_decide.tested_links = 8     # exact far-end accuracy to 8 links with adaptive steps (SUMMARY AF)
-# liminal/decide-2: trained on deep cross-checked chains with a per-step reach probe (SUMMARY AH). Exact to 32 links in
-# tests, same results as liminal/decide on ordinary requests. Larger graph limits and ~3 steps per link.
-_decide2 = D.Engine(MODELS / "decide2_liminal.pt", slots=160, quantities=48, max_factors=400, steps=(12, 3, 160),
-                   fit_batch=True) \
-    if (MODELS / "decide2_liminal.pt").exists() else None
-if _decide2 is not None:
-    _decide2.tested_links = 32   # exact to 32 links (SUMMARY AH)
-DECIDE = {"liminal/decide": lambda: _decide, "liminal/decide-1": lambda: _decide, "liminal/decide-2": lambda: _decide2}
+app = FastAPI(title="LIMINAL API", version="0.2.0")
+log = logging.getLogger("liminal_api")
+if not log.handlers:
+    _h = logging.StreamHandler(); _h.setFormatter(logging.Formatter("%(message)s")); log.addHandler(_h)
+    log.setLevel(os.environ.get("LIMINAL_LOG_LEVEL", "INFO"))
+MAX_BODY = int(os.environ.get("LIMINAL_MAX_BODY_BYTES", str(4 * 1024 * 1024)))
+
+
+def _verify_models() -> dict:
+    """Every model file must match the sha256 in models/api/manifest.json: a swapped or corrupted file stops the
+    server at start (set LIMINAL_SKIP_INTEGRITY=1 only for local experiments)."""
+    man = json.loads((MODELS / "manifest.json").read_text())
+    status = {}
+    for name, m in man.items():
+        f = MODELS / m["file"]
+        if not f.exists():
+            status[name] = "missing"; continue
+        got = hashlib.sha256(f.read_bytes()).hexdigest()
+        status[name] = "ok" if got == m.get("sha256") else f"sha256 mismatch ({got[:16]} != {str(m.get('sha256'))[:16]})"
+    bad = {k: v for k, v in status.items() if v not in ("ok", "missing")}
+    if bad and os.environ.get("LIMINAL_SKIP_INTEGRITY") != "1":
+        raise RuntimeError(f"model files do not match models/api/manifest.json: {bad}")
+    return status
+
+
+MODEL_STATUS = _verify_models()
+COPIES = max(1, int(os.environ.get("LIMINAL_ENGINE_COPIES", "1")))   # more copies were slower on 4 cores (GIL); scale with processes
+
+
+def _make_decide():
+    e = D.Engine(MODELS / "decide_liminal.pt")
+    e.tested_links = 8       # exact far-end accuracy to 8 links with adaptive steps (SUMMARY AF)
+    return e
+
+
+def _make_decide2():
+    # liminal/decide-2: trained on deep cross-checked chains with a per-step reach probe (SUMMARY AH). Exact to 32
+    # links in tests, same results as liminal/decide on ordinary requests. Larger graph limits, ~3 steps per link.
+    e = D.Engine(MODELS / "decide2_liminal.pt", slots=160, quantities=48, max_factors=400, steps=(12, 3, 160),
+                 fit_batch=True)
+    e.tested_links = 32
+    return e
+
+
+class _Pool:
+    """A few copies of one engine (each ~200 KB): a request borrows one, so requests never share an engine's
+    per-request state (step count, reliabilities) and up to COPIES run at once."""
+
+    def __init__(self, make, n):
+        self.q: queue.Queue = queue.Queue()
+        for _ in range(n):
+            self.q.put(make())
+
+    def run(self, req):
+        eng = self.q.get()
+        try:
+            return eng.decide(req)
+        finally:
+            self.q.put(eng)
+
+
+_decide_pool = _Pool(_make_decide, COPIES)
+_decide2_pool = _Pool(_make_decide2, COPIES) if (MODELS / "decide2_liminal.pt").exists() else None
+_decide, _decide2 = _decide_pool, _decide2_pool   # older names, kept for scripts and tests
+DECIDE = {"liminal/decide": lambda: _decide_pool, "liminal/decide-1": lambda: _decide_pool,
+          "liminal/decide-2": lambda: _decide2_pool}
 _documents = None  # loaded on first use (needs no upstream key until called)
 _DOC_INIT = threading.Lock()
-# The model runs off the event loop (health checks and other requests keep answering), one request per decide engine at
-# a time: Engine.decide sets the model's step count per request, so two requests on one engine must not interleave.
-_ENGINE_LOCKS: dict[int, threading.Lock] = {}
+# The model runs off the event loop, so health checks and other requests keep answering while it works.
 
 
-def _run_decide(eng, req):
-    lock = _ENGINE_LOCKS.setdefault(id(eng), threading.Lock())
-    with lock:
-        return eng.decide(req)
+def _run_decide(pool, req):
+    return pool.run(req)
 
 
 def _documents_engine():
@@ -205,9 +259,43 @@ def _stream(body: dict):
     yield "data: [DONE]\n\n"
 
 
+@app.middleware("http")
+async def _access_log(request: Request, call_next):
+    """One JSON line per request (never the payload or the key itself), and an X-Request-ID on every reply."""
+    rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+    request.state.rid = rid
+    t0 = time.perf_counter()
+    if int(request.headers.get("content-length") or 0) > MAX_BODY:
+        resp = _err(413, f"request body is larger than {MAX_BODY} bytes; split the request")
+    else:
+        try:
+            resp = await call_next(request)
+        except Exception:  # noqa: BLE001  last line of defence: a request id, never a stack trace, to the caller
+            log.error(json.dumps({"rid": rid, "event": "unhandled", "trace": traceback.format_exc()[-2000:]}))
+            resp = _err(500, f"internal error; quote request id {rid}", "api_error")
+    resp.headers["x-request-id"] = rid
+    auth = request.headers.get("authorization") or ""
+    log.info(json.dumps({"ts": round(time.time(), 3), "rid": rid, "method": request.method, "path": request.url.path,
+                         "status": resp.status_code, "ms": round((time.perf_counter() - t0) * 1000, 1),
+                         "key": hashlib.sha256(auth.encode()).hexdigest()[:8] if auth else None,
+                         "model": getattr(request.state, "model", None)}))
+    return resp
+
+
 @app.get("/health")
 def health():
+    """Liveness: the process answers."""
     return {"ok": True, "models": [m["id"] for m in MODEL_CARDS]}
+
+
+@app.get("/ready")
+def ready():
+    """Readiness: model files verified, decide engines loaded, and what liminal/documents needs."""
+    upstream = bool(os.environ.get("LIMINAL_UPSTREAM_KEY") or os.environ.get("OPENROUTER_API_KEY"))
+    body = {"ok": MODEL_STATUS.get("decide") == "ok", "model_files": MODEL_STATUS,
+            "decide": True, "decide-2": _decide2_pool is not None, "engine_copies": COPIES,
+            "documents_upstream_key": upstream, "billing": _billing_on()}
+    return JSONResponse(body, status_code=200 if body["ok"] else 503)
 
 
 @app.get("/v1/models")
@@ -241,6 +329,7 @@ async def chat(request: Request, authorization: str | None = Header(default=None
     if not isinstance(body.get("messages"), list) or not body["messages"]:
         return _err(400, "'messages' must be a non-empty list of {role, content} objects")
     model = (body.get("model") or "").removeprefix("liminal:")
+    request.state.model = model
     limit_id = (authorization or "").removeprefix("Bearer ").strip() or (request.client.host if request.client else "anon")
     allowed, rl_headers = _limiter.take(limit_id, model)
     if not allowed:
@@ -295,8 +384,12 @@ async def chat(request: Request, authorization: str | None = Header(default=None
             f"{'.'.join(str(x) for x in er['loc']) or 'request'}: {er['msg']}" for er in e.errors()[:5]))
     except ValueError as e:
         return _err(400, str(e))
-    except Exception as e:  # noqa: BLE001  upstream failures etc.
-        return _err(502, f"upstream or engine error: {type(e).__name__}: {str(e)[:200]}", "api_error")
+    except Exception as e:  # noqa: BLE001
+        rid = getattr(request.state, "rid", "?")
+        if model == "liminal/documents" and isinstance(e, (httpx.HTTPError, TimeoutError, ConnectionError)):
+            return _err(502, f"the upstream reader model failed: {type(e).__name__}; retry (request id {rid})", "api_error")
+        log.error(json.dumps({"rid": rid, "event": "engine_error", "model": model, "trace": traceback.format_exc()[-2000:]}))
+        return _err(500, f"internal error in {model}; quote request id {rid}", "api_error")
     if bill:
         upstream = float(usage.get("upstream_cost_usd") or 0.0)
         amount = B.final_charge(bill["estimate"], 0.0 if byok else upstream, byok)

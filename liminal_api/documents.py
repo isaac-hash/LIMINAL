@@ -50,7 +50,7 @@ class Upstream:
         self.key = key
         self.base = (base or os.environ.get("LIMINAL_UPSTREAM_BASE", "https://openrouter.ai/api/v1")).rstrip("/")
         self.model = model or os.environ.get("LIMINAL_UPSTREAM_MODEL", "deepseek/deepseek-v4.1-flash")
-        self.http = httpx.Client(timeout=170)
+        self.http = httpx.Client(timeout=float(os.environ.get("LIMINAL_UPSTREAM_TIMEOUT", "120")))
 
     def chat(self, messages, json_mode=False, reasoning=None, max_tokens=4000):
         body = {"model": self.model, "messages": messages, "temperature": 0.0, "max_tokens": max_tokens, "usage": {"include": True}}

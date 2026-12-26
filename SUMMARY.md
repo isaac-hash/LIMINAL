@@ -476,3 +476,43 @@ hand-labelled; `scripts/extraction_collect.py`, `scripts/extraction_eval.py`, ru
 Reading: with typed extraction almost no harvested count reaches LIMINAL as a rival, which is right: pages rarely print
 the target population. The information in broader/narrower counts is not lost by design but unused so far; the next step
 is to send them as bounds (broader = ceiling, narrower = floor) via a new bound check in liminal/decide.
+
+## AO. Bounds in liminal/decide, ceilings in Analyscope (2026-12-26)
+
+`liminal/decide` takes `bounds: [{quantity, max|min, source, source_type}]`. Applied by code, not by the model (it was
+trained on equalities): a claim outside a bound is excluded when the bound's source is at least as reliable as the
+claim (`"by": "bound"`); a weaker bound only adds `bound_warnings` and makes the decision `check`; every claim out of
+bounds gives `value: null`. Requests without bounds take the old path unchanged. Tests: `tests/test_decide_bounds.py`
+(both engines).
+Analyscope f94a76c: a harvested customer count labelled `broader`, from an official or research source, for the
+target's place or a wider one (or Nigeria), is sent as a ceiling instead of a rival claim; the report shows "above a
+ceiling" when the figure used breaks one, else "within" it. Floors are not sent: in AN's labelled set, `narrower` mostly
+means one website's listings, which are not active units (Nigeria Property Centre's 1,847 Abuja flats would floor
+above the ~1,000 active short-lets), and directories are incomplete, so news/marketplace/company counts never bound.
+
+## AP. Production hardening of the LIMINAL API (2026-12-26)
+
+Edge-case sweep (`scripts/edge_sweep.py`, 44 cases x 2 engines over HTTP) found 6 crashes (500) and several silent
+mistakes; fixed:
+- 422 for NaN/infinite numbers and numbers above 1e18 (claims, checks, bounds), repeated quantity ids, a bound with
+  min above max or no side. 400 for a body that is not an object, `messages` missing or not a list, a non-object message.
+- A declared quantity with no claims crashed the engine (IndexError -> 502); it now returns `value: null`.
+- `warnings` for legal but probably wrong input: undeclared quantities, declared quantities with no claims, checks or
+  bounds naming quantities with no claims, a diff of more than two quantities, unknown field names (typos), and a
+  cross-check chain longer than the model's tested depth (decide 8 links, AF; decide-2 32, AH).
+- The model ran inline in the async handler, blocking the event loop (and `/health`) for the whole call, and the
+  engine keeps per-request state (step count, reliabilities). Now it runs in a thread pool and each request borrows
+  an engine from a pool; parallel results equal serial ones and step counts do not leak between requests.
+- Model integrity: manifest holds the sha256 of every served model; the server refuses to start on a mismatch.
+  `/ready` (503 unless verified), `x-request-id` on every reply, one JSON access-log line per request (no payloads, key
+  hashed), 413 above 4 MB, 500 with a request id for engine bugs (no trace to the caller), 502 only for upstream
+  failures of liminal/documents, upstream timeout configurable (default 120 s).
+- Load (`scripts/load_test.py`, 4-core laptop VM): one process, 1 engine copy, 2 torch threads: AP order p50 27 ms
+  serial; 8 concurrent clients p50 246 ms / p95 280 ms, 31 req/s, 0 errors; 10-link chain on decide-2 16 req/s. More
+  engine copies per process were slower (2 copies 20-22 req/s, 4 copies 10-13), so the default is 1 and scaling is by
+  processes/replicas.
+- Regression: Nigerian figures 22/26 -> 25/26 with scope, 0 trust errors (unchanged); AP 0.961 / 0.877 / 4 trust
+  errors and study-level 21 (decide), 0.962 / 0.861 / 4 and 19 (decide-2), unchanged. Correction to AK: decide's
+  shallow-world accuracy is 0.869 (AK's table said 0.874, the decide-2 value); deterministic, the served file's hash
+  matches its training checkpoint, and that metric does not pass through any code changed since.
+Tests: 98 API tests (edge cases, production, bounds, scope, adaptive, decide-2) + 24 billing/documents pass.

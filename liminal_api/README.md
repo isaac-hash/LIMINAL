@@ -84,6 +84,42 @@ Lagos mainland". Send it as a bound, not as a rival claim:
 - Only send a bound you know is complete: a census or register is a ceiling; one website's listings or a directory is
   not (it can miss most of the group), and is not a safe floor either (listings are not active units).
 
+## Errors and warnings
+
+| status | when | what to do |
+|---|---|---|
+| 400 | body is not a JSON object; `messages` missing or empty; the last user message is not a JSON object | fix the envelope |
+| 401 | missing or wrong API key | |
+| 402 | prepaid balance cannot cover the call (nothing was spent) | top up |
+| 404 | unknown model, or `liminal/decide-2` not installed | |
+| 413 | body over `LIMINAL_MAX_BODY_BYTES` (default 4 MB) | split the request |
+| 422 | the request breaks the schema: NaN or infinite numbers, numbers above 1e18, repeated quantity ids, a bound with min above max or no side, no claims, `"1,200"` as a number | the message names the field |
+| 429 | rate limit; see `Retry-After` | |
+| 500 | a bug in the engine; the message carries the request id (also in the `x-request-id` header) | report the id |
+| 502 | `liminal/documents` only: the upstream reader model failed or timed out | retry |
+
+A request that is legal but probably a mistake is decided and comes back with `warnings`, for example:
+claims for a quantity not listed in `quantities`; a declared quantity with no claims (its decision has `value: null`);
+a check or bound naming a quantity with no claims; a `diff` of more than two quantities; unknown field names (a typo
+such as `soruce_type` would otherwise silently fall back to the default reliability); a chain of cross-checks longer
+than the model is tested on (8 links for `liminal/decide`, 32 for `liminal/decide-2`).
+
+## Running in production
+
+- `GET /health` is liveness; `GET /ready` returns 503 unless the decide model file is verified, and reports
+  `decide-2`, whether `liminal/documents` has an upstream key, and whether billing is on.
+- At start every file in `models/api/` must match the sha256 in `models/api/manifest.json`, or the server refuses to
+  start (a wrong or damaged copy is caught; `LIMINAL_SKIP_INTEGRITY=1` only for local experiments).
+- One JSON log line per request on stdout: time, request id, path, status, ms, model and an 8-character hash of the
+  key. Never the payload or the key. Send `x-request-id` to use your own id; every reply carries it.
+- The model runs off the event loop, so `/health` answers during long requests. One process served about 31 typical
+  decide requests a second (p95 280 ms at 8 concurrent clients, 4-core laptop VM, `LIMINAL_THREADS=2`); more engine
+  copies in one process were slower (Python's GIL), so scale with processes or replicas, and set rate limits at the
+  gateway (limits here are per process).
+- Settings: `LIMINAL_THREADS` (2), `LIMINAL_ENGINE_COPIES` (1), `LIMINAL_MAX_BODY_BYTES` (4194304),
+  `LIMINAL_UPSTREAM_TIMEOUT` seconds (120), `LIMINAL_LOG_LEVEL` (INFO).
+- `scripts/edge_sweep.py` and `scripts/load_test.py` re-run the edge-case sweep and the load test.
+
 ## Latency (measured 2026-12-23, laptop VM, 4 cores, 2 torch threads; HTTP round trip on localhost)
 
 | request | p50 | p95 |

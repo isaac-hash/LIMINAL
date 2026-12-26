@@ -3,12 +3,31 @@
   "file": "decide_liminal.pt",
   "source": "results/workspace/liminal_s0/best.pt",
   "test_quantity_acc": 0.965,
-  "steps": 12
+  "steps": 12,
+  "sha256": "67b847c2a45020d398628c9ba6732060147b7612e939e01639b5adbfc74ed0b8"
  },
  "documents": {
   "file": "documents_liminal.pt",
   "trained_on": "RAMDocs, all 500 questions, DeepSeek + Llama-8B extractions",
   "epochs": 35,
-  "threshold": 0.3
+  "threshold": 0.3,
+  "sha256": "0ae05b3cdc256926561c60c40cdbfd93e48091e928362b129d814254884dd0f9"
+ },
+ "decide-2": {
+  "file": "decide2_liminal.pt",
+  "source": "results/deep_train/liminal_s0_reach/best.pt",
+  "sha256_16": "bcb4e43968cbb777",
+  "trained": "shallow worlds + chains of 2-10 links, T 6-48, per-step reach probe (SUMMARY AH)",
+  "limits": {
+   "slots": 160,
+   "quantities": 48,
+   "max_factors": 400,
+   "steps": [
+    12,
+    3,
+    160
+   ]
+  },
+  "sha256": "bcb4e43968cbb77762d38b970b33e79909a2f6e16e8731d00c0f7fed42ee539d"
  }
 }
