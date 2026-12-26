@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import torch
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
@@ -26,12 +26,29 @@ SOURCE_TYPES = {                                # default reliability by kind of
     "social": 0.29, "forum": 0.29, "rumour": 0.29, "assumed": 0.29,
 }
 MAX_FACTORS = 48
+MAX_ABS = 1e18                                  # largest magnitude accepted; products of 4 stay finite
+
+
+def _finite(v):
+    if v is None:
+        return v
+    if not math.isfinite(v):
+        raise ValueError("must be a finite number (not NaN or infinity)")
+    if abs(v) > MAX_ABS:
+        raise ValueError(f"must be at most {MAX_ABS:g} in size")
+    return v
+
+
+class _In(BaseModel):
+    """Request parts: unknown fields are accepted but reported back as warnings (a typo such as 'soruce_type'
+    would otherwise silently fall back to a default)."""
+    model_config = ConfigDict(extra="allow")
 FALLBACK_BELOW = 0.6                             # model unsure AND disagrees with the vote -> use the vote
 STEPS_BASE, STEPS_PER_LINK, STEPS_MAX = 12, 8, 96   # adaptive reasoning steps (see steps_for)
 COUNT_CAP = 3                                   # training worlds had at most 3 reports per quantity
 
 
-class Quantity(BaseModel):
+class Quantity(_In):
     id: str = Field(max_length=80)
     label: str | None = Field(default=None, max_length=300)
     tolerance: float = Field(default=0.02, ge=0, le=0.5, description="values within this relative gap count as the same value")
@@ -42,7 +59,8 @@ class Quantity(BaseModel):
     scope_strict: bool = Field(default=False, description="also exclude claims that do not state a scope key this quantity sets")
 
 
-class Claim(BaseModel):
+class Claim(_In):
+    _v = field_validator("value", "reliability")(classmethod(lambda cls, v: _finite(v)))
     quantity: str
     value: float
     source: str | None = Field(default=None, max_length=300)
@@ -53,7 +71,8 @@ class Claim(BaseModel):
     scope: dict[str, Any] | None = Field(default=None, description="what this figure counts, as the source states it (same keys as the quantity's scope)")
 
 
-class Check(BaseModel):
+class Check(_In):
+    _v = field_validator("value", "scale")(classmethod(lambda cls, v: _finite(v)))
     kind: Literal["sum", "diff", "product"]
     quantities: list[str] = Field(min_length=2, max_length=4)
     value: float
@@ -64,7 +83,7 @@ class Check(BaseModel):
     reliability: float | None = Field(default=None, gt=0, lt=1)
 
 
-class Bound(BaseModel):
+class Bound(_In):
     """A figure the quantity cannot exceed (max) or fall below (min): a count of a wider group is a ceiling, e.g. all
     Lagos residents for 'working adults on the Lagos mainland'. Applied by code, not by the model (LIMINAL was trained
     on equalities): a claim outside a bound is excluded when the bound's source is at least as reliable as the claim;
@@ -78,18 +97,62 @@ class Bound(BaseModel):
     reliability: float | None = Field(default=None, gt=0, lt=1)
     evidence_id: str | None = Field(default=None, max_length=120)
 
+    _v = field_validator("max", "min")(classmethod(lambda cls, v: _finite(v)))
+
     @model_validator(mode="after")
     def _one_side(self):
         if self.max is None and self.min is None:
             raise ValueError("a bound needs max or min")
+        if self.max is not None and self.min is not None and self.min > self.max:
+            raise ValueError(f"min {self.min:g} is above max {self.max:g}")
         return self
 
 
-class DecideRequest(BaseModel):
+class DecideRequest(_In):
     quantities: list[Quantity] | None = None
     claims: list[Claim] = Field(min_length=1, max_length=2000)
     checks: list[Check] = Field(default_factory=list, max_length=200)
     bounds: list[Bound] = Field(default_factory=list, max_length=200)
+
+    @model_validator(mode="after")
+    def _unique_ids(self):
+        ids = [q.id for q in self.quantities or []]
+        if dup := sorted({i for i in ids if ids.count(i) > 1}):
+            raise ValueError(f"quantity ids must be unique; repeated: {dup[:5]}")
+        return self
+
+
+def request_warnings(req: "DecideRequest", tested_links: int) -> list[str]:
+    """Things that are legal but probably a mistake, reported back rather than silently decided."""
+    w, have = [], {c.quantity for c in req.claims}
+    declared = {q.id for q in req.quantities or []}
+    if declared and (undeclared := sorted(have - declared)):
+        w.append(f"claims for quantities not in 'quantities' were decided with default settings: {undeclared[:8]}")
+    if empty := sorted(declared - have):
+        w.append(f"quantities with no claims, so no decision: {empty[:8]}")
+    for i, ch in enumerate(req.checks):
+        if miss := [q for q in ch.quantities if q not in have]:
+            w.append(f"checks[{i}] names quantities with no claims ({miss[:4]}); it cannot constrain anything")
+        if len(set(ch.quantities)) < len(ch.quantities):
+            w.append(f"checks[{i}] names the same quantity twice; it is counted twice")
+        if ch.kind == "diff" and len(ch.quantities) != 2:
+            w.append(f"checks[{i}] is a diff of {len(ch.quantities)} quantities; a diff uses the first two")
+    for i, b in enumerate(req.bounds):
+        if b.quantity not in have:
+            w.append(f"bounds[{i}] is for '{b.quantity}', which has no claims")
+    parts = [("request", req)] + [(f"quantities[{i}]", q) for i, q in enumerate(req.quantities or [])] + \
+            [(f"claims[{i}]", c) for i, c in enumerate(req.claims)] + [(f"checks[{i}]", c) for i, c in enumerate(req.checks)] + \
+            [(f"bounds[{i}]", b) for i, b in enumerate(req.bounds)]
+    extra = [f"{where}.{k}" for where, m in parts for k in (m.model_extra or {})]
+    if extra:
+        w.append(f"unknown fields ignored: {extra[:8]}" + (f" and {len(extra) - 8} more" if len(extra) > 8 else ""))
+    if req.checks:
+        qs = sorted(have)
+        depth = chain_depth(req, qs) if len(qs) <= 400 else 0
+        if depth > tested_links:
+            w.append(f"a chain of {depth} cross-check links is longer than this model is tested on ({tested_links}); "
+                     "answers there are labelled 'check'" + (" - try liminal/decide-2" if tested_links < 32 else ""))
+    return w
 
 
 def bound_breach(value: float, b: "Bound") -> str:
@@ -192,6 +255,7 @@ class Engine:
             if len(cls) > C:
                 notes[qid] = f"{len(cls)} distinct values; the {C} best-supported were weighed, the rest dropped"
                 groups[qid] = cls[:C]
+        order = [q for q in order if groups[q]]       # a declared quantity with no claims has nothing to decide
         return qs, order, groups, notes
 
     # ------------------------------------------------------------------ graph
@@ -260,6 +324,12 @@ class Engine:
 
     # ------------------------------------------------------------------ decide
     def decide(self, req: DecideRequest) -> dict:
+        out = self._decide_filtered(req)
+        if w := request_warnings(req, getattr(self, "tested_links", 8)):
+            out["warnings"] = w
+        return out
+
+    def _decide_filtered(self, req: DecideRequest) -> dict:
         """Scope filter (if any quantity sets a scope), then the model. Without scopes this is exactly _decide."""
         scoped = {q.id: q for q in (req.quantities or []) if q.scope}
         if not scoped and not req.bounds:
@@ -290,7 +360,7 @@ class Engine:
         out = {"decisions": [], "engine": "liminal-workspace-v1", "tiers": RATES}
         if keep:
             sub = req.model_copy(update={"claims": [req.claims[k] for k in keep],
-                                         "quantities": [q for q in (req.quantities or []) if q.id in kept_q]})
+                                         "quantities": [q for q in (req.quantities or []) if q.id not in empty]})
             out = self._decide(sub)
             for d in out["decisions"]:
                 for cand in d["candidates"]:
@@ -366,6 +436,11 @@ class Engine:
                             "confidence": round(conf, 4), "trust": trust, "reasons": reason, "decided_by": "weighted vote (fallback)" if fallback else "liminal",
                             "weighted_vote_value": cls[vote]["value"], "candidates": cands,
                             **({"note": notes[qid]} if qid in notes else {})})
+        for qid, q in qs.items():
+            if not groups[qid]:
+                out.append({"quantity": qid, "label": q.label, "value": None, "confidence": 0.0, "trust": "check",
+                            "reasons": ["no claims for this quantity"], "decided_by": "no claims",
+                            "weighted_vote_value": None, "candidates": []})
         return {"decisions": out, "engine": "liminal-workspace-v1", "tiers": RATES}
 
 

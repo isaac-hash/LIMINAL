@@ -33,6 +33,7 @@ from pathlib import Path
 import torch
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import ValidationError
 
 from liminal_api import billing as B
@@ -45,13 +46,34 @@ torch.set_num_threads(int(os.environ.get("LIMINAL_THREADS", "2")))
 
 app = FastAPI(title="LIMINAL API", version="0.1.0")
 _decide = D.Engine(MODELS / "decide_liminal.pt")
+_decide.tested_links = 8     # exact far-end accuracy to 8 links with adaptive steps (SUMMARY AF)
 # liminal/decide-2: trained on deep cross-checked chains with a per-step reach probe (SUMMARY AH). Exact to 32 links in
 # tests, same results as liminal/decide on ordinary requests. Larger graph limits and ~3 steps per link.
 _decide2 = D.Engine(MODELS / "decide2_liminal.pt", slots=160, quantities=48, max_factors=400, steps=(12, 3, 160),
                    fit_batch=True) \
     if (MODELS / "decide2_liminal.pt").exists() else None
+if _decide2 is not None:
+    _decide2.tested_links = 32   # exact to 32 links (SUMMARY AH)
 DECIDE = {"liminal/decide": lambda: _decide, "liminal/decide-1": lambda: _decide, "liminal/decide-2": lambda: _decide2}
 _documents = None  # loaded on first use (needs no upstream key until called)
+_DOC_INIT = threading.Lock()
+# The model runs off the event loop (health checks and other requests keep answering), one request per decide engine at
+# a time: Engine.decide sets the model's step count per request, so two requests on one engine must not interleave.
+_ENGINE_LOCKS: dict[int, threading.Lock] = {}
+
+
+def _run_decide(eng, req):
+    lock = _ENGINE_LOCKS.setdefault(id(eng), threading.Lock())
+    with lock:
+        return eng.decide(req)
+
+
+def _documents_engine():
+    global _documents
+    with _DOC_INIT:
+        if _documents is None:
+            _documents = DOC.Engine(MODELS / "documents_liminal.pt")
+    return _documents
 
 MODEL_CARDS = [
     {"id": "liminal/decide", "object": "model", "owned_by": "liminal", "created": 1798000000,
@@ -133,7 +155,7 @@ def _authorised(authorization: str | None) -> bool:
 
 def _last_user_text(messages: list) -> str:
     for m in reversed(messages or []):
-        if m.get("role") == "user":
+        if isinstance(m, dict) and m.get("role") == "user":
             c = m.get("content")
             if isinstance(c, list):
                 return "\n".join(p.get("text", "") for p in c if isinstance(p, dict) and p.get("type") == "text")
@@ -207,14 +229,17 @@ def usage_endpoint(authorization: str | None = Header(default=None)):
 
 @app.post("/v1/chat/completions")
 async def chat(request: Request, authorization: str | None = Header(default=None)):
-    global _documents
     who = _caller(authorization)
     if who is None:
         return _err(401, "invalid API key", "authentication_error")
     try:
         body = await request.json()
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         return _err(400, "body must be JSON")
+    if not isinstance(body, dict):
+        return _err(400, "body must be a JSON object with 'model' and 'messages'")
+    if not isinstance(body.get("messages"), list) or not body["messages"]:
+        return _err(400, "'messages' must be a non-empty list of {role, content} objects")
     model = (body.get("model") or "").removeprefix("liminal:")
     limit_id = (authorization or "").removeprefix("Bearer ").strip() or (request.client.host if request.client else "anon")
     allowed, rl_headers = _limiter.take(limit_id, model)
@@ -240,19 +265,21 @@ async def chat(request: Request, authorization: str | None = Header(default=None
             eng = DECIDE[model]()
             if eng is None:
                 return _err(404, f"{model} is not installed on this server (models/api/decide2_liminal.pt missing)", "not_found_error")
-            req = D.DecideRequest(**_json_from(text))
+            spec = _json_from(text)
+            if not isinstance(spec, dict):
+                raise TypeError("not an object")
+            req = D.DecideRequest(**spec)
             afford(0, False)
-            result = {**eng.decide(req), "model": model}
+            result = {**(await run_in_threadpool(_run_decide, eng, req)), "model": model}
             content = json.dumps(result)
             usage = {"prompt_tokens": approx(text), "completion_tokens": approx(content), "total_tokens": approx(text) + approx(content)}
         elif model == "liminal/documents":
             req = _documents_request(text)
             afford(len(req.documents), req.verify)
-            if _documents is None:
-                _documents = DOC.Engine(MODELS / "documents_liminal.pt")
+            docs = await run_in_threadpool(_documents_engine)
             up = DOC.Upstream(key=byok_key, base=request.headers.get("x-upstream-base"),
                               model=request.headers.get("x-upstream-model")) if byok else None
-            result = _documents.answer(req, up=up)
+            result = await run_in_threadpool(lambda: docs.answer(req, up=up))
             content = json.dumps({k: result[k] for k in ("answers", "trust")}) if want_json else _documents_text(result)
             u = result["usage"]
             usage = {"prompt_tokens": u["prompt_tokens"], "completion_tokens": u["completion_tokens"],
@@ -265,7 +292,7 @@ async def chat(request: Request, authorization: str | None = Header(default=None
         return _err(400, "the last user message must be JSON for this model (a ```json block is fine)")
     except ValidationError as e:
         return _err(422, "request does not match the schema: " + "; ".join(
-            f"{'.'.join(str(x) for x in er['loc'])}: {er['msg']}" for er in e.errors()[:5]))
+            f"{'.'.join(str(x) for x in er['loc']) or 'request'}: {er['msg']}" for er in e.errors()[:5]))
     except ValueError as e:
         return _err(400, str(e))
     except Exception as e:  # noqa: BLE001  upstream failures etc.
