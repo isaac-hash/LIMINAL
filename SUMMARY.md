@@ -428,3 +428,27 @@ and period.
 - **What's left:** inflation, where no source states which month it measures.
 
 Tests: 25 pass, including the new `tests/test_decide_scope.py`.
+
+## AM. Analyscope A/B with scope tagging (2026-12-26)
+
+Analyscope bf4e381 (gated + harvest + scope: the harvest says what each figure counts and where; the quantity carries the
+target place and customer). Batch `2026-12-26T0021Z`, 10 ideas x 3 runs, all 30 completed, ₦71 and 4.9 min per check.
+- Mean score 80.9 vs 79.8 no LIMINAL (+1.1, 6/10 ideas up, sign-flip p=0.09) and 82.0 gated without scope (-1.0, p=0.22).
+  Run-to-run noise; the eval score does not measure market-size correctness.
+- Customer counts in range on the answer key (AB): 9/12, same as gated (no LIMINAL 8/12). Pharmacies still wrong in all
+  runs: PCN's 1,084 was never found (retrieval, not decision).
+- Scope excluded 12 harvested figures. Right: 6 poultry counts for Nigeria, single villages or farm settlements, or farm
+  managers rather than birds. Wrong: 4 Ibadan school spends and 1 Abuja short-let count, because the target place was read
+  as the whole clause ("private school oyo state ibadan target parent are payer"); 1 debatable (analyscope).
+- LIMINAL changed one input, on "trust" (0.92), and it was wrong: laundry customer_count 1.62m -> 13.49m. The 1.62m was
+  built from that same Lagos population figure (E5.1 x 60% x 20%), and the rival's own source said "broader than the target".
+  The analyst's own alternatives carried no scope, so nothing stopped it.
+Fixes (Analyscope, next commit after bf4e381): (1) a rival the analyst's figure is derived from (its evidence id is cited in
+the analyst's source), or whose source says it counts a broader/narrower population, is set aside before LIMINAL and shown
+as excluded; (2) target place = place after the last in/on/across before any who-clause, cut at ; ( and clause words, a comma
+list means any of them; (3) customers: the harvest says whether a figure counts the same customers as the unit (same/broader/
+narrower/other) instead of comparing nouns, which split listings from apartments and farmers from farms; (4) only the count is
+scoped (a spend from Ibadan is evidence for Oyo State; words cannot tell). Replay of the recorded runs under (1), (2), (4):
+the laundry change is set aside, the Ibadan/Abuja wrong exclusions disappear, the poultry ones stay. (3) needs a new run.
+Reading: at this layer LIMINAL's errors come from what it is given (definitions, derivations), not from weighing; the fixes
+are code at extraction, as in AL.
