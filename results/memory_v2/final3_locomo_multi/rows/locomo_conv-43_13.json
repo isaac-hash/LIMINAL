@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-43_13", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Reads fantasy books", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Reads fantasy books", "cost": 0.000518591, "v2": true, "alone": true}

@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-50_59", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "1", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "1", "cost": 0.0005683500000000001, "v2": false, "alone": false}
+{"qid": "locomo_conv-50_59", "abs": false, "intent": "current", "route": "current", "answer": "a new Ferrari", "answer_pass2": "one Ferrari", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "1", "cost": 0.0008767270000000001, "v2": false, "alone": false}

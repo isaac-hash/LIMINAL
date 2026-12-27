@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-50_102", "abs": false, "intent": "current", "route": "current", "answer": "Miami", "answer_pass2": "Miami", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Miami", "cost": 0.00046802400000000004, "v2": true, "alone": true}
+{"qid": "locomo_conv-50_102", "abs": false, "intent": "current", "route": "current", "answer": "Miami", "answer_pass2": "Miami", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Miami", "cost": 0.00049264, "v2": true, "alone": true}

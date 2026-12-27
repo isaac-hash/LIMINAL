@@ -1,1 +1,1 @@
-{"qid": "b01defab", "abs": false, "intent": "other", "route": "routed to LLM", "answer": "Yes", "answer_pass2": "Yes", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "Yes", "cost": 0.0017598229999999998, "v2": true, "alone": true}
+{"qid": "b01defab", "abs": false, "intent": "other", "route": "routed to LLM", "answer": "Yes", "answer_pass2": "Yes", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "Yes", "cost": 0.0017890229999999998, "v2": true, "alone": true}

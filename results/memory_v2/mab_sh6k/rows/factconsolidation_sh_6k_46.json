@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_6k_46", "abs": false, "intent": "current", "route": "current", "answer": "The Beatles", "answer_pass2": "The Beatles", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "The Beatles", "cost": 0.00093749, "v2": true, "alone": true}
+{"qid": "factconsolidation_sh_6k_46", "abs": false, "intent": "current", "route": "current", "answer": "The Beatles", "answer_pass2": "The Beatles", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "The Beatles", "cost": 0.000941524, "v2": true, "alone": true}

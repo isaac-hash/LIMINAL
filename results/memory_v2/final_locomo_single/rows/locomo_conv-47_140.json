@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-47_140", "abs": false, "intent": "current", "route": "current", "answer": "game progress", "answer_pass2": "game progress", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "A game", "cost": 0.00041812999999999996, "v2": true, "alone": true}
+{"qid": "locomo_conv-47_140", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "A game", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "A game", "cost": 0.00022801199999999996, "v2": true, "alone": true}

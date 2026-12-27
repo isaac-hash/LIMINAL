@@ -701,3 +701,27 @@ Reading: on general recall over long real chats, v2 is level with reading everyt
 at saying "not mentioned", but its trust label is not yet safe there; on the knowledge-update / conflicting-fact
 questions it was built for, it is well ahead and its trust label met 2% on fresh MQuAKE (AV). Next: an attribution check
 (a first-person quote counts only for its speaker), tested on a third fresh LoCoMo sample.
+
+## AY. Speaker attribution + wider scope gate; LoCoMo held-out #3 (2026-12-27)
+
+- **Attribution check (code):** a first-person quote ("I", "my", "me") counts only for whoever said that line; in named
+  two-speaker chats a mention is dropped when the question names the other speaker; in user/assistant chats the
+  assistant's first-person lines never count for a question about the user.
+- **Scope gate v2:** stated counts ("how many followers do I have now") are single values; only totals that must be
+  added up from separate events are routed out. LongMemEval KU had 50 of 78 questions gated out before.
+- Dev after both (held-out #1 and #2 are now dev): LongMemEval KU 0.910 vs 0.846, trust coverage 0.15 -> 0.33, 0 errors;
+  LongMemEval-S 0.833 vs 0.808, coverage 0.14 -> 0.30, 0 errors; LoCoMo #2 adversarial 0.36 -> 0.50, trust errors 2 -> 1.
+  The one left ("What art has Dave been getting into?", labelled not mentioned) is a label problem: Dave says "I've
+  been getting into photography recently" in session 27 and "I've taken up photography" in session 30.
+- **Held-out #3 (fresh LoCoMo, seed 2029, 0 overlap with #1/#2), scored once:**
+| | reading everything | v2 | trust |
+|---|---|---|---|
+| single-hop | 0.82 | 0.82 | 9 / 1 error |
+| multi-hop | 0.56 | 0.48 | 1 / 0 |
+| adversarial | 0.08 | **0.42** | 5 / 0 |
+  Trust lane 1 error in 15 (6.7%; Clopper-Pearson upper ~30% at this size). The error: "Which new yoga pose did Deborah
+  share a photo of?" - she named two new poses in one session (Dancer, then a tree pose in a photo); v2 trusted the first.
+  Not an update but two values at once. Candidate rule for the next held-out: two different exact values with no time
+  order between them (same session) block trust.
+Reading: speaker mix-ups are gone on fresh data. Long real chats: tie on single-hop, -8 on multi-hop, 5x on not
+mentioned; trust 6.7% (1/15) - better than #2 (12.5%), still not 2%, and 15 trusted answers is too few to show 2%.

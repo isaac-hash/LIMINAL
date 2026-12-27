@@ -1,1 +1,1 @@
-{"qid": "mqmh_5_6", "abs": false, "intent": "current", "route": "current", "answer": "Boston", "answer_pass2": "Boston", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "North America", "cost": 0.0015312204, "v2": false, "alone": false}
+{"qid": "mqmh_5_6", "abs": false, "intent": "current", "route": "current", "answer": "Boston", "answer_pass2": "Boston", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "North America", "cost": 0.0015353543999999998, "v2": false, "alone": false}

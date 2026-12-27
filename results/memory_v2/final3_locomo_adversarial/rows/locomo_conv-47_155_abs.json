@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-47_155_abs", "abs": true, "intent": "not a single value", "route": "routed to LLM", "answer": "Bought groceries and cooked food for the homeless", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Bought groceries and cooked food for the homeless", "cost": 0.000243957, "v2": false, "alone": false}

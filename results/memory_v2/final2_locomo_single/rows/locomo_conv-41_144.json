@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-41_144", "abs": false, "intent": "current", "route": "current", "answer": "camping trip", "answer_pass2": "camping trip", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Camping", "cost": 0.0004053, "v2": true, "alone": true}
+{"qid": "locomo_conv-41_144", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Camping", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Camping", "cost": 0.00023426399999999998, "v2": true, "alone": true}

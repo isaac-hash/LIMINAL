@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-49_15", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Soda and candy", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Soda and candy", "cost": 0.000514465, "v2": true, "alone": true}

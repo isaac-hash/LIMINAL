@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-49_173_abs", "abs": true, "intent": "not a single value", "route": "routed to LLM", "answer": "Swimming", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Swimming", "cost": 0.000412517, "v2": false, "alone": false}
+{"qid": "locomo_conv-49_173_abs", "abs": true, "intent": "current", "route": "current", "answer": "swimming", "answer_pass2": "swimming", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "Swimming", "cost": 0.000881908, "v2": false, "alone": false}

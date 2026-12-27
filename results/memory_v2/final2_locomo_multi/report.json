@@ -1,6 +1,6 @@
 {
  "n": 50,
- "cost_usd": 0.0676,
+ "cost_usd": 0.0692,
  "accuracy": {
   "v2": 0.64,
   "alone": 0.68
@@ -12,8 +12,8 @@
  },
  "by_route": {
   "current": {
-   "n": 3,
-   "right": 3,
+   "n": 7,
+   "right": 4,
    "trusted": 1,
    "trusted_wrong": 0
   },
@@ -30,8 +30,8 @@
    "trusted_wrong": 0
   },
   "routed to LLM": {
-   "n": 45,
-   "right": 29,
+   "n": 41,
+   "right": 28,
    "trusted": 0,
    "trusted_wrong": 0
   },

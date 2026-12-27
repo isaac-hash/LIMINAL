@@ -1,1 +1,1 @@
-{"qid": "26bdc477", "abs": false, "intent": "current", "route": "current", "answer": "five trips", "answer_pass2": "five trips", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Five trips", "cost": 0.005965243999999999, "v2": true, "alone": true}
+{"qid": "26bdc477", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Five trips", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Five trips", "cost": 0.0057984379999999995, "v2": true, "alone": true}

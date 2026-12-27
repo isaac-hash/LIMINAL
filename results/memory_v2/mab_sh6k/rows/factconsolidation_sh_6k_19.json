@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_6k_19", "abs": false, "intent": "current", "route": "current", "answer": "Steve Jobs", "answer_pass2": "Steve Jobs", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Satya Nadella", "cost": 0.00095985, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_6k_19", "abs": false, "intent": "current", "route": "current", "answer": "Steve Jobs", "answer_pass2": "Steve Jobs", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Satya Nadella", "cost": 0.000963984, "v2": true, "alone": false}

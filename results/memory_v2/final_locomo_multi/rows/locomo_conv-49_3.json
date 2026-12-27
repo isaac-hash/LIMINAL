@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-49_3", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "2", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "2", "cost": 0.0005256080000000001, "v2": true, "alone": true}
+{"qid": "locomo_conv-49_3", "abs": false, "intent": "current", "route": "current", "answer": "Prius", "answer_pass2": "new Prius", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "2", "cost": 0.000863088, "v2": false, "alone": true}

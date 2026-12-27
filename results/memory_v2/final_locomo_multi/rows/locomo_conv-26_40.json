@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-26_40", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Twice", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Twice", "cost": 0.00043754800000000006, "v2": true, "alone": true}
+{"qid": "locomo_conv-26_40", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Twice", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Twice", "cost": 0.00042585200000000006, "v2": true, "alone": true}

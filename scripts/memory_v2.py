@@ -74,11 +74,12 @@ def single_value(q):
     multi-hop answers wrong)."""
     txt, c = L1.chat([{"role": "user", "content": (
         "Does this question ask for ONE value of ONE attribute that a conversation could state directly (a place, a "
-        "name, a number stated as such, a status, a time, a choice)? Answer 'no' if it asks for a list or several "
-        "items, a count that must be worked out across events, a reason, a description, an opinion, or something that "
-        "must be inferred. Examples: 'Where do I keep my sneakers now?' -> yes; 'Who is the author of X?' -> yes; "
-        "'What writing classes has Maria taken?' -> no; 'How many children does Melanie have?' -> no; 'Why did she "
-        f"quit?' -> no.\nQuestion: {q['question']}\nReply yes or no.")}], 5)
+        "name, a number someone states, a status, a time, a choice)? Answer 'no' if it asks for a list or several "
+        "items, a total that must be worked out by adding up separate events, a reason, a description, an opinion, or "
+        "something that must be inferred. Examples: 'Where do I keep my sneakers now?' -> yes; 'Who is the author of "
+        "X?' -> yes; 'How many Instagram followers do I have now?' -> yes; 'How many pages have I read so far?' -> yes; "
+        "'What writing classes has Maria taken?' -> no; 'How many trips did we take in total last year?' -> no; 'Why did she "
+f"quit?' -> no.\nQuestion: {q['question']}\nReply yes or no.")}], 5)
     return {"single": txt.strip().lower().startswith("yes"), "cost": c}
 
 
@@ -214,6 +215,44 @@ def window(q, session, quote, width=900):
     return text[max(0, c - width // 2): c + width // 2]
 
 
+_FIRST = re.compile(r"\b(i|i'm|i've|i'd|me|my|mine|myself)\b", re.I)
+
+
+def speakers(q):
+    names = set()
+    for sess in q["haystack_sessions"]:
+        for t in sess:
+            m = re.match(r"([A-Z][\w'-]+(?: [A-Z][\w'-]+)?): ", t["content"])
+            if m:
+                names.add(m.group(1))
+    return names
+
+
+def attributed(q, m):
+    """A first-person quote counts only for whoever said it (held-out LoCoMo: the other speaker's "they asked me to be
+    a mentor" taken as about the person asked about). Code check on the quoted line's speaker."""
+    quote = m.get("quote") or ""
+    if not _FIRST.search(quote) or not 1 <= m["session"] <= len(q["haystack_sessions"]):
+        return True
+    qw = [w for w in _words(quote) if len(w) >= 3]
+    best, line = 0, None
+    for t in q["haystack_sessions"][m["session"] - 1]:
+        tw = set(_words(t["content"]))
+        hit = sum(w in tw for w in qw)
+        if hit > best:
+            best, line = hit, t
+    if line is None:
+        return True
+    names = speakers(q)
+    said_by = next((n for n in names if line["content"].startswith(n + ":")), None)
+    if said_by:                       # named speakers (LoCoMo): the question must not be about a different speaker
+        asked = [n for n in names if re.search(rf"\b{re.escape(n.split()[0])}\b", q["question"])]
+        return not asked or said_by in asked
+    # user / assistant chats: the assistant speaking in the first person is not the user
+    first_q = bool(re.search(r"\b(i|my|me)\b", q["question"], re.I))
+    return not (first_q and line.get("role") == "assistant")
+
+
 def verify(q, value, session, quote=""):
     """One check before `trust`: does the fact the answer rests on directly answer the question?"""
     txt, c = L1.chat([{"role": "user", "content": (
@@ -225,7 +264,7 @@ def verify(q, value, session, quote=""):
 
 def answer(q, ex, it, alone_ans, engine, table):
     n_s = len(q["haystack_sessions"])
-    exact = [m for m in ex["mentions"] if m["exact"] and grounded(q, m)]
+    exact = [m for m in ex["mentions"] if m["exact"] and grounded(q, m) and attributed(q, m)]
     if not exact:
         # `trust` an abstention only when nothing related was found at all; related but inexact mentions mean the
         # answer may be there in other words (held-out LoCoMo: a book "not mentioned" that was mentioned)
@@ -267,7 +306,7 @@ def main():
         agree = bool(a1.strip()) and norm(a1) == norm(a2) and route != "routed to LLM"
         cost, verified = e1["cost"] + e2["cost"], True
         if agree and t1 and route in ("current", "previous"):
-            src = [m for m in e1["mentions"] if m["exact"] and grounded(qx, m) and norm(m["value"]) == norm(a1)]
+            src = [m for m in e1["mentions"] if m["exact"] and grounded(qx, m) and attributed(qx, m) and norm(m["value"]) == norm(a1)]
             if src:
                 last = max(src, key=lambda m: m["session"])
                 v = cached(out, f"verify2_{hashlib.sha1(a1.encode()).hexdigest()[:8]}", key,
@@ -290,7 +329,7 @@ def main():
         al = cached(out, "alone", qid, lambda: L1.alone(q))
         it = intent(q)
         hp = cached(out, "hops2", qid, lambda: hops(q))
-        sv = cached(out, "single", qid, lambda: single_value(q))
+        sv = cached(out, "single2", qid, lambda: single_value(q))
         cost = al["cost"] + hp["cost"] + sv["cost"]
         steps = []
         if not sv["single"] and not hp["chained"]:

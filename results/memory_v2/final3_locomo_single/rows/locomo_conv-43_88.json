@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-43_88", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "His dad signed him up for a local league when he was ten.", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "His dad signed him up for a local league when he was ten.", "cost": 0.000318454, "v2": true, "alone": true}

@@ -1,1 +1,1 @@
-{"qid": "0ddfec37", "abs": false, "intent": "previous", "route": "previous", "answer": "15 autographed baseballs", "answer_pass2": "This was not mentioned in our conversations.", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "15", "cost": 0.002243744, "v2": true, "alone": true}
+{"qid": "0ddfec37", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "15", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "15", "cost": 0.00174918, "v2": true, "alone": true}

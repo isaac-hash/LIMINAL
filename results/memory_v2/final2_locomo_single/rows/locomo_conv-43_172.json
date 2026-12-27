@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-43_172", "abs": false, "intent": "current", "route": "current", "answer": "Ireland", "answer_pass2": "Ireland", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Ireland", "cost": 0.00043117000000000003, "v2": true, "alone": true}
+{"qid": "locomo_conv-43_172", "abs": false, "intent": "current", "route": "current", "answer": "Ireland", "answer_pass2": "Ireland", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Ireland", "cost": 0.000455586, "v2": true, "alone": true}

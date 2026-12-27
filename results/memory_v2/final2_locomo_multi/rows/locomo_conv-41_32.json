@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-41_32", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Hiking", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Hiking", "cost": 0.000228402, "v2": false, "alone": false}
+{"qid": "locomo_conv-41_32", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Hiking", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Hiking", "cost": 0.000244782, "v2": false, "alone": false}

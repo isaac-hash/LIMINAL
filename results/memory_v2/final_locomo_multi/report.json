@@ -1,20 +1,20 @@
 {
  "n": 50,
- "cost_usd": 0.0668,
+ "cost_usd": 0.0687,
  "accuracy": {
-  "v2": 0.6,
+  "v2": 0.54,
   "alone": 0.64
  },
  "trust_lane": {
-  "coverage": 0.06,
+  "coverage": 0.04,
   "errors": 1,
-  "error_rate": 0.3333
+  "error_rate": 0.5
  },
  "by_route": {
   "current": {
-   "n": 7,
-   "right": 6,
-   "trusted": 3,
+   "n": 9,
+   "right": 5,
+   "trusted": 2,
    "trusted_wrong": 1
   },
   "previous": {
@@ -24,14 +24,14 @@
    "trusted_wrong": 0
   },
   "abstain": {
-   "n": 2,
+   "n": 3,
    "right": 0,
    "trusted": 0,
    "trusted_wrong": 0
   },
   "routed to LLM": {
-   "n": 41,
-   "right": 24,
+   "n": 38,
+   "right": 22,
    "trusted": 0,
    "trusted_wrong": 0
   },

@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-30_29", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Paris and Rome", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Paris and Rome", "cost": 0.00030174839999999993, "v2": true, "alone": true}

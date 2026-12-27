@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-49_42", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "A friend gave him a painting that inspired him.", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "A friend gave him a painting that inspired him.", "cost": 0.000461252, "v2": true, "alone": true}
