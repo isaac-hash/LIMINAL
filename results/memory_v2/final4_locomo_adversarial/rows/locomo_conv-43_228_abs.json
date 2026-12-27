@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-43_228_abs", "abs": true, "intent": "not a single value", "route": "routed to LLM", "answer": "Playing basketball outside for hours", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Playing basketball outside for hours", "cost": 0.000237738, "v2": false, "alone": false}

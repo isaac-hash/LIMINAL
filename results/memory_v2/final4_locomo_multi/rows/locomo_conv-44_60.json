@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-44_60", "abs": false, "intent": "current", "route": "current", "answer": "three dogs (Toby, Buddy, and Scout)", "answer_pass2": "3 dogs", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "3", "cost": 0.0006690592000000001, "v2": true, "alone": true}

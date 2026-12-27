@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-42_23", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "The one she sent to a film contest", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "The one she sent to a film contest", "cost": 0.00046358600000000004, "v2": false, "alone": false}

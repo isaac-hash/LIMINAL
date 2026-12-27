@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-41_150", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Hiking, park, picnics, board games, movie nights", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Hiking, park, picnics, board games, movie nights", "cost": 0.0006551180000000001, "v2": true, "alone": true}

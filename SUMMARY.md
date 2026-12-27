@@ -725,3 +725,23 @@ questions it was built for, it is well ahead and its trust label met 2% on fresh
   order between them (same session) block trust.
 Reading: speaker mix-ups are gone on fresh data. Long real chats: tie on single-hop, -8 on multi-hop, 5x on not
 mentioned; trust 6.7% (1/15) - better than #2 (12.5%), still not 2%, and 15 trusted answers is too few to show 2%.
+
+## AZ. Same-session rule; LoCoMo held-out #4 (500 questions) (2026-12-27)
+
+- **Same-session rule:** a different value stated as an update in the session where the chosen value was last stated
+  blocks `trust` (two values, no time order). Dev: LoCoMo #3 single trust 9/1 error -> 4/0; LongMemEval KU and -S
+  unchanged (0 errors, coverage 0.32 / 0.30); MQuAKE single-hop 0.98, coverage 0.92, 0 errors.
+- **Held-out #4 (seed 2030, every remaining question pool, 0 overlap with #1-#3; 250 single / 100 multi / 150 not
+  mentioned), settings locked, scored once:**
+| | reading everything | v2 | trust |
+|---|---|---|---|
+| single-hop | **0.848** | 0.816 | 37 / **0 errors** |
+| multi-hop | 0.54 | 0.51 | 1 / 0 |
+| not mentioned | 0.127 | **0.413** | 11 / 4 |
+  Trust lane 4 errors in 49 (8.2%, 95% upper 17.7%); single-hop 0 in 37. The four: "What is Max good at according to
+  John?" (James said it - a third-person quote, so the first-person attribution rule missed it); "the sculpture of
+  Aragorn" (it was a painting: a false premise accepted); "Which country did John visit in 2021?" (Japan, but no year -
+  the qualifier ignored); "What did Gina receive from a dance contest?" (a trophy - Gina does say so, a label problem).
+Reading: trusted direct facts are clean at this size; trusted answers to trick questions are not. Next (needs a new
+held-out): "according to / mention / say" questions require the quote's speaker; the deciding-text check must also
+confirm the question's qualifiers (object, year) - a premise check.

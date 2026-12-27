@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-42_152", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Because she's lactose intolerant", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Because she's lactose intolerant", "cost": 0.000328006, "v2": true, "alone": true}

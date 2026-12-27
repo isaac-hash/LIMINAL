@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-43_138", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Physical therapy and strengthening", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Physical therapy and strengthening", "cost": 0.00037144799999999997, "v2": true, "alone": true}

@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-41_83", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Education and infrastructure", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Education and infrastructure", "cost": 0.00035174, "v2": true, "alone": true}

@@ -6,7 +6,7 @@
   "alone": 0.8462
  },
  "trust_lane": {
-  "coverage": 0.333,
+  "coverage": 0.321,
   "errors": 0,
   "error_rate": 0.0
  },
@@ -14,7 +14,7 @@
   "current": {
    "n": 42,
    "right": 39,
-   "trusted": 25,
+   "trusted": 24,
    "trusted_wrong": 0
   },
   "previous": {

@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-43_137", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "His story didn't go the way he wanted.", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "His story didn't go the way he wanted.", "cost": 0.000225062, "v2": true, "alone": true}

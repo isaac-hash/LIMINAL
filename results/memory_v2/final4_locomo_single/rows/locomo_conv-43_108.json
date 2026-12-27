@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-43_108", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Start a foundation and do charity work", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Start a foundation and do charity work", "cost": 0.000344812, "v2": true, "alone": true}

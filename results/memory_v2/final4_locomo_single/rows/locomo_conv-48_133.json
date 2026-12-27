@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-48_133", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Interning at an engineering firm", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Interning at an engineering firm", "cost": 0.00042404400000000005, "v2": true, "alone": true}

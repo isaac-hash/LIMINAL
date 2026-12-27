@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-42_140", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "A road trip for research", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "A road trip for research", "cost": 0.00034715600000000005, "v2": false, "alone": false}

@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-43_154", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Electric", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Electric", "cost": 0.0002820310000000001, "v2": true, "alone": true}

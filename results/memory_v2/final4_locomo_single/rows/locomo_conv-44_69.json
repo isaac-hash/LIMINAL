@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-44_69", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "From a flyer at her local pet store", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "From a flyer at her local pet store", "cost": 0.0002177748, "v2": true, "alone": true}

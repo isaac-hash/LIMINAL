@@ -1,1 +1,1 @@
-{"qid": "mqsh_0_2", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Cheers", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Cheers", "cost": 0.000703754, "v2": false, "alone": false}
+{"qid": "mqsh_0_2", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Cheers", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Cheers", "cost": 0.000720081, "v2": false, "alone": false}

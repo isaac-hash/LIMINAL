@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-42_138", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "A cool old book collection", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "A cool old book collection", "cost": 0.00024449, "v2": true, "alone": true}

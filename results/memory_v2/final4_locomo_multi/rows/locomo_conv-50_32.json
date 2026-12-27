@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-50_32", "abs": false, "intent": "current", "route": "current", "answer": "San Francisco car workshop", "answer_pass2": "San Francisco car workshop", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "San Francisco", "cost": 0.0005344420000000001, "v2": true, "alone": true}

@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-49_37", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Grilled chicken and veggie stir-fry", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Grilled chicken and veggie stir-fry", "cost": 0.0007187029999999999, "v2": true, "alone": true}

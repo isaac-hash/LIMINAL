@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-44_125_abs", "abs": true, "intent": "current", "route": "current", "answer": "smaller dog", "answer_pass2": "This was not mentioned in our conversations.", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "Smaller dog", "cost": 0.0003363982000000001, "v2": false, "alone": false}

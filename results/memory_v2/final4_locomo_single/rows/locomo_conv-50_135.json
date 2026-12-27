@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-50_135", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Paying attention to small details", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Paying attention to small details", "cost": 0.000305183, "v2": true, "alone": true}

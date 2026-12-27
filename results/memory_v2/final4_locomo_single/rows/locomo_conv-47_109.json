@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-47_109", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Routine examination and vaccination", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Routine examination and vaccination", "cost": 0.000244277, "v2": true, "alone": true}

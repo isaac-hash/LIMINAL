@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-41_81", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "From a trip to England", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "From a trip to England", "cost": 0.0003356021, "v2": true, "alone": true}

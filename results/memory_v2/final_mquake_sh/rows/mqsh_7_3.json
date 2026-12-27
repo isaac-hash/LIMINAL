@@ -1,1 +1,1 @@
-{"qid": "mqsh_7_3", "abs": false, "intent": "current", "route": "current", "answer": "Netflix", "answer_pass2": "Netflix", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "HBO", "cost": 0.000985322, "v2": true, "alone": false}
+{"qid": "mqsh_7_3", "abs": false, "intent": "current", "route": "current", "answer": "Netflix", "answer_pass2": "Netflix", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "HBO", "cost": 0.000967306, "v2": true, "alone": false}

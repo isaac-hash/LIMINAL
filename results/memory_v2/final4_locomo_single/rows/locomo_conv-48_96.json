@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-48_96", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Checking out yoga classes", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Checking out yoga classes", "cost": 0.00031698399999999997, "v2": true, "alone": true}

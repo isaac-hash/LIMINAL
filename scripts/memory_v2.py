@@ -321,8 +321,17 @@ def main():
             ex_m = [m for m in e1["mentions"] + e2["mentions"] if m["exact"]]
             last = max([m["session"] for m in ex_m if norm(m["value"]) == norm(a1)] or [0])
             pending = any(m["kind"] == "plan" and norm(m["value"]) != norm(a1) and m["session"] >= last for m in ex_m)
+        # two values at once: a different value stated as an update in the SAME session the chosen value was last
+        # stated in (held-out #3: two new yoga poses in one session) - no time order separates them, so never `trust`
+        twin = False
+        if route == "current" and a1.strip():
+            allm = [m for m in e1["mentions"] + e2["mentions"] if grounded(qx, m) and attributed(qx, m)]
+            last = max([m["session"] for m in allm if norm(m["value"]) == norm(a1)] or [0])
+            twin = any(m["kind"] == "update" and m["session"] == last and norm(m["value"]) != norm(a1)
+                       and norm(a1) not in norm(m["value"]) and norm(m["value"]) not in norm(a1) for m in allm)
         return {"answer": a1, "answer_pass2": a2, "route": route, "agree": agree, "verified": verified,
-                "pending_change": pending, "trust": bool(t1 and agree and verified and not pending), "cost": cost}
+                "pending_change": pending, "same_session_twin": twin,
+                "trust": bool(t1 and agree and verified and not pending and not twin), "cost": cost}
 
     def one(q):
         qid = q["question_id"]
