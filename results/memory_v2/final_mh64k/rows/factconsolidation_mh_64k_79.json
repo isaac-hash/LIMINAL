@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_64k_79", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "North America", "answer_pass2": "North America", "agree": false, "trust": false, "alone_answer": "North America", "verified": true, "cost": 0.0009625360000000002, "v2": false, "alone": false}

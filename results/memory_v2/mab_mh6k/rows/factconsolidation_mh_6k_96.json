@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_6k_96", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Paris", "answer_pass2": "Paris", "agree": false, "trust": false, "alone_answer": "Paris", "verified": true, "cost": 0.0008849439999999999, "v2": false, "alone": false}

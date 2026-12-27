@@ -1,0 +1,1 @@
+{"qid": "5a4f22c0", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "TechCorp", "answer_pass2": "TechCorp", "agree": false, "trust": false, "alone_answer": "TechCorp", "verified": true, "cost": 0.0018816140000000002, "v2": true, "alone": true}

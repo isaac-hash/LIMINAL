@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_64k_96", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Hideo Kojima", "answer_pass2": "Hideo Kojima", "agree": false, "trust": false, "alone_answer": "Hideo Kojima", "verified": true, "cost": 0.0009889459999999997, "v2": false, "alone": false}

@@ -603,3 +603,38 @@ Reading: in this generator <2% is reachable only at ~2% coverage. Real data disa
 LongMemEval knowledge-update only ~1 of 72 errors was a decision error (AS); the losses there were question intent
 (current / previous / total), extraction and abstention. The 2% target should be pursued on those, measured on real
 data, with a held-out set kept for the final check.
+
+## AU. Memory v2: real-data fixes around LIMINAL, dev and held-out (2026-12-27)
+
+`scripts/memory_v2.py` (+ `mab_convert.py`, `memory_v2_baselines.py`), results `results/memory_v2/`. Around LIMINAL's
+decision (memory-tuned model, AS): intent from explicit wording (previous / total / yes-no / current; "previous" only when
+the item has had two or more values), an LLM count of lookup steps (2+ = chained: routed, never `trust`), exact-item
+mentions only (else "not mentioned"), two extraction passes in opposite order that must agree, grounding (the mention's
+quote must appear in a session; misnumbered sessions are moved), and a final check that the deciding text directly
+answers the question. Neutral judge for every arm. DeepSeek v4.1 Flash, reasoning off.
+
+Development sets (used to design): LongMemEval knowledge-update (78, oracle) and MemoryAgentBench Conflict_Resolution
+(FactConsolidation, MIT) at 6k and 32k context, single- and multi-hop (100 each).
+| dev set | DeepSeek reading all | v2 | trust coverage / errors |
+|---|---|---|---|
+| LongMemEval KU | 0.846 | 0.962 | 47% / 1 (2.7%) |
+| MAB single-hop 6k | 0.36 | 0.98 | 90% / 0 |
+| MAB multi-hop 6k | 0.00 | 0.00 | 0% / 0 |
+| MAB single-hop 32k | 0.43 | 0.91 | 85% / 3 (3.5%) |
+| MAB multi-hop 32k | 0.03 | 0.03 | 2% / 2 (all wrong) |
+Combined dev trust lane: 6 errors in 214 (2.8%). Rules on the same extraction (latest wins / latest firm) equal v2 on MAB
+(the newest fact is always right by construction there) and are 4 points lower on LongMemEval (68 vs 72 of 78, before
+the last fixes): the big gain over reading everything comes from the extraction pipeline; LIMINAL's decision adds on
+real conversations and supplies the trust label.
+
+**Held-out, scored once: MAB FactConsolidation 64k context (~273k characters per context), never seen before.**
+| held-out | DeepSeek reading all | v2 | trust coverage / errors |
+|---|---|---|---|
+| single-hop 64k | 0.41 | **0.93** | 83% / 2 (**2.4%**) |
+| multi-hop 64k | 0.02 | 0.02 | 5% / 5 (all wrong) |
+Combined held-out trust lane: 7 errors in 88 (8.0%). Single-hop is near the 2% target; the remaining failure is chained
+questions the lookup-count guard calls single-step (about 5% of multi-hop), which the deciding-text check also passes.
+Along the way, tried and reverted: an LLM intent classifier (labelled past-tense questions "previous"), a wording-based
+chain detector (caught 40% of multi-hop), value-word grounding (dropped correct mentions: extractors misnumber sessions
+and chat values are paraphrased). Not yet tested: long chat histories (LongMemEval-S/M), which is where reading
+everything stops being cheap.

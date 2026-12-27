@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_32k_93", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "German", "answer_pass2": "German", "agree": false, "trust": false, "alone_answer": "German", "verified": true, "cost": 0.000685226, "v2": false, "alone": false}

@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_64k_69", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Peta Murgatroyd speaks English.", "answer_pass2": "Peta Murgatroyd speaks English.", "agree": false, "trust": false, "alone_answer": "Peta Murgatroyd speaks English.", "verified": true, "cost": 0.0009930070000000002, "v2": false, "alone": false}

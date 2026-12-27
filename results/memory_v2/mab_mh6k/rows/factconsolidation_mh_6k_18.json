@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_6k_18", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Politician", "answer_pass2": "Politician", "agree": false, "trust": false, "alone_answer": "Politician", "verified": true, "cost": 0.00095376, "v2": false, "alone": false}

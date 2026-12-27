@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_64k_32", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Detroit", "answer_pass2": "This was not mentioned in our conversations.", "agree": false, "trust": false, "alone_answer": "Detroit", "verified": true, "cost": 0.0032411700000000002, "v2": false, "alone": false}

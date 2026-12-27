@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_32k_44", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Providence", "answer_pass2": "Providence", "agree": false, "trust": false, "alone_answer": "Providence", "verified": true, "cost": 0.000651286, "v2": false, "alone": false}

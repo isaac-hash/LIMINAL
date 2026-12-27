@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_64k_46", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Rodrigo Duterte", "answer_pass2": "Rodrigo Duterte", "agree": false, "trust": false, "alone_answer": "Rodrigo Duterte", "verified": true, "cost": 0.0010626199999999998, "v2": false, "alone": false}

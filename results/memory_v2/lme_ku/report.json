@@ -1,0 +1,40 @@
+{
+ "n": 78,
+ "cost_usd": 0.1672,
+ "accuracy": {
+  "v2": 0.9615,
+  "alone": 0.8462
+ },
+ "trust_lane": {
+  "coverage": 0.474,
+  "errors": 1,
+  "error_rate": 0.027
+ },
+ "by_route": {
+  "current": {
+   "n": 46,
+   "right": 44,
+   "trusted": 29,
+   "trusted_wrong": 1
+  },
+  "previous": {
+   "n": 2,
+   "right": 2,
+   "trusted": 2,
+   "trusted_wrong": 0
+  },
+  "abstain": {
+   "n": 6,
+   "right": 6,
+   "trusted": 6,
+   "trusted_wrong": 0
+  },
+  "routed to LLM": {
+   "n": 24,
+   "right": 23,
+   "trusted": 0,
+   "trusted_wrong": 0
+  }
+ },
+ "chained": 17
+}

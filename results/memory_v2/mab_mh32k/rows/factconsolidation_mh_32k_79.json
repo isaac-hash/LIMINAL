@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_32k_79", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Freiburg im Breisgau", "answer_pass2": "Freiburg im Breisgau", "agree": false, "trust": false, "alone_answer": "Freiburg im Breisgau", "verified": true, "cost": 0.000756154, "v2": false, "alone": false}

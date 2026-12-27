@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_64k_18", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "baseball", "answer_pass2": "baseball", "agree": false, "trust": false, "alone_answer": "baseball", "verified": true, "cost": 0.0009565359999999999, "v2": false, "alone": false}

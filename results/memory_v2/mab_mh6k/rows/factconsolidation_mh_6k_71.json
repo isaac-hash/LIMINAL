@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_6k_71", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Donald Trump", "answer_pass2": "Donald Trump", "agree": false, "trust": false, "alone_answer": "Donald Trump", "verified": true, "cost": 0.0009187350000000001, "v2": false, "alone": false}

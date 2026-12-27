@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_32k_47", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Bethlehem", "answer_pass2": "Bethlehem", "agree": false, "trust": false, "alone_answer": "Bethlehem", "verified": true, "cost": 0.0008422440000000001, "v2": false, "alone": false}

@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_64k_30", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Catholic Church", "answer_pass2": "Catholic Church", "agree": false, "trust": false, "alone_answer": "Catholic Church", "verified": true, "cost": 0.001026582, "v2": false, "alone": false}

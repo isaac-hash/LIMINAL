@@ -1,0 +1,281 @@
+"""Memory v2: the fixes LongMemEval showed were needed (SUMMARY AS/AT), around LIMINAL's decision.
+
+    python scripts/memory_v2.py --data results/longmemeval/longmemeval_oracle.json --type knowledge-update --out results/memory_v2/lme_ku
+
+1. Intent: what the question asks for - current value, previous value, a total/aggregate, or other. LIMINAL decides the
+   current value; previous is the value asserted before it; totals and other questions go to the LLM (labelled check).
+2. Abstain: the extractor marks whether each mention is about EXACTLY the thing asked (same item, same person). With no
+   exact mention the answer is "not mentioned" - LongMemEval's abstention questions ask about a near-miss item.
+3. Two passes: extraction runs twice with different orderings (oldest-first, newest-first). `trust` needs both passes to
+   produce the same answer, plus LIMINAL `trust` for current values.
+Answers are judged by DeepSeek against the gold answer; everything is cached under --out.
+"""
+from __future__ import annotations
+
+import argparse, concurrent.futures as cf, hashlib, json, os, re, sys, threading, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts")); sys.path.insert(0, str(ROOT / "demos" / "agent_memory"))
+import longmemeval_ku as L1  # noqa: E402  (chat, history, alone, judge)
+
+KINDS = L1.KINDS
+FIRM = {"update", "correction", "fell_through"}
+INTENTS = ["current", "previous", "total", "other"]
+_LOCK = threading.Lock()
+
+
+def cached(out, kind, qid, fn):
+    f = out / "cache" / f"{kind}_{qid}.json"
+    if f.exists():
+        return json.loads(f.read_text())
+    v = fn(); f.write_text(json.dumps(v)); return v
+
+
+_PREV = re.compile(r"\b(previous(ly)?|before (i|my|the|it)|earlier|originally|initially|used to|prior to|at first|"
+                   r"in the first|first time)\b", re.I)
+_TOTAL = re.compile(r"\b(in total|altogether|combined|so far|since i (started|began)|all together|total)\b", re.I)
+
+
+# a question that chains relations ("the country of citizenship of the spouse of the author of X") needs several facts
+# combined; one picked value cannot answer it, so it never gets `trust` (held-out MAB multi-hop: trust 88% wrong)
+_CHAIN = re.compile(r"\b(of|by|in|with|for)\s+the\s+\w+(\s+\w+){0,3}\s+(of|by|associated with|played by|founded by)\s", re.I)
+_YESNO = re.compile(r"^\s*(do|does|did|is|are|was|were|have|has|had|can|could|will|would|should)\b", re.I)
+
+
+def intent(q):
+    """What the question asks for, from explicit wording (auditable, not tuned per question). A past-tense question
+    ('What was my personal best time?') still asks for the latest value unless it says previous/before/earlier.
+    Yes/no questions go to the LLM (there is no single value to pick)."""
+    t = q["question"]
+    it = "other" if _YESNO.search(t) else "previous" if _PREV.search(t) else "total" if _TOTAL.search(t) else "current"
+    return {"intent": it, "cost": 0.0}
+
+
+def hops(q):
+    """How many lookups in sequence the question needs. Two or more (find X, then a property of X) means no single picked
+    value answers it, so it is never `trust`."""
+    txt, c = L1.chat([{"role": "user", "content": (
+        "Count the lookups needed, in sequence, to answer a question from a list of facts. A lookup finds one fact "
+        "about one subject. Examples:\n"
+        "'Which sport is goaltender associated with?' -> 1\n'Who is the author of Hard Times?' -> 1\n"
+        "'What was my personal best time in the charity 5K?' -> 1\n'Where do I keep my old sneakers now?' -> 1\n"
+        "'In which location did the spouse of Igor of Kiev pass away?' -> 2 (Igor's spouse, then where that person died)\n"
+        "'What is the country of citizenship of the spouse of the author of Our Mutual Friend?' -> 3\n\n"
+        f"Question: {q['question']}\nReply with the number only.")}], 5)
+    m = re.search(r"\d+", txt)
+    return {"hops": int(m.group(0)) if m else 1, "chained": bool(m and int(m.group(0)) >= 2), "cost": c}
+
+
+def extract(q, order):
+    prompt = (f"Chat history:\n{L1.history(q)}\n\nQuestion that will be asked later: {q['question']}\n\n"
+              f"List EVERY mention of the value this question asks about, {'oldest first' if order == 'asc' else 'newest first'}, "
+              "including old values, plans, guesses and corrections. For each: the value as a short canonical phrase (same "
+              "wording for the same value), the session number, who said it, how it was said "
+              f"({', '.join(KINDS)}; 'update' = firm statement of a new or current value; 'plan' = an intention not yet done), "
+              "and exact: true only if the mention is about EXACTLY the thing the question names (same item, same person, "
+              "same event), false if it is about something similar but different.\n"
+              'JSON only: {"mentions": [{"value": "25:50", "session": 2, "speaker": "user", "kind": "update", "exact": true, '
+              '"quote": "<= 15 words"}]}')
+    msgs = [{"role": "user", "content": prompt}]; cost = 0.0; mentions = []
+    for attempt in range(2):
+        txt, c = L1.chat(msgs); cost += c; errs = []
+        m = re.search(r"\{.*\}", txt, re.S)
+        try:
+            raw = json.loads(m.group(0))["mentions"] if m else None
+            assert isinstance(raw, list)
+            mentions = []
+            for i, x in enumerate(raw):
+                if not isinstance(x, dict) or x.get("kind") not in KINDS or not str(x.get("value", "")).strip() \
+                        or not isinstance(x.get("exact"), bool):
+                    errs.append(f"mention {i + 1}: kind in {KINDS}, a value, and exact true/false are required"); continue
+                try:
+                    s = int(x["session"])
+                except (KeyError, TypeError, ValueError):
+                    errs.append(f"mention {i + 1}: session must be a number"); continue
+                mentions.append({"value": " ".join(str(x["value"]).split()), "session": s, "kind": x["kind"],
+                                 "exact": x["exact"], "speaker": x.get("speaker", "user"), "quote": str(x.get("quote", ""))[:200]})
+        except Exception as e:
+            errs.append(f"reply is not the JSON asked for ({type(e).__name__})")
+        if not errs:
+            break
+        msgs += [{"role": "assistant", "content": txt}, {"role": "user", "content": "Fix and reply with the whole JSON:\n" + "\n".join(errs)}]
+    return {"mentions": mentions, "cost": cost}
+
+
+def judge(q, ans):
+    """Neutral judge (the same for every arm): does the response give the correct answer?"""
+    if not ans.strip():
+        return {"ok": False, "cost": 0.0}
+    txt, c = L1.chat([{"role": "user", "content": (
+        f"Question: {q['question']}\nCorrect answer: {q['answer']}\nResponse: {ans}\n\n"
+        "Does the response give the correct answer? It may add detail or mention other values, as long as the answer "
+        "it gives matches the correct answer. If the correct answer says the information was not mentioned, the "
+        "response is correct only if it says so. Reply yes or no.")}], 5)
+    return {"ok": txt.strip().lower().startswith("yes"), "cost": c}
+
+
+def norm(v):
+    return re.sub(r"[^a-z0-9: ]+", "", v.lower()).strip()
+
+
+def decide_current(mentions, n_sessions, engine, table):
+    """LIMINAL over the exact mentions -> (value, trust)."""
+    from memory.liminal_layer import features, dedupe
+    D, E = engine
+    vis = sorted([{"i": i, "value": norm(m["value"]), "shown": m["kind"], "session": m["session"] - 1, "orig": m["value"]}
+                  for i, m in enumerate(mentions)], key=lambda v: (v["session"], v["i"]))
+    dv = dedupe(vis); codes, claims, orig = {}, [], {}
+    for v, f in zip(dv, features(dv, n_sessions, True)):
+        codes.setdefault(v["value"], float(len(codes) + 1)); orig[codes[v["value"]]] = v["orig"]
+        claims.append({"quantity": "x", "value": codes[v["value"]], "reliability": table(f), "source": f"{f[0]} s{v['session']}"})
+    with _LOCK:
+        d = E.decide(D.DecideRequest(claims=claims))["decisions"][0]
+    return orig.get(d["value"], ""), d["trust"] == "trust", vis
+
+
+def previous_value(vis, current):
+    """The value asserted most recently before the current value was first firmly stated."""
+    cur = norm(current)
+    firm_cur = [v["session"] for v in vis if v["value"] == cur and v["shown"] in FIRM] or [v["session"] for v in vis if v["value"] == cur]
+    t = min(firm_cur) if firm_cur else 10 ** 9
+    before = [v for v in vis if v["value"] != cur and v["session"] <= t and v["shown"] in FIRM | {"passing"}]
+    return before[-1]["orig"] if before else ""
+
+
+def session_text(q, s):
+    if not 1 <= s <= len(q["haystack_sessions"]):
+        return ""
+    return " ".join(t["content"] for t in q["haystack_sessions"][s - 1])
+
+
+def _words(t):
+    return re.findall(r"[a-z0-9]+", (t or "").lower())
+
+
+def grounded(q, m):
+    """Code check that a mention exists: its quote (>= 70% of its words, in order-free match) must appear in a session.
+    If the cited session does not hold it but another does, the mention is moved there (extractors misnumber
+    sessions); a quote found nowhere drops the mention. Mentions without a quote are kept as they are."""
+    qw = [w for w in _words(m.get("quote")) if len(w) >= 3]
+    if len(qw) < 2:
+        return True
+    def hit(s):
+        tw = set(_words(session_text(q, s)))
+        return sum(w in tw for w in qw) >= 0.7 * len(qw)
+    if hit(m["session"]):
+        return True
+    for s in range(len(q["haystack_sessions"]), 0, -1):          # newest first
+        if hit(s):
+            m["session"] = s
+            return True
+    return False
+
+
+def window(q, session, quote, width=900):
+    """The part of the session around the mention's quote (chat sessions are long)."""
+    text = session_text(q, session)
+    qw = [w for w in _words(quote) if len(w) >= 4]
+    low = text.lower()
+    pos = [low.find(w) for w in qw if low.find(w) >= 0]
+    c = int(sorted(pos)[len(pos) // 2]) if pos else 0
+    return text[max(0, c - width // 2): c + width // 2]
+
+
+def verify(q, value, session, quote=""):
+    """One check before `trust`: does the fact the answer rests on directly answer the question?"""
+    txt, c = L1.chat([{"role": "user", "content": (
+        f"Question: {q['question']}\nProposed answer: {value}\nThe text it comes from: \"{window(q, session, quote)}\"\n\n"
+        "Does this text directly state the answer to this exact question (the right kind of answer for what is asked, "
+        "about the same subject)? Reply yes or no.")}], 5)
+    return {"ok": txt.strip().lower().startswith("yes"), "cost": c}
+
+
+def answer(q, ex, it, alone_ans, engine, table):
+    n_s = len(q["haystack_sessions"])
+    exact = [m for m in ex["mentions"] if m["exact"] and grounded(q, m)]
+    if not exact:
+        return "This was not mentioned in our conversations.", "abstain", True
+    if it in ("total", "other", "chained"):
+        return alone_ans, "routed to LLM", False
+    distinct = {norm(m["value"]) for m in exact}
+    cur, lim_trust, vis = decide_current(exact, n_s, engine, table)
+    if it == "previous" and len(distinct) >= 2:
+        # 'previous' asks for the value before a change only when the item has had more than one value; with one
+        # value, the word names the item ('my previous company', 'the earlier trip')
+        prev = previous_value(vis, cur)
+        return (prev, "previous", True) if prev else (alone_ans, "routed to LLM", False)
+    if not cur:
+        return alone_ans, "routed to LLM", False
+    return cur, "current", lim_trust
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", required=True); ap.add_argument("--type", default="knowledge-update")
+    ap.add_argument("--out", required=True); ap.add_argument("--time-budget", type=float, default=0)
+    a = ap.parse_args(); t0 = time.time()
+    out = Path(a.out); (out / "cache").mkdir(parents=True, exist_ok=True); (out / "rows").mkdir(exist_ok=True)
+    data = [x for x in json.load(open(a.data)) if x["question_type"] == a.type]
+    from memory.world import make_users
+    from memory.liminal_layer import ReliabilityTable
+    from liminal_api import decide as D
+    table = ReliabilityTable().fit(make_users(400, seed=101), ["city", "employer", "diet", "car", "dogs", "cats", "pets_total"], v2=True)
+    engine = (D, D.Engine(ROOT / "results/memory_train/s0/best.pt", slots=160, quantities=48, max_factors=400,
+                          steps=(12, 3, 160), fit_batch=True))
+
+    def one(q):
+        qid = q["question_id"]
+        al = cached(out, "alone", qid, lambda: L1.alone(q))
+        it = intent(q)
+        hp = cached(out, "hops2", qid, lambda: hops(q))
+        if hp["chained"]:
+            it = {"intent": "chained", "cost": 0.0}
+        e1 = cached(out, "extract_asc", qid, lambda: extract(q, "asc"))
+        e2 = cached(out, "extract_desc", qid, lambda: extract(q, "desc"))
+        a1, route, t1 = answer(q, e1, it["intent"], al["answer"], engine, table)
+        a2, _, _ = answer(q, e2, it["intent"], al["answer"], engine, table)
+        agree = bool(a1.strip()) and norm(a1) == norm(a2) and route != "routed to LLM"
+        vcost, verified = 0.0, True
+        if agree and t1 and route in ("current", "previous"):
+            src = [m for m in e1["mentions"] if m["exact"] and grounded(q, m) and norm(m["value"]) == norm(a1)]
+            if src:
+                last = max(src, key=lambda m: m["session"])
+                v = cached(out, f"verify2_{hashlib.sha1(a1.encode()).hexdigest()[:8]}", qid,
+                           lambda: verify(q, a1, last["session"], last.get("quote", "")))
+                verified, vcost = v["ok"], v["cost"]
+            else:
+                verified = False
+        t1 = t1 and verified
+        res = {"qid": qid, "abs": qid.endswith("_abs"), "intent": it["intent"], "route": route,
+               "answer": a1, "answer_pass2": a2, "agree": agree, "trust": bool(t1 and agree),
+               "alone_answer": al["answer"], "verified": verified, "cost": al["cost"] + hp["cost"] + e1["cost"] + e2["cost"] + vcost}
+        for arm, ans in (("v2", a1), ("alone", al["answer"])):
+            h = hashlib.sha1(("j2|" + ans).encode()).hexdigest()[:10]
+            j = cached(out, f"judge_{h}", qid, lambda: judge(q, ans))
+            res[arm] = j["ok"]; res["cost"] += j["cost"]
+        return res
+
+    done = {f.stem: json.loads(f.read_text()) for f in (out / "rows").glob("*.json")}
+    todo = [q for q in data if q["question_id"] not in done]
+    if todo:
+        with cf.ThreadPoolExecutor(8) as ex:
+            for f in cf.as_completed([ex.submit(one, q) for q in todo]):
+                r = f.result(); (out / "rows" / f"{r['qid']}.json").write_text(json.dumps(r)); done[r["qid"]] = r
+                if a.time_budget and time.time() - t0 > a.time_budget:
+                    print(f"[pause] {len(done)}/{len(data)}"); ex.shutdown(cancel_futures=True); return 3
+    rows = list(done.values()); n = len(rows); tr = [r for r in rows if r["trust"]]
+    rep = {"n": n, "cost_usd": round(sum(r["cost"] for r in rows), 4),
+           "accuracy": {"v2": round(sum(r["v2"] for r in rows) / n, 4), "alone": round(sum(r["alone"] for r in rows) / n, 4)},
+           "trust_lane": {"coverage": round(len(tr) / n, 3), "errors": sum(not r["v2"] for r in tr),
+                          "error_rate": round(sum(not r["v2"] for r in tr) / max(len(tr), 1), 4)},
+           "by_route": {rt: {"n": sum(r["route"] == rt for r in rows), "right": sum(r["v2"] for r in rows if r["route"] == rt),
+                             "trusted": sum(r["trust"] for r in rows if r["route"] == rt),
+                             "trusted_wrong": sum(r["trust"] and not r["v2"] for r in rows if r["route"] == rt)}
+                        for rt in ("current", "previous", "abstain", "routed to LLM")},
+           "chained": sum(r["intent"] == "chained" for r in rows)}
+    (out / "report.json").write_text(json.dumps(rep, indent=1)); print(json.dumps(rep, indent=1)); return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

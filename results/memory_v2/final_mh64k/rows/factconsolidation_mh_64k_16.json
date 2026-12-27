@@ -1,0 +1,1 @@
+{"qid": "factconsolidation_mh_64k_16", "abs": false, "intent": "chained", "route": "routed to LLM", "answer": "Karachi", "answer_pass2": "Karachi", "agree": false, "trust": false, "alone_answer": "Karachi", "verified": true, "cost": 0.001052456, "v2": false, "alone": false}
