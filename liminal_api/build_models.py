@@ -31,14 +31,25 @@ def main():
     G = X.graphs()
     model, _ = X.train("liminal", 7, G, sel["epochs"])
     torch.save(model.state_dict(), OUT / "documents_liminal.pt")
-    (OUT / "manifest.json").write_text(json.dumps({
+    mem = ROOT / "results/memory_train/s0/best.pt"   # liminal/memory (SUMMARY AS, BD); its table is versioned in git
+    if mem.exists():
+        shutil.copy(mem, OUT / "memory_liminal.pt")
+    man = {
         "decide": {"file": "decide_liminal.pt", "source": "results/workspace/liminal_s0/best.pt",
                    "test_quantity_acc": 0.965, "steps": 12},
         "decide-2": {"file": "decide2_liminal.pt", "source": "results/deep_train/liminal_s0_reach/best.pt",
                      "trained": "shallow worlds + chains of 2-10 links, T 6-48, per-step reach probe (SUMMARY AH)",
                      "limits": {"slots": 160, "quantities": 48, "max_factors": 400, "steps": [12, 3, 160]}},
         "documents": {"file": "documents_liminal.pt", "trained_on": "RAMDocs, all 500 questions, DeepSeek + Llama-8B extractions",
-                      "epochs": sel["epochs"], "threshold": sel["thr"]}}, indent=1))
+                      "epochs": sel["epochs"], "threshold": sel["thr"]}}
+    if (OUT / "memory_liminal.pt").exists():
+        man["memory"] = {"file": "memory_liminal.pt", "source": "results/memory_train/s0/best.pt",
+                         "trained": "memory worlds with correlated staleness (SUMMARY AS)"}
+        man["memory-table"] = {"file": "memory_table.json"}
+    import hashlib
+    for m in man.values():   # the server refuses to start on a mismatch (app._verify_models)
+        m["sha256"] = hashlib.sha256((OUT / m["file"]).read_bytes()).hexdigest()
+    (OUT / "manifest.json").write_text(json.dumps(man, indent=1))
     print("saved", sorted(p.name for p in OUT.iterdir()))
 
 
