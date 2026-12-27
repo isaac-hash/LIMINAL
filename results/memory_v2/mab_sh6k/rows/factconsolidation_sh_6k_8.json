@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_6k_8", "abs": false, "intent": "current", "route": "current", "answer": "Swedish", "answer_pass2": "Swedish", "agree": true, "trust": true, "alone_answer": "Japanese", "verified": true, "cost": 0.000934205, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_6k_8", "abs": false, "intent": "current", "route": "current", "answer": "Swedish", "answer_pass2": "Japanese", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "Japanese", "cost": 0.00095982, "v2": true, "alone": false}

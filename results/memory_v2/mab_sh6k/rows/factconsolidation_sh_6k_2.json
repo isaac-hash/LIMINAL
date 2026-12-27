@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_6k_2", "abs": false, "intent": "current", "route": "current", "answer": "India", "answer_pass2": "India", "agree": true, "trust": true, "alone_answer": "England", "verified": true, "cost": 0.00231659, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_6k_2", "abs": false, "intent": "current", "route": "current", "answer": "India", "answer_pass2": "India", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "England", "cost": 0.0023619699999999997, "v2": true, "alone": false}

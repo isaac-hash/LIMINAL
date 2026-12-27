@@ -1,1 +1,1 @@
-{"qid": "26bdc477", "abs": false, "intent": "current", "route": "current", "answer": "five trips", "answer_pass2": "five trips", "agree": true, "trust": true, "alone_answer": "Five", "verified": true, "cost": 0.0035199489999999996, "v2": true, "alone": true}
+{"qid": "26bdc477", "abs": false, "intent": "current", "route": "current", "answer": "five trips", "answer_pass2": "five trips", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Five", "cost": 0.001430182, "v2": true, "alone": true}

@@ -1,1 +1,1 @@
-{"qid": "06db6396", "abs": false, "intent": "current", "route": "current", "answer": "5th project", "answer_pass2": "5th project", "agree": true, "trust": true, "alone_answer": "5", "verified": true, "cost": 0.0025053, "v2": true, "alone": true}
+{"qid": "06db6396", "abs": false, "intent": "current", "route": "current", "answer": "5th project", "answer_pass2": "5th project", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "5", "cost": 0.0017419100000000004, "v2": true, "alone": true}

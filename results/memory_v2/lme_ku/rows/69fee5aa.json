@@ -1,1 +1,1 @@
-{"qid": "69fee5aa", "abs": false, "intent": "current", "route": "current", "answer": "37 coins", "answer_pass2": "37 coins", "agree": true, "trust": false, "alone_answer": "37", "verified": false, "cost": 0.002385597, "v2": false, "alone": false}
+{"qid": "69fee5aa", "abs": false, "intent": "current", "route": "current", "answer": "37 coins", "answer_pass2": "37 coins", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "37", "cost": 0.0021861809999999997, "v2": false, "alone": false}

@@ -638,3 +638,24 @@ Along the way, tried and reverted: an LLM intent classifier (labelled past-tense
 chain detector (caught 40% of multi-hop), value-word grounding (dropped correct mentions: extractors misnumber sessions
 and chat values are paraphrased). Not yet tested: long chat histories (LongMemEval-S/M), which is where reading
 everything stops being cheap.
+
+## AV. Multi-hop: decompose, answer each step, trust only if every step is trusted (2026-12-27)
+
+`scripts/memory_v2.py` (decompose + per-step single pipeline), `scripts/mquake_build.py`. A chained question (lookup
+count >= 2) is split by the LLM into single-lookup steps ({X} = previous answer); each step runs the single-hop pipeline
+(two passes, quote grounding, memory-tuned LIMINAL, deciding-text check); a step that fails or returns its own subject
+breaks the chain (answer from the LLM, `check`). Also: "exact" now means same subject AND same attribute (head of state
+is not head of government) - that one cost the 6k multi-hop set's trusted errors.
+Dev: MAB multi-hop 6k accuracy 0.00 -> 0.63 (trust 41%, 0 errors); 32k 0.03 -> 0.54 (trust 40%, 3 errors: one chained
+question the lookup count called single-step, one apparent judge miss, one 4-step chain through edited facts);
+single-hop 6k 0.96 (trust 87%, 0); LongMemEval KU 0.923 (trust 45%, 1).
+**Held-out, scored once: fresh contexts from MQuAKE-CF-3k-v2 (MIT; 1,899 cases not used by the MAB sets; 10 contexts x
+10 cases + 40 distractor cases each, ~230 facts, edits after the facts they replace).**
+| held-out | DeepSeek reading all | v2 | trust coverage / errors |
+|---|---|---|---|
+| single-hop | 0.60 | **1.00** | 95% / 0 |
+| multi-hop | 0.08 | **0.73** | 49% / 0 |
+Combined trust lane 0 errors in 144: Clopper-Pearson 90% upper bound 1.6%, under the 2% target. Caveats: these contexts are
+~230 facts (MAB 64k held-out had ~2,400 and gave 2.4% on single-hop); all of MQuAKE and MAB is counterfactual edited
+facts, where the newest fact is right by construction, so the gain over reading everything is the pipeline's; real long
+chat histories are next (LongMemEval-S).

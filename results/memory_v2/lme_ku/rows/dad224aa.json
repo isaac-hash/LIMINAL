@@ -1,1 +1,1 @@
-{"qid": "dad224aa", "abs": false, "intent": "current", "route": "current", "answer": "7:30 am on Saturdays", "answer_pass2": "7:30 am on Saturdays", "agree": true, "trust": true, "alone_answer": "7:30 am", "verified": true, "cost": 0.0018705199999999999, "v2": true, "alone": true}
+{"qid": "dad224aa", "abs": false, "intent": "current", "route": "current", "answer": "7:30 am on Saturdays", "answer_pass2": "7:30 am on Saturdays", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "7:30 am", "cost": 0.0019504449999999999, "v2": true, "alone": true}

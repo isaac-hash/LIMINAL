@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_6k_31", "abs": false, "intent": "current", "route": "current", "answer": "Tang Empire", "answer_pass2": "Tang Empire", "agree": true, "trust": true, "alone_answer": "Germany", "verified": true, "cost": 0.0009199120000000002, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_6k_31", "abs": false, "intent": "current", "route": "current", "answer": "Germany", "answer_pass2": "Tang Empire", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "Germany", "cost": 0.0009513599999999999, "v2": false, "alone": false}

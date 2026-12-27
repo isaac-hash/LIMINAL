@@ -1,1 +1,1 @@
-{"qid": "08e075c7", "abs": false, "intent": "current", "route": "current", "answer": "9 months", "answer_pass2": "9 months", "agree": true, "trust": true, "alone_answer": "9 months", "verified": true, "cost": 0.0020078319999999998, "v2": true, "alone": true}
+{"qid": "08e075c7", "abs": false, "intent": "current", "route": "current", "answer": "9 months", "answer_pass2": "9 months", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "9 months", "cost": 0.0020733199999999996, "v2": true, "alone": true}

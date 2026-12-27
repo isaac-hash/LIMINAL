@@ -67,14 +67,31 @@ def hops(q):
     return {"hops": int(m.group(0)) if m else 1, "chained": bool(m and int(m.group(0)) >= 2), "cost": c}
 
 
+def decompose(q):
+    """Split a chained question into single-lookup questions; each later step names the previous answer as {X}."""
+    txt, c = L1.chat([{"role": "user", "content": (
+        "Split this question into a sequence of single-lookup questions. Each step asks for one fact about one subject; "
+        "write the previous step's answer as {X}. Example: 'What is the country of citizenship of the spouse of the "
+        "author of Our Mutual Friend?' -> [\"Who is the author of Our Mutual Friend?\", \"Who is {X} married to?\", "
+        "\"What is the country of citizenship of {X}?\"]\n\n"
+        f"Question: {q['question']}\nJSON list only.")}], 300)
+    m = re.search(r"\[.*\]", txt, re.S)
+    try:
+        steps = [str(x) for x in json.loads(m.group(0))][:5] if m else []
+    except Exception:
+        steps = []
+    return {"steps": steps, "cost": c}
+
+
 def extract(q, order):
     prompt = (f"Chat history:\n{L1.history(q)}\n\nQuestion that will be asked later: {q['question']}\n\n"
               f"List EVERY mention of the value this question asks about, {'oldest first' if order == 'asc' else 'newest first'}, "
               "including old values, plans, guesses and corrections. For each: the value as a short canonical phrase (same "
               "wording for the same value), the session number, who said it, how it was said "
               f"({', '.join(KINDS)}; 'update' = firm statement of a new or current value; 'plan' = an intention not yet done), "
-              "and exact: true only if the mention is about EXACTLY the thing the question names (same item, same person, "
-              "same event), false if it is about something similar but different.\n"
+              "and exact: true only if the mention is about EXACTLY what the question asks - the same subject AND the same "
+              "attribute (head of state is not head of government; where someone works is not where they live; the "
+              "same item, person or event) - false if it is about something similar but different.\n"
               'JSON only: {"mentions": [{"value": "25:50", "session": 2, "speaker": "user", "kind": "update", "exact": true, '
               '"quote": "<= 15 words"}]}')
     msgs = [{"role": "user", "content": prompt}]; cost = 0.0; mentions = []
@@ -224,33 +241,59 @@ def main():
     engine = (D, D.Engine(ROOT / "results/memory_train/s0/best.pt", slots=160, quantities=48, max_factors=400,
                           steps=(12, 3, 160), fit_batch=True))
 
+    def single(qx, key, it_name, alone_ans):
+        """The single-step pipeline: two extraction passes, LIMINAL, agreement, deciding-text check."""
+        e1 = cached(out, "extract3_asc", key, lambda: extract(qx, "asc"))
+        e2 = cached(out, "extract3_desc", key, lambda: extract(qx, "desc"))
+        a1, route, t1 = answer(qx, e1, it_name, alone_ans, engine, table)
+        a2, _, _ = answer(qx, e2, it_name, alone_ans, engine, table)
+        agree = bool(a1.strip()) and norm(a1) == norm(a2) and route != "routed to LLM"
+        cost, verified = e1["cost"] + e2["cost"], True
+        if agree and t1 and route in ("current", "previous"):
+            src = [m for m in e1["mentions"] if m["exact"] and grounded(qx, m) and norm(m["value"]) == norm(a1)]
+            if src:
+                last = max(src, key=lambda m: m["session"])
+                v = cached(out, f"verify2_{hashlib.sha1(a1.encode()).hexdigest()[:8]}", key,
+                           lambda: verify(qx, a1, last["session"], last.get("quote", "")))
+                verified, cost = v["ok"], cost + v["cost"]
+            else:
+                verified = False
+        return {"answer": a1, "answer_pass2": a2, "route": route, "agree": agree, "verified": verified,
+                "trust": bool(t1 and agree and verified), "cost": cost}
+
     def one(q):
         qid = q["question_id"]
         al = cached(out, "alone", qid, lambda: L1.alone(q))
         it = intent(q)
         hp = cached(out, "hops2", qid, lambda: hops(q))
+        cost = al["cost"] + hp["cost"]
+        steps = []
         if hp["chained"]:
-            it = {"intent": "chained", "cost": 0.0}
-        e1 = cached(out, "extract_asc", qid, lambda: extract(q, "asc"))
-        e2 = cached(out, "extract_desc", qid, lambda: extract(q, "desc"))
-        a1, route, t1 = answer(q, e1, it["intent"], al["answer"], engine, table)
-        a2, _, _ = answer(q, e2, it["intent"], al["answer"], engine, table)
-        agree = bool(a1.strip()) and norm(a1) == norm(a2) and route != "routed to LLM"
-        vcost, verified = 0.0, True
-        if agree and t1 and route in ("current", "previous"):
-            src = [m for m in e1["mentions"] if m["exact"] and grounded(q, m) and norm(m["value"]) == norm(a1)]
-            if src:
-                last = max(src, key=lambda m: m["session"])
-                v = cached(out, f"verify2_{hashlib.sha1(a1.encode()).hexdigest()[:8]}", qid,
-                           lambda: verify(q, a1, last["session"], last.get("quote", "")))
-                verified, vcost = v["ok"], v["cost"]
+            dec = cached(out, "decompose", qid, lambda: decompose(q))
+            cost += dec["cost"]
+            prev, ok_chain = "", bool(dec["steps"])
+            for k, step in enumerate(dec["steps"]):
+                sub = dict(q, question=step.replace("{X}", prev) if prev else step)
+                r = single(sub, f"{qid}_h{k}_{hashlib.sha1(sub['question'].encode()).hexdigest()[:6]}", "current", "")
+                cost += r["cost"]; steps.append({"question": sub["question"], **{x: r[x] for x in ("answer", "route", "trust")}})
+                if r["route"] not in ("current", "previous") or not r["answer"].strip() or \
+                        (prev and norm(r["answer"]) == norm(prev)):
+                    ok_chain = False; break     # a step that returns its own subject means the split was wrong
+                prev = r["answer"]
+            if ok_chain:
+                final = {"answer": prev, "answer_pass2": prev, "route": "multi-hop", "agree": True, "verified": True,
+                         "trust": all(x["trust"] for x in steps)}
             else:
-                verified = False
-        t1 = t1 and verified
-        res = {"qid": qid, "abs": qid.endswith("_abs"), "intent": it["intent"], "route": route,
-               "answer": a1, "answer_pass2": a2, "agree": agree, "trust": bool(t1 and agree),
-               "alone_answer": al["answer"], "verified": verified, "cost": al["cost"] + hp["cost"] + e1["cost"] + e2["cost"] + vcost}
-        for arm, ans in (("v2", a1), ("alone", al["answer"])):
+                final = {"answer": al["answer"], "answer_pass2": "", "route": "routed to LLM", "agree": False,
+                         "verified": False, "trust": False}
+            it = {"intent": "chained"}
+        else:
+            final = single(q, qid, it["intent"], al["answer"]); cost += final["cost"]
+        res = {"qid": qid, "abs": qid.endswith("_abs"), "intent": it["intent"], "route": final["route"],
+               "answer": final["answer"], "answer_pass2": final["answer_pass2"], "agree": final["agree"],
+               "trust": final["trust"], "verified": final["verified"], "steps": steps,
+               "alone_answer": al["answer"], "cost": cost}
+        for arm, ans in (("v2", final["answer"]), ("alone", al["answer"])):
             h = hashlib.sha1(("j2|" + ans).encode()).hexdigest()[:10]
             j = cached(out, f"judge_{h}", qid, lambda: judge(q, ans))
             res[arm] = j["ok"]; res["cost"] += j["cost"]
@@ -272,7 +315,7 @@ def main():
            "by_route": {rt: {"n": sum(r["route"] == rt for r in rows), "right": sum(r["v2"] for r in rows if r["route"] == rt),
                              "trusted": sum(r["trust"] for r in rows if r["route"] == rt),
                              "trusted_wrong": sum(r["trust"] and not r["v2"] for r in rows if r["route"] == rt)}
-                        for rt in ("current", "previous", "abstain", "routed to LLM")},
+                        for rt in ("current", "previous", "abstain", "routed to LLM", "multi-hop")},
            "chained": sum(r["intent"] == "chained" for r in rows)}
     (out / "report.json").write_text(json.dumps(rep, indent=1)); print(json.dumps(rep, indent=1)); return 0
 

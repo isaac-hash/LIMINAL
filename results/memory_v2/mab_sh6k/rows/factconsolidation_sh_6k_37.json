@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_6k_37", "abs": false, "intent": "current", "route": "current", "answer": "Tokyo", "answer_pass2": "Tokyo", "agree": true, "trust": true, "alone_answer": "Tokyo", "verified": true, "cost": 0.00092975, "v2": true, "alone": true}
+{"qid": "factconsolidation_sh_6k_37", "abs": false, "intent": "current", "route": "current", "answer": "Tokyo", "answer_pass2": "Tokyo", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Tokyo", "cost": 0.0009713299999999998, "v2": true, "alone": true}

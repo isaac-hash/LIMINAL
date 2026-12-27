@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_6k_85", "abs": false, "intent": "current", "route": "current", "answer": "Rajanpur", "answer_pass2": "Rajanpur", "agree": true, "trust": true, "alone_answer": "Bucharest", "verified": true, "cost": 0.00094002, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_6k_85", "abs": false, "intent": "current", "route": "current", "answer": "Rajanpur", "answer_pass2": "Rajanpur", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Bucharest", "cost": 0.0009082399999999998, "v2": true, "alone": false}

@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_6k_78", "abs": false, "intent": "current", "route": "current", "answer": "rugby union", "answer_pass2": "rugby union", "agree": true, "trust": true, "alone_answer": "rugby union", "verified": true, "cost": 0.00086845, "v2": true, "alone": true}
+{"qid": "factconsolidation_sh_6k_78", "abs": false, "intent": "current", "route": "current", "answer": "rugby union", "answer_pass2": "rugby union", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "rugby union", "cost": 0.00094171, "v2": true, "alone": true}

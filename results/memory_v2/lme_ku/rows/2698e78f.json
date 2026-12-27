@@ -1,1 +1,1 @@
-{"qid": "2698e78f", "abs": false, "intent": "current", "route": "current", "answer": "every week", "answer_pass2": "every week", "agree": true, "trust": false, "alone_answer": "Every week", "verified": false, "cost": 0.00273471, "v2": true, "alone": true}
+{"qid": "2698e78f", "abs": false, "intent": "current", "route": "current", "answer": "every week", "answer_pass2": "every week", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "Every week", "cost": 0.00343744, "v2": true, "alone": true}

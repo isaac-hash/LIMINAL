@@ -1,1 +1,1 @@
-{"qid": "830ce83f", "abs": false, "intent": "current", "route": "current", "answer": "the suburbs", "answer_pass2": "the suburbs", "agree": true, "trust": false, "alone_answer": "The suburbs", "verified": false, "cost": 0.002739314, "v2": true, "alone": true}
+{"qid": "830ce83f", "abs": false, "intent": "current", "route": "current", "answer": "the suburbs", "answer_pass2": "the suburbs", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "The suburbs", "cost": 0.0016538009999999999, "v2": true, "alone": true}

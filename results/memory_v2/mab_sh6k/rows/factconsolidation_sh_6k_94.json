@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_6k_94", "abs": false, "intent": "current", "route": "current", "answer": "Ferdowsi", "answer_pass2": "Ferdowsi", "agree": true, "trust": false, "alone_answer": "Robert Jordan", "verified": false, "cost": 0.000872584, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_6k_94", "abs": false, "intent": "current", "route": "current", "answer": "Ferdowsi", "answer_pass2": "Ferdowsi", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "Robert Jordan", "cost": 0.000942244, "v2": true, "alone": false}

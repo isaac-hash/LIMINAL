@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_mh_6k_23", "abs": false, "intent": "current", "route": "current", "answer": "basketball", "answer_pass2": "basketball", "agree": true, "trust": false, "alone_answer": "Ukraine", "verified": false, "cost": 0.0009132140000000001, "v2": false, "alone": false}
+{"qid": "factconsolidation_mh_6k_23", "abs": false, "intent": "current", "route": "current", "answer": "basketball", "answer_pass2": "basketball", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "Ukraine", "cost": 0.0009487940000000001, "v2": false, "alone": false}
