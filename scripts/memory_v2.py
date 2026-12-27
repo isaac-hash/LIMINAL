@@ -29,7 +29,7 @@ def cached(out, kind, qid, fn):
     f = out / "cache" / f"{kind}_{qid}.json"
     if f.exists():
         return json.loads(f.read_text())
-    v = fn(); f.write_text(json.dumps(v)); return v
+    v = fn(); tmp = f.with_suffix(".tmp"); tmp.write_text(json.dumps(v)); tmp.replace(f); return v
 
 
 _PREV = re.compile(r"\b(previous(ly)?|before (i|my|the|it)|earlier|originally|initially|used to|prior to|at first|"
@@ -215,6 +215,7 @@ def window(q, session, quote, width=900):
     return text[max(0, c - width // 2): c + width // 2]
 
 
+_SAID = re.compile(r"according to ([A-Z][a-z]+)|\b([A-Z][a-z]+) (?:say|said|says|mention|mentions|mentioned|tell|told|share|shared|describe|described|recommend|recommended|suggest|suggested)\b")
 _FIRST = re.compile(r"\b(i|i'm|i've|i'd|me|my|mine|myself)\b", re.I)
 
 
@@ -232,7 +233,8 @@ def attributed(q, m):
     """A first-person quote counts only for whoever said it (held-out LoCoMo: the other speaker's "they asked me to be
     a mentor" taken as about the person asked about). Code check on the quoted line's speaker."""
     quote = m.get("quote") or ""
-    if not _FIRST.search(quote) or not 1 <= m["session"] <= len(q["haystack_sessions"]):
+    said = _SAID.search(q["question"])
+    if not (_FIRST.search(quote) or said) or not 1 <= m["session"] <= len(q["haystack_sessions"]):
         return True
     qw = [w for w in _words(quote) if len(w) >= 3]
     best, line = 0, None
@@ -245,6 +247,9 @@ def attributed(q, m):
         return True
     names = speakers(q)
     said_by = next((n for n in names if line["content"].startswith(n + ":")), None)
+    if said and said_by:              # "according to X" / "what did X say": the quote must be X's own line
+        who = (said.group(1) or said.group(2) or "").lower()
+        return said_by.split()[0].lower() == who
     if said_by:                       # named speakers (LoCoMo): the question must not be about a different speaker
         asked = [n for n in names if re.search(rf"\b{re.escape(n.split()[0])}\b", q["question"])]
         return not asked or said_by in asked
@@ -258,7 +263,11 @@ def verify(q, value, session, quote=""):
     txt, c = L1.chat([{"role": "user", "content": (
         f"Question: {q['question']}\nProposed answer: {value}\nThe text it comes from: \"{window(q, session, quote)}\"\n\n"
         "Does this text directly state the answer to this exact question (the right kind of answer for what is asked, "
-        "about the same subject)? Reply yes or no.")}], 5)
+        "about the same subject)? Judge ONLY by this text, not by what you know about the world: the text may describe "
+        "a private or changed world, and what it says is true for this check. Then check each detail the QUESTION "
+        "takes for granted - who, which object (a painting is not a sculpture), which year or time - against the "
+        "text: if the text names a different one, or the question asks about a year the text does not place it in, "
+        "the answer is no. Reply yes or no.")}], 5)
     return {"ok": txt.strip().lower().startswith("yes"), "cost": c}
 
 
@@ -309,7 +318,7 @@ def main():
             src = [m for m in e1["mentions"] if m["exact"] and grounded(qx, m) and attributed(qx, m) and norm(m["value"]) == norm(a1)]
             if src:
                 last = max(src, key=lambda m: m["session"])
-                v = cached(out, f"verify2_{hashlib.sha1(a1.encode()).hexdigest()[:8]}", key,
+                v = cached(out, f"verify4_{hashlib.sha1(a1.encode()).hexdigest()[:8]}", key,
                            lambda: verify(qx, a1, last["session"], last.get("quote", "")))
                 verified, cost = v["ok"], cost + v["cost"]
             else:

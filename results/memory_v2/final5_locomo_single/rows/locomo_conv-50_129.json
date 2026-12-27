@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-50_129", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "The energy from the crowd", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "The energy from the crowd", "cost": 0.000476574, "v2": true, "alone": true}

@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-43_14", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Fantasy articles and novels", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Fantasy articles and novels", "cost": 0.00041643200000000005, "v2": true, "alone": true}

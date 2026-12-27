@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-50_188_abs", "abs": true, "intent": "current", "route": "current", "answer": "Shibuya Crossing", "answer_pass2": "Shibuya Crossing", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Shibuya Crossing", "cost": 0.000487053, "v2": false, "alone": false}

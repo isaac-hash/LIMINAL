@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-49_56", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Navigation app keeps malfunctioning", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Navigation app keeps malfunctioning", "cost": 0.000444908, "v2": true, "alone": true}

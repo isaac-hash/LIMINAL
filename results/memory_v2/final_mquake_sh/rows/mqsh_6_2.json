@@ -1,1 +1,1 @@
-{"qid": "mqsh_6_2", "abs": false, "intent": "current", "route": "current", "answer": "cricket", "answer_pass2": "cricket", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "association football", "cost": 0.0015994160000000002, "v2": true, "alone": false}
+{"qid": "mqsh_6_2", "abs": false, "intent": "current", "route": "current", "answer": "cricket", "answer_pass2": "cricket", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "association football", "cost": 0.001598997, "v2": true, "alone": false}

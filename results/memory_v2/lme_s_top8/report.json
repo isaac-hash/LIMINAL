@@ -1,12 +1,12 @@
 {
  "n": 78,
- "cost_usd": 0.3676,
+ "cost_usd": 0.3682,
  "accuracy": {
   "v2": 0.8333,
   "alone": 0.8077
  },
  "trust_lane": {
-  "coverage": 0.295,
+  "coverage": 0.321,
   "errors": 0,
   "error_rate": 0.0
  },
@@ -14,7 +14,7 @@
   "current": {
    "n": 40,
    "right": 34,
-   "trusted": 21,
+   "trusted": 23,
    "trusted_wrong": 0
   },
   "previous": {

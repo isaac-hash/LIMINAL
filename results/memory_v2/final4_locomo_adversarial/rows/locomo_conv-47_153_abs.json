@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-47_153_abs", "abs": true, "intent": "current", "route": "current", "answer": "Japan", "answer_pass2": "Japan", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Japan", "cost": 0.00043544250000000003, "v2": false, "alone": false}
+{"qid": "locomo_conv-47_153_abs", "abs": true, "intent": "current", "route": "current", "answer": "Japan", "answer_pass2": "Japan", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "Japan", "cost": 0.0004471, "v2": false, "alone": false}

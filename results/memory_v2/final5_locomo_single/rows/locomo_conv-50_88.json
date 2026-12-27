@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-50_88", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Regular walks together", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Regular walks together", "cost": 0.00030128, "v2": true, "alone": true}

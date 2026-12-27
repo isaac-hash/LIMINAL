@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-41_155_abs", "abs": true, "intent": "not a single value", "route": "routed to LLM", "answer": "Maria didn't decide to run for office; John did.", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Maria didn't decide to run for office; John did.", "cost": 0.000248262, "v2": false, "alone": false}

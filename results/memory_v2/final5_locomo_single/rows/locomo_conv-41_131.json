@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-41_131", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Volunteering at a homeless shelter", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Volunteering at a homeless shelter", "cost": 0.0007753279999999999, "v2": true, "alone": true}

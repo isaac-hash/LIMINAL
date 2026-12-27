@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-48_225_abs", "abs": true, "intent": "not a single value", "route": "routed to LLM", "answer": "Renewable energy and clean water projects", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Renewable energy and clean water projects", "cost": 0.0005750390000000001, "v2": false, "alone": false}

@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-26_84", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Running, reading, playing violin, pottery, painting", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Running, reading, playing violin, pottery, painting", "cost": 0.000686632, "v2": true, "alone": true}

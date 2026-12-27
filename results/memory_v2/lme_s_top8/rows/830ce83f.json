@@ -1,1 +1,1 @@
-{"qid": "830ce83f", "abs": false, "intent": "current", "route": "current", "answer": "the suburbs", "answer_pass2": "the suburbs", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "Chicago", "cost": 0.0055979234, "v2": true, "alone": false}
+{"qid": "830ce83f", "abs": false, "intent": "current", "route": "current", "answer": "the suburbs", "answer_pass2": "the suburbs", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "Chicago", "cost": 0.0055966554, "v2": true, "alone": false}

@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-50_97", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Attention to detail", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Attention to detail", "cost": 0.000338564, "v2": true, "alone": true}

@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-50_160_abs", "abs": true, "intent": "current", "route": "current", "answer": "opened own car maintenance shop", "answer_pass2": "This was not mentioned in our conversations.", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "Car maintenance shop", "cost": 0.000714023, "v2": false, "alone": false}

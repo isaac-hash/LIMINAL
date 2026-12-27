@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-41_133", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Took them to a military memorial", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Took them to a military memorial", "cost": 0.000271464, "v2": true, "alone": true}

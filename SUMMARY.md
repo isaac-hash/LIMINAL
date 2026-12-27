@@ -745,3 +745,28 @@ mentioned; trust 6.7% (1/15) - better than #2 (12.5%), still not 2%, and 15 trus
 Reading: trusted direct facts are clean at this size; trusted answers to trick questions are not. Next (needs a new
 held-out): "according to / mention / say" questions require the quote's speaker; the deciding-text check must also
 confirm the question's qualifiers (object, year) - a premise check.
+
+## BA. Reported-speech speaker check + premise check; LoCoMo held-out #5 (2026-12-27)
+
+- **Reported speech:** "according to X" / "X said / mentioned / told / shared / described / recommended" requires the
+  quote's line to be X's (any person, not only first-person quotes).
+- **Premise check** in the deciding-text verify: details the question takes for granted (who, which object, which year)
+  must match the text. The first wording judged by world knowledge and refused MQuAKE's counterfactual facts (coverage
+  0.92 -> 0.54, no error caught); reworded to judge only by the text: MQuAKE sh coverage 0.96, LongMemEval KU 0.35,
+  LongMemEval-S 0.32, all 0 errors. LoCoMo #4 trick questions (now dev): 4 -> 2 trusted errors, both label problems
+  (John: "I've always wanted to learn Spanish. I just started with it."; Gina's dance trophies).
+- Cache writes made atomic (a slice cut mid-write left two empty cache files; moved to `_bad`).
+- **Held-out #5 (seed 2031: every remaining LoCoMo multi-hop and trick question + 200 single-hop; 0 overlap), scored once:**
+| | reading everything | v2 | trust |
+|---|---|---|---|
+| single-hop (200) | **0.865** | 0.81 | 42 / 3 |
+| multi-hop (32) | 0.50 | 0.41 | 1 / 1 |
+| not mentioned (146) | 0.13 | **0.37** | 14 / 2 |
+  Trust lane 6 errors in 57 (10.5%, 95% upper 19.7%). The errors: partial answers to list-like questions (seltzer but
+  not the dark chocolate; "chocolate" for "chocolate chip"), an unresolved "my old area" for a place, a passive
+  attribution ("described ... by Dave") the pattern does not match, another speaker's family motto, and one likely label
+  problem (Tim took French in high school; the key says Spanish).
+Reading: on LoCoMo each fix removes one failure class and exposes another (speaker -> two values -> premise ->
+partial / vague answers). The trust label is reliable on the fact-update and conflicting-fact data it was built for
+(0 errors in every such set, fresh MQuAKE 0/144); on general conversational recall it is ~10% and should not be used
+to act without a check. LoCoMo questions are now all used.

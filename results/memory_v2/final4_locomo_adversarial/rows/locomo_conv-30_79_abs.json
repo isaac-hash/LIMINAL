@@ -1,1 +1,1 @@
-{"qid": "locomo_conv-30_79_abs", "abs": true, "intent": "current", "route": "current", "answer": "temp job", "answer_pass2": "temp job", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "Temp job", "cost": 0.00030565540000000003, "v2": false, "alone": false}
+{"qid": "locomo_conv-30_79_abs", "abs": true, "intent": "current", "route": "current", "answer": "temp job", "answer_pass2": "temp job", "agree": true, "trust": false, "verified": false, "steps": [], "alone_answer": "Temp job", "cost": 0.00031415540000000007, "v2": false, "alone": false}

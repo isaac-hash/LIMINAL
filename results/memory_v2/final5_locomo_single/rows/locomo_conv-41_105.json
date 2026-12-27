@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-41_105", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Adopting a rescue dog", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Adopting a rescue dog", "cost": 0.000225447, "v2": true, "alone": true}

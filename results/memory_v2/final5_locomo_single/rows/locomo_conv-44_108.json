@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-44_108", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "They were confused and prefer sunny days.", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "They were confused and prefer sunny days.", "cost": 0.00027228779999999996, "v2": true, "alone": true}

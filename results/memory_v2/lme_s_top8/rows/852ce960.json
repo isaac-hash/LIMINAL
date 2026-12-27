@@ -1,1 +1,1 @@
-{"qid": "852ce960", "abs": false, "intent": "current", "route": "current", "answer": "$400,000", "answer_pass2": "$400,000", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "$350,000", "cost": 0.003668156, "v2": true, "alone": false}
+{"qid": "852ce960", "abs": false, "intent": "current", "route": "current", "answer": "$400,000", "answer_pass2": "$400,000", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "$350,000", "cost": 0.003672856, "v2": true, "alone": false}
