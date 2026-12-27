@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_20", "abs": false, "intent": "current", "route": "current", "answer": "shooting guard", "answer_pass2": "shooting guard", "agree": true, "trust": true, "alone_answer": "point guard", "verified": true, "cost": 0.000596106, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_32k_20", "abs": false, "intent": "current", "route": "current", "answer": "shooting guard", "answer_pass2": "shooting guard", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "point guard", "cost": 0.000569838, "v2": true, "alone": false}

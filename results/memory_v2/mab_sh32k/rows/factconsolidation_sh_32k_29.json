@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_29", "abs": false, "intent": "current", "route": "current", "answer": "baseball", "answer_pass2": "baseball", "agree": true, "trust": true, "alone_answer": "Baseball", "verified": true, "cost": 0.00049204, "v2": true, "alone": true}
+{"qid": "factconsolidation_sh_32k_29", "abs": false, "intent": "current", "route": "current", "answer": "baseball", "answer_pass2": "baseball", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Baseball", "cost": 0.000564076, "v2": true, "alone": true}

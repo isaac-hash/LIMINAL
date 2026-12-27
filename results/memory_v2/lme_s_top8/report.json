@@ -6,16 +6,16 @@
   "alone": 0.8077
  },
  "trust_lane": {
-  "coverage": 0.385,
-  "errors": 1,
-  "error_rate": 0.0333
+  "coverage": 0.372,
+  "errors": 0,
+  "error_rate": 0.0
  },
  "by_route": {
   "current": {
    "n": 44,
    "right": 38,
-   "trusted": 24,
-   "trusted_wrong": 1
+   "trusted": 23,
+   "trusted_wrong": 0
   },
   "previous": {
    "n": 3,

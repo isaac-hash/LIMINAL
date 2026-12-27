@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-42_194", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "He saw another at a pet store and the tank was big enough", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "He saw another at a pet store and the tank was big enough", "cost": 0.002827798, "v2": true, "alone": true}

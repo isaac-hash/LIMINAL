@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_41", "abs": false, "intent": "current", "route": "current", "answer": "Vijay Mallya", "answer_pass2": "Vijay Mallya", "agree": true, "trust": true, "alone_answer": "Tim Cook", "verified": true, "cost": 0.000603096, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_32k_41", "abs": false, "intent": "current", "route": "current", "answer": "Vijay Mallya", "answer_pass2": "Vijay Mallya", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Tim Cook", "cost": 0.000609596, "v2": true, "alone": false}

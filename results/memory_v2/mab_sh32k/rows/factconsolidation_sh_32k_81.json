@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_81", "abs": false, "intent": "current", "route": "current", "answer": "Philippines", "answer_pass2": "Philippines", "agree": true, "trust": true, "alone_answer": "Finland", "verified": true, "cost": 0.0006023959999999999, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_32k_81", "abs": false, "intent": "current", "route": "current", "answer": "Philippines", "answer_pass2": "Philippines", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Finland", "cost": 0.0006242359999999999, "v2": true, "alone": false}

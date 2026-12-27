@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_99", "abs": false, "intent": "current", "route": "current", "answer": "goalkeeper", "answer_pass2": "midfielder", "agree": false, "trust": false, "alone_answer": "goalkeeper", "verified": true, "cost": 0.0005551060000000001, "v2": false, "alone": false}
+{"qid": "factconsolidation_sh_32k_99", "abs": false, "intent": "current", "route": "current", "answer": "midfielder", "answer_pass2": "midfielder", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "goalkeeper", "cost": 0.000620478, "v2": true, "alone": false}

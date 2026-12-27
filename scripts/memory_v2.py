@@ -67,6 +67,21 @@ def hops(q):
     return {"hops": int(m.group(0)) if m else 1, "chained": bool(m and int(m.group(0)) >= 2), "cost": c}
 
 
+def single_value(q):
+    """Scope gate: memory v2 only claims questions that ask for ONE value of ONE attribute (where someone lives, a
+    best time, who someone is married to). Lists or sets, counts, explanations, opinions and inferences go to the LLM
+    reading the retrieved history, never `trust` (held-out LoCoMo: list questions answered with one item, 10/13 trusted
+    multi-hop answers wrong)."""
+    txt, c = L1.chat([{"role": "user", "content": (
+        "Does this question ask for ONE value of ONE attribute that a conversation could state directly (a place, a "
+        "name, a number stated as such, a status, a time, a choice)? Answer 'no' if it asks for a list or several "
+        "items, a count that must be worked out across events, a reason, a description, an opinion, or something that "
+        "must be inferred. Examples: 'Where do I keep my sneakers now?' -> yes; 'Who is the author of X?' -> yes; "
+        "'What writing classes has Maria taken?' -> no; 'How many children does Melanie have?' -> no; 'Why did she "
+        f"quit?' -> no.\nQuestion: {q['question']}\nReply yes or no.")}], 5)
+    return {"single": txt.strip().lower().startswith("yes"), "cost": c}
+
+
 def decompose(q):
     """Split a chained question into single-lookup questions; each later step names the previous answer as {X}."""
     txt, c = L1.chat([{"role": "user", "content": (
@@ -212,7 +227,9 @@ def answer(q, ex, it, alone_ans, engine, table):
     n_s = len(q["haystack_sessions"])
     exact = [m for m in ex["mentions"] if m["exact"] and grounded(q, m)]
     if not exact:
-        return "This was not mentioned in our conversations.", "abstain", True
+        # `trust` an abstention only when nothing related was found at all; related but inexact mentions mean the
+        # answer may be there in other words (held-out LoCoMo: a book "not mentioned" that was mentioned)
+        return "This was not mentioned in our conversations.", "abstain", not ex["mentions"]
     if it in ("total", "other", "chained"):
         return alone_ans, "routed to LLM", False
     distinct = {norm(m["value"]) for m in exact}
@@ -258,17 +275,33 @@ def main():
                 verified, cost = v["ok"], cost + v["cost"]
             else:
                 verified = False
+        # a pending change: a DIFFERENT value mentioned as a plan after the chosen value was last stated means the fact
+        # may have changed (or the 'plan' label is wrong, as when a real move is called a plan) - never `trust`
+        pending = False
+        if route == "current" and a1.strip():
+            ex_m = [m for m in e1["mentions"] + e2["mentions"] if m["exact"]]
+            last = max([m["session"] for m in ex_m if norm(m["value"]) == norm(a1)] or [0])
+            pending = any(m["kind"] == "plan" and norm(m["value"]) != norm(a1) and m["session"] >= last for m in ex_m)
         return {"answer": a1, "answer_pass2": a2, "route": route, "agree": agree, "verified": verified,
-                "trust": bool(t1 and agree and verified), "cost": cost}
+                "pending_change": pending, "trust": bool(t1 and agree and verified and not pending), "cost": cost}
 
     def one(q):
         qid = q["question_id"]
         al = cached(out, "alone", qid, lambda: L1.alone(q))
         it = intent(q)
         hp = cached(out, "hops2", qid, lambda: hops(q))
-        cost = al["cost"] + hp["cost"]
+        sv = cached(out, "single", qid, lambda: single_value(q))
+        cost = al["cost"] + hp["cost"] + sv["cost"]
         steps = []
-        if hp["chained"]:
+        if not sv["single"] and not hp["chained"]:
+            e1 = cached(out, "extract3_asc", qid, lambda: extract(q, "asc"))
+            nothing = not e1["mentions"]
+            final = {"answer": "This was not mentioned in our conversations." if nothing else al["answer"],
+                     "answer_pass2": "", "route": "abstain" if nothing else "routed to LLM", "agree": False,
+                     "verified": False, "trust": False}
+            cost += e1["cost"]
+            it = {"intent": "not a single value"}
+        elif hp["chained"]:
             dec = cached(out, "decompose", qid, lambda: decompose(q))
             cost += dec["cost"]
             prev, ok_chain = "", bool(dec["steps"])

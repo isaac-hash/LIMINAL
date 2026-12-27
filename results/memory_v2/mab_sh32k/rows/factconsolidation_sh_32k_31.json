@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_31", "abs": false, "intent": "current", "route": "current", "answer": "Beverly Hills", "answer_pass2": "Beverly Hills", "agree": true, "trust": true, "alone_answer": "Redmond", "verified": true, "cost": 0.000612395, "v2": true, "alone": false}
+{"qid": "factconsolidation_sh_32k_31", "abs": false, "intent": "current", "route": "current", "answer": "Beverly Hills", "answer_pass2": "Beverly Hills", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Redmond", "cost": 0.000618895, "v2": true, "alone": false}

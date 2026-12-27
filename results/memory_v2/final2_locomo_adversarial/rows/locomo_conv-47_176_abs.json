@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-47_176_abs", "abs": true, "intent": "not a single value", "route": "routed to LLM", "answer": "Books, movies, and dreams", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Books, movies, and dreams", "cost": 0.00023276200000000002, "v2": false, "alone": false}

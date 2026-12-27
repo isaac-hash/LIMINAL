@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_8", "abs": false, "intent": "current", "route": "current", "answer": "Washington, D.C.", "answer_pass2": "Washington, D.C.", "agree": true, "trust": true, "alone_answer": "London", "verified": true, "cost": 0.000634692, "v2": false, "alone": true}
+{"qid": "factconsolidation_sh_32k_8", "abs": false, "intent": "current", "route": "current", "answer": "London", "answer_pass2": "Washington, D.C.", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "London", "cost": 0.0006120380000000001, "v2": true, "alone": true}

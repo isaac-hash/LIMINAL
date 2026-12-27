@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_67", "abs": false, "intent": "current", "route": "current", "answer": "Ukraine", "answer_pass2": "Ukraine", "agree": true, "trust": true, "alone_answer": "Ukraine", "verified": true, "cost": 0.000626194, "v2": true, "alone": true}
+{"qid": "factconsolidation_sh_32k_67", "abs": false, "intent": "current", "route": "current", "answer": "Ukraine", "answer_pass2": "Ukraine", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Ukraine", "cost": 0.000615266, "v2": true, "alone": true}

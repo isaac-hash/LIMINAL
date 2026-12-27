@@ -675,3 +675,29 @@ Trust lane: 38.5% coverage, 1 error in 30 (3.3%). Reading: on long real historie
 everything at under a third of the cost; most of that comes from retrieval (+9.0), the pipeline adds +3.8 over reading the
 same sessions. These 78 questions were used for development in their oracle form (AS-AU), so this is a long-context
 check of the same questions, not a fresh held-out set; the trust label here (3.3%, 1 error) is above the 2% target.
+
+## AX. Long-history trust and a held-out test on real long chats (LoCoMo) (2026-12-27)
+
+- **Pending-change rule:** a different value mentioned as a plan after the chosen value was last stated blocks `trust`
+  (the one long-history trusted error: a real move both passes called a "plan"). Dev trust lanes after it:
+  LongMemEval-S 0/29, LongMemEval KU 0/34, MAB sh6k 0/87, mh6k 0/41, sh32k 1/89, mh32k 3/40: 4 errors in 320 (1.25%).
+- **Held-out #1, LoCoMo (CC BY-NC 4.0, research use; 10 long two-person conversations, 19-35 sessions; seeded 50
+  single-hop / 50 multi-hop / 50 adversarial "not mentioned"), scored once:** reading everything 0.86 / 0.64 / 0.14;
+  v2 0.74 / 0.34 / 0.44; trust lane 11 errors in 45 (24%). A failure: LoCoMo asks broad recall (lists - "what classes
+  has Maria taken" answered with one class - counts that must be inferred, descriptions), and an inferred count was
+  "trusted" as not mentioned. v2 is a single-value engine.
+- **Fixes (developed on that sample, now dev):** a scope gate (an LLM check that the question asks for one value of one
+  attribute; else the LLM reading the history answers, never `trust`, or "not mentioned" if nothing related was found);
+  an abstention is `trust` only when nothing related was found at all. Dev after: 0.88 / 0.60 / 0.38, trust 1 error in 16.
+- **Held-out #2, a fresh disjoint LoCoMo sample (seed 2028, 0 overlap), scored once:**
+| | reading everything | v2 | trust |
+|---|---|---|---|
+| single-hop | 0.90 | 0.86 | 10 / 0 errors |
+| multi-hop | 0.68 | 0.64 | 1 / 0 |
+| adversarial | 0.16 | **0.36** | 5 / **2** |
+  Trust lane 2 errors in 16 (12.5%), both speaker mix-ups: the other speaker's first-person statement ("They asked me to
+  be a programming mentor") taken as about the person asked about - LoCoMo's adversarial design.
+Reading: on general recall over long real chats, v2 is level with reading everything (within 4 points) and twice as good
+at saying "not mentioned", but its trust label is not yet safe there; on the knowledge-update / conflicting-fact
+questions it was built for, it is well ahead and its trust label met 2% on fresh MQuAKE (AV). Next: an attribution check
+(a first-person quote counts only for its speaker), tested on a third fresh LoCoMo sample.

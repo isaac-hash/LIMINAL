@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-49_16", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Self-checkout machines", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Self-checkout machines", "cost": 0.0005255830000000001, "v2": true, "alone": true}

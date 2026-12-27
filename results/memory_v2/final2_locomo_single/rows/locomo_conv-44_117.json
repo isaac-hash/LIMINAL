@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-44_117", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Joined a dog owners group", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Joined a dog owners group", "cost": 0.0002713908, "v2": true, "alone": true}

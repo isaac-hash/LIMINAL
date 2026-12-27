@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-47_184_abs", "abs": true, "intent": "not a single value", "route": "routed to LLM", "answer": "Move in together", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Move in together", "cost": 0.00025764600000000005, "v2": false, "alone": false}

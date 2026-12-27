@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-42_27", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "film festivals and film contests", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "film festivals and film contests", "cost": 0.00037924300000000003, "v2": true, "alone": true}

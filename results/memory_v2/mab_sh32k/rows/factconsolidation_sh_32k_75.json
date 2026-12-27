@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_75", "abs": false, "intent": "current", "route": "current", "answer": "Epic Games", "answer_pass2": "Epic Games", "agree": true, "trust": true, "alone_answer": "Epic Games", "verified": true, "cost": 0.0005660719999999998, "v2": true, "alone": true}
+{"qid": "factconsolidation_sh_32k_75", "abs": false, "intent": "current", "route": "current", "answer": "Epic Games", "answer_pass2": "Epic Games", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Epic Games", "cost": 0.0005561879999999999, "v2": true, "alone": true}

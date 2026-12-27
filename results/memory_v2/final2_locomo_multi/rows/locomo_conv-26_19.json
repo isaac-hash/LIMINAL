@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-26_19", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Dinosaurs, nature, animals", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Dinosaurs, nature, animals", "cost": 0.000941567, "v2": true, "alone": true}

@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_95", "abs": false, "intent": "current", "route": "current", "answer": "Christianity", "answer_pass2": "India", "agree": false, "trust": false, "alone_answer": "France", "verified": true, "cost": 0.0006812780000000001, "v2": false, "alone": false}
+{"qid": "factconsolidation_sh_32k_95", "abs": false, "intent": "current", "route": "current", "answer": "India", "answer_pass2": "India", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "France", "cost": 0.0006140010000000001, "v2": true, "alone": false}

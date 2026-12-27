@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_58", "abs": false, "intent": "current", "route": "current", "answer": "Apple Inc.", "answer_pass2": "Apple Inc.", "agree": true, "trust": true, "alone_answer": "Apple Inc.", "verified": true, "cost": 0.0005328259999999999, "v2": true, "alone": true}
+{"qid": "factconsolidation_sh_32k_58", "abs": false, "intent": "current", "route": "current", "answer": "Apple Inc.", "answer_pass2": "Apple Inc.", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Apple Inc.", "cost": 0.0005065579999999998, "v2": true, "alone": true}

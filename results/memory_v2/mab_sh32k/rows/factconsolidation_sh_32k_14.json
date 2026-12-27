@@ -1,1 +1,1 @@
-{"qid": "factconsolidation_sh_32k_14", "abs": false, "intent": "current", "route": "current", "answer": "Beirut", "answer_pass2": "Beirut", "agree": true, "trust": true, "alone_answer": "Beirut", "verified": true, "cost": 0.000520596, "v2": true, "alone": true}
+{"qid": "factconsolidation_sh_32k_14", "abs": false, "intent": "current", "route": "current", "answer": "Beirut", "answer_pass2": "Beirut", "agree": true, "trust": true, "verified": true, "steps": [], "alone_answer": "Beirut", "cost": 0.00054348, "v2": true, "alone": true}

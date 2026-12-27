@@ -1,0 +1,1 @@
+{"qid": "locomo_conv-42_50", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "A stuffed animal dog", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "A stuffed animal dog", "cost": 0.00033227800000000003, "v2": true, "alone": true}
