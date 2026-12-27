@@ -534,3 +534,20 @@ Analyscope f94a76c (AN + AO). Batch `2026-12-26T1642Z`, 10 ideas x 3 runs, 29 co
 - No ceiling fired. The broader counts were mostly for a containing place that word matching cannot place: Lagos State
   population for "Lagos mainland", Oyo State enrolment for Ibadan parents, Ogun State registered farmers for Ogun farms
   (the last two fail on place or source type). That is the case for a Nigerian place table (next).
+
+## AR. Analyscope: Nigerian place table and official-count lookup (2026-12-27)
+
+- **Place table** (Analyscope bbccd2b, `app/places.py`): 277 places (36 states + FCT, capitals and main cities,
+  Lagos's LGAs and mainland/island split, FCT councils and districts). Code resolves a figure's place and the target's
+  and states the relation: same / wider / narrower / other. A count's scope is `same` or e.g. `wider: lagos`; a
+  ceiling needs `same` or `wider`. A neighbourhood named without its state or city (Ajegunle is a Lagos district and an
+  Ogun farm settlement) resolves to nothing, so it never excludes or bounds a figure; places not in the table keep the
+  word rule. 34/34 resolution cases right. Replay of AQ's batch: three broader official counts now qualify as ceilings
+  (Lagos State population for "Lagos mainland", Oyo State enrolment for Ibadan parents, Ogun registered farmers), all
+  above the analyst's figure, so "within" notes rather than changes; "at Kano markets" now resolves too.
+- **official_count tool** (next commit): maps the kind of customer to the body that keeps its register (PCN, Health
+  Facility Registry, UBEC, NUC/JAMB, CAC, SMEDAN/NBS, agriculture ministry, NTDC, FRSC, NCC, NERC, CBN, NBS/NPC) and
+  searches that body's site first, then anyone quoting it; .gov.ng results are the official layer. With no registry it
+  says a count is an estimate. The quick-check prompt calls it once before size_market. Aimed at the persistent miss in
+  AB/AQ: the right count (PCN's 1,084) is retrieved in 1 run of 12.
+- Tests: 595 Analyscope tests pass (4 fail only for packages missing in the test VM). Needs a batch to measure.
