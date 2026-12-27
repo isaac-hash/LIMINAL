@@ -659,3 +659,19 @@ Combined trust lane 0 errors in 144: Clopper-Pearson 90% upper bound 1.6%, under
 ~230 facts (MAB 64k held-out had ~2,400 and gave 2.4% on single-hop); all of MQuAKE and MAB is counterfactual edited
 facts, where the newest fact is right by construction, so the gain over reading everything is the pipeline's; real long
 chat histories are next (LongMemEval-S).
+
+## AW. Long histories: LongMemEval-S knowledge-update (2026-12-27)
+
+`scripts/lme_s_retrieve.py`, `scripts/lme_full_alone.py`; results `results/memory_v2/lme_s_top8/`, `lme_s_full/`.
+78 knowledge-update questions, each with ~48 sessions / ~490k characters (~120k tokens). Memory v2 retrieves first (BM25
+over sessions, top 8, original order and dates; answer-session recall 0.994, all answer sessions kept in 77/78), then
+runs the v2 pipeline (memory-tuned LIMINAL). Neutral judge for every arm. DeepSeek v4.1 Flash, reasoning off.
+| arm | accuracy | cost (78 questions) |
+|---|---|---|
+| DeepSeek reading the FULL history (~120k tokens each) | 0.718 | $1.24 |
+| DeepSeek reading the 8 retrieved sessions | 0.808 | (included below) |
+| **memory v2 (retrieve + LIMINAL pipeline)** | **0.846** | $0.38 incl. the retrieved-read arm and judging |
+Trust lane: 38.5% coverage, 1 error in 30 (3.3%). Reading: on long real histories the stack is +12.8 points over reading
+everything at under a third of the cost; most of that comes from retrieval (+9.0), the pipeline adds +3.8 over reading the
+same sessions. These 78 questions were used for development in their oracle form (AS-AU), so this is a long-context
+check of the same questions, not a fresh held-out set; the trust label here (3.3%, 1 error) is above the 2% target.

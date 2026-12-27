@@ -36,7 +36,7 @@ def chat(msgs, max_tokens=1500):
         try:
             req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=body, method="POST",
                                          headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-            r = json.load(urllib.request.urlopen(req, timeout=90))
+            r = json.load(urllib.request.urlopen(req, timeout=170))
             return r["choices"][0]["message"]["content"] or "", float((r.get("usage") or {}).get("cost") or 0)
         except Exception:
             time.sleep(3 + 5 * t)
