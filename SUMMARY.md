@@ -516,3 +516,21 @@ mistakes; fixed:
   shallow-world accuracy is 0.869 (AK's table said 0.874, the decide-2 value); deterministic, the served file's hash
   matches its training checkpoint, and that metric does not pass through any code changed since.
 Tests: 98 API tests (edge cases, production, bounds, scope, adaptive, decide-2) + 24 billing/documents pass.
+
+## AQ. Analyscope A/B with typed extraction + ceilings (2026-12-26)
+
+Analyscope f94a76c (AN + AO). Batch `2026-12-26T1642Z`, 10 ideas x 3 runs, 29 completed, ₦78 and 4.9 min per check.
+- Mean score 78.2 over 30, but the one failed run (tailor #3, `customer_math` report validation, code not touched by
+  AN/AO) scores 0: over the 29 completed runs the mean is 80.9, same as AM (80.9) and within noise of gated (82.0) and no
+  LIMINAL (79.8). Fixer used in 26 runs (AM 30).
+- Customer counts in range on the answer key (AB): **10/12**, best so far (no LIMINAL 8, ungated 8, gated 9, scope 9).
+  One run found PCN's 1,084 Abuja premises for the first time (retrieval); in another it was a candidate and LIMINAL leaned
+  to it but tied it with PCN's older 237 (0.42 each, both news-layer), so it held and showed both as "verify" - right,
+  as the analyst's own text said 1,084 counts premises plus pharmacists.
+- Provenance rule: the model stated `derived_from` in 24/30 runs; only 2 counts were sent back for citing a page without
+  saying how, and 2 derivations for not adding up (retries, no failed runs). LIMINAL changed no input (AM: one wrong
+  change). 33 figures excluded; spot check: narrower/other counts (free business registrations, ColdHubs users across
+  Nigeria) and the base of a derivation (cold-room 12,000 x share = 22,500) - right.
+- No ceiling fired. The broader counts were mostly for a containing place that word matching cannot place: Lagos State
+  population for "Lagos mainland", Oyo State enrolment for Ibadan parents, Ogun State registered farmers for Ogun farms
+  (the last two fail on place or source type). That is the case for a Nigerian place table (next).
