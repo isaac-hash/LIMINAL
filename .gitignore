@@ -48,3 +48,4 @@ Thumbs.db
 # Frozen reference models are versioned (small, immutable)
 !models/frozen/**/*.pt
 data/liminal.db*
+liminal_api/memory.db*

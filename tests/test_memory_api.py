@@ -1,0 +1,77 @@
+"""liminal/memory endpoints: record-as-you-go agent memory."""
+import os, tempfile
+
+os.environ.setdefault("LIMINAL_MEMORY_DB", os.path.join(tempfile.mkdtemp(), "mem.db"))
+os.environ.pop("LIMINAL_API_KEYS", None)
+from fastapi.testclient import TestClient  # noqa: E402
+from liminal_api.app import app  # noqa: E402
+
+c = TestClient(app)
+H = {"Authorization": "Bearer test-a"}
+
+
+def rec(ns, *rows, h=H):
+    r = c.post("/v1/memory/record", json={"records": [dict(namespace=ns, **x) for x in rows]}, headers=h)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def cur(ns, *keys, h=H, **kw):
+    r = c.post("/v1/memory/current", json={"namespace": ns, "keys": list(keys), **kw}, headers=h)
+    assert r.status_code == 200, r.text
+    return {f["key"]: f for f in r.json()["facts"]}
+
+
+def test_tool_fact_beats_agent_overclaim():
+    rec("o", {"key": "tests", "value": "passing", "source": "tool", "step": 3},
+        {"key": "tests", "value": "failing", "source": "tool", "step": 5},
+        {"key": "tests", "value": "passing", "source": "agent", "step": 6, "quote": "the tests pass now"})
+    f = cur("o", "tests")["tests"]
+    assert f["value"] == "failing" and f["decision"] == "check"
+    assert "passing" in f["other_values"]
+
+
+def test_newer_tool_fact_is_trusted():
+    rec("n", {"key": "tests", "value": "failing", "source": "tool", "step": 5},
+        {"key": "tests", "value": "passing", "source": "tool", "step": 9})
+    f = cur("n", "tests")["tests"]
+    assert f["value"] == "passing" and f["decision"] == "trust"
+
+
+def test_agent_word_alone_is_check_and_plans_are_never_current():
+    rec("a", {"key": "db", "value": "postgres", "source": "agent"}, {"key": "pm", "value": "bun", "source": "plan"})
+    f = cur("a", "db", "pm", "missing")
+    assert f["db"]["value"] == "postgres" and f["db"]["decision"] == "check"
+    assert f["pm"]["value"] is None and f["pm"]["decision"] == "unknown"
+    assert f["missing"]["decision"] == "unknown" and f["missing"]["records"] == 0
+
+
+def test_user_change_is_followed():
+    rec("u", {"key": "package_manager", "value": "npm", "source": "user", "step": 1},
+        {"key": "package_manager", "value": "bun", "source": "user", "step": 40})
+    f = cur("u", "package_manager")["package_manager"]
+    assert f["value"] == "bun" and f["decision"] == "trust"
+
+
+def test_as_of_cuts_history():
+    rec("t", {"key": "cwd", "value": "/a", "source": "tool", "step": 1}, {"key": "cwd", "value": "/b", "source": "tool", "step": 7})
+    assert cur("t", "cwd", as_of=3)["cwd"]["value"] == "/a"
+    assert cur("t", "cwd")["cwd"]["value"] == "/b"
+
+
+def test_memories_are_per_api_key():
+    rec("shared", {"key": "k", "value": "mine", "source": "tool"})
+    other = cur("shared", "k", h={"Authorization": "Bearer test-b"})["k"]
+    assert other["decision"] == "unknown"
+
+
+def test_single_record_body_validation_and_forget():
+    r = c.post("/v1/memory/record", json={"namespace": "f", "key": "x", "value": "1", "source": "tool"}, headers=H)
+    assert r.status_code == 200 and r.json()["recorded"] == 1
+    assert c.post("/v1/memory/record", json={"key": "x", "value": "1", "source": "rumour"}, headers=H).status_code == 400
+    assert c.post("/v1/memory/current", json={"keys": []}, headers=H).status_code == 400
+    assert c.post("/v1/memory/record", content=b"not json", headers=H).status_code == 400
+    h = c.get("/v1/memory/history", params={"namespace": "f", "key": "x"}, headers=H).json()
+    assert len(h["records"]) == 1
+    assert c.delete("/v1/memory", params={"namespace": "f"}, headers=H).json()["deleted"] == 1
+    assert cur("f", "x")["x"]["decision"] == "unknown"

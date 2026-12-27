@@ -29,5 +29,15 @@
    ]
   },
   "sha256": "bcb4e43968cbb77762d38b970b33e79909a2f6e16e8731d00c0f7fed42ee539d"
+ },
+ "memory": {
+  "file": "memory_liminal.pt",
+  "source": "results/memory_train/s0/best.pt",
+  "trained": "memory worlds with correlated staleness (SUMMARY AS)",
+  "sha256": "1e7a7333e6d341e6d445218cf85115b0528b170bdbf38943aa2594bbb2ada24c"
+ },
+ "memory-table": {
+  "file": "memory_table.json",
+  "sha256": "5fca2fac1d68afe997ec6f8340e2314395ffd7e4318039372d2b4bfd0dee9571"
  }
 }

@@ -1,0 +1,176 @@
+"""liminal/memory: record-as-you-go agent memory.
+
+An agent (or its tool-call hooks) records facts as it works; when it needs a fact, LIMINAL decides the current value
+from every record of it and labels it `trust` (act on it) or `check` (confirm first).
+
+Sources, most to least reliable by default:
+  tool        - shown by a tool's output (record these with code hooks on tool calls: exact and free)
+  user        - stated by the user
+  correction  - a stated correction of an earlier value
+  agent       - the agent's own belief or conclusion, not shown by a tool
+  plan        - something intended, not done: never the current value
+Decision (tested on 36 real SWE-bench runs, SUMMARY BC/BD): LIMINAL over the records with reliabilities from a table
+measured on past memories; plans excluded; `trust` needs a tool / user / correction record behind the chosen value -
+the agent's word alone is at most `check`. When an agent's claim contradicts a later-or-earlier tool fact it stays `check`.
+Store: SQLite (LIMINAL_MEMORY_DB, default memory.db next to the API), one memory per API key and namespace.
+"""
+from __future__ import annotations
+
+import hashlib, json, os, sqlite3, threading, time
+from collections import defaultdict
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from liminal_api import decide as D
+
+MODELS = Path(__file__).resolve().parents[1] / "models" / "api"
+KIND = {"tool": "update", "user": "update", "correction": "correction", "agent": "inferred", "plan": "plan"}
+FIRM_SHOWN = {"update", "correction", "fell_through"}
+ASSERTIVE = FIRM_SHOWN | {"passing"}
+BACKED = {"tool", "user", "correction"}
+MAX_RECORDS_PER_KEY = 400            # older records beyond this are summarised away (newest kept)
+
+
+class Record(BaseModel):
+    namespace: str = Field("default", min_length=1, max_length=200)
+    key: str = Field(..., min_length=1, max_length=200)
+    value: str = Field(..., min_length=1, max_length=2000)
+    source: Literal["tool", "user", "correction", "agent", "plan"]
+    step: float | None = None        # the agent's own clock (step number, turn); default: arrival order
+    quote: str = Field("", max_length=500)
+
+
+class RecordBatch(BaseModel):
+    records: list[Record] = Field(..., min_length=1, max_length=500)
+
+
+class CurrentQuery(BaseModel):
+    namespace: str = Field("default", min_length=1, max_length=200)
+    keys: list[str] = Field(..., min_length=1, max_length=100)
+    as_of: float | None = None       # only records at or before this step
+
+
+class Table:
+    """Reliability of a record's value being current, by (phrasing, superseded, age, later contradicted)."""
+
+    def __init__(self, path: Path):
+        d = json.loads(path.read_text())
+        self.prior = tuple(d["prior"]); self.n, self.hits = defaultdict(float), defaultdict(float)
+        for r in d["rows"]:
+            f = tuple(r["f"]); self.n[f] = r["n"]; self.hits[f] = r["hits"]
+
+    def __call__(self, f):
+        a, b = self.prior
+        if self.n.get(f):
+            r = (self.hits[f] + a) / (self.n[f] + a + b)
+        else:
+            hs = sum(self.hits[g] for g in self.n if g[:2] == f[:2] and g[3:] == f[3:])
+            ns = sum(self.n[g] for g in self.n if g[:2] == f[:2] and g[3:] == f[3:])
+            r = (hs + a) / (ns + a + b)
+        return min(max(r, 0.05), 0.95)
+
+
+def _age(i, n):
+    age = n - 1 - i
+    return "recent" if age < 5 else ("mid" if age < 15 else "old")
+
+
+def _features(vis, n):
+    out = []
+    for v in vis:
+        sup = any(w["t"] > v["t"] and w["shown"] in FIRM_SHOWN and w["value"] != v["value"] for w in vis)
+        later = any(w["t"] > v["t"] and w["shown"] in ASSERTIVE and w["value"] != v["value"] for w in vis)
+        out.append((v["shown"], sup, _age(v["t"], n), later))
+    return out
+
+
+def _norm(v: str) -> str:
+    return " ".join(str(v).split()).strip().strip("'\"`").rstrip("/").lower()
+
+
+class Memory:
+    def __init__(self, db: str | None = None):
+        self.db = db or os.environ.get("LIMINAL_MEMORY_DB", str(Path(__file__).resolve().parent / "memory.db"))
+        self.lock = threading.Lock()
+        self.con = sqlite3.connect(self.db, check_same_thread=False)
+        self.con.execute("PRAGMA journal_mode=WAL")
+        self.con.execute("CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT, ns TEXT, "
+                         "key TEXT, value TEXT, source TEXT, step REAL, quote TEXT, ts REAL)")
+        self.con.execute("CREATE INDEX IF NOT EXISTS rk ON records (owner, ns, key, id)")
+        self.con.commit()
+        self.table = Table(MODELS / "memory_table.json")
+        self.engine = D.Engine(MODELS / "memory_liminal.pt", slots=160, quantities=48, max_factors=400,
+                               steps=(12, 3, 160), fit_batch=True)
+        self.elock = threading.Lock()
+
+    @staticmethod
+    def owner(api_key: str) -> str:
+        return hashlib.sha256(("liminal-memory|" + (api_key or "")).encode()).hexdigest()[:24]
+
+    def record(self, owner: str, batch: RecordBatch) -> list[int]:
+        ids = []
+        with self.lock:
+            for r in batch.records:
+                cur = self.con.execute("INSERT INTO records (owner, ns, key, value, source, step, quote, ts) VALUES "
+                                       "(?,?,?,?,?,?,?,?)", (owner, r.namespace, r.key, r.value, r.source, r.step,
+                                                             r.quote, time.time()))
+                ids.append(cur.lastrowid)
+            self.con.commit()
+        return ids
+
+    def history(self, owner, ns, key, as_of=None):
+        with self.lock:
+            rows = self.con.execute("SELECT id, value, source, step, quote FROM records WHERE owner=? AND ns=? AND key=? "
+                                    "ORDER BY id DESC LIMIT ?", (owner, ns, key, MAX_RECORDS_PER_KEY)).fetchall()
+        rows = [dict(zip(("id", "value", "source", "step", "quote"), r)) for r in reversed(rows)]
+        if as_of is not None:
+            rows = [r for r in rows if r["step"] is None or r["step"] <= as_of]
+        # order: by the agent's step when given, else arrival; ties keep arrival order
+        if rows and all(r["step"] is not None for r in rows):   # the agent's clock when every record has one
+            rows.sort(key=lambda r: (r["step"], r["id"]))
+        return rows
+
+    def forget(self, owner, ns, key=None) -> int:
+        with self.lock:
+            q, a = ("DELETE FROM records WHERE owner=? AND ns=?", [owner, ns])
+            if key:
+                q += " AND key=?"; a.append(key)
+            n = self.con.execute(q, a).rowcount; self.con.commit()
+        return n
+
+    def current(self, owner, ns, key, as_of=None) -> dict:
+        rows = self.history(owner, ns, key, as_of)
+        firm = [r for r in rows if r["source"] != "plan"]
+        base = {"key": key, "records": len(rows)}
+        if not firm:
+            return {**base, "value": None, "decision": "unknown",
+                    "why": "no records" if not rows else "only plans recorded - nothing done yet"}
+        # each distinct (value, source) counted once, newest kept (echoes do not add weight)
+        vis, seen = [], set()
+        for i, r in reversed(list(enumerate(firm))):
+            k_ = (_norm(r["value"]), r["source"])
+            if k_ not in seen:
+                seen.add(k_); vis.append({"t": i, "value": _norm(r["value"]), "shown": KIND[r["source"]], "rec": r})
+        vis.reverse()
+        codes, claims, orig = {}, [], {}
+        for v, f in zip(vis, _features(vis, len(firm))):
+            codes.setdefault(v["value"], float(len(codes) + 1)); orig[codes[v["value"]]] = v["rec"]["value"]
+            claims.append({"quantity": "x", "value": codes[v["value"]], "reliability": self.table(f),
+                           "source": f"{v['rec']['source']} #{v['rec']['id']}"})
+        with self.elock:
+            d = self.engine.decide(D.DecideRequest(claims=claims))["decisions"][0]
+        val = orig.get(d["value"])
+        chosen = [r for r in firm if _norm(r["value"]) == _norm(val or "")]
+        backed = any(r["source"] in BACKED for r in chosen)
+        others = sorted({r["value"] for r in firm if _norm(r["value"]) != _norm(val or "")})
+        last_chosen = max((i for i, r in enumerate(firm) if _norm(r["value"]) == _norm(val or "")), default=-1)
+        contra = [r for i, r in enumerate(firm) if i > last_chosen and _norm(r["value"]) != _norm(val or "")]
+        decision = "trust" if d["trust"] == "trust" and backed else "check"
+        why = ("backed by " + "/".join(sorted({r["source"] for r in chosen})) if decision == "trust" else
+               "only the agent's own word supports it" if not backed else
+               "a later record disagrees (" + ", ".join(f"{r['source']}: {r['value']}" for r in contra[-2:]) + ")" if contra
+               else "the records disagree")
+        return {**base, "value": val, "decision": decision, "why": why, "other_values": others[:10],
+                "supported_by": [{"source": r["source"], "step": r["step"], "quote": r["quote"]} for r in chosen[-3:]]}

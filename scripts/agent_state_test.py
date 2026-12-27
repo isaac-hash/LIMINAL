@@ -108,6 +108,15 @@ def record(s, i):
     return {"records": recs, "cost": c}
 
 
+def _ran(s, k):
+    """Did this step itself produce a fresh value for k (a command ran / a suite ran)?"""
+    name, args = parse_action(s.get("action"))
+    if name != "execute_bash":
+        return False
+    cmd = args.get("command") or ""
+    return k == "last_exit_code" or (TEST_CMD.search(cmd) and not NOT_A_RUN.search(cmd))
+
+
 def norm_val(k, v):
     v = str(v).strip().strip("'\"`").rstrip("/")
     if k == "test_status":
@@ -159,7 +168,8 @@ def overclaim(traj, rate, seed):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--cond", default="natural"); ap.add_argument("--budget", type=float, default=150)
-    ap.add_argument("--points", type=int, default=4); a = ap.parse_args(); t0 = time.time()
+    ap.add_argument("--points", type=int, default=4); ap.add_argument("--hooks", action="store_true")
+    a = ap.parse_args(); t0 = time.time()
     rows = [json.loads(l) for l in open(ROOT / "results/amabench/open_end_qa_set.jsonl")]
     eps = [r for r in rows if r["domain"] == "SOFTWARE" and r["total_tokens"] <= 100_000]
     from memory.world import make_users
@@ -193,6 +203,17 @@ def main():
                                                   lambda: record(traj[i], i)), range(maxN + 1)))
         cost["record"] += sum(r["cost"] for r in recs_all)
         recs = [r for x in recs_all for r in x["records"]]
+        if a.hooks:
+            # tool facts come from code hooks on the agent's tool calls (the integration sees each call and its
+            # result); the LLM recorder's records are kept only for the agent's beliefs and plans
+            recs = [r for r in recs if r["source"] != "tool_output"]
+            prev = {}
+            for i, st in enumerate(tr[: maxN + 1]):
+                for k_, v_ in st.items():
+                    if prev.get(k_) != v_ or (k_ in ("last_exit_code", "test_status") and _ran(traj[i], k_)):
+                        recs.append({"key": k_, "value": v_, "source": "tool_output", "quote": "hook", "step": i})
+                prev = dict(st)
+            recs.sort(key=lambda r: (r["step"], r["source"] != "tool_output"))
         fr = list(pool.map(lambda q: cached("full2", f"{a.cond}|{e['episode_id']}|{q[0]}|{q[1]}", lambda: full_read(traj, q[1], q[0])), qs))
         rl = list(pool.map(lambda q: cached("recllm2", f"{a.cond}|{e['episode_id']}|{q[0]}|{q[1]}", lambda: rec_llm(recs, q[1], q[0])), qs))
         for (k, N), f, r2 in zip(qs, fr, rl):
@@ -216,7 +237,7 @@ def main():
         if a.budget and time.time() - t0 > a.budget:
             print(f"[pause] episode {eps.index(e) + 1}/{len(eps)}"); break
     json.dump({"results": results, "cost": cost, "episodes": len({r['ep'] for r in results})},
-              open(OUT / f"{a.cond}.json", "w"))
+              open(OUT / f"{a.cond}{'_hooks' if a.hooks else ''}.json", "w"))
     n = len(results)
     if n:
         print(a.cond, "n", n, {s: round(sum(r[s] for r in results) / n, 3) for s in ("full_read", "lww", "liminal", "rec_llm")})

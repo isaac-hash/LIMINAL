@@ -84,6 +84,42 @@ Lagos mainland". Send it as a bound, not as a rival claim:
 - Only send a bound you know is complete: a census or register is a ceiling; one website's listings or a directory is
   not (it can miss most of the group), and is not a safe floor either (listings are not active units).
 
+## Agent memory (`/v1/memory/*`)
+
+Record-as-you-go memory for agents. Record facts as the agent works; ask for the current value when it needs one.
+LIMINAL decides from every record of the key and says `trust` (act on it), `check` (confirm first) or `unknown`.
+
+| source | meaning | how to record it |
+|---|---|---|
+| `tool` | shown by a tool's output (exit code, test-runner result, file written, cwd) | code hook on the tool call - exact, free |
+| `user` | stated by the user | from the user's message |
+| `correction` | an explicit correction of an earlier value | from the user's message |
+| `agent` | the agent's own belief or conclusion | small LLM recorder, or the agent's own call |
+| `plan` | intended, not done - never the current value | same |
+
+```bash
+curl -s $URL/v1/memory/record -H "Authorization: Bearer $KEY" -d '{"records": [
+  {"namespace": "repo-42", "key": "tests", "value": "failing", "source": "tool", "step": 5, "quote": "exit code 1"},
+  {"namespace": "repo-42", "key": "tests", "value": "passing", "source": "agent", "step": 6, "quote": "the tests pass now"}]}'
+curl -s $URL/v1/memory/current -H "Authorization: Bearer $KEY" -d '{"namespace": "repo-42", "keys": ["tests"]}'
+# -> {"facts": [{"key": "tests", "value": "failing", "decision": "check",
+#      "why": "a later record disagrees (agent: passing)", "other_values": ["passing"], ...}]}
+```
+
+- `step` is the agent's own clock (step or turn number); without it, arrival order is used. `as_of` asks for the state
+  at an earlier step. `GET /v1/memory/history?namespace=&key=` lists the records; `DELETE /v1/memory?namespace=&key=`
+  forgets a key (or the whole namespace without `key`).
+- `trust` needs a `tool`, `user` or `correction` record behind the chosen value: the agent's word alone is `check`.
+- Memories are separate per API key and namespace. Store: SQLite at `LIMINAL_MEMORY_DB` (default
+  `liminal_api/memory.db`; put it on a persistent volume in Docker).
+- Measured (SUMMARY BC/BD): 36 real SWE-bench agent runs, tool facts by hooks, beliefs by a one-step LLM recorder, a
+  false "tests pass now" inserted after half the failing runs: 633 questions, accuracy 1.000, 559 `trust` with 0 wrong;
+  right after a false claim 74/74 correct (latest-record-wins: 6/74), 66 of them `check`. `current` p50 18 ms, p95 30 ms
+  (in-process). Caveats: one agent type (OpenHands, coding), the false claims were inserted, and the hook facts are
+  exact by construction - the test is that a belief never overrides a tool fact. A belief that is right and newer than
+  any tool fact (the user fixed it outside the agent's view) stays `check`, by design.
+- No LLM call at query time. Memory requests are not metered yet.
+
 ## Errors and warnings
 
 | status | when | what to do |

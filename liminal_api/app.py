@@ -42,6 +42,7 @@ from pydantic import ValidationError
 from liminal_api import billing as B
 from liminal_api import decide as D
 from liminal_api import documents as DOC
+from liminal_api import memory as MEM
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models" / "api"
@@ -313,6 +314,82 @@ def usage_endpoint(authorization: str | None = Header(default=None)):
     if not who["metered"]:
         return {"metered": False}
     return {"metered": True, **B.usage(who["key_hash"])}
+
+
+_memory = None
+_MEM_INIT = threading.Lock()
+
+
+def _mem():
+    global _memory
+    with _MEM_INIT:
+        if _memory is None:
+            _memory = MEM.Memory()
+    return _memory
+
+
+def _mem_owner(authorization):
+    return MEM.Memory.owner((authorization or "").removeprefix("Bearer ").strip())
+
+
+async def _mem_body(request, model):
+    try:
+        body = await request.json()
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None, _err(400, "body must be JSON")
+    try:
+        return model.model_validate(body), None
+    except ValidationError as e:
+        return None, _err(400, "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()[:5]))
+
+
+@app.post("/v1/memory/record")
+async def memory_record(request: Request, authorization: str | None = Header(default=None)):
+    """Record one fact {namespace, key, value, source, step?, quote?} or a batch {records: [...]}."""
+    if _caller(authorization) is None:
+        return _err(401, "invalid API key", "authentication_error")
+    try:
+        raw = await request.json()
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return _err(400, "body must be JSON")
+    if isinstance(raw, dict) and "records" not in raw:
+        raw = {"records": [raw]}
+    try:
+        batch = MEM.RecordBatch.model_validate(raw)
+    except ValidationError as e:
+        return _err(400, "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()[:5]))
+    ids = await run_in_threadpool(_mem().record, _mem_owner(authorization), batch)
+    return {"recorded": len(ids), "ids": ids}
+
+
+@app.post("/v1/memory/current")
+async def memory_current(request: Request, authorization: str | None = Header(default=None)):
+    """{namespace, keys: [...], as_of?} -> the current value of each key, `trust` / `check` / `unknown`, and why."""
+    if _caller(authorization) is None:
+        return _err(401, "invalid API key", "authentication_error")
+    q, bad = await _mem_body(request, MEM.CurrentQuery)
+    if bad:
+        return bad
+    owner, m = _mem_owner(authorization), _mem()
+    out = await run_in_threadpool(lambda: [m.current(owner, q.namespace, k, q.as_of) for k in q.keys])
+    return {"namespace": q.namespace, "facts": out}
+
+
+@app.get("/v1/memory/history")
+def memory_history(namespace: str = "default", key: str = "", authorization: str | None = Header(default=None)):
+    if _caller(authorization) is None:
+        return _err(401, "invalid API key", "authentication_error")
+    if not key:
+        return _err(400, "'key' is required")
+    return {"namespace": namespace, "key": key, "records": _mem().history(_mem_owner(authorization), namespace, key)}
+
+
+@app.delete("/v1/memory")
+def memory_forget(namespace: str = "default", key: str = "", authorization: str | None = Header(default=None)):
+    """Forget one key, or the whole namespace when no key is given."""
+    if _caller(authorization) is None:
+        return _err(401, "invalid API key", "authentication_error")
+    return {"deleted": _mem().forget(_mem_owner(authorization), namespace, key or None)}
 
 
 @app.post("/v1/chat/completions")

@@ -825,3 +825,18 @@ Reading: the reliability claim holds - when the agent's word contradicts a tool,
 not better. The "0 trusted errors" claim does not carry over: here the trust label checks agreement among records,
 not whether the recorder missed something (4-5% trusted wrong). Tool facts should be recorded by code hooks (exact by
 construction); the LLM recorder only for beliefs, plans and user statements.
+
+## BD. Code hooks for tool facts; liminal/memory endpoints (2026-12-27)
+
+- **Hooks:** tool facts recorded by code from each tool call (exact by construction: the ground truth uses the same
+  outputs); the cached one-step LLM recorder's records kept only for agent beliefs and plans. Overclaim traces, 633
+  questions: latest-record-wins 0.880, LIMINAL **1.000**; trust 559 / **0 wrong** (95% upper 0.53%); right after a
+  false "tests pass now" (74): latest-wins 0.081, LIMINAL 1.000, 8 `trust` and 66 `check`. What is tested: a belief
+  never overrides a tool fact, and the conflict is flagged. (rec_llm was not re-run with hook records.)
+- **Shipped:** `liminal_api/memory.py` + `/v1/memory/record`, `/v1/memory/current` (`as_of`), `/v1/memory/history`,
+  `DELETE /v1/memory`. Sources tool / user / correction / agent / plan; plans never current; `trust` needs a tool, user
+  or correction record behind the value. SQLite store per API key and namespace. Model `models/api/memory_liminal.pt`
+  (= results/memory_train/s0) and reliability table `memory_table.json` (86 rows), both in the manifest with sha256.
+- **Checks:** 7 endpoint tests; all 105 API tests pass. Replay of the 36 runs through the endpoints
+  (`scripts/agent_state_api_replay.py`): identical results (1.000, 559 / 0), `current` p50 18 ms, p95 30 ms in-process.
+- Open: a right belief newer than any tool fact stays `check` (by design); no metering for memory yet; one agent type.
