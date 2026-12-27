@@ -258,6 +258,25 @@ def attributed(q, m):
     return not (first_q and line.get("role") == "assistant")
 
 
+STEP_PATH = False   # AMA-Bench dev (27 'last step' questions): 0.22 vs 0.44 for reading everything - off
+_LAST = re.compile(r"\b(?:what|which) (?:was|is) the (?:last|most recent|latest) step\b|\bwhen was the (?:last|most recent|"
+                   r"latest) step\b|\bthe last step (?:when|where|that|in which|at which)\b", re.I)
+_ASOF = re.compile(r"\b(?:at|by|as of|up to|before|until) step (\d+)\b", re.I)
+_STEP = re.compile(r"^Step (\d+) - ")
+
+
+def per_step(q):
+    """Agent trajectories (AMA-Bench): 'what was the last step when X' is a latest-value question whose time is the
+    step number. One session per step, cut at 'at step N' when the question gives one, so LIMINAL's recency is the
+    trajectory's own order."""
+    m = _ASOF.search(q["question"]); cut = int(m.group(1)) if m else None
+    turns = [t for s in q["haystack_sessions"] for t in s]
+    keep = [t for t in turns if not cut or not _STEP.match(t["content"]) or int(_STEP.match(t["content"]).group(1)) <= cut]
+    return dict(q, haystack_sessions=[[t] for t in keep],
+                haystack_dates=[(_STEP.match(t["content"]).group(0)[:-3] if _STEP.match(t["content"]) else "") for t in keep],
+                question=q["question"] + " (Give the answer as the step number, e.g. 'Step 12'.)")
+
+
 def verify(q, value, session, quote=""):
     """One check before `trust`: does the fact the answer rests on directly answer the question?"""
     txt, c = L1.chat([{"role": "user", "content": (
@@ -306,12 +325,18 @@ def main():
     engine = (D, D.Engine(ROOT / "results/memory_train/s0/best.pt", slots=160, quantities=48, max_factors=400,
                           steps=(12, 3, 160), fit_batch=True))
 
-    def single(qx, key, it_name, alone_ans):
+    def single(qx, key, it_name, alone_ans, as_time=False):
         """The single-step pipeline: two extraction passes, LIMINAL, agreement, deciding-text check."""
         e1 = cached(out, "extract3_asc", key, lambda: extract(qx, "asc"))
         e2 = cached(out, "extract3_desc", key, lambda: extract(qx, "desc"))
         a1, route, t1 = answer(qx, e1, it_name, alone_ans, engine, table)
         a2, _, _ = answer(qx, e2, it_name, alone_ans, engine, table)
+        if as_time and route == "current":
+            # per-step sessions: the answer is WHEN - the step of the latest exact mention of the chosen value
+            def when(e, a):
+                ss = [m["session"] for m in e["mentions"] if m["exact"] and grounded(qx, m) and norm(m["value"]) == norm(a)]
+                return qx["haystack_dates"][min(ss) - 1] if ss and 1 <= min(ss) <= len(qx["haystack_dates"]) else a
+            t1_, t2_ = when(e1, a1), when(e2, a2)
         agree = bool(a1.strip()) and norm(a1) == norm(a2) and route != "routed to LLM"
         cost, verified = e1["cost"] + e2["cost"], True
         if agree and t1 and route in ("current", "previous"):
@@ -338,9 +363,13 @@ def main():
             last = max([m["session"] for m in allm if norm(m["value"]) == norm(a1)] or [0])
             twin = any(m["kind"] == "update" and m["session"] == last and norm(m["value"]) != norm(a1)
                        and norm(a1) not in norm(m["value"]) and norm(m["value"]) not in norm(a1) for m in allm)
+        if as_time and route == "current":
+            # the two passes must also agree on WHEN (same value, same step)
+            agree = agree and t1_ == t2_
+            a1, a2 = t1_, t2_
         return {"answer": a1, "answer_pass2": a2, "route": route, "agree": agree, "verified": verified,
                 "pending_change": pending, "same_session_twin": twin,
-                "trust": bool(t1 and agree and verified and not pending and not twin), "cost": cost}
+                "trust": bool(t1 and agree and verified and not pending and not (twin and not as_time)), "cost": cost}
 
     def one(q):
         qid = q["question_id"]
@@ -350,7 +379,10 @@ def main():
         sv = cached(out, "single2", qid, lambda: single_value(q))
         cost = al["cost"] + hp["cost"] + sv["cost"]
         steps = []
-        if not sv["single"] and not hp["chained"]:
+        if STEP_PATH and _LAST.search(q["question"]) and any(_STEP.match(t["content"]) for s_ in q["haystack_sessions"] for t in s_):
+            final = single(per_step(q), qid + "_ps", "current", al["answer"], as_time=True); cost += final["cost"]
+            it = {"intent": "last step"}
+        elif not sv["single"] and not hp["chained"]:
             e1 = cached(out, "extract3_asc", qid, lambda: extract(q, "asc"))
             nothing = not e1["mentions"]
             final = {"answer": "This was not mentioned in our conversations." if nothing else al["answer"],

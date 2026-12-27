@@ -1,0 +1,1 @@
+{"qid": "ama_45_15ca01ea", "abs": false, "intent": "current", "route": "current", "answer": "pencil 1 in drawer 2", "answer_pass2": "cellphone 2 in drawer 3", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "pencil 1: drawer 2, cellphone 2: drawer 3", "cost": 0.0028526816, "v2": false, "alone": true}

@@ -1,0 +1,1 @@
+{"qid": "ama_123_51177b46", "abs": false, "intent": "last step", "route": "abstain", "answer": "This was not mentioned in our conversations.", "answer_pass2": "112650 rows in ORDER_ITEMS", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "Step 25 \u2014 ORDER_ITEMS has 112,650 rows.", "cost": 0.002498234, "v2": false, "alone": true}

@@ -1,0 +1,1 @@
+{"qid": "ama_46_675232ba", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "creditcard 2 added at step 6, removed at step 75", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "creditcard 2 added at step 6, removed at step 75", "cost": 0.0054154039999999995, "v2": true, "alone": true}

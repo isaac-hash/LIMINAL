@@ -1,0 +1,1 @@
+{"qid": "ama_109_2c82d635", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "execute_snowflake_sql", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "execute_snowflake_sql", "cost": 0.00045307, "v2": false, "alone": false}

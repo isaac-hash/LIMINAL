@@ -1,0 +1,1 @@
+{"qid": "ama_101_b7669b06", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "December only", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "December only", "cost": 0.004657343999999999, "v2": true, "alone": true}

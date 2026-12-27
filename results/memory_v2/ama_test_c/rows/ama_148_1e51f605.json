@@ -1,0 +1,1 @@
+{"qid": "ama_148_1e51f605", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "All existing Django tests pass.", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "All existing Django tests pass.", "cost": 0.004519561, "v2": true, "alone": true}

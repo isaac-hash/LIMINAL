@@ -1,0 +1,1 @@
+{"qid": "ama_166_555b2acd", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Preserves original behavior (thresholds can exceed 1.0)", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Preserves original behavior (thresholds can exceed 1.0)", "cost": 0.00506199, "v2": true, "alone": true}

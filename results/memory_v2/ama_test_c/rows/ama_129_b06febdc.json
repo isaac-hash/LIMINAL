@@ -1,0 +1,1 @@
+{"qid": "ama_129_b06febdc", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "All films are from 2006", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "All films are from 2006", "cost": 0.00133565, "v2": true, "alone": true}

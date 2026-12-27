@@ -770,3 +770,28 @@ Reading: on LoCoMo each fix removes one failure class and exposes another (speak
 partial / vague answers). The trust label is reliable on the fact-update and conflicting-fact data it was built for
 (0 errors in every such set, fresh MQuAKE 0/144); on general conversational recall it is ~10% and should not be used
 to act without a check. LoCoMo questions are now all used.
+
+## BB. Agent trajectories: AMA-Bench state updating (2026-12-27)
+
+- **Benchmark:** AMA-Bench (ICML 2026; dataset MIT, huggingface.co/datasets/AMA-bench/AMA-bench): 208 real agent runs
+  (SWE-bench, Spider2 Text-to-SQL, WebArena, GAIA, ALFWorld, games) with expert questions of four types: A recall,
+  B causal inference, C state updating, D state abstraction. Converted by `scripts/amabench_convert.py`: 10 steps per
+  session, observations cut to 1,500 characters, episodes over 100k tokens dropped (184 left), episodes split 30% dev /
+  70% test (seed 7).
+- **Dev (55 episodes):** memory v2 barely engages - of 40 state-updating questions 28 go to the LLM (scope gate) and 11
+  to the multi-hop path; 1 reaches the engine. Only 27 of 162 are crisp "what was the last step when X" questions; the
+  rest ask about the agent's understanding ("when did its view of the schema change, and how can you tell?"). A
+  step-recency path (one session per step, LIMINAL recency = step order, answer = the step) scored 0.22 vs 0.44 for
+  reading everything on those 27 (extraction treats every step that restates a value as a mention; "changed" vs
+  "mentioned" is not separable; the answer key is also noisy - "At step 61, the last step when..." answered Step 64).
+  Switched off (`STEP_PATH = False`).
+- **Test (129 episodes, 400 state-updating questions), standard v2, scored once:** reading everything 0.620, v2 0.565.
+  Routes: 307 to the LLM (= reading everything), 80 multi-hop (30 right), 13 engine/abstain (1 right). Trust lane: 0
+  trusted answers (silent, no errors). By domain v2/alone: software 0.52/0.40, Text-to-SQL 0.72/0.77, web 0.50/0.60,
+  embodied 0.36/0.48, game 0.74/0.80, open-world QA 0.68/0.68. Our judge is DeepSeek, not the paper's Qwen3-32B: not
+  comparable to its leaderboard. Cost $1.84.
+Reading: memory v2 is a conversation-memory method. Run after the fact on raw agent traces it loses 5.5 points (its
+multi-hop split hurts) and never trusts anything - correctly, since the questions are interpretive. The fit for agents
+is write-time memory: the agent records typed state claims as it works (`tests=failing @ step 5`, `db=postgres @
+step 12`, with source and reliability), and LIMINAL decides the current state from those claims - the conflicting-
+claims problem it is proven on. Not yet built or tested.

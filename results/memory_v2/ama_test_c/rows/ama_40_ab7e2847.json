@@ -1,0 +1,1 @@
+{"qid": "ama_40_ab7e2847", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "The inventory changed at steps 2, 5, 31, 75, 85, and 111.", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "The inventory changed at steps 2, 5, 31, 75, 85, and 111.", "cost": 0.000421006, "v2": false, "alone": false}

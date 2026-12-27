@@ -1,0 +1,1 @@
+{"qid": "ama_49_0b3628d0", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "Knife 2 was added at step 23 and removed at step 63.", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "Knife 2 was added at step 23 and removed at step 63.", "cost": 0.000636602, "v2": false, "alone": false}

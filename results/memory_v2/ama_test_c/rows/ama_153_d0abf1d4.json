@@ -1,0 +1,1 @@
+{"qid": "ama_153_d0abf1d4", "abs": false, "intent": "not a single value", "route": "routed to LLM", "answer": "transaction.atomic()", "answer_pass2": "", "agree": false, "trust": false, "verified": false, "steps": [], "alone_answer": "transaction.atomic()", "cost": 0.000717136, "v2": false, "alone": false}

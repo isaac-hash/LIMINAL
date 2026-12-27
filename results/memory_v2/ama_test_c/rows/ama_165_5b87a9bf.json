@@ -1,0 +1,1 @@
+{"qid": "ama_165_5b87a9bf", "abs": false, "intent": "current", "route": "current", "answer": "add newline=\"\" to EncodedFile", "answer_pass2": "adding newline=\"\" to EncodedFile", "agree": false, "trust": false, "verified": true, "steps": [], "alone_answer": "Step 120", "cost": 0.008214511, "v2": true, "alone": false}
