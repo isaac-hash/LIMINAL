@@ -299,6 +299,15 @@ def ready():
     return JSONResponse(body, status_code=200 if body["ok"] else 503)
 
 
+@app.get("/skill.md")
+def skill():
+    """The LIMINAL skill (liminal_api/skill/liminal/SKILL.md): how an AI agent builds requests and acts on responses.
+    No key needed, so an agent can fetch it before it has one configured."""
+    from fastapi.responses import PlainTextResponse
+    return PlainTextResponse((Path(__file__).resolve().parent / "skill" / "liminal" / "SKILL.md").read_text(encoding="utf-8"),
+                             media_type="text/markdown; charset=utf-8")
+
+
 @app.get("/v1/models")
 def models(authorization: str | None = Header(default=None)):
     if not _authorised(authorization):

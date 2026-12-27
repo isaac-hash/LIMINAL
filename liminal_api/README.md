@@ -3,6 +3,17 @@
 An OpenAI-compatible model provider. Any OpenAI client, or a gateway such as Cencori or OpenRouter, calls it with a
 base URL and a model name. Nothing in it is specific to one customer.
 
+## Skill for AI agents
+
+`liminal_api/skill/liminal/SKILL.md` tells an AI agent (Claude, Codex, Cursor and others that read Agent Skills) how
+to build every LIMINAL request and act on every response: which endpoint, how to fill claims / scope / checks /
+bounds, how to record memory with honest sources, what to do on `trust` / `check` / `unknown`, and each error code.
+Any running server also serves it at `GET /skill.md` (no key needed):
+
+```bash
+curl -s $URL/skill.md -o .claude/skills/liminal/SKILL.md     # Claude Code; other agents: their skills folder
+```
+
 ## Models (POST /v1/chat/completions)
 
 | model | send (last user message) | get back |

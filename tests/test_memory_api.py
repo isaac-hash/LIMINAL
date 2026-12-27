@@ -75,3 +75,9 @@ def test_single_record_body_validation_and_forget():
     assert len(h["records"]) == 1
     assert c.delete("/v1/memory", params={"namespace": "f"}, headers=H).json()["deleted"] == 1
     assert cur("f", "x")["x"]["decision"] == "unknown"
+
+
+def test_skill_is_served_without_a_key():
+    r = c.get("/skill.md")
+    assert r.status_code == 200 and r.text.startswith("---\nname: liminal")
+    assert "/v1/memory/current" in r.text and "liminal/decide" in r.text
