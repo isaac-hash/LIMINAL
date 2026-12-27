@@ -1,0 +1,90 @@
+{
+ "accuracy_test": {
+  "rule": 0.7856,
+  "liminal": 0.8261,
+  "temporal": 0.762
+ },
+ "fitted": {
+  "mention_accuracy": {
+   "third_party": 0.386,
+   "passing": 0.928,
+   "update": 0.825,
+   "plan": 0.02,
+   "hypothetical": 0.02,
+   "inferred": 0.359,
+   "correction": 0.98,
+   "fell_through": 0.98
+  },
+  "change_rate": {
+   "city": 0.02,
+   "employer": 0.03,
+   "diet": 0.03,
+   "car": 0.03,
+   "dogs": 0.01,
+   "cats": 0.02
+  }
+ },
+ "rule": {
+  "threshold": null,
+  "dev": {
+   "coverage": 0.0,
+   "error": null,
+   "n": 0
+  },
+  "test": {
+   "coverage": 0.0,
+   "error": null,
+   "n": 0
+  }
+ },
+ "liminal": {
+  "threshold": null,
+  "dev": {
+   "coverage": 0.0,
+   "error": null,
+   "n": 0
+  },
+  "test": {
+   "coverage": 0.0,
+   "error": null,
+   "n": 0
+  }
+ },
+ "temporal": {
+  "threshold": null,
+  "dev": {
+   "coverage": 0.0,
+   "error": null,
+   "n": 0
+  },
+  "test": {
+   "coverage": 0.0,
+   "error": null,
+   "n": 0
+  }
+ },
+ "hybrid (liminal pick)": {
+  "threshold": null,
+  "dev": {
+   "coverage": 0.0,
+   "error": null,
+   "n": 0
+  },
+  "test": {
+   "coverage": 0.0,
+   "error": null,
+   "n": 0
+  },
+  "weights": [
+   1.805,
+   0.526,
+   1.468,
+   0.007,
+   -0.184,
+   -1.205,
+   0.051,
+   -0.219,
+   -0.582
+  ]
+ }
+}

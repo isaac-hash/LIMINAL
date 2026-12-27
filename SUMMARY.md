@@ -584,3 +584,22 @@ right); the losses are question intent (current vs previous vs total), extractio
 oracle sessions the full history fits in context, so an LLM reading it wins. LIMINAL's place in memory, if any, is long
 histories (LongMemEval-S/M, 115k+ tokens) where reading everything is costly, and only with question-intent routing and
 an abstain path. Not shippable as automatic trust; offer memory with `check` flags shown to the user.
+
+## AT. Memory trust under 2%? Research and attempts (2026-12-27)
+
+`demos/agent_memory/memory/temporal.py`, `eval/research.py`, results `eval/research.json`. Ideas from the literature:
+dynamic truth discovery (the value changes over time; HMM over sessions with an explicit "changed to an unmentioned
+value" state for silent changes) and conformal risk control (a trust threshold from a calibration set with a
+Clopper-Pearson bound, alpha 2%, 90% confidence). Plus confirmation counts (later independent mentions agreeing) and a
+logistic calibrator over LIMINAL confidence, time-aware posterior, P(unmentioned), confirmations, age.
+- Calibration on 2,000 fresh synthetic users (11,877 questions; seeds 404+, separate from dev 101 and test 202): no
+  method - rule, LIMINAL, time-aware layer, calibrator - gets a guaranteed 2% at any coverage.
+- Best error at the most confident X% (calibration): rule 5.1-7.3% at 1-20%; LIMINAL 3.5-4.6% at 2-20% (best at useful
+  coverage); time-aware layer 0.85% at 1-2%, then 3.2-6.7%. Time-aware layer accuracy 0.762 vs LIMINAL 0.826-0.830.
+- Cause of the floor (error inspection): a few percent of questions where the NEWEST evidence states an old value after a
+  silent change ("...back in Manchester" after an unmentioned move to Ibadan): the information is not there. A tweak
+  so one casual mention cannot overturn a firm update cost accuracy (0.830 -> 0.826) and was reverted.
+Reading: in this generator <2% is reachable only at ~2% coverage. Real data disagrees with the generator: on
+LongMemEval knowledge-update only ~1 of 72 errors was a decision error (AS); the losses there were question intent
+(current / previous / total), extraction and abstention. The 2% target should be pursued on those, measured on real
+data, with a held-out set kept for the final check.

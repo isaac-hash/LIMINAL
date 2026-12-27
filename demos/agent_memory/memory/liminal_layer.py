@@ -51,7 +51,7 @@ def features(vis, n_sessions, v2=False):
         f = (v["shown"], sup, age_bucket(v["session"], n_sessions))
         if v2:
             later = any(w["session"] > v["session"] and w["shown"] in ASSERTIVE and w["value"] != v["value"] for w in vis)
-            f = f + (later,)
+            f = f + (later,)   # (tried: one casual mention may not overturn a firm one; cost accuracy, SUMMARY AT)
         out.append(f)
     return out
 
