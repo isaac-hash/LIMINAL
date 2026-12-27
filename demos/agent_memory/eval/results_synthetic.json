@@ -1,0 +1,604 @@
+{
+  "n_dev_users": 400,
+  "n_test_users": 600,
+  "seconds": 3.5,
+  "accuracy": {
+    "all": {
+      "n": 3559,
+      "latest_wins": 0.701,
+      "latest_firm": 0.7856,
+      "best_single": 0.8261,
+      "vote": 0.8261,
+      "liminal": 0.8275
+    },
+    "conflict": {
+      "n": 2916,
+      "latest_wins": 0.6694,
+      "latest_firm": 0.7726,
+      "best_single": 0.822,
+      "vote": 0.822,
+      "liminal": 0.8237
+    },
+    "answerable": {
+      "n": 3361,
+      "latest_wins": 0.7423,
+      "latest_firm": 0.8319,
+      "best_single": 0.8747,
+      "vote": 0.8747,
+      "liminal": 0.8762
+    },
+    "answerable, conflict": {
+      "n": 2818,
+      "latest_wins": 0.6927,
+      "latest_firm": 0.7995,
+      "best_single": 0.8506,
+      "vote": 0.8506,
+      "liminal": 0.8524
+    },
+    "conflict, categorical": {
+      "n": 2258,
+      "latest_wins": 0.6417,
+      "latest_firm": 0.8029,
+      "best_single": 0.8428,
+      "vote": 0.8477,
+      "liminal": 0.8485
+    },
+    "conflict, dogs/cats": {
+      "n": 658,
+      "latest_wins": 0.7644,
+      "latest_firm": 0.6687,
+      "best_single": 0.7508,
+      "vote": 0.734,
+      "liminal": 0.7386
+    }
+  },
+  "mcnemar": {
+    "all": {
+      "latest_wins": {
+        "p": 1.3857829770790847e-61,
+        "liminal_wins": 616,
+        "liminal_losses": 166
+      },
+      "latest_firm": {
+        "p": 3.909273433361602e-15,
+        "liminal_wins": 257,
+        "liminal_losses": 108
+      },
+      "best_single": {
+        "p": 0.8300153764854279,
+        "liminal_wins": 176,
+        "liminal_losses": 171
+      },
+      "vote": {
+        "p": 0.7268761029664557,
+        "liminal_wins": 68,
+        "liminal_losses": 63
+      }
+    },
+    "conflict": {
+      "latest_wins": {
+        "p": 1.3857829770790847e-61,
+        "liminal_wins": 616,
+        "liminal_losses": 166
+      },
+      "latest_firm": {
+        "p": 3.909273433361602e-15,
+        "liminal_wins": 257,
+        "liminal_losses": 108
+      },
+      "best_single": {
+        "p": 0.8300153764854279,
+        "liminal_wins": 176,
+        "liminal_losses": 171
+      },
+      "vote": {
+        "p": 0.7268761029664557,
+        "liminal_wins": 68,
+        "liminal_losses": 63
+      }
+    },
+    "answerable": {
+      "latest_wins": {
+        "p": 1.3857829770790847e-61,
+        "liminal_wins": 616,
+        "liminal_losses": 166
+      },
+      "latest_firm": {
+        "p": 3.909273433361602e-15,
+        "liminal_wins": 257,
+        "liminal_losses": 108
+      },
+      "best_single": {
+        "p": 0.8300153764854279,
+        "liminal_wins": 176,
+        "liminal_losses": 171
+      },
+      "vote": {
+        "p": 0.7268761029664557,
+        "liminal_wins": 68,
+        "liminal_losses": 63
+      }
+    },
+    "answerable, conflict": {
+      "latest_wins": {
+        "p": 1.3857829770790847e-61,
+        "liminal_wins": 616,
+        "liminal_losses": 166
+      },
+      "latest_firm": {
+        "p": 3.909273433361602e-15,
+        "liminal_wins": 257,
+        "liminal_losses": 108
+      },
+      "best_single": {
+        "p": 0.8300153764854279,
+        "liminal_wins": 176,
+        "liminal_losses": 171
+      },
+      "vote": {
+        "p": 0.7268761029664557,
+        "liminal_wins": 68,
+        "liminal_losses": 63
+      }
+    }
+  },
+  "auto_lane": {
+    "all": {
+      "liminal_trust": {
+        "coverage": 0.6704,
+        "errors": 268,
+        "error_rate": 0.1123
+      },
+      "latest_firm_sure": {
+        "coverage": 0.7592,
+        "errors": 365,
+        "error_rate": 0.1351
+      }
+    },
+    "conflict": {
+      "liminal_trust": {
+        "coverage": 0.6372,
+        "errors": 203,
+        "error_rate": 0.1093
+      },
+      "latest_firm_sure": {
+        "coverage": 0.7517,
+        "errors": 290,
+        "error_rate": 0.1323
+      }
+    },
+    "answerable": {
+      "liminal_trust": {
+        "coverage": 0.6691,
+        "errors": 131,
+        "error_rate": 0.0582
+      },
+      "latest_firm_sure": {
+        "coverage": 0.7596,
+        "errors": 216,
+        "error_rate": 0.0846
+      }
+    },
+    "answerable, conflict": {
+      "liminal_trust": {
+        "coverage": 0.6338,
+        "errors": 131,
+        "error_rate": 0.0733
+      },
+      "latest_firm_sure": {
+        "coverage": 0.7516,
+        "errors": 216,
+        "error_rate": 0.102
+      }
+    }
+  },
+  "fallback_share": 0.0337,
+  "reliability_table": [
+    {
+      "phrasing": "update",
+      "superseded": true,
+      "age": "old",
+      "n": 1862,
+      "right": 0.187
+    },
+    {
+      "phrasing": "passing",
+      "superseded": true,
+      "age": "old",
+      "n": 1482,
+      "right": 0.192
+    },
+    {
+      "phrasing": "passing",
+      "superseded": false,
+      "age": "mid",
+      "n": 1258,
+      "right": 0.855
+    },
+    {
+      "phrasing": "update",
+      "superseded": false,
+      "age": "old",
+      "n": 1136,
+      "right": 0.719
+    },
+    {
+      "phrasing": "passing",
+      "superseded": false,
+      "age": "old",
+      "n": 1041,
+      "right": 0.752
+    },
+    {
+      "phrasing": "passing",
+      "superseded": false,
+      "age": "recent",
+      "n": 835,
+      "right": 0.85
+    },
+    {
+      "phrasing": "update",
+      "superseded": false,
+      "age": "mid",
+      "n": 642,
+      "right": 0.796
+    },
+    {
+      "phrasing": "passing",
+      "superseded": true,
+      "age": "mid",
+      "n": 563,
+      "right": 0.231
+    },
+    {
+      "phrasing": "plan",
+      "superseded": false,
+      "age": "mid",
+      "n": 329,
+      "right": 0.137
+    },
+    {
+      "phrasing": "plan",
+      "superseded": true,
+      "age": "old",
+      "n": 324,
+      "right": 0.13
+    },
+    {
+      "phrasing": "update",
+      "superseded": true,
+      "age": "mid",
+      "n": 318,
+      "right": 0.179
+    },
+    {
+      "phrasing": "plan",
+      "superseded": false,
+      "age": "old",
+      "n": 302,
+      "right": 0.338
+    },
+    {
+      "phrasing": "update",
+      "superseded": false,
+      "age": "recent",
+      "n": 270,
+      "right": 0.793
+    },
+    {
+      "phrasing": "third_party",
+      "superseded": true,
+      "age": "old",
+      "n": 183,
+      "right": 0.131
+    },
+    {
+      "phrasing": "total_passing",
+      "superseded": false,
+      "age": "old",
+      "n": 174,
+      "right": 0.385
+    },
+    {
+      "phrasing": "plan",
+      "superseded": false,
+      "age": "recent",
+      "n": 165,
+      "right": 0.024
+    },
+    {
+      "phrasing": "inferred",
+      "superseded": true,
+      "age": "old",
+      "n": 149,
+      "right": 0.121
+    },
+    {
+      "phrasing": "total_passing",
+      "superseded": false,
+      "age": "mid",
+      "n": 138,
+      "right": 0.616
+    },
+    {
+      "phrasing": "third_party",
+      "superseded": false,
+      "age": "mid",
+      "n": 134,
+      "right": 0.321
+    },
+    {
+      "phrasing": "inferred",
+      "superseded": false,
+      "age": "mid",
+      "n": 122,
+      "right": 0.328
+    },
+    {
+      "phrasing": "total_update",
+      "superseded": false,
+      "age": "old",
+      "n": 114,
+      "right": 0.368
+    },
+    {
+      "phrasing": "fell_through",
+      "superseded": false,
+      "age": "recent",
+      "n": 114,
+      "right": 0.991
+    },
+    {
+      "phrasing": "plan",
+      "superseded": true,
+      "age": "mid",
+      "n": 105,
+      "right": 0.133
+    },
+    {
+      "phrasing": "inferred",
+      "superseded": false,
+      "age": "old",
+      "n": 96,
+      "right": 0.323
+    },
+    {
+      "phrasing": "third_party",
+      "superseded": false,
+      "age": "recent",
+      "n": 93,
+      "right": 0.333
+    },
+    {
+      "phrasing": "third_party",
+      "superseded": false,
+      "age": "old",
+      "n": 93,
+      "right": 0.387
+    },
+    {
+      "phrasing": "hypothetical",
+      "superseded": true,
+      "age": "old",
+      "n": 82,
+      "right": 0.122
+    },
+    {
+      "phrasing": "fell_through",
+      "superseded": false,
+      "age": "mid",
+      "n": 77,
+      "right": 0.948
+    },
+    {
+      "phrasing": "hypothetical",
+      "superseded": false,
+      "age": "mid",
+      "n": 77,
+      "right": 0.065
+    },
+    {
+      "phrasing": "update",
+      "superseded": true,
+      "age": "recent",
+      "n": 70,
+      "right": 0.071
+    },
+    {
+      "phrasing": "hypothetical",
+      "superseded": false,
+      "age": "old",
+      "n": 67,
+      "right": 0.045
+    },
+    {
+      "phrasing": "total_passing",
+      "superseded": false,
+      "age": "recent",
+      "n": 63,
+      "right": 0.952
+    },
+    {
+      "phrasing": "hypothetical",
+      "superseded": false,
+      "age": "recent",
+      "n": 62,
+      "right": 0.016
+    },
+    {
+      "phrasing": "inferred",
+      "superseded": false,
+      "age": "recent",
+      "n": 62,
+      "right": 0.419
+    },
+    {
+      "phrasing": "third_party",
+      "superseded": true,
+      "age": "mid",
+      "n": 58,
+      "right": 0.069
+    },
+    {
+      "phrasing": "inferred",
+      "superseded": true,
+      "age": "mid",
+      "n": 51,
+      "right": 0.098
+    },
+    {
+      "phrasing": "correction",
+      "superseded": false,
+      "age": "mid",
+      "n": 51,
+      "right": 0.961
+    },
+    {
+      "phrasing": "total_update",
+      "superseded": false,
+      "age": "mid",
+      "n": 49,
+      "right": 0.592
+    },
+    {
+      "phrasing": "correction",
+      "superseded": true,
+      "age": "old",
+      "n": 39,
+      "right": 0.231
+    },
+    {
+      "phrasing": "passing",
+      "superseded": true,
+      "age": "recent",
+      "n": 39,
+      "right": 0.179
+    },
+    {
+      "phrasing": "total_update",
+      "superseded": false,
+      "age": "recent",
+      "n": 37,
+      "right": 0.946
+    },
+    {
+      "phrasing": "hypothetical",
+      "superseded": true,
+      "age": "mid",
+      "n": 32,
+      "right": 0.031
+    },
+    {
+      "phrasing": "correction",
+      "superseded": false,
+      "age": "recent",
+      "n": 29,
+      "right": 0.966
+    },
+    {
+      "phrasing": "total_passing",
+      "superseded": true,
+      "age": "old",
+      "n": 26,
+      "right": 0.038
+    },
+    {
+      "phrasing": "correction",
+      "superseded": false,
+      "age": "old",
+      "n": 22,
+      "right": 0.773
+    },
+    {
+      "phrasing": "fell_through",
+      "superseded": true,
+      "age": "mid",
+      "n": 18,
+      "right": 0.167
+    },
+    {
+      "phrasing": "correction",
+      "superseded": true,
+      "age": "mid",
+      "n": 17,
+      "right": 0.176
+    },
+    {
+      "phrasing": "plan",
+      "superseded": true,
+      "age": "recent",
+      "n": 16,
+      "right": 0.0
+    },
+    {
+      "phrasing": "fell_through",
+      "superseded": true,
+      "age": "old",
+      "n": 15,
+      "right": 0.133
+    },
+    {
+      "phrasing": "fell_through",
+      "superseded": false,
+      "age": "old",
+      "n": 12,
+      "right": 0.667
+    },
+    {
+      "phrasing": "total_update",
+      "superseded": true,
+      "age": "old",
+      "n": 12,
+      "right": 0.25
+    },
+    {
+      "phrasing": "hypothetical",
+      "superseded": true,
+      "age": "recent",
+      "n": 7,
+      "right": 0.0
+    },
+    {
+      "phrasing": "inferred",
+      "superseded": true,
+      "age": "recent",
+      "n": 6,
+      "right": 0.0
+    },
+    {
+      "phrasing": "third_party",
+      "superseded": true,
+      "age": "recent",
+      "n": 5,
+      "right": 0.0
+    },
+    {
+      "phrasing": "total_update",
+      "superseded": true,
+      "age": "mid",
+      "n": 4,
+      "right": 0.0
+    },
+    {
+      "phrasing": "total_passing",
+      "superseded": true,
+      "age": "mid",
+      "n": 4,
+      "right": 0.0
+    },
+    {
+      "phrasing": "total_passing",
+      "superseded": true,
+      "age": "recent",
+      "n": 2,
+      "right": 0.0
+    },
+    {
+      "phrasing": "fell_through",
+      "superseded": true,
+      "age": "recent",
+      "n": 2,
+      "right": 0.5
+    }
+  ]
+}
