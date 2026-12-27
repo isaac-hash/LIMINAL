@@ -1,0 +1,54 @@
+{
+ "epoch": 6,
+ "batch": 0,
+ "best": 0.8933493109646495,
+ "log": [
+  {
+   "epoch": 0,
+   "memory_dev": 0.889754343918514,
+   "shallow": 0.8875,
+   "chain_far": 1.0,
+   "kept_skills": true
+  },
+  {
+   "epoch": 1,
+   "memory_dev": 0.8921509886159377,
+   "shallow": 0.8775,
+   "chain_far": 1.0,
+   "kept_skills": false
+  },
+  {
+   "epoch": 2,
+   "memory_dev": 0.8933493109646495,
+   "shallow": 0.885,
+   "chain_far": 1.0,
+   "kept_skills": true
+  },
+  {
+   "epoch": 3,
+   "memory_dev": 0.8933493109646495,
+   "shallow": 0.8775,
+   "chain_far": 1.0,
+   "kept_skills": false
+  },
+  {
+   "epoch": 4,
+   "memory_dev": 0.8951467944877172,
+   "shallow": 0.875,
+   "chain_far": 1.0,
+   "kept_skills": false
+  },
+  {
+   "epoch": 5,
+   "memory_dev": 0.895745955662073,
+   "shallow": 0.8775,
+   "chain_far": 1.0,
+   "kept_skills": false
+  }
+ ],
+ "start": {
+  "memory_dev": 0.877771120431396,
+  "shallow": 0.895,
+  "chain_far": 1.0
+ }
+}

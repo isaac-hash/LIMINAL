@@ -551,3 +551,36 @@ Analyscope f94a76c (AN + AO). Batch `2026-12-26T1642Z`, 10 ideas x 3 runs, 29 co
   says a count is an estimate. The quick-check prompt calls it once before size_market. Aimed at the persistent miss in
   AB/AQ: the right count (PCN's 1,084) is retrieved in 1 run of 12.
 - Tests: 595 Analyscope tests pass (4 fail only for packages missing in the test VM). Needs a batch to measure.
+
+## AS. Agent memory, phases 1-4 (2026-12-27)
+
+Goal from AJ-memory (`experiments/agent-memory-synthetic`): make `trust` usable on memory. Code: `demos/agent_memory/`
+(eval/diagnose.py, phase2.py, phase3.py), `scripts/train_memory.py`, `scripts/longmemeval_ku.py`.
+- **Phase 1, diagnosis (synthetic, test users):** over ALL questions `trust` is wrong 11.2% (5.8% on answerable).
+  Causes: silent changes (current value never mentioned) 51%, repeated stale values 38%, slips / announced changes that
+  never happened 10%. A stricter confidence threshold does not help (9-12% from 0.80 to 0.999): confidence cannot see
+  these failures.
+- **Phase 2, features:** echoes count once, a "contradicted by a later assertive mention" feature, and a
+  still-current gate (P(value still current | time since last asserted, kind of fact), measured on dev). No method,
+  rules included, reaches <2% errors: even trusting only values asserted in the last 2 sessions leaves ~5% (rule) to
+  ~8% (LIMINAL) on dev, because slips and fake announcements look exactly like real updates (by the generator's design).
+  The <2% target was impossible in this world; the floor is ~5%.
+- **Phase 3, training:** decide-2 fine-tuned 6 epochs (~15 min CPU) on memory worlds from a separate train split (seed
+  303, 2,045 worlds) mixed 1:1:1 with shallow and chain worlds; best kept-skills epoch 2. Test users, all questions:
+  accuracy memory-tuned 0.830, decide-1 0.828, decide-2 0.821, tuned rule (latest firm) 0.786; trust lane at gate 0.9:
+  memory-tuned 28.0% coverage / 8.7% errors vs rule 25.3% / 9.7% (decide-1 26.1% / 10.2%, decide-2 30.4% / 12.5%);
+  gate 0.93: 23.0% / 7.8% vs rule 20.6% / 7.6%. First time LIMINAL beats the tuned rule on memory, but ~8% is not an
+  automation-grade trust label. Cost: shallow 0.895 -> 0.885, chains still exact; a separate model, not a replacement.
+  decide-2 is overconfident on memory.
+- **Phase 4, real data: LongMemEval knowledge-update (78 questions, oracle sessions, MIT), DeepSeek v4.1 Flash with
+  reasoning off, $0.14 total.** Accuracy (all / non-abstention): DeepSeek reading the full history 0.859 / 0.917;
+  latest wins 0.795 / 0.861; latest firm 0.808 / 0.875; memory-tuned LIMINAL 0.808 / 0.875; decide-1 the same. LIMINAL
+  ties the rule. Of the 9 non-abstention questions every memory arm missed, 6 ask for the PREVIOUS value or a running
+  total (a "current value" store answers a different question), 2 are extraction errors (a move labelled "plan", a
+  figure never extracted), ~1 is a decision error. The 6 abstention questions get a confident value from every memory
+  arm (all `trust`). Trust lane: 87% coverage, 19% errors (7/62 on non-abstention).
+Reading: on real knowledge-update questions the decision is rarely hard (2-6 sessions, the latest firm update is usually
+right); the losses are question intent (current vs previous vs total), extraction and abstention, not weighing. With
+oracle sessions the full history fits in context, so an LLM reading it wins. LIMINAL's place in memory, if any, is long
+histories (LongMemEval-S/M, 115k+ tokens) where reading everything is costly, and only with question-intent routing and
+an abstain path. Not shippable as automatic trust; offer memory with `check` flags shown to the user.

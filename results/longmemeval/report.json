@@ -1,0 +1,29 @@
+{
+ "n": 78,
+ "cost_usd": 0.1422,
+ "accuracy": {
+  "alone": 0.859,
+  "latest_wins": 0.7949,
+  "latest_firm": 0.8077,
+  "liminal": 0.8077,
+  "decide1": 0.8077
+ },
+ "accuracy_non_abstention": {
+  "alone": 0.9167,
+  "latest_wins": 0.8611,
+  "latest_firm": 0.875,
+  "liminal": 0.875,
+  "decide1": 0.875
+ },
+ "no_mentions": 0,
+ "liminal_trust_lane": {
+  "coverage": 0.872,
+  "errors": 13,
+  "error_rate": 0.1912
+ },
+ "decide1_trust_lane": {
+  "coverage": 0.91,
+  "errors": 14,
+  "error_rate": 0.1972
+ }
+}

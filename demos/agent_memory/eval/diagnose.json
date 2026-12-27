@@ -1,0 +1,141 @@
+{
+ "dev": {
+  "questions": 2367,
+  "trust": 1574,
+  "trust_errors": 167,
+  "causes": {
+   "silent": 90,
+   "stale": 62,
+   "slip": 13,
+   "other": 2
+  },
+  "error_rate_all": 0.1061,
+  "error_rate_answerable": 0.0519
+ },
+ "test": {
+  "questions": 3559,
+  "trust": 2386,
+  "trust_errors": 268,
+  "causes": {
+   "silent": 137,
+   "stale": 103,
+   "slip": 26,
+   "other": 2
+  },
+  "error_rate_all": 0.1123,
+  "error_rate_answerable": 0.0582
+ },
+ "dev_sweep": [
+  {
+   "thr": 0.8,
+   "coverage": 0.665,
+   "error": 0.1061
+  },
+  {
+   "thr": 0.81,
+   "coverage": 0.662,
+   "error": 0.1054
+  },
+  {
+   "thr": 0.82,
+   "coverage": 0.653,
+   "error": 0.1054
+  },
+  {
+   "thr": 0.83,
+   "coverage": 0.633,
+   "error": 0.1015
+  },
+  {
+   "thr": 0.84,
+   "coverage": 0.626,
+   "error": 0.1012
+  },
+  {
+   "thr": 0.85,
+   "coverage": 0.622,
+   "error": 0.1018
+  },
+  {
+   "thr": 0.86,
+   "coverage": 0.619,
+   "error": 0.1018
+  },
+  {
+   "thr": 0.87,
+   "coverage": 0.608,
+   "error": 0.1007
+  },
+  {
+   "thr": 0.88,
+   "coverage": 0.595,
+   "error": 0.0966
+  },
+  {
+   "thr": 0.89,
+   "coverage": 0.575,
+   "error": 0.0969
+  },
+  {
+   "thr": 0.9,
+   "coverage": 0.567,
+   "error": 0.0984
+  },
+  {
+   "thr": 0.91,
+   "coverage": 0.534,
+   "error": 0.0942
+  },
+  {
+   "thr": 0.92,
+   "coverage": 0.512,
+   "error": 0.0924
+  },
+  {
+   "thr": 0.93,
+   "coverage": 0.471,
+   "error": 0.0942
+  },
+  {
+   "thr": 0.94,
+   "coverage": 0.456,
+   "error": 0.0927
+  },
+  {
+   "thr": 0.95,
+   "coverage": 0.437,
+   "error": 0.0918
+  },
+  {
+   "thr": 0.96,
+   "coverage": 0.404,
+   "error": 0.0889
+  },
+  {
+   "thr": 0.97,
+   "coverage": 0.375,
+   "error": 0.0891
+  },
+  {
+   "thr": 0.98,
+   "coverage": 0.33,
+   "error": 0.0935
+  },
+  {
+   "thr": 0.99,
+   "coverage": 0.26,
+   "error": 0.0958
+  },
+  {
+   "thr": 0.995,
+   "coverage": 0.22,
+   "error": 0.1019
+  },
+  {
+   "thr": 0.999,
+   "coverage": 0.172,
+   "error": 0.1232
+  }
+ ],
+ "chosen_threshold": null
+}

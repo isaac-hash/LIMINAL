@@ -1,0 +1,158 @@
+{
+ "decide-1": {
+  "engine": "decide-1",
+  "acc_test": 0.8278,
+  "acc_test_answerable": 0.8765,
+  "rule_acc_test": 0.7856,
+  "trust_no_gate_test": [
+   0.796,
+   0.1327
+  ],
+  "gate 0.8": {
+   "liminal_test": [
+    0.378,
+    0.0988
+   ],
+   "rule_test": [
+    0.363,
+    0.0959
+   ],
+   "liminal_dev": [
+    0.38,
+    0.0879
+   ]
+  },
+  "gate 0.9": {
+   "liminal_test": [
+    0.261,
+    0.1022
+   ],
+   "rule_test": [
+    0.253,
+    0.0965
+   ],
+   "liminal_dev": [
+    0.265,
+    0.0893
+   ]
+  },
+  "gate 0.93": {
+   "liminal_test": [
+    0.213,
+    0.0976
+   ],
+   "rule_test": [
+    0.206,
+    0.0764
+   ],
+   "liminal_dev": [
+    0.21,
+    0.0785
+   ]
+  }
+ },
+ "decide-2": {
+  "engine": "decide-2",
+  "acc_test": 0.8213,
+  "acc_test_answerable": 0.8697,
+  "rule_acc_test": 0.7856,
+  "trust_no_gate_test": [
+   0.881,
+   0.1466
+  ],
+  "gate 0.8": {
+   "liminal_test": [
+    0.438,
+    0.1256
+   ],
+   "rule_test": [
+    0.363,
+    0.0959
+   ],
+   "liminal_dev": [
+    0.436,
+    0.1163
+   ]
+  },
+  "gate 0.9": {
+   "liminal_test": [
+    0.304,
+    0.1248
+   ],
+   "rule_test": [
+    0.253,
+    0.0965
+   ],
+   "liminal_dev": [
+    0.305,
+    0.115
+   ]
+  },
+  "gate 0.93": {
+   "liminal_test": [
+    0.25,
+    0.1167
+   ],
+   "rule_test": [
+    0.206,
+    0.0764
+   ],
+   "liminal_dev": [
+    0.244,
+    0.1073
+   ]
+  }
+ },
+ "memory-tuned": {
+  "engine": "memory-tuned",
+  "acc_test": 0.83,
+  "acc_test_answerable": 0.8789,
+  "rule_acc_test": 0.7856,
+  "trust_no_gate_test": [
+   0.823,
+   0.126
+  ],
+  "gate 0.8": {
+   "liminal_test": [
+    0.402,
+    0.0901
+   ],
+   "rule_test": [
+    0.363,
+    0.0959
+   ],
+   "liminal_dev": [
+    0.399,
+    0.0773
+   ]
+  },
+  "gate 0.9": {
+   "liminal_test": [
+    0.28,
+    0.0872
+   ],
+   "rule_test": [
+    0.253,
+    0.0965
+   ],
+   "liminal_dev": [
+    0.278,
+    0.0731
+   ]
+  },
+  "gate 0.93": {
+   "liminal_test": [
+    0.23,
+    0.078
+   ],
+   "rule_test": [
+    0.206,
+    0.0764
+   ],
+   "liminal_dev": [
+    0.222,
+    0.0684
+   ]
+  }
+ }
+}

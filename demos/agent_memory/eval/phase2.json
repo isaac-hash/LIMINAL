@@ -1,0 +1,48 @@
+{
+ "accuracy_test": {
+  "v1": 0.8275,
+  "v2": 0.8278,
+  "best2": 0.8258,
+  "firm": 0.7856
+ },
+ "accuracy_test_answerable": {
+  "v1": 0.8762,
+  "v2": 0.8765,
+  "best2": 0.8744,
+  "firm": 0.8319
+ },
+ "lanes_test_no_gate": {
+  "liminal v1 trust": [
+   0.67,
+   0.1123
+  ],
+  "liminal v2 trust": [
+   0.796,
+   0.1327
+  ],
+  "latest firm sure": [
+   0.759,
+   0.1351
+  ]
+ },
+ "gated": {
+  "liminal v2 + gate": {
+   "gate_from_dev": null,
+   "dev": null,
+   "test (coverage, error)": null,
+   "test answerable": null
+  },
+  "best single v2 + gate": {
+   "gate_from_dev": null,
+   "dev": null,
+   "test (coverage, error)": null,
+   "test answerable": null
+  },
+  "latest firm sure + gate": {
+   "gate_from_dev": null,
+   "dev": null,
+   "test (coverage, error)": null,
+   "test answerable": null
+  }
+ }
+}
