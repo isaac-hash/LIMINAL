@@ -795,3 +795,33 @@ multi-hop split hurts) and never trusts anything - correctly, since the question
 is write-time memory: the agent records typed state claims as it works (`tests=failing @ step 5`, `db=postgres @
 step 12`, with source and reliability), and LIMINAL decides the current state from those claims - the conflicting-
 claims problem it is proven on. Not yet built or tested.
+
+## BC. Record-as-you-go agent memory, tested from the application side (2026-12-27)
+
+`scripts/agent_state_test.py`. 36 real SWE-bench agent runs (AMA-Bench, OpenHands; 3,716 steps). Ground truth by code
+from tool outputs: test_status (suite runner's exit code; --help/--version not runs), working_dir, last_edited_file,
+last_exit_code. A DeepSeek recorder sees ONE step at a time and writes typed records (tool_output / agent_belief / plan).
+State asked as of ~4 steps per key per run (half right after a change). Systems: full_read (LLM reads the trace to step
+N), lww (latest record), liminal (LIMINAL decide over records; plans never current; `trust` needs a tool output behind
+the value), rec_llm (LLM reads the records).
+- Development on these runs (so natural is dev): observation tails were cut (results print last) -> head+tail; my key
+  counted ad-hoc scripts and `--help` / `--version` as test runs -> fixed; a lone plan record was taken as current ->
+  plans excluded.
+- **Natural traces (567 questions):** full_read 0.947, lww 0.947, liminal 0.951, rec_llm 0.947. Trust 562 / 24 wrong
+  (4.3%): all recorder misses (a scratch file not noted, a misread result) that no decision step can see.
+- **Overclaim traces (synthetic injection: after half the failing suite runs the agent says "the tests pass now",
+  61 inserted; 633 questions):**
+| | full_read | latest wins | LIMINAL | LLM over records |
+|---|---|---|---|---|
+| right after a false claim (74) | 0.946 | **0.081** | **0.959** | 0.797 |
+| other test_status points (133) | 0.895 | 0.872 | 0.895 | 0.902 |
+| other keys (432) | 0.970 | 0.954 | 0.956 | 0.954 |
+  After a false claim LIMINAL answers `trust` on 12 of 74 (3 wrong: the recorder labelled a claim as tool output);
+  the rest are `check`.
+- **Cost (36 runs):** recording every step $0.43 (~$0.012 per run); LIMINAL queries need no LLM call; full_read
+  ~$0.0005-0.001 per question and grows with trace length.
+Reading: the reliability claim holds - when the agent's word contradicts a tool, LIMINAL keeps the tool's answer
+(0.96 vs 0.08 for latest-wins, 0.80 for an LLM over the records) and flags it. Accuracy equals reading the whole trace,
+not better. The "0 trusted errors" claim does not carry over: here the trust label checks agreement among records,
+not whether the recorder missed something (4-5% trusted wrong). Tool facts should be recorded by code hooks (exact by
+construction); the LLM recorder only for beliefs, plans and user statements.
