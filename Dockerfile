@@ -23,6 +23,7 @@ COPY --from=web /site/dist site/dist
 RUN useradd --create-home liminal && mkdir -p /app/data && chown liminal /app/data
 USER liminal
 EXPOSE 8088
-HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health')"
+HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8088') + '/health')"
 # One process: rate limits are counted per process. /app/data holds billing and agent memory: mount a volume there.
-CMD ["python", "-m", "uvicorn", "liminal_api.app:app", "--host", "0.0.0.0", "--port", "8088", "--proxy-headers"]
+# Hosts such as Naija Cloud choose the port and pass it in PORT.
+CMD ["sh", "-c", "exec python -m uvicorn liminal_api.app:app --host 0.0.0.0 --port ${PORT:-8088} --proxy-headers"]

@@ -1,5 +1,7 @@
 # Deploying the LIMINAL API on a VPS
 
+For Naija Cloud (no server to manage), see `deploy/NAIJACLOUD.md`.
+
 Needs: a VPS with 2 vCPU / 2 GB RAM or more (no GPU), Docker with the compose plugin, and a domain.
 
 1. DNS: add an A record `api.yourdomain.com` -> the VPS IP.
