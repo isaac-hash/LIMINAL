@@ -6,6 +6,7 @@ import seo from "./seo.json";
 
 const Landing = page(() => import("./pages/landing/Landing"));
 const Demo = page(() => import("./pages/demo/Demo"));
+const Guide = page(() => import("./pages/guide/Guide"));
 const Login = lazy(() => import("./pages/account/Login"));
 const AccountLayout = lazy(() => import("./pages/account/AccountLayout"));
 const Dashboard = lazy(() => import("./pages/account/Dashboard"));
@@ -14,7 +15,7 @@ const Keys = lazy(() => import("./pages/account/Keys"));
 const Admin = lazy(() => import("./pages/account/Admin"));
 
 /** The pages whose text is already in the HTML: load them before the first render. */
-export const preload = (path: string) => ({ "/": Landing, "/demo": Demo })[path]?.preload();
+export const preload = (path: string) => ({ "/": Landing, "/demo": Demo, "/guide": Guide })[path]?.preload();
 
 // One route per page, and its title in seo.json. Pages that need a signed-in user go under AccountLayout, which sends everyone else to /login.
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/demo" element={<Demo />} />
+        <Route path="/guide" element={<Guide />} />
         <Route path="/login" element={<Login key="login" mode="login" />} />
         <Route path="/signup" element={<Login key="signup" mode="signup" />} />
         <Route element={<AccountLayout />}>

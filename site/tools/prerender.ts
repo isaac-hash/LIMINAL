@@ -10,11 +10,11 @@ import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-const TEXT: Record<string, string> = { "/": "/src/pages/landing/Landing.jsx", "/demo": "/src/pages/demo/Demo.tsx" };
+const TEXT: Record<string, string> = { "/": "/src/pages/landing/Landing.jsx", "/demo": "/src/pages/demo/Demo.tsx", "/guide": "/src/pages/guide/Guide.tsx" };
 
 export async function prerender(root: string, out: string) {
-  const { site, pages } = JSON.parse(readFileSync(join(root, "src/seo.json"), "utf8")) as
-    { site: string; pages: { path: string; index: boolean; title: string; description: string }[] };
+  const { site, pages, verify } = JSON.parse(readFileSync(join(root, "src/seo.json"), "utf8")) as
+    { site: string; verify: Record<string, string>; pages: { path: string; index: boolean; title: string; description: string }[] };
   const routes = [...readFileSync(join(root, "src/App.tsx"), "utf8").matchAll(/path="(\/[^"]*)"/g)].map((m) => m[1]);
   const missing = routes.filter((r) => !pages.some((p) => p.path === r));
   if (missing.length) throw new Error(`add ${missing.join(", ")} to src/seo.json: a page that is not there is served as "not found"`);
@@ -33,7 +33,9 @@ export async function prerender(root: string, out: string) {
         `<meta property="og:image" content="${site}/og.png">`, `<meta property="og:image:width" content="1200">`,
         `<meta property="og:image:height" content="630">`, `<meta property="og:image:alt" content="Cheap models guess. LIMINAL decides.">`,
         `<meta name="twitter:card" content="summary_large_image">`] : [`<meta name="robots" content="noindex">`]),
-      ...(p.path === "/" ? [`<script type="application/ld+json">${JSON.stringify(facts(site, home.description)).replace(/</g, "\\u003c")}</script>`] : [])];
+      // proof of ownership for Google Search Console and Bing Webmaster Tools
+      ...(p.path === "/" ? Object.entries(verify).filter(([, v]) => v).map(([k, v]) => `<meta name="${k}" content="${esc(v)}">`) : []),
+      ...(p.path === "/" ? [`<script type="application/ld+json">${JSON.stringify(facts(site, home.description, JSON.parse(readFileSync(join(root, "src/pages/landing/faq.json"), "utf8")))).replace(/</g, "\\u003c")}</script>`] : [])];
     const page = shell.replace(/<title>[\s\S]*?<\/title>\s*<meta name="description"[^>]*>/, () => tags.join("\n"))
       .replace("</head>", () => [...(TEXT[p.path ?? ""] ? files(TEXT[p.path!]) : []), "</head>"].join("\n"))     // last, as when loaded on demand
       .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
@@ -60,13 +62,14 @@ export async function prerender(root: string, out: string) {
 }
 
 /** What the site is, for search engines (schema.org). Only facts the pages show. */
-function facts(site: string, description: string) {
+function facts(site: string, description: string, faq: { q: string; a: string }[]) {
   return { "@context": "https://schema.org", "@graph": [
     { "@type": "Organization", "@id": `${site}/#org`, name: "LIMINAL", url: `${site}/`, logo: `${site}/icon-512.png` },
     { "@type": "WebSite", "@id": `${site}/#site`, name: "LIMINAL", url: `${site}/`, publisher: { "@id": `${site}/#org` } },
-    { "@type": "WebAPI", "@id": `${site}/#api`, name: "LIMINAL API", description, url: `${site}/`, documentation: `${site}/skill.md`,
+    { "@type": "WebAPI", "@id": `${site}/#api`, name: "LIMINAL API", description, url: `${site}/`, documentation: `${site}/guide`,
       provider: { "@id": `${site}/#org` },
       offers: [["liminal/decide", "0.10", "1,000 calls"], ["liminal/documents", "0.10", "1,000 documents read"],
         ["liminal/documents with your own model key", "0.03", "1,000 documents read"]].map(([name, price, unitText]) => ({ "@type": "Offer", name,
-        priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "USD", unitText } })) }] };
+        priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "USD", unitText } })) },
+    { "@type": "FAQPage", "@id": `${site}/#faq`, mainEntity: faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) }] };
 }

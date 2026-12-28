@@ -1,0 +1,10 @@
+[
+  { "q": "What is LIMINAL?", "a": "LIMINAL is a reliability layer for RAG systems and AI agents. When sources disagree, it decides which value to believe and labels the answer trust (act on it) or check (confirm first)." },
+  { "q": "Is LIMINAL a language model?", "a": "No. A language model reads your documents and pulls out the claims. LIMINAL is a small graph-based model that weighs those claims and decides between them. That step runs on a CPU, with no extra LLM call." },
+  { "q": "How does it choose between sources?", "a": "It weighs how reliable each source is, which sources agree, and any sums that must add up. Figures that count something else, such as one city instead of the whole country, are set aside and the reason is given." },
+  { "q": "How does it stop an agent believing its own mistakes?", "a": "Agent memory keeps what a tool showed apart from what the agent only said. If an agent claims the tests pass but the last test run failed, the answer stays check until a tool proves it." },
+  { "q": "Does it work with my current model and code?", "a": "Yes. The API is OpenAI-compatible, so you change the base URL and the model name. You can use it next to any language model, and read documents with your own model key." },
+  { "q": "How much does it cost?", "a": "Deciding between claims costs $0.10 per 1,000 calls. Answering from documents costs $0.10 per 1,000 documents read, or $0.03 with your own model key. Credits are prepaid and there is no subscription." },
+  { "q": "Do you keep the data I send?", "a": "For decisions and documents we log the call, not its content: the time, model, label, cost and country. Documents are read by a language model provider. Agent memory stores the facts you record, and you can delete them at any time." },
+  { "q": "When should I not use it?", "a": "When your facts are certain and nothing conflicts, a language model alone is as good. On messy real-world documents (the RAMDocs benchmark), Claude Opus alone still scores higher: 72% against our 55%." }
+]

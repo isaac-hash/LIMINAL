@@ -114,6 +114,7 @@ export default function Demo() {
     <div className="demo">
       <nav><Link to="/" className="brand">LIMINAL</Link><span className="dim">Live demo</span>
         <span className={`status ${examples ? "up" : err ? "down" : ""}`}>{examples ? "API connected" : err ? "API not reachable" : "…"}</span>
+        <Link to="/guide" className="key">Docs</Link>
         <Link to="/keys" className="key">Get an API key →</Link></nav>
       <h1>Watch it decide.</h1>
       <p className="lede">Live calls to this server, no key needed. A cheap model or an agent's tools supply the claims; LIMINAL decides what to believe

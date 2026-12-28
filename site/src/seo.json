@@ -1,10 +1,13 @@
 {
   "site": "https://lmnl.naijacloud.app",
+  "verify": { "google-site-verification": "", "msvalidate.01": "" },
   "pages": [
     { "path": "/", "index": true, "title": "LIMINAL: the reliability layer for RAG and AI agents",
       "description": "LIMINAL decides which value to believe when your sources disagree, and tells your agent when it is safe to act. OpenAI-compatible, from $0.10 per 1,000 calls." },
     { "path": "/demo", "index": true, "title": "Live demo: which source should your AI believe? | LIMINAL",
       "description": "Watch LIMINAL pick between conflicting figures and catch an AI agent's false \"tests pass\" claim. Real calls, no API key needed." },
+    { "path": "/guide", "index": true, "title": "API guide: resolve conflicting sources and agent memory | LIMINAL",
+      "description": "How to call the LIMINAL API: decide between conflicting figures, answer from documents that disagree, and keep agent memory you can act on. With examples." },
     { "path": "/signup", "index": true, "title": "Create an account | LIMINAL",
       "description": "Create a LIMINAL account to get API keys. Prepaid credits, no subscription." },
     { "path": "/login", "index": false, "title": "Sign in | LIMINAL", "description": "Sign in to your LIMINAL account." },

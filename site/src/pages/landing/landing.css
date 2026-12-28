@@ -176,6 +176,12 @@ button:focus-visible,a:focus-visible{outline:2px solid #FFFFFF;outline-offset:3p
 .amt{margin:18px 0 0;font-family:Inter,sans-serif;font-weight:200;font-size:64px;line-height:1;letter-spacing:-0.05em;color:#F4F4F5}
 .per{margin:6px 0 18px;font-size:14px;color:#8E8E93}
 .price>p:last-child{margin:0;font-size:15px;line-height:1.6;color:#B4B4B8}
+/* questions */
+.faq{position:relative;background:#09090A;padding:140px 0 160px;border-top:1px solid #141416}
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px 72px;margin:0}
+.faq dt{margin:0 0 10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;line-height:1.2;color:#F4F4F5}
+.faq dd{margin:0;font-size:16px;line-height:1.6;color:#B4B4B8}
+@media (max-width:900px){.faq{padding:96px 0 110px}.faq-grid{grid-template-columns:1fr;gap:36px}}
 /* final */
 .final{position:relative;overflow:hidden;background:#030304;padding:160px 0 220px;border-top:1px solid #141416}
 .ghostword.ghost-b{bottom:-0.25em;-webkit-text-stroke:1px rgba(255,255,255,0.07)}
@@ -185,6 +191,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #FFFFFF;outline-offset:3p
 /* footer */
 .foot{background:#000;border-top:1px solid #1C1C1F}
 .foot-strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding:18px 40px;border-bottom:1px solid #1C1C1F;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#B4B4B8}
+.foot-strip a{color:inherit}
 .foot-note{margin:0 auto;padding:22px 40px 30px;font-size:13px;color:#6E6E75}
 @media (max-width:900px){
 .wrap{padding:0 20px}.stats-grid{grid-template-columns:1fr 1fr;gap:40px 0}.stats-grid>div:nth-child(3){padding-left:0;border-left:none}

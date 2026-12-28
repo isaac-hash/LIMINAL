@@ -480,7 +480,7 @@ export default class LandingLogic extends DCLogic {
     // Scroll choreography: sections stack over one another, earlier ones sink and dim,
     // panels open out of a rounded window as they arrive, text rises in, big words pan sideways.
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const SEL = 'section.field, section.stmt, section.stats, section.posters, section.results, section.how, section.uses, section.blueprint, section.final';
+    const SEL = 'section.field, section.stmt, section.stats, section.posters, section.results, section.how, section.uses, section.blueprint, section.faq, section.final';
     const clamp = (x) => Math.max(0, Math.min(1, x));
     let secs = [], pans = [], pars = [], io = null, lastH = 0;
     const setup = () => {

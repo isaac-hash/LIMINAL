@@ -1,0 +1,34 @@
+{
+  "decide": {
+    "quantities": [{ "id": "ng_msmes", "scope": { "place": "Nigeria" } }],
+    "claims": [
+      { "quantity": "ng_msmes", "value": 39654385, "source": "SMEDAN / NBS survey", "source_type": "official", "scope": { "place": "Nigeria" } },
+      { "quantity": "ng_msmes", "value": 39700000, "source": "News article citing NBS", "source_type": "news", "scope": { "place": "Nigeria" } },
+      { "quantity": "ng_msmes", "value": 73000000, "source": "Startup blog", "source_type": "blog", "scope": { "place": "Nigeria" } },
+      { "quantity": "ng_msmes", "value": 3200000, "source": "Lagos State report", "source_type": "official", "scope": { "place": "Lagos" } }
+    ]
+  },
+  "decided": {
+    "decisions": [{
+      "quantity": "ng_msmes", "value": 39654385, "confidence": 0.9226, "trust": "trust", "reasons": [],
+      "candidates": [
+        { "value": 39654385, "probability": 0.9226, "supported_by": [{ "claim": 0, "source": "SMEDAN / NBS survey" }, { "claim": 1, "source": "News article citing NBS" }] },
+        { "value": 73000000, "probability": 0.0774, "supported_by": [{ "claim": 2, "source": "Startup blog" }] }
+      ],
+      "excluded": [{ "claim": 3, "value": 3200000, "reason": "place is 'Lagos', this quantity needs 'Nigeria'", "by": "scope" }]
+    }]
+  },
+  "record": {
+    "records": [
+      { "namespace": "repo-42", "key": "test_status", "value": "failing", "source": "tool", "step": 12, "quote": "exit code 1" },
+      { "namespace": "repo-42", "key": "test_status", "value": "passing", "source": "agent", "step": 14, "quote": "the fix should work" }
+    ]
+  },
+  "ask": { "namespace": "repo-42", "keys": ["test_status"] },
+  "current": {
+    "facts": [{
+      "key": "test_status", "value": "failing", "decision": "check", "why": "a later record disagrees (agent: passing)",
+      "other_values": ["passing"], "supported_by": [{ "source": "tool", "step": 12, "quote": "exit code 1" }], "records": 2
+    }]
+  }
+}

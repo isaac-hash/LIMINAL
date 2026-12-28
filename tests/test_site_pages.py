@@ -1,10 +1,12 @@
 """What search engines, AI assistants and link previews get from the built site: they do not run its JavaScript."""
-import json, re
+import json, os, re, tempfile
 
 import pytest
 from fastapi.testclient import TestClient
 
-from liminal_api import app as A
+os.environ.setdefault("LIMINAL_MEMORY_DB", os.path.join(tempfile.mkdtemp(), "mem.db"))
+os.environ.pop("LIMINAL_API_KEYS", None)
+from liminal_api import app as A  # noqa: E402
 
 if not (A.SITE_DIST / "404.html").is_file():
     pytest.skip("site not built (cd site && npm run build)", allow_module_level=True)
@@ -24,8 +26,10 @@ def test_public_pages_carry_their_text():
     home, demo = c.get("/").text, c.get("/demo").text
     assert "graph-based latent reasoning model" in home and "Watch it decide." in demo and "YOUR DOMAIN" not in home
     data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)[1])
-    assert {x["@type"] for x in data["@graph"]} == {"Organization", "WebSite", "WebAPI"}
-    for page in (home, demo):
+    assert {x["@type"] for x in data["@graph"]} == {"Organization", "WebSite", "WebAPI", "FAQPage"}
+    guide = c.get("/guide").text
+    assert "LIMINAL API guide" in guide and all(x["name"] in home for x in data["@graph"][3]["mainEntity"])
+    for page in (home, demo, guide):
         for f in re.findall(r'(?:src|href)="(/[^"]+\.(?:css|js|svg|ico|png|json)(?:\?v=\d+)?)"', page):
             assert c.get(f).status_code == 200, f
 
@@ -38,3 +42,20 @@ def test_crawler_files_and_unknown_addresses():
     assert r.status_code == 404 and "noindex" in r.text and '<div id="root">' in r.text
     assert c.get("/v1/nope").json()["error"]["type"] == "not_found_error"
     assert "import" not in c.get("/..%2f..%2fliminal_api%2fapp.py").text[:200]
+
+
+def _has(got, want):
+    """`got` has everything in `want` (the guide shows the main fields only)."""
+    if isinstance(want, dict):
+        return all(k in got and _has(got[k], v) for k, v in want.items())
+    if isinstance(want, list):
+        return len(got) == len(want) and all(map(_has, got, want))
+    return got == pytest.approx(want, abs=0.01) if isinstance(want, float) else got == want
+
+
+def test_guide_examples_are_what_the_api_answers():
+    ex, h = json.loads((A.ROOT / "site/src/pages/guide/examples.json").read_text(encoding="utf-8")), {"Authorization": "Bearer guide"}
+    r = c.post("/v1/chat/completions", headers=h, json={"model": "liminal/decide", "messages": [{"role": "user", "content": json.dumps(ex["decide"])}]}).json()
+    assert _has(r["liminal"], ex["decided"]) and json.loads(r["choices"][0]["message"]["content"]) == r["liminal"]
+    assert c.post("/v1/memory/record", headers=h, json=ex["record"]).status_code == 200
+    assert _has(c.post("/v1/memory/current", headers=h, json=ex["ask"]).json(), ex["current"])

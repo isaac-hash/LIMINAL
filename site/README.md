@@ -11,9 +11,9 @@ npm run build        # -> site/dist, which the API serves at / (with every app r
 ```
 
 - `src/App.tsx`: routes. Add a page under `src/pages/<name>/` and a `<Route>` here, and its title and description in
-  `src/seo.json` (the build stops if one is missing). `site` there is the public address: change it when the domain changes.
+  `src/seo.json` (`verify` holds the Google and Bing ownership codes; the build stops if one is missing). `site` there is the public address: change it when the domain changes.
 - `tools/prerender.ts`: runs at the end of the build. Writes one HTML file per page with its own title and link-preview tags
-  (and the text of `/` and `/demo`, for crawlers that do not run JavaScript), `robots.txt`, `sitemap.xml`, and `llms.txt` from `tools/llms.txt`.
+  (and the text of `/`, `/demo` and `/guide`, for crawlers that do not run JavaScript), `robots.txt`, `sitemap.xml`, and `llms.txt` from `tools/llms.txt`.
 - `public/`: favicon, app icons and `og.png` (the link-preview image).
 - `src/lib/api.ts`: typed client for the API (`health`, `models`, `usage`, memory). Pages call the API with relative
   URLs, so the same build works on any host the API runs on.
