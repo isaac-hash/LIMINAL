@@ -1,0 +1,61 @@
+/* The dashboard: one lit city block, one white card, everything else quiet. */
+.dash h1 { font-size: 28px; margin-bottom: 20px; }
+.bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.dash .card { background: #0F0F11; border: 1px solid #1E1E22; border-radius: 20px; padding: 24px; min-width: 0; }
+.dash .card h2 { font-family: Inter, system-ui, sans-serif; font-size: 14px; font-weight: 500; color: #A5A5AE; margin: 0 0 8px; }
+.dash .card p { margin: 0; }
+.dash .big { display: block; font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: 56px; line-height: 1; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.dash .card h2 a, .dash .card h2 .link { float: right; color: #D4D4D8; text-decoration: underline; text-underline-offset: 3px; }
+.dash .figure { grid-column: span 4; } .dash .figure .big { font-size: 40px; }
+.dash .recent > p { margin-top: 12px; } .dash .recent .wrap { min-width: 190px; }
+
+.dash .city { grid-column: span 8; grid-row: span 2; position: relative; overflow: hidden; min-height: 460px; display: flex; align-items: end;
+  background: radial-gradient(60% 55% at 64% 72%, rgba(124, 92, 245, .26), transparent 70%), #0A0A0C; }
+.dash .says { position: absolute; top: 24px; left: 24px; z-index: 1; max-width: 230px; pointer-events: none; }
+.dash .says a { color: #F4F4F5; pointer-events: auto; }
+.dash .says p { margin-top: 20px; color: #B4B4BB; }
+.dash .read { padding-left: 14px; border-left: 2px solid #A48BFF; font-size: 14px; }
+.dash .read span, .dash .read b { display: block; } .dash .read b { color: #F4F4F5; font-size: 18px; font-weight: 600; }
+.dash .skyline { display: block; width: 78%; max-height: 520px; margin: 0 0 -6px auto; touch-action: pan-y; }
+.skyline .lot { fill: #111115; stroke: #2B2838; stroke-width: 1; }
+.skyline .dusk { fill: #000; opacity: .3; } .skyline .night { fill: #000; opacity: .58; }
+.skyline .roof { stroke: rgba(255, 255, 255, .28); stroke-width: .75; }
+.skyline .plot.on .lot { stroke: #F4F4F5; } .skyline .plot.on .roof { fill: #F4F4F5; }
+.skyline .streets text { fill: #A5A5AE; font: 500 9.5px Inter, system-ui, sans-serif; }
+.skyline .tower { transform-box: fill-box; transform-origin: 50% 100%; animation: rise .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes rise { from { transform: scaleY(0); opacity: 0; } }
+
+.dash .credit { grid-column: span 4; background: #F4F4F5; border-color: #F4F4F5; color: #3F3F46; display: flex; flex-direction: column; }
+.dash .credit h2 { color: #52525B; } .dash .credit .big { color: #09090A; font-size: 64px; margin: 8px 0 16px; } .dash .credit b { color: #09090A; font-weight: 600; }
+.dash .credit .go { margin-top: auto; align-self: start; background: #09090A; color: #F4F4F5; text-decoration: none; border-radius: 999px; padding: 10px 20px; font-weight: 600; }
+.dash .credit p { margin-bottom: 24px; } .dash .credit .go:focus-visible { outline-color: #6A4BE0; }
+.dash .week { grid-column: span 4; background: linear-gradient(150deg, #7352EA, #4A31B0); border-color: transparent; display: flex; flex-direction: column; justify-content: space-between; }
+.dash .week h2 { color: #EAE4FF; } .dash .week p { font-family: "Space Grotesk", sans-serif; font-size: 22px; line-height: 1.3; letter-spacing: -.01em; color: #EAE4FF; } .dash .week b { color: #fff; font-weight: 700; }
+
+.dash .spending { grid-column: span 8; display: flex; flex-direction: column; } .dash .spending .big { font-size: 40px; }
+.dash .spend { position: relative; flex: 1 0 190px; margin: 32px 0 8px 60px; }
+.dash .rule { position: absolute; left: 0; right: 0; border-top: 1px solid #222226; }
+.dash .rule span { position: absolute; right: 100%; top: -9px; margin-right: 10px; font-size: 12px; line-height: 18px; color: #A5A5AE; font-variant-numeric: tabular-nums; }
+.dash .plotarea { position: absolute; inset: 0; touch-action: pan-y; } .dash .plotarea svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.dash .cross { position: absolute; top: 0; bottom: 0; border-left: 1px solid #5A5A63; pointer-events: none; }
+.dash .dot { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #8B6CFF; box-shadow: 0 0 0 2px #0F0F11; pointer-events: none; }
+.dash .tip { position: absolute; bottom: calc(100% - 24px); transform: translateX(-50%); z-index: 2; background: #1E1E22; border: 1px solid #3A3A40; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.dash .tip.start { transform: translateX(12px); } .dash .tip.end { transform: translateX(calc(-100% - 12px)); } .dash .tip span { display: block; color: #B4B4BB; }
+.dash .xaxis { display: flex; justify-content: space-between; margin-left: 60px; font-size: 12px; color: #A5A5AE; }
+
+.dash .models { grid-column: span 4; } .dash .models ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 18px; }
+.dash .models li > div:first-child { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; } .dash .models small { color: #A5A5AE; font-size: 13px; }
+.dash .meter { height: 14px; margin: 6px 0; background: #1B1B1F; -webkit-mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 7px); mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 7px); }
+.dash .meter i { display: block; height: 100%; min-width: 4px; background: #8B6CFF; }
+.dash .recent { grid-column: 1 / -1; } .dash .recent .scroll { margin: 0; } .dash .recent tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 960px) {
+  .dash .city, .dash .spending, .dash .models { grid-column: 1 / -1; } .dash .credit, .dash .week { grid-column: span 6; }
+}
+@media (max-width: 720px) {
+  .dash .credit, .dash .week, .dash .figure { grid-column: 1 / -1; } .dash .card { padding: 20px; } .dash .week { gap: 24px; }
+  .dash .city { display: block; min-height: 0; } .dash .says { position: static; max-width: none; } .dash .skyline { width: 100%; margin-top: 8px; }
+  .skyline .streets { display: none; }
+  .dash .big, .dash .credit .big { font-size: 48px; } .dash .spending .big { font-size: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .skyline .tower { animation: none; } }

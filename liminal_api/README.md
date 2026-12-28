@@ -238,7 +238,7 @@ Tests run on SQLite, and on Postgres when `LIMINAL_TEST_DATABASE_URL` is set (`t
 
 ## Admin page
 
-`/admin` in the web app: memory settings for the server or one key, keys (create, top up, disable, enable), accounts
+`/admin` in the web app: an overview (requests, charges, upstream cost, customers low on credit), memory settings for the server or one key, keys (create, top up, disable, enable), accounts
 (create, top up) and a log of every change with who made it and the old and new value. Changes made with the command line
 are logged too, as `command line`.
 

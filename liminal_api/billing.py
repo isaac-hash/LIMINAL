@@ -52,6 +52,7 @@ def _setup(c: DBL.Conn) -> None:
              "documents INTEGER NOT NULL, verify INTEGER NOT NULL, byok INTEGER NOT NULL, upstream_cost_usd REAL NOT NULL, "
              "charged_usd REAL NOT NULL)")
     c.create("CREATE INDEX IF NOT EXISTS usage_key_ts ON usage(key_hash, ts)")
+    c.create("CREATE INDEX IF NOT EXISTS usage_ts ON usage(ts)")
     c.create("CREATE TABLE IF NOT EXISTS accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, "
              "password TEXT NOT NULL, credit_usd REAL NOT NULL DEFAULT 0 CHECK (credit_usd >= 0), created REAL NOT NULL)")
     c.create("CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, account_id BIGINT NOT NULL "
@@ -333,6 +334,36 @@ def admin_usage(name: str) -> dict:
         out["by_model"][m]["upstream_cost_usd"] = round(up or 0, 6)
         out["by_model"][m]["margin_usd"] = round((ch or 0) - (up or 0), 6)
     return out
+
+
+def overview(days: int = 30, top: int = 10) -> dict:
+    """The whole server for the admin page: the last `days` days (UTC, no gaps), and the customers who called in them.
+
+    A customer is an account, or a key without one. `low`: no credit left, or less than the last 7 days cost."""
+    today = math.floor(time.time() / 86400)
+    since, week = (today - days + 1) * 86400, (today - 6) * 86400
+    with DB.read() as c:
+        day = "CAST(FLOOR(ts / 86400) AS INTEGER)" if c.pg else "CAST(ts / 86400 AS INTEGER)"
+        daily = {d: (n, ch, up) for d, n, ch, up in c.execute(
+            f"SELECT {day} d, COUNT(*), SUM(charged_usd), SUM(upstream_cost_usd) FROM usage WHERE ts >= ? GROUP BY d", (since,)).fetchall()}
+        models = c.execute("SELECT model, COUNT(*), SUM(documents), SUM(charged_usd) FROM usage WHERE ts >= ? GROUP BY model", (since,)).fetchall()
+        who = c.execute(
+            "SELECT a.email, CASE WHEN a.id IS NULL THEN k.name END, MAX(COALESCE(a.credit_usd, k.credit_usd)), COUNT(*), SUM(u.charged_usd), "
+            "SUM(CASE WHEN u.ts >= ? THEN u.charged_usd ELSE 0 END), SUM(CASE WHEN u.ts >= ? THEN 1 ELSE 0 END) "
+            "FROM usage u JOIN keys k ON k.key_hash = u.key_hash LEFT JOIN accounts a ON a.id = k.account_id "
+            "WHERE u.ts >= ? GROUP BY a.email, CASE WHEN a.id IS NULL THEN k.name END", (week, week, since)).fetchall()
+        accounts, held = c.execute("SELECT COUNT(*), COALESCE(SUM(credit_usd), 0) FROM accounts").fetchone()
+        active, own = c.execute("SELECT COUNT(*), COALESCE(SUM(CASE WHEN account_id IS NULL THEN credit_usd ELSE 0 END), 0) "
+                                "FROM keys WHERE active = 1").fetchone()
+    customers = [{"name": email or key, "account": email is not None, "credit_usd": round(cr, 6), "requests": n, "charged_usd": round(ch, 6),
+                  "charged_7d_usd": round(ch7, 6), "low": cr <= 0 or cr < ch7} for email, key, cr, n, ch, ch7, _ in who]
+    customers.sort(key=lambda x: (not x["low"], -x["charged_usd"], x["name"]))
+    return {"daily": [{"date": time.strftime("%Y-%m-%d", time.gmtime(d * 86400)), "requests": daily.get(d, (0, 0, 0))[0],
+                       "charged_usd": round(daily.get(d, (0, 0, 0))[1], 6)} for d in range(today - days + 1, today + 1)],
+            "upstream_cost_usd": round(sum(v[2] for v in daily.values()), 6),
+            "by_model": {m: {"requests": n, "documents": d or 0, "charged_usd": round(ch or 0, 6)} for m, n, d, ch in models},
+            "customers": customers[:top], "customers_total": len(customers), "customers_7d": sum(1 for r in who if r[6]),
+            "accounts": accounts, "active_keys": active, "credit_held_usd": round(held + own, 6)}
 
 
 def like(text: str) -> str:

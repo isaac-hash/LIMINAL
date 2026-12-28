@@ -1,4 +1,4 @@
-"""HTTP endpoints behind the web app's admin page: memory settings, keys, accounts and the change log.
+"""HTTP endpoints behind the web app's admin page: overview, memory settings, keys, accounts and the change log.
 
 They call the same functions as the admin CLI, with the admin's email for the change log. Who is an admin comes from
 LIMINAL_ADMIN_EMAIL on every request (liminal_api/accounts.py); for anyone else who is signed in, these paths do not exist.
@@ -71,6 +71,13 @@ def _do(f, *args, **kw):
         raise A.AccountError("no such key", 404) from None
     except ValueError as e:
         raise A.AccountError(str(e)) from None
+
+
+# --- overview ---------------------------------------------------------------------------------------------------------
+@router.get("/overview")
+def overview() -> dict:
+    """The whole server's last 30 days, and the customers behind them; those low on credit come first."""
+    return B.overview()
 
 
 # --- memory settings --------------------------------------------------------------------------------------------------

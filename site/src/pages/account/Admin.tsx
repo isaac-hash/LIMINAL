@@ -1,6 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { admin, type AdminAccount, type AdminKey, type Settings } from "../../lib/api";
 import NotFound from "../NotFound";
+import AdminOverview from "./AdminOverview";
 import { errText, keyFile, Problem, Secret, usd, useAccount, useLoad, when } from "./shared";
 
 const FROM = { key: "set for this key", server: "set for the server", environment: "from the server's environment", default: "built-in default" };
@@ -21,20 +23,24 @@ function useAction() {
   return { busy, err, setErr, run };
 }
 
+/** A setting's value as people read it. The server sends numbers as text. */
+const shown = (name: string, v: string | number | boolean) =>
+  name === "memory-billing" ? (v === true || v === "on" ? "On" : "Off") : Number.isNaN(Number(v)) ? "No limit" : name.endsWith("price") ? usd(Number(v)) : Number(v).toLocaleString();
+
 function Setting({ name, title, help, now, forKey, changed }: {
   name: string; title: string; help: string; now: Settings[string]; forKey?: string; changed: (s: Settings) => void }) {
-  const shown = typeof now.value === "boolean" ? (now.value ? "on" : "off") : String(now.value);
-  const [value, setValue] = useState(shown), { busy, err, run } = useAction();
+  const raw = typeof now.value === "boolean" ? (now.value ? "on" : "off") : String(now.value);
+  const [value, setValue] = useState(raw), { busy, err, run } = useAction();
   const own = now.from === (forKey ? "key" : "server");
   const save = (v: string) => run(async () => changed((await admin.setSetting(name, v, forKey)).settings));
   return (
     <div className="setting">
-      <div><p>{title}</p><p className="dim small">{help} {help && "· "}Now <b>{shown}</b>, {FROM[now.from]}</p></div>
+      <div className="what"><p className="title">{title}</p><p className="now"><b>{shown(name, now.value)}</b> <span className="dim small">{FROM[now.from]}</span></p>{help && <p className="dim small">{help}</p>}</div>
       <form className="row" onSubmit={(e) => { e.preventDefault(); save(value); }}>
         {name === "memory-billing"
-          ? <button type="button" className="quiet" disabled={busy} onClick={() => save(shown === "on" ? "off" : "on")}>Turn {shown === "on" ? "off" : "on"}</button>
-          : <><input aria-label={title} value={value} required onChange={(e) => setValue(e.target.value)} />
-            <button className="quiet" disabled={busy || value.trim() === shown}>Save</button></>}
+          ? <button type="button" role="switch" className="switch" aria-checked={raw === "on"} aria-label={title} disabled={busy} onClick={() => save(raw === "on" ? "off" : "on")}><i /></button>
+          : <><input aria-label={`New value: ${title}`} value={value} required onChange={(e) => setValue(e.target.value)} />
+            <button className="quiet" disabled={busy || value.trim() === raw}>Save</button></>}
         {own && <button type="button" className="quiet" disabled={busy}
           onClick={() => run(async () => changed((await admin.resetSetting(name, forKey)).settings))}>Reset</button>}
       </form>
@@ -202,18 +208,22 @@ function ChangesTab() {
   );
 }
 
-const TABS = { settings: "Memory settings", keys: "Keys", accounts: "Accounts", changes: "Change log" };
+const TABS = { overview: "Overview", keys: "Keys", accounts: "Accounts", settings: "Memory settings", changes: "Change log" };
+type Tab = keyof typeof TABS;
 
 export default function Admin() {
-  const [tab, setTab] = useState<keyof typeof TABS>("settings");
+  const [params, setParams] = useSearchParams();          // the tab is in the address, so a refresh stays on it
   if (!useAccount().admin) return <NotFound />;
+  const asked = params.get("tab") as Tab, tab: Tab = Object.hasOwn(TABS, asked ?? "") ? asked : "overview";
+  const go = (t: Tab) => setParams(t === "overview" ? {} : { tab: t });
   return (
     <>
-      <h1>Admin</h1>
-      <div className="filters"><div className="tabs">{(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) =>
-        <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{TABS[t]}</button>)}</div></div>
-      {tab === "settings" ? <section className="panel"><h2>For the whole server</h2>
-        <p className="dim">A key's own setting comes before these. Set one under Keys, with the key's Memory button.</p><SettingsPanel /></section>
+      <div className="filters adminhead"><h1>Admin</h1><div className="tabs">{(Object.keys(TABS) as Tab[]).map((t) =>
+        <button key={t} aria-pressed={tab === t} onClick={() => go(t)}>{TABS[t]}</button>)}</div></div>
+      {tab === "overview" ? <AdminOverview go={go} topUp={(c, close) =>
+          <TopUp who={c.name} add={(n) => (c.account ? admin.topUpAccount(c.name, n) : admin.topUpKey(c.name, n))} close={close} />} />
+        : tab === "settings" ? <><p className="lede">These apply to every key on the server. To give one key its own values, use its Memory button under Keys.</p>
+          <div className="settings"><SettingsPanel /></div></>
         : tab === "keys" ? <KeysTab /> : tab === "accounts" ? <AccountsTab /> : <ChangesTab />}
     </>
   );

@@ -28,6 +28,9 @@ export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
 /** Calls cost fractions of a cent, so small amounts keep enough digits to be true. */
 export const usd = (n: number) =>
   "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(n) < 1 ? 5 : 4 });
+/** A UTC day such as 2026-12-28, as "Dec 28". */
+export const dayName = (d: string) =>
+  new Date(d + "T00:00:00Z").toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
 export const when = (ts: number) =>
   new Date(ts * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 

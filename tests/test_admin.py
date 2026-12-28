@@ -41,7 +41,7 @@ def log(c):
     return [(x["who"], x["action"], x["target"], x["old"], x["new"]) for x in c.get("/v1/admin/changes").json()["changes"]]
 
 
-GETS = ("/v1/admin/settings", "/v1/admin/keys", "/v1/admin/accounts", "/v1/admin/changes")
+GETS = ("/v1/admin/overview", "/v1/admin/settings", "/v1/admin/keys", "/v1/admin/accounts", "/v1/admin/changes")
 CHANGES = (("put", "/v1/admin/settings/memory-cap", {"value": "5"}), ("delete", "/v1/admin/settings/memory-cap", None),
            ("post", "/v1/admin/keys", {"name": "x"}), ("post", "/v1/admin/keys/top-up", {"name": "x", "amount": 1}),
            ("post", "/v1/admin/keys/active", {"name": "x", "active": False}), ("post", "/v1/admin/accounts", {"email": "n@b.co"}),
@@ -159,6 +159,29 @@ def test_keys_page(boss):
     assert [x[1:] for x in log(boss)[:4]] == [("enable key", name, "off", "on"), ("disable key", name, "on", "off"),
                                               ("top up key", name, "$1.5", "$3.5"), ("create key", name, None, "$1.5 credit")]
     assert key not in boss.get("/v1/admin/changes").text
+
+
+def test_overview(boss, monkeypatch):
+    empty = boss.get("/v1/admin/overview").json()
+    assert empty["customers"] == [] and len(empty["daily"]) == 30 and empty["accounts"] == 1 and empty["credit_held_usd"] == 0
+    acct = ACC.create_account("u@b.co", PW, 10)
+    one, two = (ACC.create_key(acct, n)["key"] for n in "ab")
+    solo, broke, off = B.create_key("solo", 5), B.create_key("broke", 0.02), B.create_key("off", 7)
+    B.set_active("off", False)
+    real, now = B.time.time, B.time.time()
+    def call(key, ago, amount, upstream=0.0, model="liminal/decide", docs=0):
+        monkeypatch.setattr(B.time, "time", lambda: now - ago * 86400)
+        B.charge(B.hash_key(key), model, amount, upstream, docs, False, False)
+        monkeypatch.setattr(B.time, "time", real)
+    call(one, 0, 1); call(two, 10, 2, 0.5, "liminal/documents", 3); call(two, 40, 4)        # the last one is too old to count
+    call(solo, 1, 0.25); call(broke, 0, 0.02)
+    o = boss.get("/v1/admin/overview").json()
+    assert [(c["name"], c["account"], c["requests"], c["charged_usd"], c["charged_7d_usd"], c["credit_usd"], c["low"]) for c in o["customers"]] == [
+        ("broke", False, 1, 0.02, 0.02, 0, True), ("u@b.co", True, 2, 3, 1, 3, False), ("solo", False, 1, 0.25, 0.25, 4.75, False)]
+    assert (o["customers_total"], o["customers_7d"], o["accounts"], o["active_keys"]) == (3, 3, 2, 4)
+    assert o["credit_held_usd"] == 7.75 and o["upstream_cost_usd"] == 0.5               # a disabled key's credit cannot be spent
+    assert sum(d["requests"] for d in o["daily"]) == 4 and round(sum(d["charged_usd"] for d in o["daily"]), 6) == 3.27
+    assert o["by_model"]["liminal/documents"] == {"requests": 1, "documents": 3, "charged_usd": 2} and o["by_model"]["liminal/decide"]["requests"] == 3
 
 
 def test_accounts_page(boss):

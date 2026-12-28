@@ -40,6 +40,11 @@ export interface AdminKey {
   name: string; label: string | null; hint: string | null; account: string | null; active: boolean; created: number;
   credit_usd: number; records: number | null; requests: number; charged_usd: number; last_used: number | null; own_settings: number;
 }
+export interface Customer { name: string; account: boolean; credit_usd: number; requests: number; charged_usd: number; charged_7d_usd: number; low: boolean }
+export interface Overview {
+  daily: Day[]; by_model: NonNullable<Usage["by_model"]>; upstream_cost_usd: number; // all of the last 30 days, UTC
+  customers: Customer[]; customers_total: number; customers_7d: number; accounts: number; active_keys: number; credit_held_usd: number;
+}
 export interface AdminAccount { email: string; credit_usd: number; created: number; temporary_password: boolean; active_keys: number; admin: boolean }
 export interface Change { id: number; ts: number; who: string; action: string; target: string; old: string | null; new: string | null }
 export interface AccountKey {
@@ -88,6 +93,7 @@ export const account = {
 
 /** The admin page. The server answers 404 to everyone whose email is not in LIMINAL_ADMIN_EMAIL. `key` = a key's name. */
 export const admin = {
+  overview: () => asAccount<Overview>("/v1/admin/overview"),
   settings: (key?: string) => asAccount<{ settings: Settings }>(`/v1/admin/settings?${query({ key })}`),
   setSetting: (name: string, value: string, key?: string) =>
     asAccount<{ settings: Settings }>(`/v1/admin/settings/${name}`, "PUT", { value, key: key ?? null }),
