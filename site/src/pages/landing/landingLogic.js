@@ -410,7 +410,8 @@ export default class LandingLogic extends DCLogic {
       { k: 'liminal/documents', name: 'Documents', rate: 0.10, unit: 'documents read', what: 'Send a question and up to 24 documents; we read them and decide.' },
       { k: 'Bring your own key', name: 'Your own key', rate: 0.03, unit: 'documents read', what: 'Documents are read on your own model provider\'s key; you pay us only for LIMINAL.' },
     ];
-    const VERIFY = 0.50, MIN = 3, MAX = 7;   // volume slider spans 10^3 .. 10^7 a month
+    const DOCS = 5, VERIFY = 0.50 / DOCS;   // Verify is $0.50 per 1,000 calls; the volume counts documents, so the estimate assumes DOCS per call
+    const MIN = 3, MAX = 7;   // volume slider spans 10^3 .. 10^7 a month
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const st = { plan: 1, v: 5, verify: false, shown: 0, auto: !still };
     const fmtN = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(Math.round(n));
@@ -460,10 +461,10 @@ export default class LandingLogic extends DCLogic {
         document.getElementById('pc-r' + i).style.width = (6 + 94 * c / mx).toFixed(1) + '%';
         document.getElementById('pc-c' + i).textContent = money(c);
       });
-      document.getElementById('pc-sub').textContent = fmtN(n) + ' ' + p.unit + ' a month · prepaid, no subscription';
+      document.getElementById('pc-sub').textContent = fmtN(n) + ' ' + p.unit + ' a month' + (st.plan === 1 && st.verify ? ', ' + DOCS + ' per call' : '') + ' · prepaid, no subscription';
       const per = p.rate + (st.plan === 1 && st.verify ? VERIFY : 0);
       document.getElementById('pc-fuel').textContent = fmtN(10 / per * 1000) + ' ' + p.unit;
-      document.getElementById('pc-desc').textContent = p.what + (st.plan === 1 ? ' Verify mode adds $0.50 per 1,000 calls.' : '') + ' A call your balance can\'t cover is refused before anything runs.';
+      document.getElementById('pc-desc').textContent = p.what + (st.plan === 1 ? ' Verify mode adds $0.50 per 1,000 calls; the estimate assumes ' + DOCS + ' documents per call.' : '') + ' A call your balance can\'t cover is refused before anything runs.';
       target = costs[st.plan]; if (!raf) raf = requestAnimationFrame(tick);
     };
     const boot = () => { if (!this.alive) return; const root = document.getElementById('lim-price'); if (root && !root.querySelector('#pc-range')) render(); setTimeout(boot, 500); };
