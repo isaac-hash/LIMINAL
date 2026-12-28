@@ -280,6 +280,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #FFFFFF;outline-offset:3p
 .pc-tog input:checked{background:#9B7CFF}.pc-tog input:checked::after{transform:translateX(16px)}
 .pc-tog input:disabled{opacity:.35}
 .pc-tog.dim{opacity:.45}
+.pc-hint{margin:8px 0 0 50px;font-size:13px;line-height:1.5;color:#9A9AA3}
 .pc-out{padding:30px 28px}
 .pc-big{margin:10px 0 0;font:200 clamp(56px,6vw,84px)/1 Inter,sans-serif;letter-spacing:-0.05em;color:#F4F4F5}
 .pc-big small{font-size:.28em;letter-spacing:0;color:#8E8E93;margin-left:6px}

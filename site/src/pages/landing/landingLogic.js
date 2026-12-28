@@ -422,7 +422,8 @@ export default class LandingLogic extends DCLogic {
         '<input class="pc-range" id="pc-range" type="range" min="' + MIN + '" max="' + MAX + '" step="0.01" aria-label="Monthly volume">' +
         '<div class="pc-ticks"><span>1k</span><span>10k</span><span>100k</span><span>1M</span><span>10M</span></div>' +
         '<div class="pc-chips">' + [4, 5, 6, 7].map((e) => '<button type="button" class="pc-chip" data-v="' + e + '">' + fmtN(Math.pow(10, e)) + ' / mo</button>').join('') + '</div>' +
-        '<label class="pc-tog" id="pc-tog"><input type="checkbox" id="pc-verify">Verify mode <span class="mono" style="margin-left:auto">+$0.50 / 1k calls</span></label>' +
+        '<label class="pc-tog" id="pc-tog"><input type="checkbox" id="pc-verify" aria-describedby="pc-hint">Verify mode <span class="mono" style="margin-left:auto">+$0.50 / 1k calls</span></label>' +
+        '<p class="pc-hint" id="pc-hint">Answers from documents are always marked check without it. With it, they can be marked trust.</p>' +
         '<label class="pc-tog"><input type="checkbox" id="pc-auto">Auto-slide <span class="mono" style="margin-left:auto" id="pc-auto-l"></span></label>' +
         '</div><div class="pc-out" aria-live="polite">' +
         '<p class="mono">Your bill</p><p class="pc-big" id="pc-big"></p><p class="pc-sub" id="pc-sub"></p>' +
