@@ -4,7 +4,16 @@ class DCLogic {
   constructor(props, rerender) { this.props = props || {}; this.state = {}; this._rerender = rerender; }
   setState(patch) { Object.assign(this.state, patch || {}); if (this._rerender) this._rerender(); }
 }
+/** Phones and tablets: sections follow each other in normal flow. Stacked, they all stay on screen behind each other,
+ *  and move whenever the browser's address bar slides in or out. Same query as in landing.css. */
+const FLAT = '(max-width:900px), (pointer:coarse)';
+
 export default class LandingLogic extends DCLogic {
+  /** Can the visitor see it? Off screen, or behind the sections stacked over it (startScroll), it need not be drawn. */
+  seen(el, margin = 0) {
+    const r = el.getBoundingClientRect(), sec = el.closest('section');
+    return r.bottom > -margin && r.top < window.innerHeight + margin && !(sec && this.covered && this.covered.has(sec));
+  }
   componentDidMount() {
     this.startBench();
     this.startPipe();
@@ -82,7 +91,7 @@ export default class LandingLogic extends DCLogic {
       if (!turn.on) { turn.toYaw += 0.11 * turn.spin * dt; turn.toTilt -= turn.toTilt * ease(0.8); }
       turn.yaw += (turn.toYaw - turn.yaw) * ease(9); turn.tilt += (turn.toTilt - turn.tilt) * ease(9);
       const cv = document.getElementById('lim-field');
-      if (cv) {
+      if (cv && this.seen(cv)) {
         const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
         if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
         const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
@@ -167,7 +176,7 @@ export default class LandingLogic extends DCLogic {
       const t = still ? 0 : (now - t0) / 1000;
       document.querySelectorAll('canvas.art-cv').forEach((cv, ci) => {
         const r = cv.getBoundingClientRect();
-        if (!still && (r.bottom < -80 || r.top > window.innerHeight + 80)) return;
+        if (!still && !this.seen(cv, 80)) return;
         const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight || W;
         if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
         const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
@@ -282,8 +291,7 @@ export default class LandingLogic extends DCLogic {
       const root = document.getElementById('lim-pipe');
       if (root) {
         if (!root.querySelector('#pl-svg')) { build(root); this.pipeGo(this.pipeI || 0); }
-        const r = root.getBoundingClientRect();
-        if (still || (r.bottom > 0 && r.top < window.innerHeight)) {
+        if (still || this.seen(root)) {
           let t = still ? CYC : (now - this.pipeT0) / 1000;
           if (t > CYC && this.pipeAuto && !still) { this.pipeGo((this.pipeI + 1) % EX.length); t = 0; }
           t = Math.min(t, CYC);
@@ -364,7 +372,7 @@ export default class LandingLogic extends DCLogic {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       const st = document.getElementById('lim-orbit');
       if (st) {
-        const r = st.getBoundingClientRect(), vis = r.bottom > 0 && r.top < window.innerHeight;
+        const vis = this.seen(st), flat = window.matchMedia(FLAT).matches;
         speed += ((hover ? 0.25 : 1) - speed) * Math.min(1, dt * 3);
         if (!still) ang += dt * 9 * speed;
         if (vis || still) {
@@ -373,7 +381,7 @@ export default class LandingLogic extends DCLogic {
             const a = ang + (360 / n) * i, rad = a * Math.PI / 180, z = Math.cos(rad);
             c.style.transform = 'rotateY(' + a.toFixed(2) + 'deg) translateZ(' + R + 'px)';
             c.style.opacity = (0.25 + 0.75 * Math.max(0, (z + 0.35) / 1.35)).toFixed(3);
-            c.style.filter = 'brightness(' + (0.45 + 0.55 * Math.max(0, z)).toFixed(2) + ')';
+            if (!flat) c.style.filter = 'brightness(' + (0.45 + 0.55 * Math.max(0, z)).toFixed(2) + ')';
           });
           const cv = document.getElementById('lim-orb');
           if (cv) {
@@ -473,7 +481,7 @@ export default class LandingLogic extends DCLogic {
     const drive = (now) => {
       if (!this.alive) return;
       const root = document.getElementById('lim-price');
-      if (st.auto && root) { const r = root.getBoundingClientRect(); if (r.bottom > 0 && r.top < window.innerHeight) { st.v = 5 + 2 * Math.sin((now - st.t0) / 1000 * 2 * Math.PI / 16); render(); } }
+      if (st.auto && root) { if (this.seen(root)) { st.v = 5 + 2 * Math.sin((now - st.t0) / 1000 * 2 * Math.PI / 16); render(); } }
       requestAnimationFrame(drive);
     };
     render(); boot(); requestAnimationFrame(drive);
@@ -484,7 +492,8 @@ export default class LandingLogic extends DCLogic {
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const SEL = 'section.field, section.stmt, section.stats, section.posters, section.results, section.how, section.uses, section.blueprint, section.faq, section.final';
     const clamp = (x) => Math.max(0, Math.min(1, x));
-    let secs = [], pans = [], pars = [], io = null, lastH = 0;
+    const flatQ = window.matchMedia(FLAT);
+    let secs = [], pans = [], pars = [], io = null, lastH = 0, flat = false;
     const setup = () => {
       secs = Array.from(document.querySelectorAll(SEL));
       if (!secs.length) return false;
@@ -499,14 +508,21 @@ export default class LandingLogic extends DCLogic {
       }
       return true;
     };
-    const tops = () => { const vh = window.innerHeight; secs.forEach((el) => { el.style.top = Math.min(0, vh - el.offsetHeight) + 'px'; }); lastH = vh; };
+    const tops = () => {
+      const vh = window.innerHeight; flat = flatQ.matches; lastH = vh;
+      // on phones only the hero stays pinned, behind the section that flows out of it (landing.css)
+      secs.forEach((el) => { el.style.top = flat ? '0px' : Math.min(0, vh - el.offsetHeight) + 'px'; });
+      if (flat) secs.concat(pans).forEach((el) => { el.style.transform = ''; el.style.clipPath = ''; el.style.removeProperty('--dim'); });
+    };
     let ready = false;
     const frame = () => {
       if (!this.alive) return;
       if (!ready) { ready = setup(); if (ready) tops(); }
       if (ready) {
         const vh = window.innerHeight;
-        if (vh !== lastH) tops();
+        if (vh !== lastH || flatQ.matches !== flat) tops();
+        // a section is covered once the next one reaches the top of the screen; the second is see-through, so the hero waits for the third
+        this.covered = new Set(secs.filter((el, i) => { const nx = secs[i ? i + 1 : 2]; return nx && nx.getBoundingClientRect().top <= 0; }));
         // only choreograph when the page actually scrolls (not when the whole page is laid out at full height, as on the design canvas)
         const scrolls = document.documentElement.scrollHeight > vh * 1.5 && vh < 2400;
         if (!scrolls && this.choreo !== false) { secs.concat(pans, pars).forEach((el) => { el.style.transform = ''; el.style.clipPath = ''; el.style.removeProperty('--dim'); }); }
@@ -516,10 +532,10 @@ export default class LandingLogic extends DCLogic {
         secs[0].classList.toggle('flow', flow); secs[1].classList.toggle('flow', flow);
         secs[0].querySelectorAll('.field-foot, .field-col').forEach((el) => { el.style.transform = past ? 'translateY(' + (-past * 1.25).toFixed(1) + 'px)' : ''; el.style.opacity = (1 - clamp((past / hero.height - 0.3) / 0.5)).toFixed(3); });
         const cv = document.getElementById('lim-field'), q = past / hero.height;
-        if (cv) { cv.style.opacity = (1 - 0.72 * q).toFixed(3); cv.style.transform = q ? 'translateY(' + (-past * 0.22).toFixed(1) + 'px)' : ''; }
+        if (cv) { cv.style.visibility = this.covered.has(secs[0]) ? 'hidden' : ''; cv.style.opacity = (1 - 0.72 * q).toFixed(3); cv.style.transform = q ? 'translateY(' + (-past * 0.22).toFixed(1) + 'px)' : ''; }
         if (!still && scrolls) {
           // stacking: as the next section comes up over this one, this one sinks back and dims
-          for (let i = 1; i < secs.length; i++) {
+          for (let i = 1; i < secs.length && !flat; i++) {
             const nx = secs[i + 1];
             const p = nx ? clamp(1 - nx.getBoundingClientRect().top / vh) * clamp(window.scrollY / (vh * 0.35)) : 0;
             const el = secs[i];
@@ -527,7 +543,7 @@ export default class LandingLogic extends DCLogic {
             el.style.transform = p > 0 && i > 1 ? 'scale(' + (1 - 0.06 * p).toFixed(4) + ')' : '';
           }
           // panels open out of a rounded window and settle as they arrive
-          pans.forEach((el) => {
+          if (!flat) pans.forEach((el) => {
             const r = el.getBoundingClientRect();
             const p = clamp((vh - r.top) / (vh * 0.75)), e = 1 - Math.pow(1 - p, 3);
             const ins = (1 - e) * 9;
@@ -558,6 +574,7 @@ export default class LandingLogic extends DCLogic {
     this.benchT0 = t0;
     this.benchTimer = setInterval(() => {
       if (!this.alive || !this.state.auto) return;
+      const chart = document.getElementById('results'); if (chart && !this.seen(chart)) return;
       const p = (performance.now() - this.benchT0.v) / 6000;
       if (p >= 1) { this.benchT0.v = performance.now(); this.setState({ sel: ((this.state.sel || 0) + 1) % 3, prog: 0 }); }
       else this.setState({ prog: p });

@@ -304,6 +304,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #FFFFFF;outline-offset:3p
 .rv{opacity:0;transform:translateY(44px);filter:blur(8px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1),filter 1s ease}
 .rv.in{opacity:1;transform:none;filter:none}
 .pan{will-change:clip-path,transform}
+/* phones and tablets: no stacking (FLAT in landingLogic.js) */
+@media (max-width:900px),(pointer:coarse){.stk.over{position:relative;border-radius:0;box-shadow:none}.stk::after{display:none}.pan,.oc{will-change:auto}}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;filter:none;transition:none}}
 /* black from the top left, blending into a see-through violet at the bottom right. The black underneath stays solid: sections slide over each other. */
 .stmt,.final{border-top:0;background:linear-gradient(to bottom right,rgba(124,94,250,0) 58%,rgba(124,94,250,0.06) 68%,rgba(124,94,250,0.18) 79%,rgba(124,94,250,0.34) 90%,rgba(124,94,250,0.5) 100%) #000}
