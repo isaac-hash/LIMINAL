@@ -30,7 +30,7 @@ export async function prerender(root: string, out: string) {
       ...(p.index ? [`<link rel="canonical" href="${url}">`, `<meta property="og:type" content="website">`,
         `<meta property="og:site_name" content="LIMINAL">`, `<meta property="og:title" content="${t}">`,
         `<meta property="og:description" content="${d}">`, `<meta property="og:url" content="${url}">`,
-        `<meta property="og:image" content="${site}/og.png">`, `<meta property="og:image:width" content="1200">`,
+        `<meta property="og:image" content="${site}/og.png?v=3">`, `<meta property="og:image:width" content="1200">`,
         `<meta property="og:image:height" content="630">`, `<meta property="og:image:alt" content="Cheap models guess. LIMINAL decides.">`,
         `<meta name="twitter:card" content="summary_large_image">`] : [`<meta name="robots" content="noindex">`]),
       // proof of ownership for Google Search Console and Bing Webmaster Tools
@@ -64,7 +64,7 @@ export async function prerender(root: string, out: string) {
 /** What the site is, for search engines (schema.org). Only facts the pages show. */
 function facts(site: string, description: string, faq: { q: string; a: string }[]) {
   return { "@context": "https://schema.org", "@graph": [
-    { "@type": "Organization", "@id": `${site}/#org`, name: "LIMINAL", url: `${site}/`, logo: `${site}/icon-512.png` },
+    { "@type": "Organization", "@id": `${site}/#org`, name: "LIMINAL", url: `${site}/`, logo: `${site}/icon-512.png?v=3` },
     { "@type": "WebSite", "@id": `${site}/#site`, name: "LIMINAL", url: `${site}/`, publisher: { "@id": `${site}/#org` } },
     { "@type": "WebAPI", "@id": `${site}/#api`, name: "LIMINAL API", description, url: `${site}/`, documentation: `${site}/guide`,
       provider: { "@id": `${site}/#org` },
