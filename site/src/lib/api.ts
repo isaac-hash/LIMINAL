@@ -18,8 +18,8 @@ async function call<T>(path: string, init: RequestInit = {}, key = apiKey): Prom
   return body as T;
 }
 
-// Calls made as the signed-in account: the session cookie identifies the browser. They never send an API key (the demo
-// page may have set one, and a key would win over the session). The X-Liminal-App header is required for changes.
+// Calls made as the signed-in account: the session cookie identifies the browser. They never send an API key (a key
+// would win over the session). The X-Liminal-App header is required for changes.
 function asAccount<T>(path: string, method = "GET", body?: object): Promise<T> {
   return call<T>(path, { method, headers: { "X-Liminal-App": "1" }, body: body && JSON.stringify(body) }, null);
 }
@@ -122,6 +122,19 @@ export const admin = {
     asAccount<{ email: string; password: string }>("/v1/admin/accounts", "POST", { email, credit, country: country || null }),
   topUpAccount: (email: string, amount: number) => asAccount<{ credit_usd: number }>("/v1/admin/accounts/top-up", "POST", { email, amount }),
   changes: (before: number | null) => asAccount<{ changes: Change[]; next: number | null }>(`/v1/admin/changes?${query({ before })}`),
+};
+
+export type DemoStep = { kind: "record"; rec: MemoryRecord } | { kind: "ask"; keys: string[]; note: string };
+export interface DemoCase {
+  id: string; title: string; blurb: string;
+  request: { claims: { quantity: string; value: number; source: string; source_type: string; scope?: Record<string, string> }[] };
+}
+
+/** The public demo page: the server's own examples, run without a key. `step` = the question's place in `memory`. */
+export const demo = {
+  examples: () => call<{ decide: DemoCase[]; memory: DemoStep[] }>("/v1/demo", {}, null),
+  decide: (id: string) => call<DecideResult>(`/v1/demo/decide/${encodeURIComponent(id)}`, { method: "POST" }, null),
+  memory: (step: number) => call<{ facts: MemoryFact[] }>(`/v1/demo/memory/${step}`, { method: "POST" }, null),
 };
 
 export const api = {

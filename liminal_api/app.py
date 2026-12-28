@@ -50,6 +50,7 @@ from liminal_api import account_routes as AR
 from liminal_api import billing as B
 from liminal_api import db as DBL
 from liminal_api import decide as D
+from liminal_api import demo
 from liminal_api import documents as DOC
 from liminal_api import geo
 from liminal_api import memory as MEM
@@ -601,6 +602,7 @@ app.state.memory = _mem
 app.state.engines = {"decide": lambda: _decide_pool, **({"decide-2": lambda: _decide2_pool} if _decide2_pool else {}),   # for quality checks
                      "memory": _mem, "documents": _documents_engine}
 AR.install(app)   # accounts for the web app: /v1/auth/*, /v1/account/*
+app.include_router(demo.router)   # the public demo page's fixed examples: /v1/demo/*
 
 
 # --- The web app (site/, React). Registered last, so every API route above wins. -------------------------------------

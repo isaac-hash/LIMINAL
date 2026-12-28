@@ -194,7 +194,10 @@ class Memory:
         return n
 
     def current(self, owner, ns, key, as_of=None) -> dict:
-        rows = self.history(owner, ns, key, as_of)
+        return self.resolve(key, self.history(owner, ns, key, as_of))
+
+    def resolve(self, key: str, rows: list[dict]) -> dict:
+        """The current value of one fact, from its records in order."""
         firm = [r for r in rows if r["source"] != "plan"]
         base = {"key": key, "records": len(rows)}
         if not firm:
