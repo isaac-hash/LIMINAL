@@ -28,6 +28,8 @@ Rate limits are kept in memory per process: behind several workers or a gateway,
   LIMINAL_SKIP_INTEGRITY: see liminal_api/README.md, "Running in production".
   LIMINAL_SIGNUP=1        anyone can create a web-app account (off by default: use `liminal_api.admin create-account`).
                           Accounts need LIMINAL_BILLING=1. See liminal_api/accounts.py.
+  LIMINAL_ADMIN_EMAIL     who may use the admin page (comma-separated); LIMINAL_ADMIN_PASSWORD is a temporary password that
+                          creates their account at the first start. See liminal_api/accounts.py.
 Bring your own upstream key (liminal/documents): send X-Upstream-Key (optionally X-Upstream-Base, X-Upstream-Model);
 the documents are then read on your key and only the LIMINAL fee is charged.
 """
@@ -61,6 +63,7 @@ async def _lifespan(app):
     log.info(json.dumps({"event": "database", "kind": DBL.kind()}))
     if DBL.url():
         await run_in_threadpool(_open_database)
+    await run_in_threadpool(AR.A.set_up_admins)
     yield
     await run_in_threadpool(DBL.close)
 
@@ -353,7 +356,7 @@ def models(authorization: str | None = Header(default=None)):
 def usage_endpoint(request: Request, response: Response, authorization: str | None = Header(default=None)):
     """Balance and usage by model: of the key sent, or (no key, signed in to the web app) of the whole account."""
     acct = AR.signed_in(request) if _billing_on() and not authorization else None
-    if acct:
+    if acct and not acct["must_change"]:
         response.headers["Cache-Control"] = "no-store"
         return {"metered": True, **AR.A.usage(acct["id"])}
     who = _caller(authorization)

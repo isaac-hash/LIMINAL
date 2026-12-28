@@ -9,6 +9,7 @@ const AccountLayout = lazy(() => import("./pages/account/AccountLayout"));
 const Dashboard = lazy(() => import("./pages/account/Dashboard"));
 const History = lazy(() => import("./pages/account/History"));
 const Keys = lazy(() => import("./pages/account/Keys"));
+const Admin = lazy(() => import("./pages/account/Admin"));
 
 // One route per page. Pages that need a signed-in user go under AccountLayout, which sends everyone else to /login.
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/history" element={<History />} />
           <Route path="/keys" element={<Keys />} />
+          <Route path="/admin" element={<Admin />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Routes>

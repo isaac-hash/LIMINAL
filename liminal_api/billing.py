@@ -64,6 +64,10 @@ def _setup(c: DBL.Conn) -> None:
     # Admin settings: scope is a key_hash, or '' for the whole server.
     c.create("CREATE TABLE IF NOT EXISTS settings (scope TEXT NOT NULL, name TEXT NOT NULL, value TEXT NOT NULL, "
              "PRIMARY KEY (scope, name))")
+    # must_change: the password was handed out, so its owner has to replace it. admin_seen: already known as an admin.
+    c.add_columns("accounts", {"must_change": "INTEGER NOT NULL DEFAULT 0", "admin_seen": "INTEGER NOT NULL DEFAULT 0"})
+    c.create("CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL NOT NULL, who TEXT NOT NULL, "
+             "action TEXT NOT NULL, target TEXT NOT NULL, old_value TEXT, new_value TEXT)")
 
 
 DB = DBL.Store(db_path, _setup)
@@ -88,36 +92,77 @@ def _add_credit(c: DBL.Conn, key_hash: str, acct: int | None, amount: float) -> 
         c.execute("UPDATE keys SET credit_usd = credit_usd + ? WHERE key_hash = ?", (amount, key_hash))
 
 
+# --- change log: every admin change, saved in the same transaction as the change itself -------------------------------
+CLI = "command line"
+
+
+def log_change(c: DBL.Conn, who: str, action: str, target: str, old=None, new=None) -> None:
+    """Never pass a key or a password here."""
+    c.execute("INSERT INTO admin_log (ts, who, action, target, old_value, new_value) VALUES (?,?,?,?,?,?)",
+              (time.time(), who, action, target, None if old is None else str(old), None if new is None else str(new)))
+
+
+def _money(x: float) -> str:
+    return f"${x:.6f}".rstrip("0").rstrip(".")
+
+
+def changes(before: int | None = None, limit: int = 50) -> dict:
+    """Newest first. `next` is the `before` value of the following page (None on the last)."""
+    with DB.read() as c:
+        rows = c.execute("SELECT id, ts, who, action, target, old_value, new_value FROM admin_log "
+                         + ("WHERE id < ? " if before is not None else "") + "ORDER BY id DESC LIMIT ?",
+                         (*([before] if before is not None else []), limit + 1)).fetchall()
+    out = [dict(zip(("id", "ts", "who", "action", "target", "old", "new"), r)) for r in rows[:limit]]
+    return {"changes": out, "next": out[-1]["id"] if len(rows) > limit else None}
+
+
 def hash_key(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
-def create_key(name: str, credit: float) -> str:
+def memory_owner(key: str) -> str:
+    """The id a key's records have in the memory store (the same as Memory.owner)."""
+    return hashlib.sha256(("liminal-memory|" + (key or "")).encode()).hexdigest()[:24]
+
+
+def create_key(name: str, credit: float, by: str = CLI) -> str:
     key = "lim_" + secrets.token_urlsafe(32)
     with DB.write() as c:
-        c.execute("INSERT INTO keys (key_hash, name, credit_usd, active, created, hint) VALUES (?,?,?,1,?,?)",
-                  (hash_key(key), name, float(credit), time.time(), key[-4:]))
+        if c.execute("INSERT INTO keys (key_hash, name, credit_usd, active, created, hint, mem_owner) VALUES (?,?,?,1,?,?,?) "
+                     "ON CONFLICT (name) DO NOTHING RETURNING name",
+                     (hash_key(key), name, float(credit), time.time(), key[-4:], memory_owner(key))).fetchone() is None:
+            raise ValueError(f"there is already a key named {name}")
+        log_change(c, by, "create key", name, None, f"{_money(float(credit))} credit")
     return key
 
 
-def top_up(name: str, amount: float) -> float:
+def top_up(name: str, amount: float, by: str = CLI) -> float:
     """Add credit to a key's balance (its account's, when it belongs to one)."""
     with DB.write() as c:
         key_hash = _scope(c, name)
         balance, acct = _lock_balance(c, key_hash)
+        if balance + float(amount) < 0:
+            raise ValueError(f"the balance is {_money(balance)}; it cannot go below zero")
         _add_credit(c, key_hash, acct, float(amount))
+        log_change(c, by, "top up key", name, _money(balance), _money(balance + float(amount)))
         return balance + float(amount)
 
 
-def set_active(name: str, active: bool) -> None:
+def set_active(name: str, active: bool, by: str = CLI) -> None:
     with DB.write() as c:
-        if c.execute("UPDATE keys SET active = ? WHERE name = ?", (int(active), name)).rowcount == 0:
+        row = c.execute("SELECT active FROM keys WHERE name = ?" + c.for_update, (name,)).fetchone()
+        if row is None:
             raise KeyError(name)
+        if bool(row[0]) != active:
+            c.execute("UPDATE keys SET active = ? WHERE name = ?", (int(active), name))
+            log_change(c, by, "enable key" if active else "disable key", name, *(("off", "on") if active else ("on", "off")))
 
 
 def lookup(key: str) -> dict | None:
     with DB.read() as c:
-        row = c.execute(f"SELECT name, {_BALANCE}, active FROM keys WHERE key_hash = ?", (hash_key(key),)).fetchone()
+        row = c.execute(f"SELECT name, {_BALANCE}, active, mem_owner FROM keys WHERE key_hash = ?", (hash_key(key),)).fetchone()
+        if row and row[3] is None:       # a key made before this column: only the key itself tells its memory's owner id
+            c.execute("UPDATE keys SET mem_owner = ? WHERE key_hash = ?", (memory_owner(key), hash_key(key)))
     return {"name": row[0], "credit_usd": row[1], "active": bool(row[2]), "key_hash": hash_key(key)} if row else None
 
 
@@ -189,20 +234,36 @@ def _scope(c: DBL.Conn, key_name: str | None) -> str:
     return row[0]
 
 
-def set_setting(name: str, value: str, key_name: str | None = None) -> None:
+def _own_value(c: DBL.Conn, scope: str, name: str) -> str | None:
+    row = c.execute("SELECT value FROM settings WHERE scope = ? AND name = ?", (scope, name)).fetchone()
+    return row[0] if row else None
+
+
+def set_setting(name: str, value: str, key_name: str | None = None, by: str = CLI) -> None:
     """For one key, or for every key without its own value. Takes effect on the next request."""
     _parse(name, value)
+    value = value.strip().lower()
     with DB.write() as c:
-        c.execute("INSERT INTO settings (scope, name, value) VALUES (?,?,?) "
-                  "ON CONFLICT (scope, name) DO UPDATE SET value = excluded.value", (_scope(c, key_name), name, value.strip().lower()))
+        scope = _scope(c, key_name)
+        c.lock(f"setting|{scope}|{name}")
+        old = _own_value(c, scope, name)
+        if old != value:
+            c.execute("INSERT INTO settings (scope, name, value) VALUES (?,?,?) "
+                      "ON CONFLICT (scope, name) DO UPDATE SET value = excluded.value", (scope, name, value))
+            log_change(c, by, f"set {name}", key_name or "server", old or "not set", value)
 
 
-def reset_setting(name: str, key_name: str | None = None) -> None:
+def reset_setting(name: str, key_name: str | None = None, by: str = CLI) -> None:
     """Back to the server's value (for a key), or to the environment's (for the server)."""
     if name not in SETTINGS:
         raise ValueError(f"unknown setting {name}; choose from {', '.join(SETTINGS)}")
     with DB.write() as c:
-        c.execute("DELETE FROM settings WHERE scope = ? AND name = ?", (_scope(c, key_name), name))
+        scope = _scope(c, key_name)
+        c.lock(f"setting|{scope}|{name}")
+        old = _own_value(c, scope, name)
+        if old is not None:
+            c.execute("DELETE FROM settings WHERE scope = ? AND name = ?", (scope, name))
+            log_change(c, by, f"reset {name}", key_name or "server", old, "not set")
 
 
 def _settings(c: DBL.Conn, scope: str) -> dict[str, tuple[str, str]]:
@@ -272,6 +333,27 @@ def admin_usage(name: str) -> dict:
         out["by_model"][m]["upstream_cost_usd"] = round(up or 0, 6)
         out["by_model"][m]["margin_usd"] = round((ch or 0) - (up or 0), 6)
     return out
+
+
+def like(text: str) -> str:
+    """A LIKE pattern (with ESCAPE '!') for rows that contain `text`."""
+    return "%" + text.strip().lower().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+
+
+def find_keys(search: str = "", limit: int = 50, offset: int = 0) -> list[dict]:
+    """Every key on the server for the admin page, newest first. `mem_owner` is for counting records; do not show it."""
+    email = "(SELECT a.email FROM accounts a WHERE a.id = keys.account_id)"
+    per_key = "FROM usage u WHERE u.key_hash = keys.key_hash"
+    with DB.read() as c:
+        rows = c.execute(
+            f"SELECT name, label, hint, {email}, active, created, {_BALANCE}, mem_owner, (SELECT COUNT(*) {per_key}), "
+            f"(SELECT COALESCE(SUM(u.charged_usd), 0) {per_key}), (SELECT MAX(u.ts) {per_key}), "
+            "(SELECT COUNT(*) FROM settings s WHERE s.scope = keys.key_hash) FROM keys "
+            f"WHERE LOWER(name || ' ' || COALESCE(label, '') || ' ' || COALESCE({email}, '')) LIKE ? ESCAPE '!' "
+            "ORDER BY created DESC, name LIMIT ? OFFSET ?", (like(search), limit, offset)).fetchall()
+    return [{"name": n, "label": la, "hint": h, "account": e, "active": bool(a), "created": cr, "credit_usd": round(bal, 6),
+             "mem_owner": mo, "requests": rq, "charged_usd": round(ch, 6), "last_used": last, "own_settings": own}
+            for n, la, h, e, a, cr, bal, mo, rq, ch, last, own in rows]
 
 
 def list_keys() -> list[dict]:

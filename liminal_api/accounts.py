@@ -3,11 +3,15 @@
 Same database as billing. An account has ONE balance shared by all its keys, so a new or replacement
 key works at once and revoking a key strands no credit. Passwords are scrypt hashes; session tokens and API keys are
 stored only as sha256. Emails are not verified (nothing sends mail yet), so never grant credit for signing up.
+
+Admins: only LIMINAL_ADMIN_EMAIL (comma-separated) decides who is one, checked on every request; nothing in the database
+does. At start, a listed email without an account gets one with LIMINAL_ADMIN_PASSWORD, which must be replaced at the
+first sign-in. An account that already exists keeps its password. Nobody can sign up with a listed email.
 HTTP endpoints: liminal_api/account_routes.py. Operator commands: liminal_api/admin.py.
 """
 from __future__ import annotations
 
-import hashlib, hmac, math, re, secrets, time
+import hashlib, hmac, json, logging, math, os, re, secrets, time
 
 from liminal_api import billing as B
 from liminal_api.db import Conn
@@ -54,13 +58,17 @@ def _email(email: str) -> str:
 
 
 # --- accounts and sessions ------------------------------------------------------------------------------------------
-def create_account(email: str, password: str, credit: float = 0.0) -> int:
+def create_account(email: str, password: str, credit: float = 0.0, must_change: bool = False, by: str | None = None) -> int:
+    """`by`: the admin who made it, for the change log (None = the person signed up)."""
     email, pw = _email(email), _hash_password(password)
     with B.DB.write() as c:
-        row = c.execute("INSERT INTO accounts (email, password, credit_usd, created) VALUES (?,?,?,?) "
-                        "ON CONFLICT (email) DO NOTHING RETURNING id", (email, pw, float(credit), time.time())).fetchone()
+        row = c.execute("INSERT INTO accounts (email, password, credit_usd, created, must_change) VALUES (?,?,?,?,?) "
+                        "ON CONFLICT (email) DO NOTHING RETURNING id",
+                        (email, pw, float(credit), time.time(), int(must_change))).fetchone()
         if row is None:
-            raise AccountError("an account with this email already exists; sign in instead", 409)
+            raise AccountError("an account with this email already exists" + ("" if by else "; sign in instead"), 409)
+        if by:
+            B.log_change(c, by, "create account", email, None, f"{B._money(float(credit))} credit")
         return row[0]
 
 
@@ -71,19 +79,38 @@ def authenticate(email: str, password: str) -> int | None:
     return row[0] if row and ok else None
 
 
-def set_password(email: str, password: str) -> None:
+def set_password(email: str, password: str, by: str = B.CLI) -> None:
     pw = _hash_password(password)
     with B.DB.write() as c:
         acct = _id(c, email)
-        c.execute("UPDATE accounts SET password = ? WHERE id = ?", (pw, acct))
+        c.execute("UPDATE accounts SET password = ?, must_change = 0 WHERE id = ?", (pw, acct))
         c.execute("DELETE FROM sessions WHERE account_id = ?", (acct,))
+        B.log_change(c, by, "reset password", email.strip().lower())
 
 
-def top_up(email: str, amount: float) -> float:
+def replace_password(account_id: int, password: str) -> None:
+    """The first sign-in with a password someone else chose: its owner picks their own. Ends every session."""
+    pw = _hash_password(password)
+    with B.DB.write() as c:
+        stored, must_change = c.execute("SELECT password, must_change FROM accounts WHERE id = ?" + c.for_update, (account_id,)).fetchone()
+        if not must_change:
+            raise AccountError("this password was already changed", 403)
+        if _check_password(password, stored):
+            raise AccountError("choose a password that is different from the temporary one")
+        c.execute("UPDATE accounts SET password = ?, must_change = 0 WHERE id = ?", (pw, account_id))
+        c.execute("DELETE FROM sessions WHERE account_id = ?", (account_id,))
+
+
+def top_up(email: str, amount: float, by: str = B.CLI) -> float:
     with B.DB.write() as c:
         acct = _id(c, email)
-        c.execute("UPDATE accounts SET credit_usd = credit_usd + ? WHERE id = ?", (float(amount), acct))
-        return c.execute("SELECT credit_usd FROM accounts WHERE id = ?", (acct,)).fetchone()[0]
+        old = c.execute("SELECT credit_usd FROM accounts WHERE id = ?" + c.for_update, (acct,)).fetchone()[0]
+        new = old + float(amount)
+        if new < 0:
+            raise AccountError(f"the balance is {B._money(old)}; it cannot go below zero")
+        c.execute("UPDATE accounts SET credit_usd = ? WHERE id = ?", (new, acct))
+        B.log_change(c, by, "top up account", email.strip().lower(), B._money(old), B._money(new))
+        return new
 
 
 def _id(c: Conn, email: str) -> int:
@@ -100,6 +127,57 @@ def list_accounts() -> list[dict]:
             "FROM accounts ORDER BY created")]
 
 
+def find_accounts(search: str = "", limit: int = 50, offset: int = 0) -> list[dict]:
+    with B.DB.read() as c:
+        rows = c.execute("SELECT email, credit_usd, created, must_change, (SELECT COUNT(*) FROM keys WHERE account_id = accounts.id "
+                         "AND active = 1) FROM accounts WHERE email LIKE ? ESCAPE '!' ORDER BY created DESC, id DESC LIMIT ? OFFSET ?",
+                         (B.like(search), limit, offset)).fetchall()
+    return [{"email": e, "credit_usd": round(cr, 6), "created": ts, "temporary_password": bool(m), "active_keys": n,
+             "admin": is_admin(e)} for e, cr, ts, m, n in rows]
+
+
+# --- admins ---------------------------------------------------------------------------------------------------------
+def admin_emails() -> list[str]:
+    return [e.strip().lower() for e in os.environ.get("LIMINAL_ADMIN_EMAIL", "").split(",") if e.strip()]
+
+
+def is_admin(email: str) -> bool:
+    return email.lower() in admin_emails()
+
+
+def set_up_admins() -> None:
+    """At server start: every listed email has an account afterwards, or the server does not start."""
+    log, emails = logging.getLogger("liminal_api"), admin_emails()
+    if emails and not B.billing_on():
+        log.warning(json.dumps({"event": "admin_ignored", "why": "LIMINAL_ADMIN_EMAIL needs LIMINAL_BILLING=1"}))
+        return
+    if not B.billing_on():
+        return
+    password = os.environ.get("LIMINAL_ADMIN_PASSWORD", "")
+    with B.DB.read() as c:
+        known = {e: bool(seen) for e, seen in c.execute("SELECT email, admin_seen FROM accounts").fetchall()} if emails else {}
+    missing = [e for e in emails if e not in known]
+    if missing and not password:
+        raise RuntimeError(f"LIMINAL_ADMIN_EMAIL lists {', '.join(missing)}, which has no account: set LIMINAL_ADMIN_PASSWORD "
+                           "(a temporary password for the first sign-in) or create the account first")
+    for e in missing:
+        try:
+            create_account(e, password, must_change=True, by="server start")
+            log.warning(json.dumps({"event": "admin_created", "email": e}))
+        except AccountError as err:
+            if err.status != 409:                       # 409: another process of this server just created it
+                raise RuntimeError(f"cannot create the admin account {e}: {err}") from None
+    for e in emails:
+        if known.get(e) is False:
+            log.warning(json.dumps({"event": "admin_promoted", "email": e, "note": "this account existed before and keeps its "
+                                    "password; make sure you know who created it"}))
+    with B.DB.write() as c:
+        marks = ",".join("?" * len(emails)) or "''"
+        c.execute(f"UPDATE accounts SET admin_seen = 0 WHERE admin_seen = 1 AND email NOT IN ({marks})", emails)
+        if emails:
+            c.execute(f"UPDATE accounts SET admin_seen = 1 WHERE email IN ({marks})", emails)
+
+
 def start_session(account_id: int) -> str:
     token, now = secrets.token_urlsafe(32), time.time()
     with B.DB.write() as c:
@@ -110,9 +188,9 @@ def start_session(account_id: int) -> str:
 
 def session_account(token: str) -> dict | None:
     with B.DB.read() as c:
-        row = c.execute("SELECT a.id, a.email FROM sessions s JOIN accounts a ON a.id = s.account_id "
+        row = c.execute("SELECT a.id, a.email, a.must_change FROM sessions s JOIN accounts a ON a.id = s.account_id "
                         "WHERE s.token_hash = ? AND s.expires > ?", (B.hash_key(token), time.time())).fetchone()
-    return {"id": row[0], "email": row[1]} if row else None
+    return {"id": row[0], "email": row[1], "must_change": bool(row[2])} if row else None
 
 
 def end_session(token: str) -> None:

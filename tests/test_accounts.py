@@ -43,7 +43,8 @@ def decide(key, **headers):
 
 def test_sign_up_out_and_in():
     c = browser("Ada@Example.com")
-    assert c.get("/v1/auth/session").json() == {"accounts": True, "signup": True, "email": "ada@example.com"}
+    assert c.get("/v1/auth/session").json() == {"accounts": True, "signup": True, "email": "ada@example.com",
+                                                  "admin": False, "must_change_password": False}
     old = c.cookies[AR.COOKIE]
     c.post("/v1/auth/logout")
     assert c.get("/v1/account/keys").status_code == 401

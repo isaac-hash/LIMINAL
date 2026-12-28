@@ -146,7 +146,7 @@ They apply to prepaid keys. Keys in `LIMINAL_API_KEYS`, and a server run without
 | `memory-record-price` | 0.01 | `LIMINAL_PRICE_MEMORY_RECORD_PER_1K` | USD per 1,000 records stored |
 | `memory-current-price` | 0.05 | `LIMINAL_PRICE_MEMORY_CURRENT_PER_1K` | USD per 1,000 facts asked for (each entry of `keys`) |
 
-An admin changes them on the running server, for every key or for one; the next request uses the new value. A key's own
+An admin changes them on the running server, on the admin page or with the commands below, for every key or for one; the next request uses the new value. A key's own
 value wins over the server's, and the server's over the environment's.
 
 ```bash
@@ -236,6 +236,16 @@ python -m liminal_api.admin copy-memory --source liminal_api/memory.db
 
 Tests run on SQLite, and on Postgres when `LIMINAL_TEST_DATABASE_URL` is set (`tests/conftest.py` shows how).
 
+## Admin page
+
+`/admin` in the web app: memory settings for the server or one key, keys (create, top up, disable, enable), accounts
+(create, top up) and a log of every change with who made it and the old and new value. Changes made with the command line
+are logged too, as `command line`.
+
+`LIMINAL_ADMIN_EMAIL` (comma-separated) decides who may use it, checked on every request; for everyone else the page and its
+`/v1/admin/*` endpoints answer 404. `LIMINAL_ADMIN_PASSWORD` is a temporary password, used only to create an admin account
+that does not exist yet; it must be replaced at the first sign-in. Nobody can sign up with an admin's email.
+
 ## Rate limits
 
 Per API key and model, a token bucket: `LIMINAL_RPM_DECIDE` (default 600 requests a minute),
@@ -260,7 +270,7 @@ Set `LIMINAL_BASE_URL`, `LIMINAL_API_KEY`, and `OPENROUTER_API_KEY` for the exam
 ## Run it (Windows, from the LIMINAL folder)
 
 ```
-pip install fastapi uvicorn httpx torch pydantic
+pip install -r requirements.txt torch
 set LIMINAL_API_KEYS=pick-a-long-random-key
 set OPENROUTER_API_KEY=...            (only needed for liminal/documents; or set LIMINAL_UPSTREAM_KEY)
 python -m uvicorn liminal_api.app:app --host 127.0.0.1 --port 8088

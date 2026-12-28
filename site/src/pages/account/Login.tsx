@@ -4,7 +4,7 @@ import { account, ApiError, type Session } from "../../lib/api";
 import { errText } from "./shared";
 import "./account.css";
 
-const OFF: Session = { accounts: false, signup: false, email: null };
+const OFF: Session = { accounts: false, signup: false, email: null, admin: false, must_change_password: false };
 
 export default function Login({ mode }: { mode: "login" | "signup" }) {
   const nav = useNavigate(), state = useLocation().state as { from?: string } | null;

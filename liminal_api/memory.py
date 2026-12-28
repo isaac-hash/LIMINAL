@@ -17,7 +17,7 @@ per API key and namespace.
 """
 from __future__ import annotations
 
-import hashlib, json, os, threading, time, unicodedata
+import json, os, threading, time, unicodedata
 from collections import defaultdict
 from pathlib import Path
 from typing import Annotated, Literal
@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from liminal_api import db as DBL
 from liminal_api import decide as D
+from liminal_api.billing import memory_owner
 
 HERE = Path(__file__).resolve().parent
 MODELS = HERE.parent / "models" / "api"
@@ -137,11 +138,18 @@ class Memory:
 
     @staticmethod
     def owner(api_key: str) -> str:
-        return hashlib.sha256(("liminal-memory|" + (api_key or "")).encode()).hexdigest()[:24]
+        return memory_owner(api_key)
 
     def count(self, owner: str) -> int:
         with self.store.read() as c:
             return c.execute("SELECT COUNT(*) FROM records WHERE owner=?", (owner,)).fetchone()[0]
+
+    def counts(self, owners: list[str]) -> dict[str, int]:
+        if not owners:
+            return {}
+        with self.store.read() as c:
+            return dict(c.execute(f"SELECT owner, COUNT(*) FROM records WHERE owner IN ({','.join('?' * len(owners))}) "
+                                  "GROUP BY owner", owners).fetchall())
 
     def record(self, owner: str, batch: RecordBatch, cap: int | None = None) -> list[int]:
         """Store the whole batch, or none of it (MemoryFull) when the owner would hold more than `cap` records."""

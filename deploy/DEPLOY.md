@@ -10,6 +10,18 @@ Needs: a VPS with 2 vCPU / 2 GB RAM or more (no GPU), Docker with the compose pl
 5. Start: `docker compose -f deploy/docker-compose.yml up -d --build`
 6. Check: `curl https://api.yourdomain.com/health`
 
+## Admin page
+
+Set `LIMINAL_ADMIN_EMAIL` and a temporary `LIMINAL_ADMIN_PASSWORD` in `deploy/.env` before the first start, sign in at
+`https://api.yourdomain.com/login`, and choose your own password when asked. Then clear `LIMINAL_ADMIN_PASSWORD`. The page
+at `/admin` does what the commands below do: memory limits and prices, keys, accounts, and a log of every change.
+
+- Only `LIMINAL_ADMIN_EMAIL` decides who is an admin. After changing it, run `docker compose -f deploy/docker-compose.yml up -d`.
+- The server does not start if a listed email has no account and `LIMINAL_ADMIN_PASSWORD` is empty.
+- If a listed email already had an account, it keeps its password and the server logs `admin_promoted`. Emails are not
+  verified, so make sure that account is yours; if not, reset its password with `set-password`.
+- Lost admin password: `set-password --email E` on the server.
+
 ## Customers and credits (prepaid; nobody can spend more than they paid)
 
     docker compose -f deploy/docker-compose.yml exec liminal python -m liminal_api.admin create-key --name acme --credit 10
@@ -37,7 +49,8 @@ Bring your own key: customers may send `X-Upstream-Key` (and optionally `X-Upstr
 ## Safety nets
 - Set a credit limit on your OpenRouter key: the hard ceiling on what `liminal/documents` can ever spend.
 - With Postgres, turn on your provider's automatic backups. For a copy of your own (`pg_dump` must be at least the server's
-  version; the URL stays on the server): `set -a; . deploy/.env; set +a; pg_dump "$DATABASE_URL" -Fc -f liminal-backup.dump`
+  version), run this on the server, so the URL stays there:
+  `pg_dump "$(docker compose -f deploy/docker-compose.yml exec -T liminal printenv DATABASE_URL)" -Fc -f liminal-backup.dump`
 - Without `DATABASE_URL`, back up the SQLite billing database (keys, balances, usage) regularly:
   `docker cp $(docker compose -f deploy/docker-compose.yml ps -q liminal):/app/data/liminal.db ./liminal-backup.db`
 - Updates: `git pull && docker compose -f deploy/docker-compose.yml up -d --build` (the database volume is kept).

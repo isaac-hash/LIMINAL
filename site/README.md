@@ -17,5 +17,6 @@ npm run build        # -> site/dist, which the API serves at / (with every app r
   visitors to `/login`), `Dashboard.tsx`, `History.tsx`, `Keys.tsx`, `shared.tsx` (`useLoad`, formatting). They use the
   `account` client in `api.ts`, which signs in with a cookie and never sends an API key. The server needs
   `LIMINAL_BILLING=1` (see the main README, "Accounts"). Backend: `liminal_api/account_routes.py`, `accounts.py`.
+  `Admin.tsx` (`/admin`) is for the emails in `LIMINAL_ADMIN_EMAIL`; backend `liminal_api/admin_routes.py`.
 - `src/pages/landing/`: the landing page. `Landing.jsx` (markup, generated once from the Design file by
   `tools/to_jsx.py`, now edited by hand), `landingLogic.js` (its animations and interactions), `landing.css`.

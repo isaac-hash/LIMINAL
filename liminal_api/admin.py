@@ -1,4 +1,4 @@
-"""Admin CLI for API keys and credits (run on the server).
+"""Admin CLI for API keys and credits (run on the server). The web app's admin page does the same work (/admin).
 
     python -m liminal_api.admin create-key --name acme --credit 5     # prints the key ONCE; store it safely
     python -m liminal_api.admin top-up --name acme --amount 20
@@ -52,9 +52,15 @@ def main():
     cm = sp.add_parser("copy-memory"); cm.add_argument("--source", required=True); cm.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
     if a.cmd == "create-key":
-        print(f"key for {a.name} (shown once): {B.create_key(a.name, a.credit)}")
+        try:
+            print(f"key for {a.name} (shown once): {B.create_key(a.name, a.credit)}")
+        except ValueError as e:
+            raise SystemExit(str(e))
     elif a.cmd == "top-up":
-        print(f"{a.name}: balance ${B.top_up(a.name, a.amount):.4f}")
+        try:
+            print(f"{a.name}: balance ${B.top_up(a.name, a.amount):.4f}")
+        except ValueError as e:
+            raise SystemExit(str(e))
     elif a.cmd in ("disable", "enable"):
         B.set_active(a.name, a.cmd == "enable"); print(f"{a.name}: {a.cmd}d")
     elif a.cmd == "usage":
@@ -81,7 +87,7 @@ def main():
     elif a.cmd in ("create-account", "top-up-account", "set-password"):
         try:
             if a.cmd == "create-account":
-                A.create_account(a.email, _new_password(), a.credit); print(f"{a.email}: account created")
+                A.create_account(a.email, _new_password(), a.credit, by=B.CLI); print(f"{a.email}: account created")
             elif a.cmd == "top-up-account":
                 print(f"{a.email}: balance ${A.top_up(a.email, a.amount):.4f}")
             else:

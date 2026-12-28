@@ -1,19 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { account, type AccountKey } from "../../lib/api";
-import { errText, Problem, usd, useLoad, when } from "./shared";
-
-function NewKey({ value, done }: { value: string; done: () => void }) {
-  const [copied, setCopied] = useState<"" | "yes" | "no">("");
-  const copy = () => navigator.clipboard.writeText(value).then(() => setCopied("yes"), () => setCopied("no"));
-  return (
-    <section className="panel fresh" role="status">
-      <h2>Copy your new key now</h2>
-      <p>It is shown only this once. If you lose it, revoke it and create another.</p>
-      <div className="row"><code>{value}</code><button className="primary" onClick={copy}>{copied === "yes" ? "Copied" : "Copy"}</button><button className="quiet" onClick={done}>I have saved it</button></div>
-      {copied === "no" && <p className="err">The browser blocked copying. Select the key and copy it by hand.</p>}
-    </section>
-  );
-}
+import { errText, Problem, Secret, usd, useLoad, when } from "./shared";
 
 function KeyRow({ k, changed }: { k: AccountKey; changed: () => void }) {
   const [mode, setMode] = useState<"" | "rename" | "revoke">(""), [label, setLabel] = useState(k.label);
@@ -53,7 +40,8 @@ export default function Keys() {
     <>
       <h1>API keys</h1>
       <p className="lede">Send a key as <code>Authorization: Bearer &lt;key&gt;</code> to <code>{location.origin}/v1</code>. All your keys spend the same credit; each has its own memory.</p>
-      {fresh && <NewKey key={fresh} value={fresh} done={() => setFresh("")} />}
+      {fresh && <Secret key={fresh} title="Copy your new key now" note="It is shown only this once. If you lose it, revoke it and create another."
+        value={fresh} done={() => setFresh("")} />}
       <section className="panel">
         <form className="row" onSubmit={submit(async () => { const k = await account.createKey(label); setFresh(k.key); setLabel(""); })}>
           <label>Name<input value={label} maxLength={60} required placeholder="e.g. production agent" onChange={(e) => setLabel(e.target.value)} /></label>

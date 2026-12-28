@@ -34,7 +34,14 @@ export interface Usage {
   daily?: Day[]; // the signed-in account only: the last 30 days, UTC
 }
 export interface Day { date: string; requests: number; charged_usd: number }
-export interface Session { accounts: boolean; signup: boolean; email: string | null }
+export interface Session { accounts: boolean; signup: boolean; email: string | null; admin: boolean; must_change_password: boolean }
+export type Settings = Record<string, { value: string | number | boolean; from: "key" | "server" | "environment" | "default" }>;
+export interface AdminKey {
+  name: string; label: string | null; hint: string | null; account: string | null; active: boolean; created: number;
+  credit_usd: number; records: number | null; requests: number; charged_usd: number; last_used: number | null; own_settings: number;
+}
+export interface AdminAccount { email: string; credit_usd: number; created: number; temporary_password: boolean; active_keys: number; admin: boolean }
+export interface Change { id: number; ts: number; who: string; action: string; target: string; old: string | null; new: string | null }
 export interface AccountKey {
   id: string; label: string; hint: string | null; active: boolean; created: number;
   last_used: number | null; requests: number; charged_usd: number;
@@ -64,6 +71,7 @@ export const account = {
   signup: (email: string, password: string) => asAccount<{ email: string }>("/v1/auth/signup", "POST", { email, password }),
   login: (email: string, password: string) => asAccount<{ email: string }>("/v1/auth/login", "POST", { email, password }),
   logout: () => asAccount<{ ok: boolean }>("/v1/auth/logout", "POST"),
+  choosePassword: (password: string) => asAccount<{ email: string }>("/v1/auth/password", "POST", { password }),
   usage: () => asAccount<Usage>("/v1/usage"),
   keys: () => asAccount<{ keys: AccountKey[] }>("/v1/account/keys"),
   createKey: (label: string) => asAccount<{ id: string; label: string; key: string }>("/v1/account/keys", "POST", { label }),
@@ -76,6 +84,24 @@ export const account = {
     asAccount<{ facts: FactRow[]; next: number | null }>(`/v1/account/memory?${query({ key_id, offset })}`),
   memoryFact: (key_id: string, namespace: string, key: string) =>
     asAccount<{ current: MemoryFact; records: HistoryRecord[] }>(`/v1/account/memory/fact?${query({ key_id, namespace, key })}`),
+};
+
+/** The admin page. The server answers 404 to everyone whose email is not in LIMINAL_ADMIN_EMAIL. `key` = a key's name. */
+export const admin = {
+  settings: (key?: string) => asAccount<{ settings: Settings }>(`/v1/admin/settings?${query({ key })}`),
+  setSetting: (name: string, value: string, key?: string) =>
+    asAccount<{ settings: Settings }>(`/v1/admin/settings/${name}`, "PUT", { value, key: key ?? null }),
+  resetSetting: (name: string, key?: string) => asAccount<{ settings: Settings }>(`/v1/admin/settings/${name}?${query({ key })}`, "DELETE"),
+  keys: (search: string, offset: number) => asAccount<{ keys: AdminKey[]; next: number | null }>(`/v1/admin/keys?${query({ search, offset })}`),
+  createKey: (name: string, credit: number) => asAccount<{ name: string; key: string }>("/v1/admin/keys", "POST", { name, credit }),
+  topUpKey: (name: string, amount: number) => asAccount<{ credit_usd: number }>("/v1/admin/keys/top-up", "POST", { name, amount }),
+  setActive: (name: string, active: boolean) => asAccount<{ active: boolean }>("/v1/admin/keys/active", "POST", { name, active }),
+  accounts: (search: string, offset: number) =>
+    asAccount<{ accounts: AdminAccount[]; next: number | null }>(`/v1/admin/accounts?${query({ search, offset })}`),
+  createAccount: (email: string, credit: number) =>
+    asAccount<{ email: string; password: string }>("/v1/admin/accounts", "POST", { email, credit }),
+  topUpAccount: (email: string, amount: number) => asAccount<{ credit_usd: number }>("/v1/admin/accounts/top-up", "POST", { email, amount }),
+  changes: (before: number | null) => asAccount<{ changes: Change[]; next: number | null }>(`/v1/admin/changes?${query({ before })}`),
 };
 
 export const api = {
