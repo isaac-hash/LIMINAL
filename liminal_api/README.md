@@ -238,13 +238,33 @@ Tests run on SQLite, and on Postgres when `LIMINAL_TEST_DATABASE_URL` is set (`t
 
 ## Admin page
 
-`/admin` in the web app: an overview (requests, charges, upstream cost, customers low on credit), memory settings for the server or one key, keys (create, top up, disable, enable), accounts
+`/admin` in the web app: an overview (requests, charges, upstream cost, customers low on credit, a globe that filters by country), quality checks, memory settings for the server or one key, keys (create, top up, disable, enable), accounts
 (create, top up) and a log of every change with who made it and the old and new value. Changes made with the command line
 are logged too, as `command line`.
 
 `LIMINAL_ADMIN_EMAIL` (comma-separated) decides who may use it, checked on every request; for everyone else the page and its
 `/v1/admin/*` endpoints answer 404. `LIMINAL_ADMIN_PASSWORD` is a temporary password, used only to create an admin account
 that does not exist yet; it must be replaced at the first sign-in. Nobody can sign up with an admin's email.
+
+### Countries
+
+Every customer can have a country: chosen at sign-up, or set by an admin (Overview, Accounts, Keys). Separately, each charged call
+can be stored with the country it came from, as a two-letter code; the address is never stored. That needs one of these:
+
+- Behind Cloudflare: `LIMINAL_COUNTRY_HEADER=CF-IPCountry`. Only when every request passes through it, or callers can forge it.
+- An IP-to-country list at `data/dbip-country-lite.csv.gz` (or `LIMINAL_GEOIP_FILE`), read at the next start. The free monthly list
+  from <https://db-ip.com/db/download/ip-to-country-lite> (CSV) fits. It is not in the repo. Its license (CC BY 4.0) asks for the link to
+  DB-IP that the admin page shows. With Docker: `docker compose -f deploy/docker-compose.yml cp FILE liminal:/app/data/dbip-country-lite.csv.gz`, then restart.
+
+Say in your privacy policy that you store the country of each request.
+
+### Quality checks
+
+The Quality tab asks the served models fixed questions with known answers (`liminal_api/quality.py`, `quality_set.json.gz`) and saves
+each result with the model file's version. Watch the wrong answers among those marked `trust`. `decide` and `memory` run here in
+seconds and cost nothing; `documents` (10 questions) calls the upstream LLM on your key. The figures and memory questions were used
+while LIMINAL was developed, so they show that something broke, not how accurate a customer's answers are. The tab also shows how
+customers' charged answers were marked per day, counted from this version on.
 
 ## Rate limits
 

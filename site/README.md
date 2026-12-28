@@ -14,9 +14,11 @@ npm run build        # -> site/dist, which the API serves at / (with every app r
 - `src/lib/api.ts`: typed client for the API (`health`, `models`, `usage`, memory). Pages call the API with relative
   URLs, so the same build works on any host the API runs on.
 - `src/pages/account/`: `Login.tsx` (`/login`, `/signup`), `AccountLayout.tsx` (header, and the guard that sends signed-out
-  visitors to `/login`), `Dashboard.tsx`, `History.tsx`, `Keys.tsx`, `shared.tsx` (`useLoad`, formatting). They use the
+  visitors to `/login`), `Dashboard.tsx`, `History.tsx`, `Keys.tsx`, `Auth.tsx` (the frame and password box of the sign-in pages), `shared.tsx` (`useLoad`, formatting). They use the
   `account` client in `api.ts`, which signs in with a cookie and never sends an API key. The server needs
   `LIMINAL_BILLING=1` (see the main README, "Accounts"). Backend: `liminal_api/account_routes.py`, `accounts.py`.
   `Admin.tsx` (`/admin`) is for the emails in `LIMINAL_ADMIN_EMAIL`; backend `liminal_api/admin_routes.py`.
+  `Globe.tsx` draws the map of `world-atlas` with `d3-geo` and is loaded only there; `src/lib/countries.ts` is made by
+  `tools/make_countries.mjs`.
 - `src/pages/landing/`: the landing page. `Landing.jsx` (markup, generated once from the Design file by
   `tools/to_jsx.py`, now edited by hand), `landingLogic.js` (its animations and interactions), `landing.css`.

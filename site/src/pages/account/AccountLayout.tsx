@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { account, ApiError, type Session } from "../../lib/api";
+import { AuthPage, Password } from "./Auth";
 import { errText, Problem, type AccountContext } from "./shared";
 import "./account.css";
 
@@ -15,22 +16,16 @@ function ChoosePassword({ email, done, signOut }: { email: string; done: () => v
     try { await account.choosePassword(password); done(); } catch (e) { setErr(errText(e)); setBusy(false); }
   };
   return (
-    <main className="acct auth">
-      <Link to="/" className="brand">LIMINAL</Link>
-      <h1>Choose your password</h1>
-      <p className="dim">You signed in with a temporary password. Replace it to continue.</p>
+    <AuthPage title="Choose your password" lede="You signed in with a temporary password. Replace it to continue.">
       <form onSubmit={submit}>
         <input type="email" name="email" autoComplete="username" value={email} readOnly hidden />
-        <label>New password<input type="password" autoComplete="new-password" required minLength={10} maxLength={200} autoFocus
-          aria-describedby="pw-hint" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-        <p id="pw-hint" className="dim small">At least 10 characters.</p>
-        <label>New password again<input type="password" autoComplete="new-password" required maxLength={200}
-          value={again} onChange={(e) => setAgain(e.target.value)} /></label>
-        {err && <Problem text={err} />}
+        <Password label="New password" value={password} set={setPassword} least={10} focus />
+        <Password label="New password again" value={again} set={setAgain} least={10} />
+        {err && <p className="err" role="alert">{err}</p>}
         <button className="primary" disabled={busy}>{busy ? "One moment…" : "Save password"}</button>
       </form>
       <button className="link" onClick={signOut}>Sign out</button>
-    </main>
+    </AuthPage>
   );
 }
 

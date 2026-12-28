@@ -28,6 +28,7 @@ import hashlib, math, os, secrets, time
 from pathlib import Path
 
 from liminal_api import db as DBL
+from liminal_api import geo
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,6 +70,14 @@ def _setup(c: DBL.Conn) -> None:
     c.add_columns("accounts", {"must_change": "INTEGER NOT NULL DEFAULT 0", "admin_seen": "INTEGER NOT NULL DEFAULT 0"})
     c.create("CREATE TABLE IF NOT EXISTS admin_log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL NOT NULL, who TEXT NOT NULL, "
              "action TEXT NOT NULL, target TEXT NOT NULL, old_value TEXT, new_value TEXT)")
+    # country: where the customer is (accounts, keys without one) or where the call came from (usage; '' = not known).
+    # n_trust, n_check, n_unknown: how many answers of the call had each label; NULL = not counted.
+    c.add_columns("accounts", {"country": "TEXT"})
+    c.add_columns("keys", {"country": "TEXT"})
+    c.add_columns("usage", {"country": "TEXT", "n_trust": "INTEGER", "n_check": "INTEGER", "n_unknown": "INTEGER"})
+    c.create("CREATE TABLE IF NOT EXISTS evals (id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL NOT NULL, who TEXT NOT NULL, suite TEXT NOT NULL, "
+             "version TEXT NOT NULL, total INTEGER NOT NULL, correct INTEGER NOT NULL, trusted INTEGER NOT NULL, trusted_wrong INTEGER NOT NULL, "
+             "seconds REAL NOT NULL, cost_usd REAL NOT NULL, misses TEXT NOT NULL)")
 
 
 DB = DBL.Store(db_path, _setup)
@@ -126,12 +135,13 @@ def memory_owner(key: str) -> str:
     return hashlib.sha256(("liminal-memory|" + (key or "")).encode()).hexdigest()[:24]
 
 
-def create_key(name: str, credit: float, by: str = CLI) -> str:
+def create_key(name: str, credit: float, by: str = CLI, country: str | None = None) -> str:
+    country = geo.code(country)
     key = "lim_" + secrets.token_urlsafe(32)
     with DB.write() as c:
-        if c.execute("INSERT INTO keys (key_hash, name, credit_usd, active, created, hint, mem_owner) VALUES (?,?,?,1,?,?,?) "
+        if c.execute("INSERT INTO keys (key_hash, name, credit_usd, active, created, hint, mem_owner, country) VALUES (?,?,?,1,?,?,?,?) "
                      "ON CONFLICT (name) DO NOTHING RETURNING name",
-                     (hash_key(key), name, float(credit), time.time(), key[-4:], memory_owner(key))).fetchone() is None:
+                     (hash_key(key), name, float(credit), time.time(), key[-4:], memory_owner(key), country)).fetchone() is None:
             raise ValueError(f"there is already a key named {name}")
         log_change(c, by, "create key", name, None, f"{_money(float(credit))} credit")
     return key
@@ -147,6 +157,21 @@ def top_up(name: str, amount: float, by: str = CLI) -> float:
         _add_credit(c, key_hash, acct, float(amount))
         log_change(c, by, "top up key", name, _money(balance), _money(balance + float(amount)))
         return balance + float(amount)
+
+
+def set_country(name: str, country: str | None, by: str = CLI) -> str | None:
+    """Where the customer behind a key is. A key that belongs to an account has its account's country."""
+    country = geo.code(country)
+    with DB.write() as c:
+        row = c.execute("SELECT country, account_id FROM keys WHERE name = ?" + c.for_update, (name,)).fetchone()
+        if row is None:
+            raise KeyError(name)
+        if row[1] is not None:
+            raise ValueError("this key belongs to an account; set the account's country")
+        if row[0] != country:
+            c.execute("UPDATE keys SET country = ? WHERE name = ?", (country, name))
+            log_change(c, by, "set country", name, row[0], country)
+    return country
 
 
 def set_active(name: str, active: bool, by: str = CLI) -> None:
@@ -301,15 +326,16 @@ def can_afford(key_hash: str, amount: float) -> bool:
 
 
 def charge(key_hash: str, model: str, amount: float, upstream_cost: float, documents: int, verify: bool, byok: bool,
-           request_id: str = "") -> float:
-    """Deduct (never below zero) and log; returns the remaining balance."""
+           request_id: str = "", country: str = "", labels: dict | None = None) -> float:
+    """Deduct (never below zero) and log; returns the remaining balance. `labels`: how many answers were trust, check, unknown."""
+    n = [None] * 3 if labels is None else [int(labels.get(x, 0)) for x in ("trust", "check", "unknown")]
     with DB.write() as c:
         bal, acct = _lock_balance(c, key_hash)
         take = min(bal, amount)  # a markup above the estimate can exceed the balance by a fraction of a cent
         _add_credit(c, key_hash, acct, -take)
         c.execute("INSERT INTO usage (ts, key_hash, model, documents, verify, byok, upstream_cost_usd, charged_usd, "
-                  "request_id) VALUES (?,?,?,?,?,?,?,?,?)",
-                  (time.time(), key_hash, model, documents, int(verify), int(byok), upstream_cost, take, request_id[:64]))
+                  "request_id, country, n_trust, n_check, n_unknown) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                  (time.time(), key_hash, model, documents, int(verify), int(byok), upstream_cost, take, request_id[:64], country, *n))
         return bal - take
 
 
@@ -336,34 +362,63 @@ def admin_usage(name: str) -> dict:
     return out
 
 
-def overview(days: int = 30, top: int = 10) -> dict:
+# Where a call counts: the customer's own country, or the country the call came from. '' = not known.
+_PLACE = {"customer": "COALESCE(CASE WHEN a.id IS NULL THEN k.country ELSE a.country END, '')", "request": "COALESCE(u.country, '')"}
+_CALLS = "FROM usage u JOIN keys k ON k.key_hash = u.key_hash LEFT JOIN accounts a ON a.id = k.account_id WHERE u.ts >= ?"
+
+
+def overview(days: int = 30, top: int = 10, country: str | None = None, by: str = "customer") -> dict:
     """The whole server for the admin page: the last `days` days (UTC, no gaps), and the customers who called in them.
 
-    A customer is an account, or a key without one. `low`: no credit left, or less than the last 7 days cost."""
+    A customer is an account, or a key without one. `low`: no credit left, or less than the last 7 days cost.
+    `country` ('' = not known) keeps only the calls that count for it under `by`; `countries` and the totals of accounts, keys
+    and credit are always of the whole server."""
     today = math.floor(time.time() / 86400)
     since, week = (today - days + 1) * 86400, (today - 6) * 86400
     with DB.read() as c:
-        day = "CAST(FLOOR(ts / 86400) AS INTEGER)" if c.pg else "CAST(ts / 86400 AS INTEGER)"
+        day = "CAST(FLOOR(u.ts / 86400) AS INTEGER)" if c.pg else "CAST(u.ts / 86400 AS INTEGER)"
+        calls, args = _CALLS + (f" AND {_PLACE[by]} = ?" if country is not None else ""), (since, *([country] if country is not None else []))
         daily = {d: (n, ch, up) for d, n, ch, up in c.execute(
-            f"SELECT {day} d, COUNT(*), SUM(charged_usd), SUM(upstream_cost_usd) FROM usage WHERE ts >= ? GROUP BY d", (since,)).fetchall()}
-        models = c.execute("SELECT model, COUNT(*), SUM(documents), SUM(charged_usd) FROM usage WHERE ts >= ? GROUP BY model", (since,)).fetchall()
+            f"SELECT {day} d, COUNT(*), SUM(u.charged_usd), SUM(u.upstream_cost_usd) {calls} GROUP BY d", args).fetchall()}
+        models = c.execute(f"SELECT u.model, COUNT(*), SUM(u.documents), SUM(u.charged_usd) {calls} GROUP BY u.model", args).fetchall()
+        places = {b: c.execute(f"SELECT {p} p, COUNT(*), COUNT(DISTINCT COALESCE('a' || CAST(a.id AS TEXT), k.key_hash)), SUM(u.charged_usd) {_CALLS} "
+                               "GROUP BY p ORDER BY 2 DESC, 1", (since,)).fetchall() for b, p in _PLACE.items()}
         who = c.execute(
             "SELECT a.email, CASE WHEN a.id IS NULL THEN k.name END, MAX(COALESCE(a.credit_usd, k.credit_usd)), COUNT(*), SUM(u.charged_usd), "
-            "SUM(CASE WHEN u.ts >= ? THEN u.charged_usd ELSE 0 END), SUM(CASE WHEN u.ts >= ? THEN 1 ELSE 0 END) "
-            "FROM usage u JOIN keys k ON k.key_hash = u.key_hash LEFT JOIN accounts a ON a.id = k.account_id "
-            "WHERE u.ts >= ? GROUP BY a.email, CASE WHEN a.id IS NULL THEN k.name END", (week, week, since)).fetchall()
+            "SUM(CASE WHEN u.ts >= ? THEN 1 ELSE 0 END), "
+            f"MAX({_PLACE['customer']}) {calls} GROUP BY a.email, CASE WHEN a.id IS NULL THEN k.name END", (week, *args)).fetchall()
+        # what a customer spends in a week says how long the credit lasts, so it is never filtered by country
+        spent = {(e, k): ch for e, k, ch in c.execute(f"SELECT a.email, CASE WHEN a.id IS NULL THEN k.name END, SUM(u.charged_usd) {_CALLS} "
+                                                      "GROUP BY a.email, CASE WHEN a.id IS NULL THEN k.name END", (week,)).fetchall()}
         accounts, held = c.execute("SELECT COUNT(*), COALESCE(SUM(credit_usd), 0) FROM accounts").fetchone()
         active, own = c.execute("SELECT COUNT(*), COALESCE(SUM(CASE WHEN account_id IS NULL THEN credit_usd ELSE 0 END), 0) "
                                 "FROM keys WHERE active = 1").fetchone()
     customers = [{"name": email or key, "account": email is not None, "credit_usd": round(cr, 6), "requests": n, "charged_usd": round(ch, 6),
-                  "charged_7d_usd": round(ch7, 6), "low": cr <= 0 or cr < ch7} for email, key, cr, n, ch, ch7, _ in who]
+                  "charged_7d_usd": round(spent.get((email, key), 0), 6), "low": cr <= 0 or cr < spent.get((email, key), 0),
+                  "country": cc or None} for email, key, cr, n, ch, _, cc in who]
     customers.sort(key=lambda x: (not x["low"], -x["charged_usd"], x["name"]))
     return {"daily": [{"date": time.strftime("%Y-%m-%d", time.gmtime(d * 86400)), "requests": daily.get(d, (0, 0, 0))[0],
                        "charged_usd": round(daily.get(d, (0, 0, 0))[1], 6)} for d in range(today - days + 1, today + 1)],
             "upstream_cost_usd": round(sum(v[2] for v in daily.values()), 6),
             "by_model": {m: {"requests": n, "documents": d or 0, "charged_usd": round(ch or 0, 6)} for m, n, d, ch in models},
-            "customers": customers[:top], "customers_total": len(customers), "customers_7d": sum(1 for r in who if r[6]),
-            "accounts": accounts, "active_keys": active, "credit_held_usd": round(held + own, 6)}
+            "customers": customers[:top], "customers_total": len(customers), "customers_7d": sum(1 for r in who if r[5]),
+            "accounts": accounts, "active_keys": active, "credit_held_usd": round(held + own, 6),
+            "countries": {b: [{"country": cc or None, "requests": n, "customers": k, "charged_usd": round(ch, 6)} for cc, n, k, ch in rows]
+                          for b, rows in places.items()}, "locates_requests": geo.on()}
+
+
+def trust_by_day(days: int = 30) -> dict:
+    """How answers to charged calls were labelled: per day (UTC, no gaps) and per model. Calls from before labels were counted are left out."""
+    today = math.floor(time.time() / 86400)
+    names, since = ("trust", "check", "unknown"), (today - days + 1) * 86400
+    sums = "SUM(n_trust), SUM(n_check), SUM(n_unknown) FROM usage WHERE ts >= ? AND n_trust IS NOT NULL"
+    with DB.read() as c:
+        day = "CAST(FLOOR(ts / 86400) AS INTEGER)" if c.pg else "CAST(ts / 86400 AS INTEGER)"
+        daily = {r[0]: r[1:] for r in c.execute(f"SELECT {day} d, {sums} GROUP BY d", (since,)).fetchall()}
+        models = c.execute(f"SELECT model, {sums} GROUP BY model ORDER BY model", (since,)).fetchall()
+    return {"daily": [{"date": time.strftime("%Y-%m-%d", time.gmtime(d * 86400)), **dict(zip(names, daily.get(d, (0, 0, 0))))}
+                      for d in range(today - days + 1, today + 1)],
+            "by_model": {m: dict(zip(names, n)) for m, *n in models}}
 
 
 def like(text: str) -> str:
@@ -379,12 +434,13 @@ def find_keys(search: str = "", limit: int = 50, offset: int = 0) -> list[dict]:
         rows = c.execute(
             f"SELECT name, label, hint, {email}, active, created, {_BALANCE}, mem_owner, (SELECT COUNT(*) {per_key}), "
             f"(SELECT COALESCE(SUM(u.charged_usd), 0) {per_key}), (SELECT MAX(u.ts) {per_key}), "
-            "(SELECT COUNT(*) FROM settings s WHERE s.scope = keys.key_hash) FROM keys "
+            "(SELECT COUNT(*) FROM settings s WHERE s.scope = keys.key_hash), "
+            "CASE WHEN account_id IS NULL THEN country ELSE (SELECT a.country FROM accounts a WHERE a.id = keys.account_id) END FROM keys "
             f"WHERE LOWER(name || ' ' || COALESCE(label, '') || ' ' || COALESCE({email}, '')) LIKE ? ESCAPE '!' "
             "ORDER BY created DESC, name LIMIT ? OFFSET ?", (like(search), limit, offset)).fetchall()
     return [{"name": n, "label": la, "hint": h, "account": e, "active": bool(a), "created": cr, "credit_usd": round(bal, 6),
-             "mem_owner": mo, "requests": rq, "charged_usd": round(ch, 6), "last_used": last, "own_settings": own}
-            for n, la, h, e, a, cr, bal, mo, rq, ch, last, own in rows]
+             "mem_owner": mo, "requests": rq, "charged_usd": round(ch, 6), "last_used": last, "own_settings": own, "country": cc}
+            for n, la, h, e, a, cr, bal, mo, rq, ch, last, own, cc in rows]
 
 
 def list_keys() -> list[dict]:

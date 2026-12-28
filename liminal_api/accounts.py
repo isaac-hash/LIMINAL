@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib, hmac, json, logging, math, os, re, secrets, time
 
 from liminal_api import billing as B
+from liminal_api import geo
 from liminal_api.db import Conn
 from liminal_api.memory import Memory
 
@@ -57,14 +58,22 @@ def _email(email: str) -> str:
     return e
 
 
+def _country(country: str | None) -> str | None:
+    try:
+        return geo.code(country)
+    except ValueError as e:
+        raise AccountError(str(e)) from None
+
+
 # --- accounts and sessions ------------------------------------------------------------------------------------------
-def create_account(email: str, password: str, credit: float = 0.0, must_change: bool = False, by: str | None = None) -> int:
+def create_account(email: str, password: str, credit: float = 0.0, must_change: bool = False, by: str | None = None,
+                   country: str | None = None) -> int:
     """`by`: the admin who made it, for the change log (None = the person signed up)."""
-    email, pw = _email(email), _hash_password(password)
+    email, country, pw = _email(email), _country(country), _hash_password(password)
     with B.DB.write() as c:
-        row = c.execute("INSERT INTO accounts (email, password, credit_usd, created, must_change) VALUES (?,?,?,?,?) "
+        row = c.execute("INSERT INTO accounts (email, password, credit_usd, created, must_change, country) VALUES (?,?,?,?,?,?) "
                         "ON CONFLICT (email) DO NOTHING RETURNING id",
-                        (email, pw, float(credit), time.time(), int(must_change))).fetchone()
+                        (email, pw, float(credit), time.time(), int(must_change), country)).fetchone()
         if row is None:
             raise AccountError("an account with this email already exists" + ("" if by else "; sign in instead"), 409)
         if by:
@@ -113,6 +122,17 @@ def top_up(email: str, amount: float, by: str = B.CLI) -> float:
         return new
 
 
+def set_country(email: str, country: str | None, by: str = B.CLI) -> str | None:
+    country = _country(country)
+    with B.DB.write() as c:
+        acct = _id(c, email)
+        old = c.execute("SELECT country FROM accounts WHERE id = ?" + c.for_update, (acct,)).fetchone()[0]
+        if old != country:
+            c.execute("UPDATE accounts SET country = ? WHERE id = ?", (country, acct))
+            B.log_change(c, by, "set country", email.strip().lower(), old, country)
+    return country
+
+
 def _id(c: Conn, email: str) -> int:
     row = c.execute("SELECT id FROM accounts WHERE email = ?", (email.strip().lower(),)).fetchone()
     if row is None:
@@ -130,10 +150,10 @@ def list_accounts() -> list[dict]:
 def find_accounts(search: str = "", limit: int = 50, offset: int = 0) -> list[dict]:
     with B.DB.read() as c:
         rows = c.execute("SELECT email, credit_usd, created, must_change, (SELECT COUNT(*) FROM keys WHERE account_id = accounts.id "
-                         "AND active = 1) FROM accounts WHERE email LIKE ? ESCAPE '!' ORDER BY created DESC, id DESC LIMIT ? OFFSET ?",
+                         "AND active = 1), country FROM accounts WHERE email LIKE ? ESCAPE '!' ORDER BY created DESC, id DESC LIMIT ? OFFSET ?",
                          (B.like(search), limit, offset)).fetchall()
     return [{"email": e, "credit_usd": round(cr, 6), "created": ts, "temporary_password": bool(m), "active_keys": n,
-             "admin": is_admin(e)} for e, cr, ts, m, n in rows]
+             "admin": is_admin(e), "country": cc} for e, cr, ts, m, n, cc in rows]
 
 
 # --- admins ---------------------------------------------------------------------------------------------------------

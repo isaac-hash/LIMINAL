@@ -26,16 +26,68 @@ export default class LandingLogic extends DCLogic {
       const stream = Math.random() < 0.34, prism = !stream && Math.random() < 0.05 && x < 0 && y > -0.1;
       P.push({ x, y, z, ph: Math.random(), sp: 0.04 + Math.random() * 0.09, stream, prism, hue: (y + 0.2) * 260 + Math.random() * 30, sz: Math.random() < 0.06 ? 2.2 : 1.1 });
     }
+    // The mouse turns it while it is over the graph; otherwise it keeps turning by itself, from wherever it was left.
+    const turn = { yaw: 0.5, tilt: 0, toYaw: 0.5, toTilt: 0, spin: 1, on: false, x: 0, y: 0, last: 0 };
+    const move = (e) => {
+      const cv = document.getElementById('lim-field');
+      if (!cv || e.pointerType === 'touch') return;
+      const r = cv.getBoundingClientRect(), W = r.width, H = r.height, S = Math.min(W * 0.36, H * 0.46);
+      const near = Math.hypot(e.clientX - r.left - W * (W < 900 ? 0.5 : 0.56), e.clientY - r.top - H * 0.4) < S * 1.15;
+      const on = near && !!(e.target.closest && e.target.closest('.field'));
+      if (on && !turn.on) { turn.toYaw = turn.yaw; turn.toTilt = turn.tilt; }
+      else if (on) { turn.toYaw -= (e.clientX - turn.x) * 0.006; turn.toTilt = Math.max(-1.1, Math.min(1.1, turn.toTilt + (e.clientY - turn.y) * 0.005)); }
+      turn.on = on; turn.x = e.clientX; turn.y = e.clientY;
+    };
+    const away = () => { turn.on = false; };
+    if (!still) {
+      window.addEventListener('pointermove', move); document.documentElement.addEventListener('pointerleave', away);
+      this.dropMouse = () => { window.removeEventListener('pointermove', move); document.documentElement.removeEventListener('pointerleave', away); };
+    }
+    // One label at a time: typed out beside a node, held, backspaced, then the next node with the next value.
+    const TIPS = ['survey', '39,654,385', 'blog post', '73,000,000', 'invoice', '£4,200', 'news article', 'copied', 'delivery record', 'trust 0.99'];
+    const TYPE = 75, HOLD = 1500, ERASE = 38, GAP = 450, tip = { n: -1, node: -1, t: 0 };
+    const label = (c, now, W, H, at) => {
+      const seen = Math.max(0, 1 - window.scrollY / (H * 0.35)), wide = W >= 900, edge = wide ? 190 : 12;
+      if (!seen) return;
+      const full = () => '[node: ' + TIPS[tip.n] + ']', len = tip.n < 0 ? 0 : full().length;
+      if (tip.n < 0 || now - tip.t > len * (TYPE + ERASE) + HOLD + GAP) {
+        const free = N.map((_, i) => i).filter((i) => { const q = at(N[i]); return i !== tip.node && q[0] > edge && q[0] < W - edge && q[1] > 40 && q[1] < H * 0.6; });
+        if (!free.length) return;
+        tip.node = free[Math.floor(Math.random() * free.length)]; tip.n = (tip.n + 1) % TIPS.length; tip.t = now; tip.left = null;
+      }
+      const text = full(), el = now - tip.t, typed = text.length * TYPE;
+      const k = el < typed ? Math.ceil(el / TYPE) : el < typed + HOLD ? text.length : Math.max(0, text.length - Math.ceil((el - typed - HOLD) / ERASE));
+      if (!k) return;
+      const [x, y] = at(N[tip.node]), size = wide ? 13 : 12;
+      c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = seen;
+      c.font = '500 ' + size + "px 'JetBrains Mono', monospace"; c.textBaseline = 'middle';
+      const cw = c.measureText('0').width, h = size + 17, room = text.length * cw + 30;
+      if (tip.left === null) tip.left = x + 34 + room > W - (wide ? edge : 8);
+      const left = tip.left, w = left ? room : k * cw + 30, bx = Math.max(8, Math.min(W - room - 8, left ? x - 34 - room : x + 34)), by = Math.max(8, y - 34 - h / 2);
+      c.strokeStyle = c.fillStyle = '#FFFFFF'; c.lineWidth = 1.25;
+      c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.stroke();
+      const jx = left ? bx + w : bx, a = Math.atan2(by + h / 2 - y, jx - x);
+      c.beginPath(); c.moveTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); c.lineTo(jx, by + h / 2); c.stroke();
+      c.beginPath(); c.roundRect(bx, by, w, h, 8); c.stroke();
+      for (let i = 0; i < k; i++) c.fillText(text[i], bx + 11 + i * cw, by + h / 2 + 1);
+      const busy = el < typed || el > typed + HOLD;
+      if (busy || Math.floor(el / 400) % 2) c.fillRect(bx + 12 + k * cw, by + (h - size) / 2 - 1, 2, size + 2);
+      c.restore();
+    };
     const t0 = performance.now();
     const frame = (now) => {
       if (!this.alive) return;
+      const dt = Math.min(0.1, Math.max(0, (now - (turn.last || now)) / 1000)), ease = (rate) => 1 - Math.exp(-rate * dt); turn.last = now;
+      turn.spin += ((turn.on ? 0 : 1) - turn.spin) * ease(2.5);
+      if (!turn.on) { turn.toYaw += 0.11 * turn.spin * dt; turn.toTilt -= turn.toTilt * ease(0.8); }
+      turn.yaw += (turn.toYaw - turn.yaw) * ease(9); turn.tilt += (turn.toTilt - turn.tilt) * ease(9);
       const cv = document.getElementById('lim-field');
       if (cv) {
         const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
         if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
         const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
         c.globalCompositeOperation = 'lighter';
-        const t = still ? 6 : (now - t0) / 1000, ay = 0.5 + t * 0.11, ax = -0.28 + Math.sin(t * 0.21) * 0.08;
+        const t = still ? 6 : (now - t0) / 1000, ay = still ? 1.16 : turn.yaw, ax = -0.28 + Math.sin(t * 0.21) * 0.08 + turn.tilt;
         const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
         const S = Math.min(W * 0.36, H * 0.46), ox = W * (W < 900 ? 0.5 : 0.56), oy = H * 0.4;
         for (const p of P) {
@@ -47,6 +99,10 @@ export default class LandingLogic extends DCLogic {
           if (p.prism) { c.fillStyle = 'hsla(' + (p.hue % 360) + ',95%,62%,' + (0.5 * d).toFixed(3) + ')'; c.fillRect(X - 10, Y, 22 * k, 1); }
           else { c.fillStyle = 'rgba(255,255,255,' + (0.85 * d).toFixed(3) + ')'; const z2 = p.sz * k; c.fillRect(X, Y, z2, z2); }
         }
+        if (!still) label(c, now, W, H, (n) => {
+          const x = n[0] * cy + n[2] * sy, z0 = -n[0] * sy + n[2] * cy, y = n[1] * cx - z0 * sx, k = 2.6 / (2.6 + n[1] * sx + z0 * cx);
+          return [ox + x * S * k, oy + y * S * k];
+        });
       }
       if (!still) requestAnimationFrame(frame);
     };
@@ -139,7 +195,8 @@ export default class LandingLogic extends DCLogic {
     };
     requestAnimationFrame(draw);
   }
-  componentWillUnmount() { this.alive = false; clearInterval(this.benchTimer); }
+  componentWillUnmount() {
+    if (this.dropMouse) this.dropMouse(); this.alive = false; clearInterval(this.benchTimer); }
   startPipe() {
     const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Illustrative runs: three sources go in, LIMINAL weighs them, one answer comes out with a label.
@@ -164,7 +221,7 @@ export default class LandingLogic extends DCLogic {
       root.innerHTML = '<div class="pl-tabs" role="tablist">' + EX.map((e, i) => '<button type="button" role="tab" class="pl-tab" data-i="' + i + '"><span>0' + (i + 1) + '</span>' + e.tab + '<i></i></button>').join('') + '</div>' +
         '<div class="pl-q"><p style="margin:0"><span class="mono" style="margin-right:10px">Question</span><b id="pl-q"></b></p><p class="mono" style="margin:0">Illustrative run</p></div>' +
         '<div class="pl-stage"><svg viewBox="0 0 1000 470" id="pl-svg" aria-hidden="true"><defs>' +
-        '<linearGradient id="plSpec" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7CF6FF"/><stop offset="0.4" stop-color="#9B7CFF"/><stop offset="0.75" stop-color="#FF7AD9"/><stop offset="1" stop-color="#FFC46B"/></linearGradient>' +
+        '<linearGradient id="plSpec" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B6CFF"/><stop offset="0.4" stop-color="#9B7CFF"/><stop offset="0.75" stop-color="#B9A6FF"/><stop offset="1" stop-color="#D9D0FF"/></linearGradient>' +
         '<filter id="plGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter></defs>' +
         '<text x="20" y="54" fill="#8E8E93" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="2.5">01 · YOUR LLM READS</text>' +
         '<text x="430" y="54" fill="#8E8E93" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="2.5">02 · LIMINAL WEIGHS</text>' +
@@ -452,14 +509,20 @@ export default class LandingLogic extends DCLogic {
         const scrolls = document.documentElement.scrollHeight > vh * 1.5 && vh < 2400;
         if (!scrolls && this.choreo !== false) { secs.concat(pans, pars).forEach((el) => { el.style.transform = ''; el.style.clipPath = ''; el.style.removeProperty('--dim'); }); }
         this.choreo = scrolls;
+        // the hero runs into the next section: its words scroll away with the page, its grid and particles stay behind both
+        const flow = !still && scrolls, hero = secs[0].getBoundingClientRect(), past = flow ? Math.max(0, Math.min(hero.height, hero.bottom - secs[1].getBoundingClientRect().top)) : 0;
+        secs[0].classList.toggle('flow', flow); secs[1].classList.toggle('flow', flow);
+        secs[0].querySelectorAll('.field-foot, .field-col').forEach((el) => { el.style.transform = past ? 'translateY(' + (-past * 1.25).toFixed(1) + 'px)' : ''; el.style.opacity = (1 - clamp((past / hero.height - 0.3) / 0.5)).toFixed(3); });
+        const cv = document.getElementById('lim-field'), q = past / hero.height;
+        if (cv) { cv.style.opacity = (1 - 0.72 * q).toFixed(3); cv.style.transform = q ? 'translateY(' + (-past * 0.22).toFixed(1) + 'px)' : ''; }
         if (!still && scrolls) {
           // stacking: as the next section comes up over this one, this one sinks back and dims
-          for (let i = 0; i < secs.length; i++) {
+          for (let i = 1; i < secs.length; i++) {
             const nx = secs[i + 1];
             const p = nx ? clamp(1 - nx.getBoundingClientRect().top / vh) * clamp(window.scrollY / (vh * 0.35)) : 0;
             const el = secs[i];
             el.style.setProperty('--dim', p.toFixed(3));
-            el.style.transform = p > 0 ? 'scale(' + (1 - 0.06 * p).toFixed(4) + ')' : '';
+            el.style.transform = p > 0 && i > 1 ? 'scale(' + (1 - 0.06 * p).toFixed(4) + ')' : '';
           }
           // panels open out of a rounded window and settle as they arrive
           pans.forEach((el) => {
@@ -473,8 +536,12 @@ export default class LandingLogic extends DCLogic {
           pars.forEach((el) => {
             const r = el.getBoundingClientRect(), c = (r.top + r.height / 2 - vh / 2) / vh;
             if (Math.abs(c) > 1.6) return;
-            if (el.classList.contains('ghostword')) el.style.transform = 'translateX(calc(-50% + ' + (c * 22).toFixed(2) + 'vw))';
-            else if (el.classList.contains('field-word')) el.style.transform = 'translateY(' + (-c * 90).toFixed(1) + 'px)';
+            if (el.classList.contains('ghostword')) {
+              // the last one never reaches mid-screen: centre it where the page ends
+              const root = document.documentElement, g = el.classList.contains('ghost-b') ? Math.min(1, (root.scrollHeight - innerHeight - scrollY) / innerHeight) : c;
+              el.style.transform = 'translateX(calc(-50% + ' + (g * 22).toFixed(2) + 'vw))';
+            }
+            else if (el.classList.contains('field-word')) el.style.transform = 'translateY(' + (-Math.max(0, c) * 90).toFixed(1) + 'px)';
             else el.style.transform = 'translateX(' + (c * -60).toFixed(1) + 'px)';
           });
         }

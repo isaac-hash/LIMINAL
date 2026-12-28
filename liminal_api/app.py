@@ -36,6 +36,7 @@ the documents are then read on your key and only the LIMINAL fee is charged.
 from __future__ import annotations
 
 import contextlib, hashlib, json, logging, math, os, queue, re, threading, time, traceback, uuid
+from collections import Counter
 from pathlib import Path
 
 import httpx
@@ -50,6 +51,7 @@ from liminal_api import billing as B
 from liminal_api import db as DBL
 from liminal_api import decide as D
 from liminal_api import documents as DOC
+from liminal_api import geo
 from liminal_api import memory as MEM
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,6 +66,7 @@ async def _lifespan(app):
     if DBL.url():
         await run_in_threadpool(_open_database)
     await run_in_threadpool(AR.A.set_up_admins)
+    geo.start()
     yield
     await run_in_threadpool(DBL.close)
 
@@ -411,7 +414,8 @@ def _mem_paid(request, who, what, units, work):
     out = work(terms)
     if not amount:
         return out, {}
-    left = B.charge(who["key_hash"], f"liminal/memory-{what}", amount, 0.0, 0, False, False, getattr(request.state, "rid", ""))
+    left = B.charge(who["key_hash"], f"liminal/memory-{what}", amount, 0.0, 0, False, False, getattr(request.state, "rid", ""),
+                    geo.of(request), Counter(f["decision"] for f in out) if what == "current" else None)
     return out, {"x-liminal-charged-usd": f"{amount:.6f}", "x-liminal-credit-remaining-usd": f"{left:.6f}"}
 
 
@@ -576,7 +580,8 @@ async def chat(request: Request, authorization: str | None = Header(default=None
         upstream = float(usage.get("upstream_cost_usd") or 0.0)
         amount = B.final_charge(bill["estimate"], 0.0 if byok else upstream, byok)
         left = await run_in_threadpool(B.charge, who["key_hash"], model, amount, 0.0 if byok else upstream, bill["documents"],
-                                       bill["verify"], byok, getattr(request.state, "rid", ""))
+                                       bill["verify"], byok, getattr(request.state, "rid", ""), geo.of(request),
+                                       Counter(d["trust"] for d in result["decisions"]) if model in DECIDE else Counter([result["trust"]]))
         usage["charged_usd"] = round(amount, 6)
         rl_headers = {**rl_headers, "x-liminal-charged-usd": f"{amount:.6f}", "x-liminal-credit-remaining-usd": f"{left:.6f}"}
     if byok:
@@ -593,6 +598,8 @@ def _database_down(request: Request, e: DBL.Unavailable):
 
 
 app.state.memory = _mem
+app.state.engines = {"decide": lambda: _decide_pool, **({"decide-2": lambda: _decide2_pool} if _decide2_pool else {}),   # for quality checks
+                     "memory": _mem, "documents": _documents_engine}
 AR.install(app)   # accounts for the web app: /v1/auth/*, /v1/account/*
 
 

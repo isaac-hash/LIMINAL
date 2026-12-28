@@ -63,6 +63,10 @@ class Credentials(BaseModel):
     password: SecretStr = Field(max_length=A.MAX_PASSWORD)
 
 
+class SignUp(Credentials):
+    country: str | None = Field(None, max_length=2)
+
+
 class KeyLabel(BaseModel):
     label: str = Field(max_length=200)
 
@@ -208,13 +212,13 @@ def session(request: Request) -> SessionOut:
 
 
 @auth.post("/signup", status_code=201, dependencies=[Depends(accounts_on), *CHANGES])
-def signup(request: Request, response: Response, body: Credentials) -> SignedIn:
+def signup(request: Request, response: Response, body: SignUp) -> SignedIn:
     if not signup_open():
         raise A.AccountError("sign-up is closed on this server; ask the operator for an account", 403)
     if A.is_admin(body.email.strip()):       # emails are not verified, so this must not be a way to become an admin
         raise A.AccountError("this email cannot be used to sign up; ask the operator", 403)
     throttle(request, body.email)
-    return _welcome(request, response, A.create_account(body.email, body.password.get_secret_value()))
+    return _welcome(request, response, A.create_account(body.email, body.password.get_secret_value(), country=body.country))
 
 
 @auth.post("/login", dependencies=[Depends(accounts_on), *CHANGES])

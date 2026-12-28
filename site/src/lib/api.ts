@@ -38,14 +38,24 @@ export interface Session { accounts: boolean; signup: boolean; email: string | n
 export type Settings = Record<string, { value: string | number | boolean; from: "key" | "server" | "environment" | "default" }>;
 export interface AdminKey {
   name: string; label: string | null; hint: string | null; account: string | null; active: boolean; created: number;
-  credit_usd: number; records: number | null; requests: number; charged_usd: number; last_used: number | null; own_settings: number;
+  credit_usd: number; records: number | null; requests: number; charged_usd: number; last_used: number | null; own_settings: number; country: string | null;
 }
-export interface Customer { name: string; account: boolean; credit_usd: number; requests: number; charged_usd: number; charged_7d_usd: number; low: boolean }
+export interface Customer { name: string; account: boolean; credit_usd: number; requests: number; charged_usd: number; charged_7d_usd: number; low: boolean; country: string | null }
+/** country: null = not known. */
+export interface Place { country: string | null; requests: number; customers: number; charged_usd: number }
+export type PlaceBy = "customer" | "request";
 export interface Overview {
   daily: Day[]; by_model: NonNullable<Usage["by_model"]>; upstream_cost_usd: number; // all of the last 30 days, UTC
   customers: Customer[]; customers_total: number; customers_7d: number; accounts: number; active_keys: number; credit_held_usd: number;
+  countries: Record<PlaceBy, Place[]>; locates_requests: boolean;
 }
-export interface AdminAccount { email: string; credit_usd: number; created: number; temporary_password: boolean; active_keys: number; admin: boolean }
+export interface EvalRun {
+  ts: number; who: string; suite: string; version: string; total: number; correct: number; trusted: number; trusted_wrong: number;
+  seconds: number; cost_usd: number; misses: { question: string; expected: string; got: string; trusted: boolean }[];
+}
+export interface Suite { suite: string; questions: number; version: string; runs: EvalRun[] }
+export interface TrustDay { date: string; trust: number; check: number; unknown: number }
+export interface AdminAccount { email: string; credit_usd: number; created: number; temporary_password: boolean; active_keys: number; admin: boolean; country: string | null }
 export interface Change { id: number; ts: number; who: string; action: string; target: string; old: string | null; new: string | null }
 export interface AccountKey {
   id: string; label: string; hint: string | null; active: boolean; created: number;
@@ -73,7 +83,7 @@ export interface MemoryRecord { namespace?: string; key: string; value: string; 
 
 export const account = {
   session: () => asAccount<Session>("/v1/auth/session"),
-  signup: (email: string, password: string) => asAccount<{ email: string }>("/v1/auth/signup", "POST", { email, password }),
+  signup: (email: string, password: string, country: string) => asAccount<{ email: string }>("/v1/auth/signup", "POST", { email, password, country }),
   login: (email: string, password: string) => asAccount<{ email: string }>("/v1/auth/login", "POST", { email, password }),
   logout: () => asAccount<{ ok: boolean }>("/v1/auth/logout", "POST"),
   choosePassword: (password: string) => asAccount<{ email: string }>("/v1/auth/password", "POST", { password }),
@@ -93,19 +103,23 @@ export const account = {
 
 /** The admin page. The server answers 404 to everyone whose email is not in LIMINAL_ADMIN_EMAIL. `key` = a key's name. */
 export const admin = {
-  overview: () => asAccount<Overview>("/v1/admin/overview"),
+  overview: (country?: string, by?: PlaceBy) => asAccount<Overview>(`/v1/admin/overview?${query({ country, by })}`),
+  quality: () => asAccount<{ suites: Suite[]; live: { daily: TrustDay[]; by_model: Record<string, Omit<TrustDay, "date">> } }>("/v1/admin/quality"),
+  runQuality: (suite: string) => asAccount<EvalRun>("/v1/admin/quality/run", "POST", { suite }),
   settings: (key?: string) => asAccount<{ settings: Settings }>(`/v1/admin/settings?${query({ key })}`),
   setSetting: (name: string, value: string, key?: string) =>
     asAccount<{ settings: Settings }>(`/v1/admin/settings/${name}`, "PUT", { value, key: key ?? null }),
   resetSetting: (name: string, key?: string) => asAccount<{ settings: Settings }>(`/v1/admin/settings/${name}?${query({ key })}`, "DELETE"),
   keys: (search: string, offset: number) => asAccount<{ keys: AdminKey[]; next: number | null }>(`/v1/admin/keys?${query({ search, offset })}`),
-  createKey: (name: string, credit: number) => asAccount<{ name: string; key: string }>("/v1/admin/keys", "POST", { name, credit }),
+  createKey: (name: string, credit: number, country: string) => asAccount<{ name: string; key: string }>("/v1/admin/keys", "POST", { name, credit, country: country || null }),
+  keyCountry: (name: string, country: string) => asAccount<{ country: string | null }>("/v1/admin/keys/country", "POST", { name, country: country || null }),
+  accountCountry: (email: string, country: string) => asAccount<{ country: string | null }>("/v1/admin/accounts/country", "POST", { email, country: country || null }),
   topUpKey: (name: string, amount: number) => asAccount<{ credit_usd: number }>("/v1/admin/keys/top-up", "POST", { name, amount }),
   setActive: (name: string, active: boolean) => asAccount<{ active: boolean }>("/v1/admin/keys/active", "POST", { name, active }),
   accounts: (search: string, offset: number) =>
     asAccount<{ accounts: AdminAccount[]; next: number | null }>(`/v1/admin/accounts?${query({ search, offset })}`),
-  createAccount: (email: string, credit: number) =>
-    asAccount<{ email: string; password: string }>("/v1/admin/accounts", "POST", { email, credit }),
+  createAccount: (email: string, credit: number, country: string) =>
+    asAccount<{ email: string; password: string }>("/v1/admin/accounts", "POST", { email, credit, country: country || null }),
   topUpAccount: (email: string, amount: number) => asAccount<{ credit_usd: number }>("/v1/admin/accounts/top-up", "POST", { email, amount }),
   changes: (before: number | null) => asAccount<{ changes: Change[]; next: number | null }>(`/v1/admin/changes?${query({ before })}`),
 };

@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import { admin, type AdminAccount, type AdminKey, type Settings } from "../../lib/api";
 import NotFound from "../NotFound";
 import AdminOverview from "./AdminOverview";
+import { CountryEdit, CountrySelect } from "./Country";
+import Quality from "./Quality";
 import { errText, keyFile, Problem, Secret, usd, useAccount, useLoad, when } from "./shared";
 
 const FROM = { key: "set for this key", server: "set for the server", environment: "from the server's environment", default: "built-in default" };
@@ -92,13 +94,14 @@ function Pages({ offset, next, go }: { offset: number; next: number | null; go: 
 }
 
 function CreateForm({ field, action, busy, err, submit }: {
-  field: ReactNode; action: string; busy: boolean; err: string; submit: (credit: number) => Promise<boolean> }) {
-  const [credit, setCredit] = useState("0");
+  field: ReactNode; action: string; busy: boolean; err: string; submit: (credit: number, country: string) => Promise<boolean> }) {
+  const [credit, setCredit] = useState("0"), [country, setCountry] = useState("");
   return (
     <section className="panel">
-      <form className="row" onSubmit={async (e) => { e.preventDefault(); if (await submit(Number(credit))) setCredit("0"); }}>
+      <form className="row" onSubmit={async (e) => { e.preventDefault(); if (await submit(Number(credit), country)) { setCredit("0"); setCountry(""); } }}>
         {field}
         <label className="amount">Credit (USD)<input type="number" min="0" max="100000" step="0.01" required value={credit} onChange={(e) => setCredit(e.target.value)} /></label>
+        <label>Customer's country<CountrySelect value={country} set={setCountry} /></label>
         <button className="primary" disabled={busy}>{action}</button>
       </form>
       {err && <Problem text={err} />}
@@ -112,7 +115,7 @@ function KeyRow({ k, changed }: { k: AdminKey; changed: () => void }) {
   return (
     <>
       <tr className={k.active ? "" : "off"}>
-        <td className="wrap">{k.label ?? k.name}{k.account && <div className="dim small">{k.account}</div>}
+        <td className="wrap">{k.label ?? k.name}{k.account ? <div className="dim small">{k.account}</div> : <div className="small"><CountryEdit who={k.name} account={false} country={k.country} changed={changed} /></div>}
           <div className="mono dim">{k.hint ? `…${k.hint}` : ""}</div>{err && <Problem text={err} />}</td>
         <td className="n">{usd(k.credit_usd)}{k.account && <div className="dim small">account's</div>}</td>
         <td className="n">{usd(k.charged_usd)}<div className="dim small">{k.requests.toLocaleString()} calls</div></td>
@@ -141,7 +144,7 @@ function KeysTab() {
         note="It is shown only this once. If it is lost, disable it and create another." />}
       <CreateForm action="Create key" busy={action.busy} err={action.err}
         field={<label>New key's name<input value={name} maxLength={100} required placeholder="e.g. a customer or pilot" onChange={(e) => setName(e.target.value)} /></label>}
-        submit={(credit) => action.run(async () => { setFresh(await admin.createKey(name, credit)); setName(""); reload(); })} />
+        submit={(credit, country) => action.run(async () => { setFresh(await admin.createKey(name, credit, country)); setName(""); reload(); })} />
       <section className="panel">
         <div className="filters"><Search label="Find by key name or account email" find={(search) => setAt({ search, offset: 0 })} /></div>
         {error ? <Problem text={error} retry={reload} /> : !data ? <p className="dim">Loading…</p> : data.keys.length === 0 ? <p className="dim">{at.search ? "No key matches." : "No keys yet."}</p> : (
@@ -160,10 +163,11 @@ function AccountRow({ a, changed }: { a: AdminAccount; changed: () => void }) {
     <>
       <tr>
         <td className="wrap">{a.email}{a.admin && <div className="small">Admin</div>}{a.temporary_password && <div className="dim small">Has not replaced the temporary password</div>}</td>
+        <td><CountryEdit who={a.email} account country={a.country} changed={changed} /></td>
         <td className="n">{usd(a.credit_usd)}</td><td className="n">{a.active_keys}</td><td className="nowrap">{when(a.created)}</td>
         <td className="actions"><button className="quiet" aria-expanded={open} onClick={() => setOpen(!open)}>Top up</button></td>
       </tr>
-      {open && <tr className="open"><td colSpan={5}><TopUp who={a.email} add={(n) => admin.topUpAccount(a.email, n)} close={(added) => { setOpen(false); if (added) changed(); }} /></td></tr>}
+      {open && <tr className="open"><td colSpan={6}><TopUp who={a.email} add={(n) => admin.topUpAccount(a.email, n)} close={(added) => { setOpen(false); if (added) changed(); }} /></td></tr>}
     </>
   );
 }
@@ -178,12 +182,12 @@ function AccountsTab() {
         note="Send it to them yourself. It is shown only this once, and they must replace it when they first sign in." />}
       <CreateForm action="Create account" busy={action.busy} err={action.err}
         field={<label>New account's email<input type="email" value={email} maxLength={254} required onChange={(e) => setEmail(e.target.value)} /></label>}
-        submit={(credit) => action.run(async () => { setFresh(await admin.createAccount(email, credit)); setEmail(""); reload(); })} />
+        submit={(credit, country) => action.run(async () => { setFresh(await admin.createAccount(email, credit, country)); setEmail(""); reload(); })} />
       <section className="panel">
         <div className="filters"><Search label="Find by email" find={(search) => setAt({ search, offset: 0 })} /></div>
         {error ? <Problem text={error} retry={reload} /> : !data ? <p className="dim">Loading…</p> : data.accounts.length === 0 ? <p className="dim">No account matches.</p> : (
           <div className="scroll"><table>
-            <thead><tr><th>Account</th><th className="n">Balance</th><th className="n">Active keys</th><th>Created</th><th><span className="sr">Actions</span></th></tr></thead>
+            <thead><tr><th>Account</th><th>Country</th><th className="n">Balance</th><th className="n">Active keys</th><th>Created</th><th><span className="sr">Actions</span></th></tr></thead>
             <tbody>{data.accounts.map((a) => <AccountRow key={a.email} a={a} changed={reload} />)}</tbody></table></div>)}
         {data && <Pages offset={at.offset} next={data.next} go={(offset) => setAt({ ...at, offset })} />}
       </section>
@@ -208,7 +212,7 @@ function ChangesTab() {
   );
 }
 
-const TABS = { overview: "Overview", keys: "Keys", accounts: "Accounts", settings: "Memory settings", changes: "Change log" };
+const TABS = { overview: "Overview", quality: "Quality", keys: "Keys", accounts: "Accounts", settings: "Memory settings", changes: "Change log" };
 type Tab = keyof typeof TABS;
 
 export default function Admin() {
@@ -222,7 +226,7 @@ export default function Admin() {
         <button key={t} aria-pressed={tab === t} onClick={() => go(t)}>{TABS[t]}</button>)}</div></div>
       {tab === "overview" ? <AdminOverview go={go} topUp={(c, close) =>
           <TopUp who={c.name} add={(n) => (c.account ? admin.topUpAccount(c.name, n) : admin.topUpKey(c.name, n))} close={close} />} />
-        : tab === "settings" ? <><p className="lede">These apply to every key on the server. To give one key its own values, use its Memory button under Keys.</p>
+        : tab === "quality" ? <Quality /> : tab === "settings" ? <><p className="lede">These apply to every key on the server. To give one key its own values, use its Memory button under Keys.</p>
           <div className="settings"><SettingsPanel /></div></>
         : tab === "keys" ? <KeysTab /> : tab === "accounts" ? <AccountsTab /> : <ChangesTab />}
     </>
