@@ -83,6 +83,19 @@ def test_skill_is_served_without_a_key():
     assert "/v1/memory/current" in r.text and "liminal/decide" in r.text
 
 
+def test_web_app_is_served_and_api_paths_win(tmp_path=None):
+    from liminal_api import app as A
+    if not (A.SITE_DIST / "index.html").is_file():
+        import pytest; pytest.skip("site not built (cd site && npm run build)")
+    r = c.get("/")
+    assert r.status_code == 200 and '<div id="root">' in r.text
+    assert c.get("/dashboard").status_code == 200                       # app routes fall back to index.html
+    assert c.get("/v1/nope", headers=H).status_code == 404               # unknown API paths stay JSON 404s
+    assert c.get("/v1/nope").json()["error"]["type"] == "not_found_error"
+    assert c.get("/health").json()["ok"] is True
+    assert c.get("/../liminal_api/app.py").status_code in (200, 404) and "import" not in c.get("/..%2fliminal_api%2fapp.py").text
+
+
 def test_case_only_difference_in_a_path_is_a_disagreement():
     rec("case", {"key": "file", "value": "src/App.py", "source": "tool", "step": 1},
         {"key": "file", "value": "src/app.py", "source": "agent", "step": 2})

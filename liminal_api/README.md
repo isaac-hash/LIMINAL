@@ -133,7 +133,34 @@ curl -s $URL/v1/memory/current -H "Authorization: Bearer $KEY" -d '{"namespace":
   (in-process). Caveats: one agent type (OpenHands, coding), the false claims were inserted, and the hook facts are
   exact by construction - the test is that a belief never overrides a tool fact. A belief that is right and newer than
   any tool fact (the user fixed it outside the agent's view) stays `check`, by design.
-- No LLM call at query time. Memory requests are not metered yet.
+- No LLM call at query time.
+
+### Limits and prices
+
+They apply to prepaid keys. Keys in `LIMINAL_API_KEYS`, and a server run without keys, have no cap and pay nothing.
+
+| setting | default | starting value from | meaning |
+|---|---|---|---|
+| `memory-cap` | 100000 | `LIMINAL_MEMORY_CAP` | records one key may hold; `off` = no cap |
+| `memory-billing` | on | `LIMINAL_MEMORY_BILLING` | `off` = memory is free |
+| `memory-record-price` | 0.01 | `LIMINAL_PRICE_MEMORY_RECORD_PER_1K` | USD per 1,000 records stored |
+| `memory-current-price` | 0.10 | `LIMINAL_PRICE_MEMORY_CURRENT_PER_1K` | USD per 1,000 facts asked for (each entry of `keys`) |
+
+An admin changes them on the running server, for every key or for one; the next request uses the new value. A key's own
+value wins over the server's, and the server's over the environment's.
+
+```bash
+python -m liminal_api.admin settings --name acme               # current values, and where each comes from
+python -m liminal_api.admin set memory-cap 50000 --name acme   # one key
+python -m liminal_api.admin set memory-cap off                 # every key without its own value
+python -m liminal_api.admin set memory-billing off --name acme
+python -m liminal_api.admin reset memory-cap --name acme       # back to the server's value
+```
+
+- Over the cap, `record` answers 409 `memory_full` and stores nothing from the request. Lowering the cap deletes nothing.
+- Without enough credit, `record` and `current` answer 402 and do nothing. `history` and `DELETE` are always free.
+- `GET /v1/usage` shows a prepaid key its record count, cap and prices.
+- All memory endpoints share one rate limit per key: `LIMINAL_RPM_MEMORY` (default 600 a minute, 0 = off).
 
 ## Errors and warnings
 
@@ -143,6 +170,7 @@ curl -s $URL/v1/memory/current -H "Authorization: Bearer $KEY" -d '{"namespace":
 | 401 | missing or wrong API key | |
 | 402 | prepaid balance cannot cover the call (nothing was spent) | top up |
 | 404 | unknown model, or `liminal/decide-2` not installed | |
+| 409 | `memory_full`: the key is at its record cap; nothing was stored | forget old records, or ask the operator |
 | 413 | body over `LIMINAL_MAX_BODY_BYTES` (default 4 MB) | split the request |
 | 422 | the request breaks the schema: NaN or infinite numbers, numbers above 1e18, repeated quantity ids, a bound with min above max or no side, no claims, `"1,200"` as a number | the message names the field |
 | 429 | rate limit; see `Retry-After` | |
@@ -188,8 +216,8 @@ Raw numbers: `examples/latency_*.json`.
 
 ## Rate limits
 
-Per API key and model, a token bucket: `LIMINAL_RPM_DECIDE` (default 600 requests a minute) and
-`LIMINAL_RPM_DOCUMENTS` (default 60); 0 turns a limit off. Every response carries `x-ratelimit-limit-requests`,
+Per API key and model, a token bucket: `LIMINAL_RPM_DECIDE` (default 600 requests a minute),
+`LIMINAL_RPM_DOCUMENTS` (default 60) and `LIMINAL_RPM_MEMORY` (default 600, shared by the memory endpoints); 0 turns a limit off. Every response carries `x-ratelimit-limit-requests`,
 `x-ratelimit-remaining-requests` and `x-ratelimit-reset-requests`; over the limit you get HTTP 429
 (`rate_limit_error`) with `Retry-After` in seconds. Limits live in memory per process: behind several workers or a
 gateway, set the gateway's limits too.

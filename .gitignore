@@ -49,3 +49,9 @@ Thumbs.db
 !models/frozen/**/*.pt
 data/liminal.db*
 liminal_api/memory.db*
+
+# Web app (site/): the Python "lib/" rule above must not hide its source
+!site/src/lib/
+site/node_modules/
+site/dist/
+.pytest_cache/

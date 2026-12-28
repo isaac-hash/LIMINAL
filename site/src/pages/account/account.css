@@ -1,0 +1,86 @@
+/* Sign-in and the signed-in pages. Same surfaces, type and badges as the demo page. */
+.acct { max-width: 1080px; margin: 0 auto; padding: 32px 24px 96px; font-size: 15px; line-height: 1.55; }
+.acct .brand { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 22px; letter-spacing: .08em; color: #F4F4F5; text-decoration: none; }
+.acct a { color: #FF8A6E; }
+.acct .dim { color: #9A9AA3; } .acct .small { font-size: 13px; }
+.acct .mono, .acct code { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+.acct .nowrap { white-space: nowrap; }
+.acct .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.acct h1 { font-family: "Space Grotesk", sans-serif; font-size: 40px; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 24px; }
+.acct h2 { font-family: "Space Grotesk", sans-serif; font-size: 20px; margin: 0 0 16px; }
+.acct .lede { color: #B4B4BB; margin: -8px 0 24px; }
+.acct :focus-visible { outline: 2px solid #F4F4F5; outline-offset: 2px; }
+
+.acct .top { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 48px; }
+.acct .top nav { display: flex; gap: 4px; }
+.acct .top nav a { color: #B4B4BB; text-decoration: none; padding: 6px 12px; border-radius: 999px; }
+.acct .top nav a.active { background: #1E1E22; color: #F4F4F5; }
+.acct .who { margin-left: auto; color: #9A9AA3; font-size: 13px; overflow-wrap: anywhere; }
+
+.acct button { font: inherit; cursor: pointer; }
+.acct button:disabled { opacity: .5; cursor: default; }
+.acct .primary { background: #F4F4F5; color: #09090A; border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 600; white-space: nowrap; }
+.acct .quiet { background: none; border: 1px solid #2A2A2E; color: #D4D4D8; border-radius: 999px; padding: 6px 14px; font-size: 14px; white-space: nowrap; }
+.acct .danger { background: #DC2626; border: 1px solid #DC2626; color: #fff; border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+.acct .link { background: none; border: 0; padding: 0; color: #FF8A6E; text-align: left; }
+.acct input, .acct select { background: #121214; border: 1px solid #3A3A40; color: #F4F4F5; border-radius: 10px; padding: 10px 12px; font: inherit; }
+.acct .err { color: #F87171; } .acct .notice { border: 1px solid rgba(250, 204, 21, .4); background: rgba(250, 204, 21, .08); border-radius: 12px; padding: 12px 16px; }
+
+.acct.auth { max-width: 420px; padding-top: 96px; }
+.acct.auth h1 { margin-top: 32px; }
+.acct.auth form { display: grid; gap: 16px; margin-bottom: 24px; }
+.acct.auth label { display: grid; gap: 6px; }
+.acct.auth form p { margin: 0; }
+
+.acct .panel { background: #0F0F11; border: 1px solid #222226; border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+.acct .panel.fresh { border-color: rgba(34, 197, 94, .5); }
+.acct .fresh code { background: #09090A; border: 1px solid #2A2A2E; border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; user-select: all; }
+.acct .row { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.acct .row label { display: grid; gap: 6px; flex: 0 1 320px; }
+.acct details { margin-top: 20px; } .acct summary { cursor: pointer; color: #B4B4BB; width: fit-content; } .acct details[open] summary { margin-bottom: 16px; }
+
+.acct .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.acct .tiles > div { background: #0F0F11; border: 1px solid #222226; border-radius: 16px; padding: 20px 24px; display: grid; align-content: start; }
+.acct .tiles span, .acct .tiles small { color: #9A9AA3; font-size: 13px; }
+.acct .tiles strong { font-family: "Space Grotesk", sans-serif; font-size: 34px; line-height: 1.3; }
+
+.acct .scroll { overflow-x: auto; margin-bottom: 16px; }
+.acct table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.acct th { text-align: left; font-weight: 500; font-size: 13px; color: #9A9AA3; padding: 8px 12px; border-bottom: 1px solid #2A2A2E; white-space: nowrap; }
+.acct td { padding: 10px 12px; border-bottom: 1px solid #1A1A1D; }
+.acct .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.acct tr.off td { color: #7C7C85; }
+.acct .actions { text-align: right; white-space: nowrap; } .acct .actions > * + * { margin-left: 8px; }
+
+.acct .filters { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.acct .tabs { display: flex; gap: 8px; }
+.acct .tabs button { background: none; border: 1px solid #2A2A2E; color: #B4B4BB; padding: 8px 16px; border-radius: 999px; }
+.acct .tabs button[aria-pressed=true] { background: #F4F4F5; color: #09090A; border-color: #F4F4F5; }
+.acct .filters select { max-width: 280px; margin-left: 6px; }
+
+.acct tr.open td { background: #0B0B0C; }
+.acct .fact strong { font-size: 18px; margin-right: 6px; overflow-wrap: anywhere; }
+.acct .fact ol { list-style: none; padding: 0; margin: 0; }
+.acct .fact li { display: grid; grid-template-columns: 80px 90px 1fr; gap: 12px; padding: 6px 0; border-top: 1px dashed #222226; overflow-wrap: anywhere; }
+.acct .fact q { display: block; color: #9A9AA3; font-style: italic; }
+.acct .badge { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 600; letter-spacing: .08em; padding: 3px 9px; border-radius: 999px; border: 1px solid; margin-right: 6px; }
+.acct .badge.trust { color: #4ADE80; background: rgba(34, 197, 94, .15); } .acct .badge.check { color: #FACC15; background: rgba(250, 204, 21, .12); } .acct .badge.unknown { color: #A1A1AA; }
+
+.acct .chart { position: relative; height: 180px; margin: 28px 0 6px 44px; }
+.acct .grid { position: absolute; left: 0; right: 0; border-top: 1px solid #222226; }
+.acct .grid span { position: absolute; right: 100%; top: -9px; margin-right: 8px; font-size: 12px; line-height: 18px; color: #9A9AA3; font-variant-numeric: tabular-nums; }
+.acct .bars { position: absolute; inset: 0; display: flex; gap: 2px; }
+.acct .day { position: relative; flex: 1; display: flex; align-items: end; justify-content: center; }
+.acct .day:hover, .acct .day:focus-visible { background: rgba(255, 255, 255, .05); }
+.acct .day i { width: 100%; max-width: 24px; min-height: 2px; background: #3987E5; border-radius: 4px 4px 0 0; }
+.acct .tip { display: none; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 2; background: #1E1E22; border: 1px solid #3A3A40; border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.acct .tip.start { left: 0; transform: none; } .acct .tip.end { left: auto; right: 0; transform: none; }
+.acct .tip span { display: block; color: #B4B4BB; }
+.acct .day:hover .tip, .acct .day:focus-visible .tip { display: block; }
+.acct .xaxis { display: flex; justify-content: space-between; margin-left: 44px; font-size: 12px; color: #9A9AA3; }
+
+@media (max-width: 720px) {
+  .acct .tiles { grid-template-columns: 1fr; } .acct h1 { font-size: 32px; } .acct .panel { padding: 16px; }
+  .acct .who { margin-left: 0; } .acct .top { margin-bottom: 32px; }
+  .acct .fact li { grid-template-columns: 60px 70px 1fr; }
+}

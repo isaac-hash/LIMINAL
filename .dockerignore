@@ -10,3 +10,5 @@ models/dev/
 *.pyc
 tests/
 examples/
+**/node_modules
+site/dist

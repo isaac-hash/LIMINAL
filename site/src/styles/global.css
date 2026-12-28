@@ -1,0 +1,5 @@
+/* App-wide styles. Page styles live next to each page (e.g. pages/landing/landing.css). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: #09090A; color: #F4F4F5; font-family: Inter, system-ui, sans-serif; }
+.plain { max-width: 720px; margin: 0 auto; padding: 96px 24px; }
+.plain a { color: #FF8A6E; }

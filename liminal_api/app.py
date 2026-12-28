@@ -18,12 +18,15 @@ Environment:
   LIMINAL_UPSTREAM_MODEL  default deepseek/deepseek-v4.1-flash
   LIMINAL_RPM_DECIDE      requests per minute per key for liminal/decide (default 600; 0 = no limit)
   LIMINAL_RPM_DOCUMENTS   requests per minute per key for liminal/documents (default 60; 0 = no limit)
+  LIMINAL_RPM_MEMORY      requests per minute per key for /v1/memory/* (default 600; 0 = no limit)
 Rate limits are kept in memory per process: behind several workers or a gateway, set the gateway's limits too.
   LIMINAL_BILLING=1       prepaid keys from the billing database (see liminal_api/billing.py and liminal_api.admin);
                           keys in LIMINAL_API_KEYS stay valid and unmetered. A call the balance cannot cover gets 402
                           before any upstream call is made.
   LIMINAL_THREADS / LIMINAL_ENGINE_COPIES / LIMINAL_MAX_BODY_BYTES / LIMINAL_UPSTREAM_TIMEOUT / LIMINAL_LOG_LEVEL /
   LIMINAL_SKIP_INTEGRITY: see liminal_api/README.md, "Running in production".
+  LIMINAL_SIGNUP=1        anyone can create a web-app account (off by default: use `liminal_api.admin create-account`).
+                          Accounts need LIMINAL_BILLING=1. See liminal_api/accounts.py.
 Bring your own upstream key (liminal/documents): send X-Upstream-Key (optionally X-Upstream-Base, X-Upstream-Model);
 the documents are then read on your key and only the LIMINAL fee is charged.
 """
@@ -34,11 +37,12 @@ from pathlib import Path
 
 import httpx
 import torch
-from fastapi import FastAPI, Header, Request
+from fastapi import FastAPI, Header, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from pydantic import ValidationError
 
+from liminal_api import account_routes as AR
 from liminal_api import billing as B
 from liminal_api import decide as D
 from liminal_api import documents as DOC
@@ -152,6 +156,9 @@ def _err(status: int, message: str, kind: str = "invalid_request_error", headers
                         headers=headers)
 
 
+MEMORY = "/v1/memory"    # the memory endpoints share one rate limit per key
+
+
 class RateLimiter:
     """Token bucket per (key, model): `rpm` requests a minute, refilled continuously, burst up to `rpm`."""
 
@@ -161,8 +168,8 @@ class RateLimiter:
     @staticmethod
     def rpm(model: str) -> int:
         name = {"liminal/decide": "LIMINAL_RPM_DECIDE", "liminal/decide-1": "LIMINAL_RPM_DECIDE", "liminal/decide-2": "LIMINAL_RPM_DECIDE",
-                "liminal/documents": "LIMINAL_RPM_DOCUMENTS"}.get(model)
-        default = {"liminal/decide": "600", "liminal/decide-1": "600", "liminal/decide-2": "600", "liminal/documents": "60"}.get(model, "0")
+                "liminal/documents": "LIMINAL_RPM_DOCUMENTS", MEMORY: "LIMINAL_RPM_MEMORY"}.get(model)
+        default = {"liminal/decide": "600", "liminal/decide-1": "600", "liminal/decide-2": "600", "liminal/documents": "60", MEMORY: "600"}.get(model, "0")
         return int(os.environ.get(name or "", default) or 0)
 
     def take(self, who: str, model: str) -> tuple[bool, dict]:
@@ -188,8 +195,7 @@ class RateLimiter:
 _limiter = RateLimiter()
 
 
-def _billing_on() -> bool:
-    return os.environ.get("LIMINAL_BILLING", "").lower() in ("1", "true", "yes", "on")
+_billing_on = B.billing_on
 
 
 def _caller(authorization: str | None) -> dict | None:
@@ -316,13 +322,21 @@ def models(authorization: str | None = Header(default=None)):
 
 
 @app.get("/v1/usage")
-def usage_endpoint(authorization: str | None = Header(default=None)):
+def usage_endpoint(request: Request, response: Response, authorization: str | None = Header(default=None)):
+    """Balance and usage by model: of the key sent, or (no key, signed in to the web app) of the whole account."""
+    acct = AR.signed_in(request) if _billing_on() and not authorization else None
+    if acct:
+        response.headers["Cache-Control"] = "no-store"
+        return {"metered": True, **AR.A.usage(acct["id"])}
     who = _caller(authorization)
     if who is None:
         return _err(401, "invalid API key", "authentication_error")
     if not who["metered"]:
         return {"metered": False}
-    return {"metered": True, **B.usage(who["key_hash"])}
+    terms = B.memory_terms(who["key_hash"])
+    return {"metered": True, **B.usage(who["key_hash"]), "memory": {
+        "records": _mem().count(_mem_owner(authorization)), "max_records": terms["max_records"],
+        "usd_per_1k_records": round(terms["record_usd"] * 1000, 6), "usd_per_1k_facts": round(terms["current_usd"] * 1000, 6)}}
 
 
 _memory = None
@@ -341,6 +355,35 @@ def _mem_owner(authorization):
     return MEM.Memory.owner((authorization or "").removeprefix("Bearer ").strip())
 
 
+def _mem_start(request, authorization):
+    """(caller, rate-limit headers, None), or (None, None, the refusal)."""
+    who = _caller(authorization)
+    if who is None:
+        return None, None, _err(401, "invalid API key", "authentication_error")
+    limit_id = (authorization or "").removeprefix("Bearer ").strip() or (request.client.host if request.client else "anon")
+    ok, headers = _limiter.take(limit_id, MEMORY)
+    if not ok:
+        return None, None, _err(429, f"rate limit reached for {MEMORY}: {_limiter.rpm(MEMORY)} requests per minute; "
+                                     f"retry after {headers['Retry-After']}s", "rate_limit_error", headers)
+    return who, headers, None
+
+
+def _mem_paid(request, who, what, units, work):
+    """Run `work(terms)` for a caller and charge a prepaid key for it. Keys in LIMINAL_API_KEYS and a server without
+    keys (local use) have no cap and pay nothing. Returns (result, charge headers); PermissionError = cannot pay."""
+    if not who["metered"]:
+        return work({"max_records": None}), {}
+    terms = B.memory_terms(who["key_hash"])
+    amount = units * terms[f"{what}_usd"]
+    if amount and not B.can_afford(who["key_hash"], amount):
+        raise PermissionError(f"insufficient credit: this call costs ${amount:.6f}; top up your balance")
+    out = work(terms)
+    if not amount:
+        return out, {}
+    left = B.charge(who["key_hash"], f"liminal/memory-{what}", amount, 0.0, 0, False, False, getattr(request.state, "rid", ""))
+    return out, {"x-liminal-charged-usd": f"{amount:.6f}", "x-liminal-credit-remaining-usd": f"{left:.6f}"}
+
+
 async def _mem_body(request, model):
     try:
         body = await request.json()
@@ -355,8 +398,9 @@ async def _mem_body(request, model):
 @app.post("/v1/memory/record")
 async def memory_record(request: Request, authorization: str | None = Header(default=None)):
     """Record one fact {namespace, key, value, source, step?, quote?} or a batch {records: [...]}."""
-    if _caller(authorization) is None:
-        return _err(401, "invalid API key", "authentication_error")
+    who, headers, refused = _mem_start(request, authorization)
+    if refused:
+        return refused
     try:
         raw = await request.json()
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -367,37 +411,56 @@ async def memory_record(request: Request, authorization: str | None = Header(def
         batch = MEM.RecordBatch.model_validate(raw)
     except ValidationError as e:
         return _err(400, "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()[:5]))
-    ids = await run_in_threadpool(_mem().record, _mem_owner(authorization), batch)
-    return {"recorded": len(ids), "ids": ids}
+    owner, m = _mem_owner(authorization), _mem()
+    try:
+        ids, charged = await run_in_threadpool(_mem_paid, request, who, "record", len(batch.records),
+                                               lambda terms: m.record(owner, batch, terms["max_records"]))
+    except PermissionError as e:
+        return _err(402, str(e), "insufficient_quota", headers)
+    except MEM.MemoryFull as e:
+        return _err(409, f"{e}. Forget what you no longer need (DELETE /v1/memory) or ask the operator for more", "memory_full", headers)
+    return JSONResponse({"recorded": len(ids), "ids": ids}, headers={**headers, **charged})
 
 
 @app.post("/v1/memory/current")
 async def memory_current(request: Request, authorization: str | None = Header(default=None)):
     """{namespace, keys: [...], as_of?} -> the current value of each key, `trust` / `check` / `unknown`, and why."""
-    if _caller(authorization) is None:
-        return _err(401, "invalid API key", "authentication_error")
+    who, headers, refused = _mem_start(request, authorization)
+    if refused:
+        return refused
     q, bad = await _mem_body(request, MEM.CurrentQuery)
     if bad:
         return bad
     owner, m = _mem_owner(authorization), _mem()
-    out = await run_in_threadpool(lambda: [m.current(owner, q.namespace, k, q.as_of) for k in q.keys])
-    return {"namespace": q.namespace, "facts": out}
+    try:
+        out, charged = await run_in_threadpool(_mem_paid, request, who, "current", len(q.keys),
+                                               lambda terms: [m.current(owner, q.namespace, k, q.as_of) for k in q.keys])
+    except PermissionError as e:
+        return _err(402, str(e), "insufficient_quota", headers)
+    return JSONResponse({"namespace": q.namespace, "facts": out}, headers={**headers, **charged})
 
 
 @app.get("/v1/memory/history")
-def memory_history(namespace: str = "default", key: str = "", authorization: str | None = Header(default=None)):
-    if _caller(authorization) is None:
-        return _err(401, "invalid API key", "authentication_error")
+def memory_history(request: Request, response: Response, namespace: str = "default", key: str = "",
+                   authorization: str | None = Header(default=None)):
+    """Every record of one fact (the newest 400). Free."""
+    who, headers, refused = _mem_start(request, authorization)
+    if refused:
+        return refused
+    response.headers.update(headers)
     if not key:
         return _err(400, "'key' is required")
     return {"namespace": namespace, "key": key, "records": _mem().history(_mem_owner(authorization), namespace, key)}
 
 
 @app.delete("/v1/memory")
-def memory_forget(namespace: str = "default", key: str = "", authorization: str | None = Header(default=None)):
-    """Forget one key, or the whole namespace when no key is given."""
-    if _caller(authorization) is None:
-        return _err(401, "invalid API key", "authentication_error")
+def memory_forget(request: Request, response: Response, namespace: str = "default", key: str = "",
+                  authorization: str | None = Header(default=None)):
+    """Forget one key, or the whole namespace when no key is given. Free, so a full or unpaid memory can be emptied."""
+    who, headers, refused = _mem_start(request, authorization)
+    if refused:
+        return refused
+    response.headers.update(headers)
     return {"deleted": _mem().forget(_mem_owner(authorization), namespace, key or None)}
 
 
@@ -479,7 +542,8 @@ async def chat(request: Request, authorization: str | None = Header(default=None
     if bill:
         upstream = float(usage.get("upstream_cost_usd") or 0.0)
         amount = B.final_charge(bill["estimate"], 0.0 if byok else upstream, byok)
-        left = B.charge(who["key_hash"], model, amount, 0.0 if byok else upstream, bill["documents"], bill["verify"], byok)
+        left = B.charge(who["key_hash"], model, amount, 0.0 if byok else upstream, bill["documents"], bill["verify"], byok,
+                        getattr(request.state, "rid", ""))
         usage["charged_usd"] = round(amount, 6)
         rl_headers = {**rl_headers, "x-liminal-charged-usd": f"{amount:.6f}", "x-liminal-credit-remaining-usd": f"{left:.6f}"}
     if byok:
@@ -488,3 +552,29 @@ async def chat(request: Request, authorization: str | None = Header(default=None
     if body.get("stream"):
         return StreamingResponse(_stream(out), media_type="text/event-stream", headers=rl_headers)
     return JSONResponse(out, headers=rl_headers)
+
+
+app.state.memory = _mem
+AR.install(app)   # accounts for the web app: /v1/auth/*, /v1/account/*
+
+
+# --- The web app (site/, React). Registered last, so every API route above wins. -------------------------------------
+# `npm run build` in site/ writes site/dist; the Docker image builds it. /assets/* are the built files; any other GET
+# that is not an API path returns index.html, so app routes (/dashboard, /login, ...) load the app.
+SITE_DIST = Path(os.environ.get("LIMINAL_SITE_DIST", str(ROOT / "site" / "dist")))
+_API_PATHS = ("v1/", "v1", "health", "ready", "skill.md", "docs", "redoc", "openapi.json")
+if (SITE_DIST / "index.html").is_file():
+    from fastapi.responses import FileResponse
+    from fastapi.staticfiles import StaticFiles
+    if (SITE_DIST / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=SITE_DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def web_app(path: str):
+        if path.startswith(_API_PATHS):
+            return _err(404, f"no such endpoint: /{path}", "not_found_error")
+        f = (SITE_DIST / path).resolve()
+        if path and f.is_file() and SITE_DIST.resolve() in f.parents:   # a file in dist (favicon, robots.txt, ...)
+            return FileResponse(f)
+        return FileResponse(SITE_DIST / "index.html")
+

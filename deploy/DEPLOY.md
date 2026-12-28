@@ -17,6 +17,15 @@ Needs: a VPS with 2 vCPU / 2 GB RAM or more (no GPU), Docker with the compose pl
     docker compose -f deploy/docker-compose.yml exec liminal python -m liminal_api.admin list
     docker compose -f deploy/docker-compose.yml exec liminal python -m liminal_api.admin disable --name acme
 
+Memory limits and prices, changed without a restart (leave out `--name` to change them for every key):
+
+    docker compose -f deploy/docker-compose.yml exec liminal python -m liminal_api.admin settings --name acme
+    docker compose -f deploy/docker-compose.yml exec liminal python -m liminal_api.admin set memory-cap 50000 --name acme
+    docker compose -f deploy/docker-compose.yml exec liminal python -m liminal_api.admin set memory-billing off --name acme
+
+Web-app accounts (one balance for all of an account's keys): `create-account --email E --credit 10`,
+`top-up-account --email E --amount 20`, `set-password --email E`, `accounts`, run the same way.
+
 The key is printed once; send it to the customer securely. A call the balance cannot cover gets HTTP 402
 (`insufficient_quota`) before any upstream LLM call is made. Customers see their balance at `GET /v1/usage` and in
 the `x-liminal-credit-remaining-usd` header of every reply.
@@ -30,4 +39,4 @@ Bring your own key: customers may send `X-Upstream-Key` (and optionally `X-Upstr
   `docker cp $(docker compose -f deploy/docker-compose.yml ps -q liminal):/app/data/liminal.db ./liminal-backup.db`
 - Updates: `git pull && docker compose -f deploy/docker-compose.yml up -d --build` (the database volume is kept).
 
-- **Agent memory** (`/v1/memory/*`) keeps its records in SQLite at `LIMINAL_MEMORY_DB`: mount it on a persistent volume (e.g. `-e LIMINAL_MEMORY_DB=/data/memory.db -v liminal-data:/data`) or records are lost when the container is replaced.
+- **Agent memory** (`/v1/memory/*`) keeps its records in SQLite at `LIMINAL_MEMORY_DB`: `docker-compose.yml` puts it on the saved volume (`/app/data/memory.db`). Without compose, mount it on a persistent volume yourself, or records are lost when the container is replaced. Back it up like the billing database.

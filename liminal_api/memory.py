@@ -103,6 +103,10 @@ def _norm(v: str) -> str:
     return _nfc(v.lower()) if _plain(v) else v
 
 
+class MemoryFull(Exception):
+    """The batch would take the owner past its record cap. Nothing from it was stored."""
+
+
 class Memory:
     def __init__(self, db: str | None = None):
         self.db = db or os.environ.get("LIMINAL_MEMORY_DB", str(Path(__file__).resolve().parent / "memory.db"))
@@ -122,15 +126,25 @@ class Memory:
     def owner(api_key: str) -> str:
         return hashlib.sha256(("liminal-memory|" + (api_key or "")).encode()).hexdigest()[:24]
 
-    def record(self, owner: str, batch: RecordBatch) -> list[int]:
-        ids = []
+    def count(self, owner: str) -> int:
         with self.lock:
+            return self.con.execute("SELECT COUNT(*) FROM records WHERE owner=?", (owner,)).fetchone()[0]
+
+    def record(self, owner: str, batch: RecordBatch, cap: int | None = None) -> list[int]:
+        """Store the whole batch, or none of it (MemoryFull) when the owner would hold more than `cap` records."""
+        ids = []
+        with self.lock, self.con:                # `with con` commits, or rolls back when something raises
+            self.con.execute("BEGIN IMMEDIATE")  # no other process can add records between the count and the insert
+            if cap is not None:
+                n = self.con.execute("SELECT COUNT(*) FROM records WHERE owner=?", (owner,)).fetchone()[0]
+                if n + len(batch.records) > cap:
+                    raise MemoryFull(f"memory is full: this key holds {n} of {cap} records and the request adds "
+                                     f"{len(batch.records)}; nothing was stored")
             for r in batch.records:
                 cur = self.con.execute("INSERT INTO records (owner, ns, key, value, source, step, quote, ts) VALUES "
                                        "(?,?,?,?,?,?,?,?)", (owner, _nfc(r.namespace), _nfc(r.key), r.value, r.source, r.step,
                                                              r.quote, time.time()))
                 ids.append(cur.lastrowid)
-            self.con.commit()
         return ids
 
     def history(self, owner, ns, key, as_of=None):
@@ -144,6 +158,13 @@ class Memory:
         if rows and all(r["step"] is not None for r in rows):   # the agent's clock when every record has one
             rows.sort(key=lambda r: (r["step"], r["id"]))
         return rows
+
+    def browse(self, owner, limit=50, offset=0) -> list[dict]:
+        """The facts one owner has recorded, most recently written first (for the web app's history page)."""
+        with self.lock:
+            rows = self.con.execute("SELECT ns, key, COUNT(*), MAX(ts) FROM records WHERE owner=? GROUP BY ns, key "
+                                    "ORDER BY MAX(id) DESC LIMIT ? OFFSET ?", (owner, limit, offset)).fetchall()
+        return [dict(zip(("namespace", "key", "records", "last_recorded"), r)) for r in rows]
 
     def forget(self, owner, ns, key=None) -> int:
         with self.lock:

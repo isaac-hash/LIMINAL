@@ -1,0 +1,21 @@
+# LIMINAL web app
+
+React (Vite + TypeScript, React Router). Landing page, live demo, sign-in, dashboard (credit and
+usage by model), request and memory history, API keys. Planned: docs.
+
+```bash
+cd site
+npm install
+npm run dev          # http://localhost:5173 - API calls go to http://127.0.0.1:8088 (set LIMINAL_API to change)
+npm run build        # -> site/dist, which the API serves at / (with every app route falling back to index.html)
+```
+
+- `src/App.tsx`: routes. Add a page under `src/pages/<name>/` and a `<Route>` here.
+- `src/lib/api.ts`: typed client for the API (`health`, `models`, `usage`, memory). Pages call the API with relative
+  URLs, so the same build works on any host the API runs on.
+- `src/pages/account/`: `Login.tsx` (`/login`, `/signup`), `AccountLayout.tsx` (header, and the guard that sends signed-out
+  visitors to `/login`), `Dashboard.tsx`, `History.tsx`, `Keys.tsx`, `shared.tsx` (`useLoad`, formatting). They use the
+  `account` client in `api.ts`, which signs in with a cookie and never sends an API key. The server needs
+  `LIMINAL_BILLING=1` (see the main README, "Accounts"). Backend: `liminal_api/account_routes.py`, `accounts.py`.
+- `src/pages/landing/`: the landing page. `Landing.jsx` (markup, generated once from the Design file by
+  `tools/to_jsx.py`, now edited by hand), `landingLogic.js` (its animations and interactions), `landing.css`.

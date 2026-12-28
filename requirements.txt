@@ -1,0 +1,8 @@
+# torch: install the CPU build first (pip install torch --index-url https://download.pytorch.org/whl/cpu)
+numpy
+fastapi
+uvicorn[standard]
+httpx
+pydantic>=2
+# tests
+pytest

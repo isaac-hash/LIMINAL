@@ -177,8 +177,9 @@ identifies the call; include it when reporting a problem.
 |---|---|
 | 400 / 422 | your request is wrong; the message names the field. Fix it; do not retry unchanged |
 | 401 | bad key: stop and tell the user |
-| 402 | out of credit: stop and tell the user |
+| 402 | out of credit: stop and tell the user. For memory, nothing was recorded or answered: treat the fact as `unknown` |
 | 404 | unknown model: use `liminal/decide`, `liminal/decide-2` or `liminal/documents` |
+| 409 | `memory_full`: this key's memory is at its cap and nothing was stored. Tell the user; forget records only if they agree |
 | 413 | body too large: split the claims or documents across calls |
 | 429 | rate limit: wait (honour `Retry-After` if present), then retry |
 | 500 | engine error: retry once; then report with the request id |
