@@ -172,7 +172,7 @@ SETTINGS = {
     "memory-cap": ("LIMINAL_MEMORY_CAP", "100000", _cap),                                # records one key may hold
     "memory-billing": ("LIMINAL_MEMORY_BILLING", "on", _switch),
     "memory-record-price": ("LIMINAL_PRICE_MEMORY_RECORD_PER_1K", "0.01", _usd),         # per 1,000 records stored
-    "memory-current-price": ("LIMINAL_PRICE_MEMORY_CURRENT_PER_1K", "0.10", _usd),       # per 1,000 facts asked for
+    "memory-current-price": ("LIMINAL_PRICE_MEMORY_CURRENT_PER_1K", "0.05", _usd),       # per 1,000 facts asked for
 }
 
 

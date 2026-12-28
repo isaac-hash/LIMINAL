@@ -11,7 +11,7 @@ Memory limits and prices, changed while the server runs (for every key, or for o
     python -m liminal_api.admin set memory-cap 50000 [--name acme]     # records a key may hold; `off` = no cap
     python -m liminal_api.admin set memory-billing off [--name acme]   # or `on`
     python -m liminal_api.admin set memory-record-price 0.01           # USD per 1,000 records stored
-    python -m liminal_api.admin set memory-current-price 0.10          # USD per 1,000 facts asked for
+    python -m liminal_api.admin set memory-current-price 0.05          # USD per 1,000 facts asked for
     python -m liminal_api.admin reset memory-cap [--name acme]         # back to the server's or the default value
 
 Web-app accounts (one balance shared by all of the account's keys; passwords are asked for, never put on the command line):

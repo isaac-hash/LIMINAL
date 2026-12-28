@@ -144,7 +144,7 @@ They apply to prepaid keys. Keys in `LIMINAL_API_KEYS`, and a server run without
 | `memory-cap` | 100000 | `LIMINAL_MEMORY_CAP` | records one key may hold; `off` = no cap |
 | `memory-billing` | on | `LIMINAL_MEMORY_BILLING` | `off` = memory is free |
 | `memory-record-price` | 0.01 | `LIMINAL_PRICE_MEMORY_RECORD_PER_1K` | USD per 1,000 records stored |
-| `memory-current-price` | 0.10 | `LIMINAL_PRICE_MEMORY_CURRENT_PER_1K` | USD per 1,000 facts asked for (each entry of `keys`) |
+| `memory-current-price` | 0.05 | `LIMINAL_PRICE_MEMORY_CURRENT_PER_1K` | USD per 1,000 facts asked for (each entry of `keys`) |
 
 An admin changes them on the running server, for every key or for one; the next request uses the new value. A key's own
 value wins over the server's, and the server's over the environment's.

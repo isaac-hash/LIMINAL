@@ -76,9 +76,9 @@ def test_memory_is_billed_per_record_and_per_fact():
     r = record(key, 10)
     assert float(r.headers["x-liminal-charged-usd"]) == pytest.approx(10 * 0.01 / 1000)
     r = current(key, "k0", "k1", "k2")
-    assert float(r.headers["x-liminal-charged-usd"]) == pytest.approx(3 * 0.10 / 1000)
+    assert float(r.headers["x-liminal-charged-usd"]) == pytest.approx(3 * 0.05 / 1000)
     u = C.get("/v1/usage", headers=h(key)).json()
-    assert u["credit_remaining_usd"] == pytest.approx(1 - 0.0001 - 0.0003)
+    assert u["credit_remaining_usd"] == pytest.approx(1 - 0.0001 - 0.00015)
     assert {m: x["requests"] for m, x in u["by_model"].items()} == {"liminal/memory-record": 1, "liminal/memory-current": 1}
     assert C.get("/v1/memory/history", params={"namespace": "n", "key": "k0"}, headers=h(key)).status_code == 200
     assert C.delete("/v1/memory", params={"namespace": "n"}, headers=h(key)).status_code == 200
