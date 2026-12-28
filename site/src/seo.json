@@ -1,0 +1,16 @@
+{
+  "site": "https://lmnl.naijacloud.app",
+  "pages": [
+    { "path": "/", "index": true, "title": "LIMINAL: the reliability layer for RAG and AI agents",
+      "description": "LIMINAL decides which value to believe when your sources disagree, and tells your agent when it is safe to act. OpenAI-compatible, from $0.10 per 1,000 calls." },
+    { "path": "/demo", "index": true, "title": "Live demo: which source should your AI believe? | LIMINAL",
+      "description": "Watch LIMINAL pick between conflicting figures and catch an AI agent's false \"tests pass\" claim. Real calls, no API key needed." },
+    { "path": "/signup", "index": true, "title": "Create an account | LIMINAL",
+      "description": "Create a LIMINAL account to get API keys. Prepaid credits, no subscription." },
+    { "path": "/login", "index": false, "title": "Sign in | LIMINAL", "description": "Sign in to your LIMINAL account." },
+    { "path": "/dashboard", "index": false, "title": "Dashboard | LIMINAL", "description": "Credit and usage." },
+    { "path": "/history", "index": false, "title": "History | LIMINAL", "description": "Requests and memory." },
+    { "path": "/keys", "index": false, "title": "API keys | LIMINAL", "description": "Your API keys." },
+    { "path": "/admin", "index": false, "title": "Admin | LIMINAL", "description": "Admin." }
+  ]
+}

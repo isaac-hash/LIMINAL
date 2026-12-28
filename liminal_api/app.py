@@ -607,7 +607,7 @@ app.include_router(demo.router)   # the public demo page's fixed examples: /v1/d
 
 # --- The web app (site/, React). Registered last, so every API route above wins. -------------------------------------
 # `npm run build` in site/ writes site/dist; the Docker image builds it. /assets/* are the built files; any other GET
-# that is not an API path returns index.html, so app routes (/dashboard, /login, ...) load the app.
+# that is not an API path returns that page's HTML (/dashboard -> dashboard.html), or the "not found" page with status 404.
 SITE_DIST = Path(os.environ.get("LIMINAL_SITE_DIST", str(ROOT / "site" / "dist")))
 _API_PATHS = ("v1/", "v1", "health", "ready", "skill.md", "docs", "redoc", "openapi.json")
 if (SITE_DIST / "index.html").is_file():
@@ -616,12 +616,17 @@ if (SITE_DIST / "index.html").is_file():
     if (SITE_DIST / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=SITE_DIST / "assets"), name="assets")
 
-    @app.get("/{path:path}", include_in_schema=False)
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)     # link previews ask with HEAD
     def web_app(path: str):
         if path.startswith(_API_PATHS):
             return _err(404, f"no such endpoint: /{path}", "not_found_error")
         f = (SITE_DIST / path).resolve()
         if path and f.is_file() and SITE_DIST.resolve() in f.parents:   # a file in dist (favicon, robots.txt, ...)
             return FileResponse(f)
+        page = (SITE_DIST / f"{path.strip('/')}.html").resolve()        # the build writes one HTML file per page (site/tools/prerender.ts)
+        if path and page.is_file() and SITE_DIST.resolve() in page.parents:
+            return FileResponse(page)
+        if path and (SITE_DIST / "404.html").is_file():
+            return FileResponse(SITE_DIST / "404.html", status_code=404)
         return FileResponse(SITE_DIST / "index.html")
 

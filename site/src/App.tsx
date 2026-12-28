@@ -1,9 +1,11 @@
-import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
+import { page } from "./lib/page";
 import NotFound from "./pages/NotFound";
+import seo from "./seo.json";
 
-const Landing = lazy(() => import("./pages/landing/Landing"));
-const Demo = lazy(() => import("./pages/demo/Demo"));
+const Landing = page(() => import("./pages/landing/Landing"));
+const Demo = page(() => import("./pages/demo/Demo"));
 const Login = lazy(() => import("./pages/account/Login"));
 const AccountLayout = lazy(() => import("./pages/account/AccountLayout"));
 const Dashboard = lazy(() => import("./pages/account/Dashboard"));
@@ -11,8 +13,13 @@ const History = lazy(() => import("./pages/account/History"));
 const Keys = lazy(() => import("./pages/account/Keys"));
 const Admin = lazy(() => import("./pages/account/Admin"));
 
-// One route per page. Pages that need a signed-in user go under AccountLayout, which sends everyone else to /login.
+/** The pages whose text is already in the HTML: load them before the first render. */
+export const preload = (path: string) => ({ "/": Landing, "/demo": Demo })[path]?.preload();
+
+// One route per page, and its title in seo.json. Pages that need a signed-in user go under AccountLayout, which sends everyone else to /login.
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => { document.title = seo.pages.find((p) => p.path === pathname)?.title ?? "Page not found | LIMINAL"; }, [pathname]);
   return (
     <Suspense fallback={null}>
       <Routes>

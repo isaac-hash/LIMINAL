@@ -1,0 +1,38 @@
+# LIMINAL
+
+> LIMINAL is a reliability layer for RAG systems and AI agents. When sources disagree, it decides which value to believe and labels the answer `trust` (safe to act on) or `check` (confirm first). It is an OpenAI-compatible HTTP API that works next to any LLM.
+
+A language model reads the documents; LIMINAL weighs the claims it found by who said them, how they agree or contradict, and any sums that must add up. The deciding step is a small graph-based model that runs on a CPU, not another LLM call.
+
+## What it does
+
+- **Decide between conflicting figures** (`liminal/decide`): send claims with their sources, get the value to believe, a confidence, the label, and the claims it set aside with the reason.
+- **Answer from documents that disagree** (`liminal/documents`): send a question and up to 24 documents. An LLM reads each one and LIMINAL decides.
+- **Agent memory** (`/v1/memory`): records facts as an agent works and says whether the current value is backed by a tool or a user, or only by the agent's own word. An agent's false "tests pass" stays `check` until a tool shows it.
+
+## Example
+
+Question: how many MSMEs are there in Nigeria? An official survey says 39,654,385, a news site citing it says 39,700,000, a startup blog says 73,000,000, and a Lagos-only report says 3,200,000. LIMINAL answers 39,654,385 with the label `trust`, and sets the Lagos figure aside because it covers a different place.
+
+## Price (USD, prepaid credits, no subscription)
+
+- `liminal/decide`: $0.10 per 1,000 calls
+- `liminal/documents`: $0.10 per 1,000 documents read, or $0.03 with your own model key; verify mode adds $0.50 per 1,000 calls
+
+## Results we publish
+
+Our own benchmark, arithmetic over conflicting figures: DeepSeek with LIMINAL 91% at $0.38 per 1,000 questions; Claude Opus 5.5 alone 69% at $30.35.
+Where it loses: on messy real-world documents (RAMDocs), Claude Opus alone scores 72% and LIMINAL 55%.
+
+## When not to use it
+
+When the facts are all certain and nothing conflicts, an LLM alone is as good.
+
+## Links
+
+- [Live demo, no key needed]({site}/demo)
+- [How to call the API: requests, responses and how to act on them]({site}/skill.md)
+- [API reference]({site}/docs) and [OpenAPI schema]({site}/openapi.json)
+- [Create an account and get a key]({site}/signup)
+
+Base URL: `{site}/v1`
