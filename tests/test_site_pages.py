@@ -26,7 +26,7 @@ def test_public_pages_carry_their_text():
     data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', home, re.S)[1])
     assert {x["@type"] for x in data["@graph"]} == {"Organization", "WebSite", "WebAPI"}
     for page in (home, demo):
-        for f in re.findall(r'(?:src|href)="(/[^"]+\.(?:css|js|svg|ico|png|json))"', page):
+        for f in re.findall(r'(?:src|href)="(/[^"]+\.(?:css|js|svg|ico|png|json)(?:\?v=\d+)?)"', page):
             assert c.get(f).status_code == 200, f
 
 
