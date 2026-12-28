@@ -43,13 +43,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #FFFFFF;outline-offset:3p
 .field-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 58% 42%,transparent 40%,rgba(2,2,3,0.85) 100%)}
 .field-col{position:absolute;top:150px;display:flex;flex-direction:column;gap:64px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#F4F4F5}
 .field-col p{margin:0;line-height:1.6}.field-col b{display:block;font-weight:500;color:#7C7C82}
-.field-col a{color:#F4F4F5;text-decoration:none;border-bottom:2px solid #8B6CFF;padding-bottom:3px}
-.field-col a:hover{color:#B9A6FF;border-color:#B9A6FF}
+.field-links{display:none;pointer-events:auto}
+.field-links a,.field-col a{color:#F4F4F5;text-decoration:none;border-bottom:2px solid #8B6CFF;padding-bottom:3px}
+.field-links a:hover,.field-col a:hover{color:#B9A6FF;border-color:#B9A6FF}
 .field-foot{position:absolute;left:0;right:0;bottom:0;padding:0 40px;pointer-events:none}
 .field-tag{margin:0 0 8px 16px;max-width:520px;font-size:15px;line-height:1.5;color:#B4B4B8}
 .field-tag span{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:22px;color:#F4F4F5}
 .field-word{margin:0 0 -0.2em;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(130px,29.5vw,460px);line-height:0.86;letter-spacing:-0.055em;color:#F4F4F5;white-space:nowrap}
-@media (max-width:900px){.field{height:max(720px,100vh)}.field-tag{margin:0 0 44px}.field-col{display:none}.field-foot{padding:0 16px}}
+@media (max-width:900px){.field{height:max(720px,100vh)}.field-tag{margin:0 0 20px}.field-links{display:flex;gap:24px;margin:0 0 44px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase}.field-col{display:none}.field-foot{padding:0 16px}}
 .wrap{max-width:1240px;margin:0 auto;padding:0 40px;box-sizing:border-box}
 .center{text-align:center}
 .mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#8E8E93}
