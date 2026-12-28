@@ -81,3 +81,38 @@ def test_skill_is_served_without_a_key():
     r = c.get("/skill.md")
     assert r.status_code == 200 and r.text.startswith("---\nname: liminal")
     assert "/v1/memory/current" in r.text and "liminal/decide" in r.text
+
+
+def test_case_only_difference_in_a_path_is_a_disagreement():
+    rec("case", {"key": "file", "value": "src/App.py", "source": "tool", "step": 1},
+        {"key": "file", "value": "src/app.py", "source": "agent", "step": 2})
+    f = cur("case", "file")["file"]
+    assert f["value"] == "src/App.py" and f["decision"] == "check"
+    assert f["other_values"] == ["src/app.py"]
+    rec("case", {"key": "cls", "value": "MyClass", "source": "tool", "step": 1},
+        {"key": "cls", "value": "myclass", "source": "agent", "step": 2})
+    assert cur("case", "cls")["cls"]["decision"] == "check"
+
+
+def test_plain_words_ignore_case_and_keep_the_backed_spelling():
+    rec("word", {"key": "branch", "value": "main", "source": "tool", "step": 1},
+        {"key": "branch", "value": "Main", "source": "agent", "step": 2})
+    f = cur("word", "branch")["branch"]
+    assert f["value"] == "main" and f["decision"] == "trust" and f["other_values"] == []
+
+
+def test_same_text_in_two_unicode_forms_is_one_value_and_one_key():
+    import unicodedata as u
+    nfc, nfd = (u.normalize(x, "Ọjọ́ Ajé") for x in ("NFC", "NFD"))
+    assert nfc != nfd
+    rec("uni", {"key": "day", "value": nfc, "source": "tool", "step": 1}, {"key": "day", "value": nfd, "source": "agent", "step": 2})
+    f = cur("uni", "day")["day"]
+    assert f["decision"] == "trust" and f["value"] == nfc and f["other_values"] == []
+    # a correction filed under the other form of the key must reach the same fact
+    rec("uni", {"key": nfc, "value": "a", "source": "tool", "step": 1}, {"key": nfd, "value": "b", "source": "correction", "step": 2})
+    assert cur("uni", nfc)[nfc]["value"] == "b" and cur("uni", nfd)[nfd]["value"] == "b"
+    # different tone marks are different words
+    rec("uni", {"key": "w", "value": "ọkọ̀", "source": "tool", "step": 1}, {"key": "w", "value": "ọkọ́", "source": "agent", "step": 2})
+    assert cur("uni", "w")["w"]["decision"] == "check"
+    c.delete("/v1/memory", params={"namespace": "uni", "key": nfd}, headers=H)
+    assert cur("uni", nfc)[nfc]["decision"] == "unknown"

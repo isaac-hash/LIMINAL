@@ -6,7 +6,7 @@ check), and the model picks one candidate per quantity. Everything the model saw
 """
 from __future__ import annotations
 
-import itertools, math, re, sys
+import itertools, math, re, sys, unicodedata
 from pathlib import Path
 from typing import Any, Literal
 
@@ -444,6 +444,16 @@ class Engine:
         return {"decisions": out, "engine": "liminal-workspace-v1", "tiers": RATES}
 
 
+def _scope_words(s: str) -> str:
+    """Case-folded words in any script. Letters, combining marks (tone marks, vowel signs), digits and currency signs
+    count; everything else separates words. Text with none of those (such as '%') is compared as it stands."""
+    s = unicodedata.normalize("NFC", unicodedata.normalize("NFC", s).casefold())
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Cf")        # invisible joiners and direction marks
+    out = "".join(f" {ch} " if unicodedata.category(ch) == "Sc" else ch if unicodedata.category(ch)[0] in "LMN" else " "
+                  for ch in s)
+    return " ".join(out.split()) or s.strip()
+
+
 def _scope_norm(x):
     if isinstance(x, bool):
         return str(x).lower()
@@ -452,7 +462,7 @@ def _scope_norm(x):
     try:
         return float(str(x).replace(",", ""))
     except ValueError:
-        return re.sub(r"[^a-z0-9]+", " ", str(x).lower()).strip()
+        return _scope_words(str(x))
 
 
 def _scope_value_ok(have, want) -> bool:
@@ -473,8 +483,9 @@ def _scope_value_ok(have, want) -> bool:
 
 def scope_match(qscope: dict, cscope: dict, strict: bool = False) -> tuple[bool, str]:
     """Does a claim's stated scope fit the quantity's? Keys the claim leaves out pass unless strict."""
+    folded = {_scope_words(str(k)): v for k, v in cscope.items()}
     for key, want in qscope.items():
-        have = cscope.get(key)
+        have = cscope[key] if key in cscope else folded.get(_scope_words(str(key)))
         if have in (None, ""):
             if strict:
                 return False, f"does not state {key}"

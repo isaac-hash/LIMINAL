@@ -42,7 +42,8 @@ disagrees are excluded before LIMINAL weighs anything, and listed per decision u
 - **Keys** are free: place, year, survey, unit, counts, base_year, and so on. Matching is case-insensitive.
 - **Lists and ranges:** a list accepts any of its values, and `{"min": .., "max": ..}` gives a numeric range.
 - **Wording:** a text value passes if every word the quantity asks for appears in the claim's value (`"micro
-  enterprises"` matches `"registered micro enterprises"`).
+  enterprises"` matches `"registered micro enterprises"`). Every script is compared, with tone marks and currency
+  signs; text typed without its tone marks (`Abeokuta` for `Abẹ́òkúta`) does not match, so list both spellings.
 - **Unstated keys:** a claim that doesn't state a key passes, unless the quantity sets `"scope_strict": true`.
 - **Nothing in scope:** if no claim matches, the decision comes back with `value: null` and `check`.
 - **No scope, no change:** requests without `scope` behave exactly as before.
@@ -121,6 +122,9 @@ curl -s $URL/v1/memory/current -H "Authorization: Bearer $KEY" -d '{"namespace":
   at an earlier step. `GET /v1/memory/history?namespace=&key=` lists the records; `DELETE /v1/memory?namespace=&key=`
   forgets a key (or the whole namespace without `key`).
 - `trust` needs a `tool`, `user` or `correction` record behind the chosen value: the agent's word alone is `check`.
+- Letter case is ignored only for plain words (`Main` = `main`). In paths, identifiers and mixed-case names
+  (`src/App.py`) a difference in case is a different value. The value comes back spelled as the newest `tool`, `user` or
+  `correction` record has it. Composed and combining Unicode forms are the same text, in keys and namespaces too.
 - Memories are separate per API key and namespace. Store: SQLite at `LIMINAL_MEMORY_DB` (default
   `liminal_api/memory.db`; put it on a persistent volume in Docker).
 - Measured (SUMMARY BC/BD): 36 real SWE-bench agent runs, tool facts by hooks, beliefs by a one-step LLM recorder, a

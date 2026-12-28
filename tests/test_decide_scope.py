@@ -55,3 +55,24 @@ def test_all_claims_out_of_scope_returns_check_with_reasons():
                           claims=[{"quantity": "x", "value": 5, "source_type": "official", "scope": {"place": "Abuja"}}])
     d = ENGINES["decide"].decide(req)["decisions"][0]
     assert d["value"] is None and d["trust"] == "check" and len(d["excluded"]) == 1
+
+
+@pytest.mark.parametrize("want, other", [("አዲስ አበባ", "ሐዋሳ"), ("القاهرة", "الخرطوم"), ("ọkọ̀", "ọkọ́"), ("ƙasa", "ɗasa"),
+                                         ("Ọ̀yọ́", "Ọ̀ṣun"), ("₦", "$"), ("₦ million", "$ million"), ("%", "‰")])
+def test_scope_compares_every_script(want, other):
+    import unicodedata as u
+    assert not D.scope_match({"place": want}, {"place": other})[0]
+    assert D.scope_match({"place": want}, {"place": want})[0]
+    assert D.scope_match({"place": u.normalize("NFC", want)}, {"place": u.normalize("NFD", want)})[0]
+    req = D.DecideRequest(quantities=[{"id": "q", "scope": {"place": want}}], claims=[
+        {"quantity": "q", "value": 10, "source": "a", "source_type": "news", "scope": {"place": want}},
+        {"quantity": "q", "value": 99, "source": "b", "source_type": "official", "scope": {"place": other}}])
+    d = ENGINES["decide"].decide(req)["decisions"][0]
+    assert d["value"] == 10 and len(d["excluded"]) == 1
+
+
+def test_scope_words_and_keys_in_other_scripts():
+    import unicodedata as u
+    assert D.scope_match({"place": "አበባ"}, {"place": "አዲስ አበባ"})[0]              # word subset still works
+    nfc, nfd = (u.normalize(x, "ìlú") for x in ("NFC", "NFD"))
+    assert not D.scope_match({nfc: "Lagos"}, {nfd: "Kano"})[0]                    # a key in the other form is not "unstated"

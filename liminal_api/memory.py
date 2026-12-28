@@ -16,7 +16,7 @@ Store: SQLite (LIMINAL_MEMORY_DB, default memory.db next to the API), one memory
 """
 from __future__ import annotations
 
-import hashlib, json, os, sqlite3, threading, time
+import hashlib, json, os, sqlite3, threading, time, unicodedata
 from collections import defaultdict
 from pathlib import Path
 from typing import Literal
@@ -86,8 +86,21 @@ def _features(vis, n):
     return out
 
 
+def _nfc(s: str) -> str:
+    """One Unicode form, so the same text typed as composed or combining characters is the same text."""
+    return unicodedata.normalize("NFC", s)
+
+
+def _plain(v: str) -> bool:
+    """Ordinary words (main, Passing, NOT FOUND), where case carries no meaning. Paths, identifiers, versions and
+    mixed-case names (src/App.py, MAX_SIZE, MyClass) are not: there a difference in case is a different value."""
+    letters = "".join(ch for ch in v if unicodedata.category(ch)[0] != "M" and ch not in "-'")
+    return all(w.isalpha() and w in (w.lower(), w.upper(), w.capitalize()) for w in letters.split())
+
+
 def _norm(v: str) -> str:
-    return " ".join(str(v).split()).strip().strip("'\"`").rstrip("/").lower()
+    v = " ".join(_nfc(str(v)).split()).strip().strip("'\"`").rstrip("/")
+    return _nfc(v.lower()) if _plain(v) else v
 
 
 class Memory:
@@ -114,7 +127,7 @@ class Memory:
         with self.lock:
             for r in batch.records:
                 cur = self.con.execute("INSERT INTO records (owner, ns, key, value, source, step, quote, ts) VALUES "
-                                       "(?,?,?,?,?,?,?,?)", (owner, r.namespace, r.key, r.value, r.source, r.step,
+                                       "(?,?,?,?,?,?,?,?)", (owner, _nfc(r.namespace), _nfc(r.key), r.value, r.source, r.step,
                                                              r.quote, time.time()))
                 ids.append(cur.lastrowid)
             self.con.commit()
@@ -123,7 +136,7 @@ class Memory:
     def history(self, owner, ns, key, as_of=None):
         with self.lock:
             rows = self.con.execute("SELECT id, value, source, step, quote FROM records WHERE owner=? AND ns=? AND key=? "
-                                    "ORDER BY id DESC LIMIT ?", (owner, ns, key, MAX_RECORDS_PER_KEY)).fetchall()
+                                    "ORDER BY id DESC LIMIT ?", (owner, _nfc(ns), _nfc(key), MAX_RECORDS_PER_KEY)).fetchall()
         rows = [dict(zip(("id", "value", "source", "step", "quote"), r)) for r in reversed(rows)]
         if as_of is not None:
             rows = [r for r in rows if r["step"] is None or r["step"] <= as_of]
@@ -134,9 +147,9 @@ class Memory:
 
     def forget(self, owner, ns, key=None) -> int:
         with self.lock:
-            q, a = ("DELETE FROM records WHERE owner=? AND ns=?", [owner, ns])
+            q, a = ("DELETE FROM records WHERE owner=? AND ns=?", [owner, _nfc(ns)])
             if key:
-                q += " AND key=?"; a.append(key)
+                q += " AND key=?"; a.append(_nfc(key))
             n = self.con.execute(q, a).rowcount; self.con.commit()
         return n
 
@@ -164,11 +177,13 @@ class Memory:
         val = orig.get(d["value"])
         chosen = [r for r in firm if _norm(r["value"]) == _norm(val or "")]
         backed = any(r["source"] in BACKED for r in chosen)
+        if chosen:                       # spelled as the newest tool / user / correction record has it, not the agent
+            val = ([r for r in chosen if r["source"] in BACKED] or chosen)[-1]["value"]
         others = sorted({r["value"] for r in firm if _norm(r["value"]) != _norm(val or "")})
         last_chosen = max((i for i, r in enumerate(firm) if _norm(r["value"]) == _norm(val or "")), default=-1)
         contra = [r for i, r in enumerate(firm) if i > last_chosen and _norm(r["value"]) != _norm(val or "")]
         decision = "trust" if d["trust"] == "trust" and backed else "check"
-        why = ("backed by " + "/".join(sorted({r["source"] for r in chosen})) if decision == "trust" else
+        why = ("backed by " + " and ".join(sorted({r["source"] for r in chosen if r["source"] in BACKED})) if decision == "trust" else
                "only the agent's own word supports it" if not backed else
                "a later record disagrees (" + ", ".join(f"{r['source']}: {r['value']}" for r in contra[-2:]) + ")" if contra
                else "the records disagree")

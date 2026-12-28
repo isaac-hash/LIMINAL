@@ -113,6 +113,7 @@ observation and let LIMINAL decide.
 - **key**: short, stable, snake_case names you reuse: `test_status`, `package_manager`, `db_engine`,
   `deploy_target`, `api_base_url`. The same thing must always get the same key.
 - **value**: normalised and short: `passing` / `failing`, `bun`, `/workspace/app`. One value per record.
+  Copy paths and identifiers with their exact upper and lower case: `src/App.py` and `src/app.py` are different values.
 - **step**: your own step or turn counter, increasing. Send it whenever you can; without it, arrival order is used.
 - **namespace**: one per project, repository or user. Memories are separate per API key and namespace.
 - **quote**: a few words of evidence (the line of output, the user's words). Under 500 characters.
