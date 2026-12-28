@@ -7,7 +7,7 @@ A language model reads the documents; LIMINAL weighs the claims it found by who 
 ## What it does
 
 - **Decide between conflicting figures** (`liminal/decide`): send claims with their sources, get the value to believe, a confidence, the label, and the claims it set aside with the reason.
-- **Answer from documents that disagree** (`liminal/documents`): send a question and up to 24 documents. An LLM reads each one and LIMINAL decides.
+- **Answer from documents that disagree** (`liminal/documents`): send a question and up to 24 documents. An LLM reads each one and LIMINAL decides. The label is always `check` unless you ask for verify mode, where an LLM also answers alone and both must agree for `trust`.
 - **Agent memory** (`/v1/memory`): records facts as an agent works and says whether the current value is backed by a tool or a user, or only by the agent's own word. An agent's false "tests pass" stays `check` until a tool shows it.
 
 ## Example

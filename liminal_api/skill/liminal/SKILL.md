@@ -7,7 +7,7 @@ description: Use the LIMINAL API to decide which value to believe from conflicti
 
 LIMINAL decides between conflicting claims and says whether its answer is safe to act on:
 `trust` (act on it), `check` (confirm first), or for memory `unknown` (nothing recorded).
-Base URL: `$LIMINAL_URL` (e.g. `https://api.example.com`). Every call except `/health` and `/ready`:
+Base URL: `https://lmnl.naijacloud.app`, written `$LIMINAL_URL` below (OpenAI clients: add `/v1`). Every call except `/health` and `/ready`:
 `Authorization: Bearer $LIMINAL_API_KEY`, JSON body. Keep the key in the environment; never print or log it.
 
 ## Pick the endpoint
@@ -15,7 +15,7 @@ Base URL: `$LIMINAL_URL` (e.g. `https://api.example.com`). Every call except `/h
 | You have | Use |
 |---|---|
 | Several figures for the same quantity from sources of different reliability (prices, counts, totals, rates) | `POST /v1/chat/completions`, model `liminal/decide` |
-| Long chains of linked figures (A = B + C, C = D - E, ... more than ~8 links) | same, model `liminal/decide-2` |
+| Long chains of linked figures (A = B + C, C = D - E, ... more than ~8 links; tested to 32) | same, model `liminal/decide-2` (same answers as `liminal/decide` on ordinary requests) |
 | A question and several documents that may disagree | same, model `liminal/documents` |
 | An agent working over many steps that must know the current state of things (test status, config, user preferences, decisions) | `/v1/memory/record` while working, `/v1/memory/current` before acting |
 
@@ -84,10 +84,17 @@ result = r.json()["liminal"]          # structured result; choices[0].message.co
 ## 2. liminal/documents
 
 Same endpoint and message format; the content is `{"question": "...", "documents": ["...", "..."], "verify": false}`
-(or plain text: `Question: ...` then `Document 1: ...`). Send the raw documents, not your summary of them.
+(or plain text: `Question: ...` then `Document 1: ...`). Up to 24 documents. Send the raw documents, not your summary of them.
 Response (`r.json()["liminal"]`): `answers`, `trust`, `candidates` (`answer`, `probability`, `documents` = 1-based
-indexes), `per_document` (what each document said), `usage`. Act on `trust` / `check` exactly as for decide, and
-point to the documents behind the chosen answer. Set `verify: true` for a second reading when a wrong answer is costly.
+indexes), `per_document` (what each document said), `usage`. `answers` is a list: it can hold more than one answer, or
+`["unknown"]`. Point to the documents behind the chosen answer.
+
+**Without `verify` the label is always `check`.** To be able to get `trust`, set `verify: true`: a language model also
+answers the question on its own, and the label is `trust` only when both give the same answers. When they differ, `answers`
+holds the language model's answer, the label is `check`, and `note` says so. Use it when you need to act on the answer.
+
+To have the documents read on your own model key, send it in the `X-Upstream-Key` header (OpenRouter by default; other
+OpenAI-compatible providers with `X-Upstream-Base` and `X-Upstream-Model`).
 
 ## 3. Agent memory (/v1/memory)
 
@@ -185,6 +192,10 @@ identifies the call; include it when reporting a problem.
 | 500 | engine error: retry once; then report with the request id |
 | 503 | the database is briefly unreachable: wait `Retry-After` seconds, then retry. A memory record may already be stored |
 | 502 | upstream LLM failed (documents only): retry once after a few seconds |
+
+Price (USD, prepaid): decide and decide-2 $0.10 per 1,000 calls; documents $0.10 per 1,000 documents read ($0.03 with your
+own model key), plus $0.50 per 1,000 calls with `verify` ($0.03 with your own key); memory $0.01 per 1,000 records and
+$0.05 per 1,000 facts asked for. Limits per key: 600 requests a minute for decide and for memory, 60 for documents.
 
 Health: `GET /health` (alive), `GET /ready` (models verified). `GET /v1/usage` shows remaining credit on prepaid keys.
 

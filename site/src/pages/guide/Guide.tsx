@@ -74,7 +74,7 @@ export default function Guide() {
           <p>The request goes in the message as a JSON string. The answer comes back the same way, and also as an object under <code>liminal</code> in the raw response.</p>
           <Table head={["You have", "Use"]} rows={[
             ["Several figures for the same thing", <code>liminal/decide</code>],
-            ["Long chains of linked figures (more than about 8 links)", <code>liminal/decide-2</code>],
+            ["Long chains of linked figures (more than about 8 links, tested to 32)", <code>liminal/decide-2</code>],
             ["A question, and documents that may disagree", <code>liminal/documents</code>],
             ["An agent that must know what is true right now", <code>/v1/memory</code>]]} />
 
@@ -105,8 +105,10 @@ export default function Guide() {
           <h2 id="documents">Answer from documents that disagree</h2>
           <p>Send a question and up to 24 documents. A language model reads each one, then LIMINAL decides.</p>
           <Code name="Python">{DOCS}</Code>
-          <p>The answer lists what each document said in <code>per_document</code>. Add <code>"verify": true</code> for a second reading when a wrong answer is costly.
-            To use your own OpenRouter key, send it in the <code>X-Upstream-Key</code> header.</p>
+          <p>The answer lists what each document said in <code>per_document</code>. </p>
+          <p>On its own, this call always returns <code>check</code>. To be able to get <code>trust</code>, add <code>"verify": true</code>: a language model also answers
+            the question by itself, and the label is <code>trust</code> only when both agree. If they differ, you get the language model's answer, marked <code>check</code>.</p>
+          <p>To use your own OpenRouter key, send it in the <code>X-Upstream-Key</code> header.</p>
 
           <h2 id="memory">Agent memory</h2>
           <p>Record facts as your agent works, and say where each came from: <code>tool</code>, <code>user</code>, <code>correction</code>, <code>agent</code> or <code>plan</code>.

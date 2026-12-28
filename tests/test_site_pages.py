@@ -59,3 +59,13 @@ def test_guide_examples_are_what_the_api_answers():
     assert _has(r["liminal"], ex["decided"]) and json.loads(r["choices"][0]["message"]["content"]) == r["liminal"]
     assert c.post("/v1/memory/record", headers=h, json=ex["record"]).status_code == 200
     assert _has(c.post("/v1/memory/current", headers=h, json=ex["ask"]).json(), ex["current"])
+
+
+def test_skill_matches_the_server():
+    from liminal_api import documents as DOC
+    skill = c.get("/skill.md").text
+    assert SEO["site"] in skill and all(m["id"] in skill for m in A.MODEL_CARDS) and f"Up to {DOC.MAX_DOCS} documents" in skill
+    # "Without `verify` the label is always `check`", even when every document agrees
+    req = DOC.DocumentsRequest(question="When was the bridge opened?", documents=["It opened in 1932."] * 3)
+    out = A._documents_engine().answer(req, extracted=[{"answer": "1932", "entity": "bridge"}] * 3)
+    assert out["answers"] == ["1932"] and out["trust"] == "check"
