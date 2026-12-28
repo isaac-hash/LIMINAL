@@ -12,20 +12,23 @@ Sources, most to least reliable by default:
 Decision (tested on 36 real SWE-bench runs, SUMMARY BC/BD): LIMINAL over the records with reliabilities from a table
 measured on past memories; plans excluded; `trust` needs a tool / user / correction record behind the chosen value -
 the agent's word alone is at most `check`. When an agent's claim contradicts a later-or-earlier tool fact it stays `check`.
-Store: SQLite (LIMINAL_MEMORY_DB, default memory.db next to the API), one memory per API key and namespace.
+Store: Postgres when DATABASE_URL is set, else SQLite (LIMINAL_MEMORY_DB, default memory.db next to the API). One memory
+per API key and namespace.
 """
 from __future__ import annotations
 
-import hashlib, json, os, sqlite3, threading, time, unicodedata
+import hashlib, json, os, threading, time, unicodedata
 from collections import defaultdict
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from liminal_api import db as DBL
 from liminal_api import decide as D
 
-MODELS = Path(__file__).resolve().parents[1] / "models" / "api"
+HERE = Path(__file__).resolve().parent
+MODELS = HERE.parent / "models" / "api"
 KIND = {"tool": "update", "user": "update", "correction": "correction", "agent": "inferred", "plan": "plan"}
 FIRM_SHOWN = {"update", "correction", "fell_through"}
 ASSERTIVE = FIRM_SHOWN | {"passing"}
@@ -38,8 +41,15 @@ class Record(BaseModel):
     key: str = Field(..., min_length=1, max_length=200)
     value: str = Field(..., min_length=1, max_length=2000)
     source: Literal["tool", "user", "correction", "agent", "plan"]
-    step: float | None = None        # the agent's own clock (step number, turn); default: arrival order
+    step: float | None = Field(None, allow_inf_nan=False)   # the agent's own clock (step number, turn); default: arrival order
     quote: str = Field("", max_length=500)
+
+    @field_validator("namespace", "key", "value", "quote")
+    @classmethod
+    def storable(cls, v: str) -> str:
+        if "\0" in v:
+            raise ValueError("must not contain NUL characters")      # Postgres text cannot hold them
+        return v
 
 
 class RecordBatch(BaseModel):
@@ -48,7 +58,7 @@ class RecordBatch(BaseModel):
 
 class CurrentQuery(BaseModel):
     namespace: str = Field("default", min_length=1, max_length=200)
-    keys: list[str] = Field(..., min_length=1, max_length=100)
+    keys: list[Annotated[str, Field(max_length=200)]] = Field(..., min_length=1, max_length=100)
     as_of: float | None = None       # only records at or before this step
 
 
@@ -103,20 +113,23 @@ def _norm(v: str) -> str:
     return _nfc(v.lower()) if _plain(v) else v
 
 
+def _setup(c: DBL.Conn) -> None:
+    c.create("CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT, ns TEXT, "
+             "key TEXT, value TEXT, source TEXT, step REAL, quote TEXT, ts REAL)")
+    c.create("CREATE INDEX IF NOT EXISTS rk ON records (owner, ns, key, id)")
+    if c.pg:      # which SQLite record a row was copied from (liminal_api/copy_memory.py); empty for all others
+        c.create("ALTER TABLE records ADD COLUMN IF NOT EXISTS origin TEXT")
+        c.create("CREATE UNIQUE INDEX IF NOT EXISTS records_origin ON records (origin)")
+
+
 class MemoryFull(Exception):
     """The batch would take the owner past its record cap. Nothing from it was stored."""
 
 
 class Memory:
     def __init__(self, db: str | None = None):
-        self.db = db or os.environ.get("LIMINAL_MEMORY_DB", str(Path(__file__).resolve().parent / "memory.db"))
-        self.lock = threading.Lock()
-        self.con = sqlite3.connect(self.db, check_same_thread=False)
-        self.con.execute("PRAGMA journal_mode=WAL")
-        self.con.execute("CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT, ns TEXT, "
-                         "key TEXT, value TEXT, source TEXT, step REAL, quote TEXT, ts REAL)")
-        self.con.execute("CREATE INDEX IF NOT EXISTS rk ON records (owner, ns, key, id)")
-        self.con.commit()
+        """`db`: a SQLite file to use instead of LIMINAL_MEMORY_DB (ignored when DATABASE_URL is set)."""
+        self.store = DBL.Store(lambda: db or os.environ.get("LIMINAL_MEMORY_DB") or HERE / "memory.db", _setup)
         self.table = Table(MODELS / "memory_table.json")
         self.engine = D.Engine(MODELS / "memory_liminal.pt", slots=160, quantities=48, max_factors=400,
                                steps=(12, 3, 160), fit_batch=True)
@@ -127,30 +140,28 @@ class Memory:
         return hashlib.sha256(("liminal-memory|" + (api_key or "")).encode()).hexdigest()[:24]
 
     def count(self, owner: str) -> int:
-        with self.lock:
-            return self.con.execute("SELECT COUNT(*) FROM records WHERE owner=?", (owner,)).fetchone()[0]
+        with self.store.read() as c:
+            return c.execute("SELECT COUNT(*) FROM records WHERE owner=?", (owner,)).fetchone()[0]
 
     def record(self, owner: str, batch: RecordBatch, cap: int | None = None) -> list[int]:
         """Store the whole batch, or none of it (MemoryFull) when the owner would hold more than `cap` records."""
-        ids = []
-        with self.lock, self.con:                # `with con` commits, or rolls back when something raises
-            self.con.execute("BEGIN IMMEDIATE")  # no other process can add records between the count and the insert
+        now = time.time()
+        rows = [(owner, _nfc(r.namespace), _nfc(r.key), r.value, r.source, r.step, r.quote, now) for r in batch.records]
+        with self.store.write() as c:
+            c.lock("memory|" + owner)            # one batch at a time per owner: keeps the cap exact and ids in arrival order
             if cap is not None:
-                n = self.con.execute("SELECT COUNT(*) FROM records WHERE owner=?", (owner,)).fetchone()[0]
-                if n + len(batch.records) > cap:
+                n = c.execute("SELECT COUNT(*) FROM records WHERE owner=?", (owner,)).fetchone()[0]
+                if n + len(rows) > cap:
                     raise MemoryFull(f"memory is full: this key holds {n} of {cap} records and the request adds "
-                                     f"{len(batch.records)}; nothing was stored")
-            for r in batch.records:
-                cur = self.con.execute("INSERT INTO records (owner, ns, key, value, source, step, quote, ts) VALUES "
-                                       "(?,?,?,?,?,?,?,?)", (owner, _nfc(r.namespace), _nfc(r.key), r.value, r.source, r.step,
-                                                             r.quote, time.time()))
-                ids.append(cur.lastrowid)
-        return ids
+                                     f"{len(rows)}; nothing was stored")
+            got = c.execute("INSERT INTO records (owner, ns, key, value, source, step, quote, ts) VALUES " +
+                            ",".join(["(?,?,?,?,?,?,?,?)"] * len(rows)) + " RETURNING id", [x for r in rows for x in r]).fetchall()
+        return sorted(i for i, in got)
 
     def history(self, owner, ns, key, as_of=None):
-        with self.lock:
-            rows = self.con.execute("SELECT id, value, source, step, quote FROM records WHERE owner=? AND ns=? AND key=? "
-                                    "ORDER BY id DESC LIMIT ?", (owner, _nfc(ns), _nfc(key), MAX_RECORDS_PER_KEY)).fetchall()
+        with self.store.read() as c:
+            rows = c.execute("SELECT id, value, source, step, quote FROM records WHERE owner=? AND ns=? AND key=? "
+                             "ORDER BY id DESC LIMIT ?", (owner, _nfc(ns), _nfc(key), MAX_RECORDS_PER_KEY)).fetchall()
         rows = [dict(zip(("id", "value", "source", "step", "quote"), r)) for r in reversed(rows)]
         if as_of is not None:
             rows = [r for r in rows if r["step"] is None or r["step"] <= as_of]
@@ -161,17 +172,17 @@ class Memory:
 
     def browse(self, owner, limit=50, offset=0) -> list[dict]:
         """The facts one owner has recorded, most recently written first (for the web app's history page)."""
-        with self.lock:
-            rows = self.con.execute("SELECT ns, key, COUNT(*), MAX(ts) FROM records WHERE owner=? GROUP BY ns, key "
-                                    "ORDER BY MAX(id) DESC LIMIT ? OFFSET ?", (owner, limit, offset)).fetchall()
+        with self.store.read() as c:
+            rows = c.execute("SELECT ns, key, COUNT(*), MAX(ts) FROM records WHERE owner=? GROUP BY ns, key "
+                             "ORDER BY MAX(id) DESC LIMIT ? OFFSET ?", (owner, limit, offset)).fetchall()
         return [dict(zip(("namespace", "key", "records", "last_recorded"), r)) for r in rows]
 
     def forget(self, owner, ns, key=None) -> int:
-        with self.lock:
+        with self.store.write() as c:
             q, a = ("DELETE FROM records WHERE owner=? AND ns=?", [owner, _nfc(ns)])
             if key:
                 q += " AND key=?"; a.append(_nfc(key))
-            n = self.con.execute(q, a).rowcount; self.con.commit()
+            n = c.execute(q, a).rowcount
         return n
 
     def current(self, owner, ns, key, as_of=None) -> dict:

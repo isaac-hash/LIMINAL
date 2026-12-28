@@ -6,9 +6,9 @@ services:
     env_file: .env                 # deploy/.env on the server only; never commit it
     environment:
       FORWARDED_ALLOW_IPS: "*"     # only Caddy can reach this container; lets sign-in limits see each visitor's own IP
-      LIMINAL_MEMORY_DB: /app/data/memory.db   # agent memory, on the same saved volume
+      LIMINAL_MEMORY_DB: /app/data/memory.db   # agent memory, on the same saved volume (not used with DATABASE_URL)
     volumes:
-      - liminal_data:/app/data     # billing database (keys, credits, usage) and agent memory: back this up
+      - liminal_data:/app/data     # billing database (keys, credits, usage) and agent memory when DATABASE_URL is empty: back this up
     expose: ["8088"]
   caddy:
     image: caddy:2

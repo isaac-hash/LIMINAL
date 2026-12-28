@@ -14,6 +14,9 @@ Memory limits and prices, changed while the server runs (for every key, or for o
     python -m liminal_api.admin set memory-current-price 0.05          # USD per 1,000 facts asked for
     python -m liminal_api.admin reset memory-cap [--name acme]         # back to the server's or the default value
 
+Moving from SQLite to Postgres (set DATABASE_URL first, and copy before the new server takes traffic):
+    python -m liminal_api.admin copy-memory --source liminal_api/memory.db [--dry-run]    # safe to repeat; the file stays
+
 Web-app accounts (one balance shared by all of the account's keys; passwords are asked for, never put on the command line):
     python -m liminal_api.admin create-account --email a@example.com --credit 5
     python -m liminal_api.admin top-up-account --email a@example.com --amount 20
@@ -46,6 +49,7 @@ def main():
     sp.add_parser("settings").add_argument("--name")
     st = sp.add_parser("set"); st.add_argument("setting", choices=B.SETTINGS); st.add_argument("value"); st.add_argument("--name")
     rs = sp.add_parser("reset"); rs.add_argument("setting", choices=B.SETTINGS); rs.add_argument("--name")
+    cm = sp.add_parser("copy-memory"); cm.add_argument("--source", required=True); cm.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
     if a.cmd == "create-key":
         print(f"key for {a.name} (shown once): {B.create_key(a.name, a.credit)}")
@@ -65,6 +69,12 @@ def main():
         except KeyError:
             raise SystemExit(f"no key named {a.name}")
         except ValueError as e:
+            raise SystemExit(str(e))
+    elif a.cmd == "copy-memory":
+        from liminal_api.copy_memory import CopyError, copy
+        try:
+            print(json.dumps(copy(a.source, a.dry_run), indent=1))
+        except CopyError as e:
             raise SystemExit(str(e))
     elif a.cmd == "accounts":
         print(json.dumps(A.list_accounts(), indent=1))

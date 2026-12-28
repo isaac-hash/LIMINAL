@@ -183,6 +183,7 @@ identifies the call; include it when reporting a problem.
 | 413 | body too large: split the claims or documents across calls |
 | 429 | rate limit: wait (honour `Retry-After` if present), then retry |
 | 500 | engine error: retry once; then report with the request id |
+| 503 | the database is briefly unreachable: wait `Retry-After` seconds, then retry. A memory record may already be stored |
 | 502 | upstream LLM failed (documents only): retry once after a few seconds |
 
 Health: `GET /health` (alive), `GET /ready` (models verified). `GET /v1/usage` shows remaining credit on prepaid keys.

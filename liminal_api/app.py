@@ -20,6 +20,7 @@ Environment:
   LIMINAL_RPM_DOCUMENTS   requests per minute per key for liminal/documents (default 60; 0 = no limit)
   LIMINAL_RPM_MEMORY      requests per minute per key for /v1/memory/* (default 600; 0 = no limit)
 Rate limits are kept in memory per process: behind several workers or a gateway, set the gateway's limits too.
+  DATABASE_URL            Postgres for everything LIMINAL stores; unset = SQLite files (see liminal_api/db.py)
   LIMINAL_BILLING=1       prepaid keys from the billing database (see liminal_api/billing.py and liminal_api.admin);
                           keys in LIMINAL_API_KEYS stay valid and unmetered. A call the balance cannot cover gets 402
                           before any upstream call is made.
@@ -32,7 +33,7 @@ the documents are then read on your key and only the LIMINAL fee is charged.
 """
 from __future__ import annotations
 
-import hashlib, json, logging, math, os, queue, re, threading, time, traceback, uuid
+import contextlib, hashlib, json, logging, math, os, queue, re, threading, time, traceback, uuid
 from pathlib import Path
 
 import httpx
@@ -44,6 +45,7 @@ from pydantic import ValidationError
 
 from liminal_api import account_routes as AR
 from liminal_api import billing as B
+from liminal_api import db as DBL
 from liminal_api import decide as D
 from liminal_api import documents as DOC
 from liminal_api import memory as MEM
@@ -52,7 +54,26 @@ ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "models" / "api"
 torch.set_num_threads(int(os.environ.get("LIMINAL_THREADS", "2")))
 
-app = FastAPI(title="LIMINAL API", version="0.2.0")
+
+@contextlib.asynccontextmanager
+async def _lifespan(app):
+    """Start: reach the database and check its tables, so a wrong DATABASE_URL stops the server instead of a request."""
+    log.info(json.dumps({"event": "database", "kind": DBL.kind()}))
+    if DBL.url():
+        await run_in_threadpool(_open_database)
+    yield
+    await run_in_threadpool(DBL.close)
+
+
+def _open_database():
+    try:
+        with B.DB.read(), _mem().store.read():
+            pass
+    except DBL.Unavailable:
+        raise RuntimeError("cannot reach the database in DATABASE_URL") from None
+
+
+app = FastAPI(title="LIMINAL API", version="0.2.0", lifespan=_lifespan)
 log = logging.getLogger("liminal_api")
 if not log.handlers:
     _h = logging.StreamHandler(); _h.setFormatter(logging.Formatter("%(message)s")); log.addHandler(_h)
@@ -299,7 +320,14 @@ def health():
 def ready():
     """Readiness: model files verified, decide engines loaded, and what liminal/documents needs."""
     upstream = bool(os.environ.get("LIMINAL_UPSTREAM_KEY") or os.environ.get("OPENROUTER_API_KEY"))
-    body = {"ok": MODEL_STATUS.get("decide") == "ok", "model_files": MODEL_STATUS,
+    database = True
+    if DBL.url():
+        try:
+            with B.DB.read() as c:
+                c.execute("SELECT 1").fetchone()
+        except DBL.Unavailable:
+            database = False
+    body = {"ok": MODEL_STATUS.get("decide") == "ok" and database, "database": DBL.kind() if database else "unreachable", "model_files": MODEL_STATUS,
             "decide": True, "decide-2": _decide2_pool is not None, "engine_copies": COPIES,
             "documents_upstream_key": upstream, "billing": _billing_on()}
     return JSONResponse(body, status_code=200 if body["ok"] else 503)
@@ -398,7 +426,7 @@ async def _mem_body(request, model):
 @app.post("/v1/memory/record")
 async def memory_record(request: Request, authorization: str | None = Header(default=None)):
     """Record one fact {namespace, key, value, source, step?, quote?} or a batch {records: [...]}."""
-    who, headers, refused = _mem_start(request, authorization)
+    who, headers, refused = await run_in_threadpool(_mem_start, request, authorization)
     if refused:
         return refused
     try:
@@ -411,7 +439,7 @@ async def memory_record(request: Request, authorization: str | None = Header(def
         batch = MEM.RecordBatch.model_validate(raw)
     except ValidationError as e:
         return _err(400, "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()[:5]))
-    owner, m = _mem_owner(authorization), _mem()
+    owner, m = _mem_owner(authorization), await run_in_threadpool(_mem)
     try:
         ids, charged = await run_in_threadpool(_mem_paid, request, who, "record", len(batch.records),
                                                lambda terms: m.record(owner, batch, terms["max_records"]))
@@ -425,13 +453,13 @@ async def memory_record(request: Request, authorization: str | None = Header(def
 @app.post("/v1/memory/current")
 async def memory_current(request: Request, authorization: str | None = Header(default=None)):
     """{namespace, keys: [...], as_of?} -> the current value of each key, `trust` / `check` / `unknown`, and why."""
-    who, headers, refused = _mem_start(request, authorization)
+    who, headers, refused = await run_in_threadpool(_mem_start, request, authorization)
     if refused:
         return refused
     q, bad = await _mem_body(request, MEM.CurrentQuery)
     if bad:
         return bad
-    owner, m = _mem_owner(authorization), _mem()
+    owner, m = _mem_owner(authorization), await run_in_threadpool(_mem)
     try:
         out, charged = await run_in_threadpool(_mem_paid, request, who, "current", len(q.keys),
                                                lambda terms: [m.current(owner, q.namespace, k, q.as_of) for k in q.keys])
@@ -466,7 +494,7 @@ def memory_forget(request: Request, response: Response, namespace: str = "defaul
 
 @app.post("/v1/chat/completions")
 async def chat(request: Request, authorization: str | None = Header(default=None)):
-    who = _caller(authorization)
+    who = await run_in_threadpool(_caller, authorization)
     if who is None:
         return _err(401, "invalid API key", "authentication_error")
     try:
@@ -507,13 +535,13 @@ async def chat(request: Request, authorization: str | None = Header(default=None
             if not isinstance(spec, dict):
                 raise TypeError("not an object")
             req = D.DecideRequest(**spec)
-            afford(0, False)
+            await run_in_threadpool(afford, 0, False)
             result = {**(await run_in_threadpool(_run_decide, eng, req)), "model": model}
             content = json.dumps(result)
             usage = {"prompt_tokens": approx(text), "completion_tokens": approx(content), "total_tokens": approx(text) + approx(content)}
         elif model == "liminal/documents":
             req = _documents_request(text)
-            afford(len(req.documents), req.verify)
+            await run_in_threadpool(afford, len(req.documents), req.verify)
             docs = await run_in_threadpool(_documents_engine)
             up = DOC.Upstream(key=byok_key, base=request.headers.get("x-upstream-base"),
                               model=request.headers.get("x-upstream-model")) if byok else None
@@ -533,6 +561,8 @@ async def chat(request: Request, authorization: str | None = Header(default=None
             f"{'.'.join(str(x) for x in er['loc']) or 'request'}: {er['msg']}" for er in e.errors()[:5]))
     except ValueError as e:
         return _err(400, str(e))
+    except DBL.Unavailable:
+        raise
     except Exception as e:  # noqa: BLE001
         rid = getattr(request.state, "rid", "?")
         if model == "liminal/documents" and isinstance(e, (httpx.HTTPError, TimeoutError, ConnectionError)):
@@ -542,8 +572,8 @@ async def chat(request: Request, authorization: str | None = Header(default=None
     if bill:
         upstream = float(usage.get("upstream_cost_usd") or 0.0)
         amount = B.final_charge(bill["estimate"], 0.0 if byok else upstream, byok)
-        left = B.charge(who["key_hash"], model, amount, 0.0 if byok else upstream, bill["documents"], bill["verify"], byok,
-                        getattr(request.state, "rid", ""))
+        left = await run_in_threadpool(B.charge, who["key_hash"], model, amount, 0.0 if byok else upstream, bill["documents"],
+                                       bill["verify"], byok, getattr(request.state, "rid", ""))
         usage["charged_usd"] = round(amount, 6)
         rl_headers = {**rl_headers, "x-liminal-charged-usd": f"{amount:.6f}", "x-liminal-credit-remaining-usd": f"{left:.6f}"}
     if byok:
@@ -552,6 +582,11 @@ async def chat(request: Request, authorization: str | None = Header(default=None
     if body.get("stream"):
         return StreamingResponse(_stream(out), media_type="text/event-stream", headers=rl_headers)
     return JSONResponse(out, headers=rl_headers)
+
+
+@app.exception_handler(DBL.Unavailable)
+def _database_down(request: Request, e: DBL.Unavailable):
+    return _err(503, str(e), "api_error", {"Retry-After": "5"})
 
 
 app.state.memory = _mem

@@ -87,7 +87,7 @@ def test_guessing_is_throttled():
 
 def test_expired_session_is_refused():
     c = browser("a@b.co")
-    with B._conn() as db:
+    with B.DB.write() as db:
         db.execute("UPDATE sessions SET expires = ?", (time.time() - 1,))
     assert c.get("/v1/account/keys").status_code == 401
 
@@ -173,6 +173,7 @@ def test_claiming_an_admin_key_moves_its_credit_and_history():
     assert c.post("/v1/account/keys/claim", json={"key": "admin-key"}).status_code == 404
 
 
+@pytest.mark.skipif(bool(os.environ.get("DATABASE_URL")), reason="an old SQLite file")
 def test_a_database_from_before_accounts_is_upgraded(tmp_path):
     db = sqlite3.connect(tmp_path / "b.db")
     db.execute("CREATE TABLE keys (key_hash TEXT PRIMARY KEY, name TEXT UNIQUE NOT NULL, "

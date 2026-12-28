@@ -4,5 +4,6 @@ fastapi
 uvicorn[standard]
 httpx
 pydantic>=2
+psycopg[binary,pool]>=3.2
 # tests
 pytest

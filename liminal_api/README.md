@@ -125,7 +125,7 @@ curl -s $URL/v1/memory/current -H "Authorization: Bearer $KEY" -d '{"namespace":
 - Letter case is ignored only for plain words (`Main` = `main`). In paths, identifiers and mixed-case names
   (`src/App.py`) a difference in case is a different value. The value comes back spelled as the newest `tool`, `user` or
   `correction` record has it. Composed and combining Unicode forms are the same text, in keys and namespaces too.
-- Memories are separate per API key and namespace. Store: SQLite at `LIMINAL_MEMORY_DB` (default
+- Memories are separate per API key and namespace. Store: Postgres when `DATABASE_URL` is set, else SQLite at `LIMINAL_MEMORY_DB` (default
   `liminal_api/memory.db`; put it on a persistent volume in Docker).
 - Measured (SUMMARY BC/BD): 36 real SWE-bench agent runs, tool facts by hooks, beliefs by a one-step LLM recorder, a
   false "tests pass now" inserted after half the failing runs: 633 questions, accuracy 1.000, 559 `trust` with 0 wrong;
@@ -174,6 +174,7 @@ python -m liminal_api.admin reset memory-cap --name acme       # back to the ser
 | 413 | body over `LIMINAL_MAX_BODY_BYTES` (default 4 MB) | split the request |
 | 422 | the request breaks the schema: NaN or infinite numbers, numbers above 1e18, repeated quantity ids, a bound with min above max or no side, no claims, `"1,200"` as a number | the message names the field |
 | 429 | rate limit; see `Retry-After` | |
+| 503 | the database is not reachable | retry after `Retry-After` seconds |
 | 500 | a bug in the engine; the message carries the request id (also in the `x-request-id` header) | report the id |
 | 502 | `liminal/documents` only: the upstream reader model failed or timed out | retry |
 
@@ -213,6 +214,27 @@ than the model is tested on (8 links for `liminal/decide`, 32 for `liminal/decid
 `documents` time is the upstream LLM reading the documents in parallel (up to 24 at once); upstream cost was
 $0.11 / $0.27 / $0.53 per 1,000 requests for 5 / 12 / 24 documents, and about $0.30-0.35 per 1,000 with `verify`.
 Raw numbers: `examples/latency_*.json`.
+
+## Database
+
+Set `DATABASE_URL` (`postgres://...` or `postgresql://...`, `sslmode` and other options in the URL are honoured) and
+everything is stored in that Postgres database: keys, balances, usage, accounts, settings and agent memory. The tables are
+created at the first start. Without it, LIMINAL uses two SQLite files (`LIMINAL_DB`, `LIMINAL_MEMORY_DB`), which is meant
+for local use. The server logs which one it uses, never the URL, and refuses to start if the URL is wrong or unreachable.
+
+- `LIMINAL_DB_POOL` (default 5) is the most connections one server process opens. Managed plans allow few.
+- A dropped connection is replaced. While the database is down, calls get 503 and `/ready` says `"database": "unreachable"`.
+- Pick a database in the same region as the server: a charged call makes several short queries.
+- Bring over memory recorded in SQLite before the new server takes traffic. It can be repeated without making duplicates,
+  and the file is only read. Memory belongs to the API key that recorded it, so records made on a server without keys stay
+  out of reach of any real key:
+
+```bash
+python -m liminal_api.admin copy-memory --source liminal_api/memory.db --dry-run
+python -m liminal_api.admin copy-memory --source liminal_api/memory.db
+```
+
+Tests run on SQLite, and on Postgres when `LIMINAL_TEST_DATABASE_URL` is set (`tests/conftest.py` shows how).
 
 ## Rate limits
 
