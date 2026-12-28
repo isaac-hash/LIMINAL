@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { account, type AccountKey } from "../../lib/api";
-import { errText, Problem, Secret, usd, useLoad, when } from "./shared";
+import { errText, keyFile, Problem, Secret, usd, useLoad, when } from "./shared";
 
 function KeyRow({ k, changed }: { k: AccountKey; changed: () => void }) {
   const [mode, setMode] = useState<"" | "rename" | "revoke">(""), [label, setLabel] = useState(k.label);
@@ -30,7 +30,7 @@ function KeyRow({ k, changed }: { k: AccountKey; changed: () => void }) {
 
 export default function Keys() {
   const { data, error, reload } = useLoad(account.keys, []);
-  const [label, setLabel] = useState(""), [old, setOld] = useState(""), [fresh, setFresh] = useState(""), [said, setSaid] = useState("");
+  const [label, setLabel] = useState(""), [old, setOld] = useState(""), [fresh, setFresh] = useState<{ label: string; key: string } | null>(null), [said, setSaid] = useState("");
   const [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const submit = (f: () => Promise<void>) => async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setErr(""); setSaid("");
@@ -40,10 +40,10 @@ export default function Keys() {
     <>
       <h1>API keys</h1>
       <p className="lede">Send a key as <code>Authorization: Bearer &lt;key&gt;</code> to <code>{location.origin}/v1</code>. All your keys spend the same credit; each has its own memory.</p>
-      {fresh && <Secret key={fresh} title="Copy your new key now" note="It is shown only this once. If you lose it, revoke it and create another."
-        value={fresh} done={() => setFresh("")} />}
+      {fresh && <Secret key={fresh.key} title="Copy your new key now" note="It is shown only this once. If you lose it, revoke it and create another."
+        value={fresh.key} file={keyFile(fresh.label, fresh.key)} done={() => setFresh(null)} />}
       <section className="panel">
-        <form className="row" onSubmit={submit(async () => { const k = await account.createKey(label); setFresh(k.key); setLabel(""); })}>
+        <form className="row" onSubmit={submit(async () => { const k = await account.createKey(label); setFresh(k); setLabel(""); })}>
           <label>Name<input value={label} maxLength={60} required placeholder="e.g. production agent" onChange={(e) => setLabel(e.target.value)} /></label>
           <button className="primary" disabled={busy}>Create key</button>
         </form>

@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { admin, type AdminAccount, type AdminKey, type Settings } from "../../lib/api";
 import NotFound from "../NotFound";
-import { errText, Problem, Secret, usd, useAccount, useLoad, when } from "./shared";
+import { errText, keyFile, Problem, Secret, usd, useAccount, useLoad, when } from "./shared";
 
 const FROM = { key: "set for this key", server: "set for the server", environment: "from the server's environment", default: "built-in default" };
 const SETTINGS: [string, string, string][] = [
@@ -131,7 +131,7 @@ function KeysTab() {
   const [name, setName] = useState(""), [fresh, setFresh] = useState<{ name: string; key: string } | null>(null), action = useAction();
   return (
     <>
-      {fresh && <Secret key={fresh.key} title={`Copy the key for ${fresh.name} now`} value={fresh.key} done={() => setFresh(null)}
+      {fresh && <Secret key={fresh.key} title={`Copy the key for ${fresh.name} now`} value={fresh.key} file={keyFile(fresh.name, fresh.key)} done={() => setFresh(null)}
         note="It is shown only this once. If it is lost, disable it and create another." />}
       <CreateForm action="Create key" busy={action.busy} err={action.err}
         field={<label>New key's name<input value={name} maxLength={100} required placeholder="e.g. a customer or pilot" onChange={(e) => setName(e.target.value)} /></label>}

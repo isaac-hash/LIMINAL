@@ -31,15 +31,30 @@ export const usd = (n: number) =>
 export const when = (ts: number) =>
   new Date(ts * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
-/** A secret the server cannot show again: a new API key or a temporary password. */
-export function Secret({ title, note, value, done }: { title: string; note: string; value: string; done: () => void }) {
+/** Save text as a file. It is made in the browser; nothing is sent to the server. */
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** The downloaded file: the key with what is needed to use it. Only letters and digits of the name go in the file name. */
+export const keyFile = (name: string, key: string) => ({
+  name: `liminal-key-${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "new"}.txt`,
+  text: `LIMINAL API key\nName: ${name}\nKey: ${key}\nBase URL: ${location.origin}/v1\n\nKeep this file private: anyone with the key can use it and spend its credit.\n`,
+});
+
+/** A secret the server cannot show again: a new API key or a temporary password. `file` adds a Download button. */
+export function Secret({ title, note, value, file, done }: { title: string; note: string; value: string; file?: { name: string; text: string }; done: () => void }) {
   const [copied, setCopied] = useState<"" | "yes" | "no">("");
   const copy = () => navigator.clipboard.writeText(value).then(() => setCopied("yes"), () => setCopied("no"));
   return (
     <section className="panel fresh" role="status">
       <h2>{title}</h2>
       <p>{note}</p>
-      <div className="row"><code>{value}</code><button className="primary" onClick={copy}>{copied === "yes" ? "Copied" : "Copy"}</button><button className="quiet" onClick={done}>I have saved it</button></div>
+      <div className="row"><code>{value}</code><button className="primary" onClick={copy}>{copied === "yes" ? "Copied" : "Copy"}</button>{file && <button className="quiet" onClick={() => download(file.name, file.text)}>Download</button>}<button className="quiet" onClick={done}>I have saved it</button></div>
       {copied === "no" && <p className="err">The browser blocked copying. Select the text and copy it by hand.</p>}
     </section>
   );
