@@ -118,8 +118,42 @@ def top_up(email: str, amount: float, by: str = B.CLI) -> float:
         if new < 0:
             raise AccountError(f"the balance is {B._money(old)}; it cannot go below zero")
         c.execute("UPDATE accounts SET credit_usd = ? WHERE id = ?", (new, acct))
+        if amount > 0:
+            B.close_credit_request(c, acct)
         B.log_change(c, by, "top up account", email.strip().lower(), B._money(old), B._money(new))
         return new
+
+
+# --- requests for credit: there is no online payment yet, so an account asks and an admin tops it up -------------------
+def credit_request(account_id: int) -> dict | None:
+    with B.DB.read() as c:
+        row = c.execute("SELECT amount_usd, note, ts FROM credit_requests WHERE account_id = ?", (account_id,)).fetchone()
+    return dict(zip(("amount_usd", "note", "ts"), row)) if row else None
+
+
+def ask_for_credit(account_id: int, amount: float, note: str) -> dict:
+    """An account has one open request; asking again replaces it."""
+    with B.DB.write() as c:
+        c.execute("INSERT INTO credit_requests (account_id, amount_usd, note, ts) VALUES (?,?,?,?) ON CONFLICT (account_id) "
+                  "DO UPDATE SET amount_usd = excluded.amount_usd, note = excluded.note, ts = excluded.ts",
+                  (account_id, float(amount), note.strip(), time.time()))
+    return credit_request(account_id)
+
+
+def credit_requests(limit: int = 50) -> dict:
+    """Open requests, the longest-waiting first."""
+    with B.DB.read() as c:
+        rows = c.execute("SELECT a.email, r.amount_usd, r.note, r.ts, a.credit_usd FROM credit_requests r JOIN accounts a "
+                         "ON a.id = r.account_id ORDER BY r.ts, a.id LIMIT ?", (limit,)).fetchall()
+        total = c.execute("SELECT COUNT(*) FROM credit_requests").fetchone()[0]
+    return {"requests": [dict(zip(("email", "amount_usd", "note", "ts", "credit_usd"), r)) for r in rows], "total": total}
+
+
+def dismiss_credit_request(email: str, by: str) -> None:
+    with B.DB.write() as c:
+        if not B.close_credit_request(c, _id(c, email)):
+            raise AccountError("this account has no open request", 404)
+        B.log_change(c, by, "dismiss credit request", email.strip().lower())
 
 
 def set_country(email: str, country: str | None, by: str = B.CLI) -> str | None:

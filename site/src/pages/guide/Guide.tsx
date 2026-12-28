@@ -121,7 +121,7 @@ export default function Guide() {
           <p>To see every record of a key, use <code>GET /v1/memory/history</code>. To forget one, use <code>DELETE /v1/memory</code>. Both take <code>namespace</code> and <code>key</code>.</p>
 
           <h2 id="price">Price</h2>
-          <p>Prepaid credits in US dollars, with no subscription.</p>
+          <p>Prepaid credits in US dollars, with no subscription. New accounts start with no credit: <a href="/signup">create an account</a>, then press <b>Request credit</b> on your <a href="/dashboard">dashboard</a>. We will contact you to arrange payment.</p>
           <Table head={["Call", "Price"]} rows={[
             ["liminal/decide and liminal/decide-2", "$0.10 per 1,000 calls"], ["liminal/documents", "$0.10 per 1,000 documents read"],
             ["liminal/documents with your own model key", "$0.03 per 1,000 documents read"], ["Memory: record", "$0.01 per 1,000 records"],
@@ -131,7 +131,7 @@ export default function Guide() {
           <h2 id="errors">Errors and limits</h2>
           <Table head={["Status", "What to do"]} rows={[
             ["400, 422", "The request is wrong. The message names the field to fix."], ["401", "The key is missing or wrong."],
-            ["402", "Out of credit."], ["409", "This key's memory is full. Nothing was stored."],
+            ["402", "Out of credit. Nothing was charged. Request more on your dashboard."], ["409", "This key's memory is full. Nothing was stored."],
             ["413", "The request is too large. Split it across calls."], ["429", "Too many requests. Wait for the time in Retry-After."],
             ["500, 502, 503", "A problem on our side or at the model provider. Wait a few seconds and retry."]]} />
           <p>By default a key can make 600 decide or memory requests a minute, and 60 documents requests a minute. One decide call takes up to 2,000 claims.

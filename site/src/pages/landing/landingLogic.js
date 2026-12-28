@@ -438,7 +438,8 @@ export default class LandingLogic extends DCLogic {
         '<p class="mono">Your bill</p><p class="pc-big" id="pc-big"></p><p class="pc-sub" id="pc-sub"></p>' +
         '<div class="pc-dims">' + PL.map((p, i) => '<div class="pc-dim" id="pc-d' + i + '"><span>' + p.name + '</span><div class="pc-rule"><i id="pc-r' + i + '"></i></div><span id="pc-c' + i + '"></span></div>').join('') + '</div>' +
         '<div class="pc-fuel"><span>$10 of credit lasts</span><b id="pc-fuel"></b></div>' +
-        '</div></div><p class="pc-desc" id="pc-desc"></p>';
+        '</div></div><p class="pc-desc" id="pc-desc"></p>' +
+        '<p class="pc-desc">To add credit, <a href="/signup">create an account</a> and request it from your dashboard. We will contact you to arrange payment.</p>';
       root.querySelectorAll('.pc-plan').forEach((b) => b.addEventListener('click', () => { st.plan = +b.dataset.i; render(); }));
       root.querySelector('#pc-range').addEventListener('input', (e) => { st.v = +e.target.value; st.auto = false; render(); });
       root.querySelector('#pc-auto').addEventListener('change', (e) => { st.auto = e.target.checked; if (st.auto) st.t0 = performance.now() - Math.asin(Math.max(-1, Math.min(1, (st.v - 5) / 2))) / (2 * Math.PI / 16) * 1000; render(); });

@@ -1,6 +1,6 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { admin, type AdminAccount, type AdminKey, type Settings } from "../../lib/api";
+import { admin, type AdminAccount, type AdminKey, type OpenCreditRequest, type Settings } from "../../lib/api";
 import NotFound from "../NotFound";
 import AdminOverview from "./AdminOverview";
 import { CountryEdit, CountrySelect } from "./Country";
@@ -63,8 +63,8 @@ function SettingsPanel({ forKey, changed }: { forKey?: string; changed?: () => v
 }
 
 /** An amount of credit to add, inside a table row. */
-function TopUp({ who, add, close }: { who: string; add: (n: number) => Promise<unknown>; close: (added: boolean) => void }) {
-  const [amount, setAmount] = useState(""), { busy, err, run } = useAction();
+function TopUp({ who, add, close, ask = "" }: { who: string; ask?: string; add: (n: number) => Promise<unknown>; close: (added: boolean) => void }) {
+  const [amount, setAmount] = useState(ask), { busy, err, run } = useAction();
   const submit = async (e: FormEvent) => { e.preventDefault(); if (await run(() => add(Number(amount)))) close(true); };
   return (
     <form className="row" onSubmit={submit}>
@@ -212,11 +212,45 @@ function ChangesTab() {
   );
 }
 
+function RequestRow({ r, changed }: { r: OpenCreditRequest; changed: () => void }) {
+  const [open, setOpen] = useState(false), { busy, err, run } = useAction();
+  return (
+    <>
+      <tr>
+        <td className="wrap">{r.email}{err && <Problem text={err} />}</td><td className="n">{usd(r.amount_usd)}</td>
+        <td className="wrap">{r.note || <span className="dim">–</span>}</td><td className="n">{usd(r.credit_usd)}</td><td className="nowrap">{when(r.ts)}</td>
+        <td className="actions"><button className="quiet" aria-expanded={open} onClick={() => setOpen(!open)}>Top up</button>
+          <button className="quiet" disabled={busy} onClick={async () => { if (await run(() => admin.dismissCreditRequest(r.email))) changed(); }}>Dismiss</button></td>
+      </tr>
+      {open && <tr className="open"><td colSpan={6}><TopUp who={r.email} ask={String(r.amount_usd)} add={(n) => admin.topUpAccount(r.email, n)}
+        close={(added) => { setOpen(false); if (added) changed(); }} /></td></tr>}
+    </>
+  );
+}
+
+/** Accounts waiting for credit, above every tab. Nothing is shown when nobody is waiting. */
+function CreditRequests({ changed }: { changed: () => void }) {
+  const { data, error, reload } = useLoad(admin.creditRequests, []);
+  if (error) return <Problem text={error} retry={reload} />;
+  if (!data?.total) return null;
+  return (
+    <section className="panel waiting">
+      <h2>Credit requests ({data.total})</h2>
+      <p className="dim small">Agree the payment with them first. Adding credit closes the request.</p>
+      <div className="scroll"><table>
+        <thead><tr><th>Account</th><th className="n">Asked for</th><th>Message</th><th className="n">Balance</th><th>Asked</th><th><span className="sr">Actions</span></th></tr></thead>
+        <tbody>{data.requests.map((r) => <RequestRow key={`${r.email}|${r.ts}`} r={r} changed={() => { reload(); changed(); }} />)}</tbody></table></div>
+      {data.total > data.requests.length && <p className="dim small">Showing the {data.requests.length} that have waited longest.</p>}
+    </section>
+  );
+}
+
 const TABS = { overview: "Overview", quality: "Quality", keys: "Keys", accounts: "Accounts", settings: "Memory settings", changes: "Change log" };
 type Tab = keyof typeof TABS;
 
 export default function Admin() {
   const [params, setParams] = useSearchParams();          // the tab is in the address, so a refresh stays on it
+  const [turn, setTurn] = useState(0);                    // a new value loads the open tab again
   if (!useAccount().admin) return <NotFound />;
   const asked = params.get("tab") as Tab, tab: Tab = Object.hasOwn(TABS, asked ?? "") ? asked : "overview";
   const go = (t: Tab) => setParams(t === "overview" ? {} : { tab: t });
@@ -224,11 +258,12 @@ export default function Admin() {
     <>
       <div className="filters adminhead"><h1>Admin</h1><div className="tabs">{(Object.keys(TABS) as Tab[]).map((t) =>
         <button key={t} aria-pressed={tab === t} onClick={() => go(t)}>{TABS[t]}</button>)}</div></div>
-      {tab === "overview" ? <AdminOverview go={go} topUp={(c, close) =>
+      <CreditRequests changed={() => setTurn((t) => t + 1)} />
+      <Fragment key={turn}>{tab === "overview" ? <AdminOverview go={go} topUp={(c, close) =>
           <TopUp who={c.name} add={(n) => (c.account ? admin.topUpAccount(c.name, n) : admin.topUpKey(c.name, n))} close={close} />} />
         : tab === "quality" ? <Quality /> : tab === "settings" ? <><p className="lede">These apply to every key on the server. To give one key its own values, use its Memory button under Keys.</p>
           <div className="settings"><SettingsPanel /></div></>
-        : tab === "keys" ? <KeysTab /> : tab === "accounts" ? <AccountsTab /> : <ChangesTab />}
+        : tab === "keys" ? <KeysTab /> : tab === "accounts" ? <AccountsTab /> : <ChangesTab />}</Fragment>
     </>
   );
 }

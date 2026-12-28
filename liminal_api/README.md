@@ -168,7 +168,7 @@ python -m liminal_api.admin reset memory-cap --name acme       # back to the ser
 |---|---|---|
 | 400 | body is not a JSON object; `messages` missing or empty; the last user message is not a JSON object | fix the envelope |
 | 401 | missing or wrong API key | |
-| 402 | prepaid balance cannot cover the call (nothing was spent) | top up |
+| 402 | prepaid balance cannot cover the call (nothing was spent) | press Request credit on the dashboard; an admin sees it on `/admin` and tops up |
 | 404 | unknown model, or `liminal/decide-2` not installed | |
 | 409 | `memory_full`: the key is at its record cap; nothing was stored | forget old records, or ask the operator |
 | 413 | body over `LIMINAL_MAX_BODY_BYTES` (default 4 MB) | split the request |

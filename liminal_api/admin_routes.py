@@ -77,6 +77,10 @@ class AccountTopUp(BaseModel):
     amount: Amount
 
 
+class AccountEmail(BaseModel):
+    email: str = Field(max_length=254)
+
+
 class AccountCountry(BaseModel):
     email: str = Field(max_length=254)
     country: Country
@@ -203,6 +207,19 @@ def top_up_account(admin: Admin, body: AccountTopUp) -> dict:
 @router.post("/accounts/country", dependencies=CHANGES)
 def account_country(admin: Admin, body: AccountCountry) -> dict:
     return {"country": A.set_country(body.email, body.country, by=admin)}
+
+
+# --- requests for credit ----------------------------------------------------------------------------------------------
+@router.get("/credit-requests")
+def credit_requests(limit: Limit = 50) -> dict:
+    """Accounts that asked for credit and are still waiting. Topping one up closes its request."""
+    return A.credit_requests(limit)
+
+
+@router.post("/credit-requests/dismiss", dependencies=CHANGES)
+def dismiss_credit_request(admin: Admin, body: AccountEmail) -> dict:
+    A.dismiss_credit_request(body.email, by=admin)
+    return {"ok": True}
 
 
 # --- change log -------------------------------------------------------------------------------------------------------

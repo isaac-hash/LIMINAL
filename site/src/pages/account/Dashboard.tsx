@@ -1,7 +1,36 @@
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { account, type Day } from "../../lib/api";
 import { City, count, Models, SpendChart, sum } from "./panels";
-import { Problem, usd, useLoad, when } from "./shared";
+import { errText, Problem, usd, useAccount, useLoad, when } from "./shared";
+
+/** There is no online payment yet: the account asks for credit and an admin adds it. */
+function RequestCredit() {
+  const { email } = useAccount(), { data, setData, error, reload } = useLoad(account.creditRequest, []);
+  const [open, setOpen] = useState(false), [amount, setAmount] = useState("10"), [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  if (error) return <Problem text={error} retry={reload} />;
+  if (!data) return null;
+  const asked = data.request;
+  const show = () => { if (asked) { setAmount(String(asked.amount_usd)); setNote(asked.note); } setErr(""); setOpen(true); };
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setBusy(true); setErr("");
+    try { setData(await account.askForCredit(Number(amount), note)); setOpen(false); } catch (x) { setErr(errText(x)); } finally { setBusy(false); }
+  };
+  if (!open) return (
+    <div className="ask" role="status">
+      {asked && <p>You asked for <b>{usd(asked.amount_usd)}</b> on {when(asked.ts)}. We will contact you at <b>{email}</b>.</p>}
+      <button className="go" onClick={show}>{asked ? "Change request" : "Request credit"}</button>
+    </div>);
+  return (
+    <form className="ask" onSubmit={submit}>
+      <label>Amount (USD)<input type="number" min="1" max="10000" step="0.01" required autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+      <label>Message (optional)<textarea rows={2} maxLength={500} placeholder="What you are building, or another way to reach you" value={note} onChange={(e) => setNote(e.target.value)} /></label>
+      <p className="small">Nothing is charged now. We will contact you at <b>{email}</b> to arrange payment.</p>
+      {err && <Problem text={err} />}
+      <div className="row"><button className="go" disabled={busy}>Send request</button><button type="button" className="link" onClick={() => setOpen(false)}>Cancel</button></div>
+    </form>);
+}
 
 function Credit({ credit, week }: { credit: number; week: Day[] }) {
   const perDay = sum(week, "charged_usd") / 7, left = perDay > 0 ? Math.floor(credit / perDay) : null;
@@ -9,10 +38,11 @@ function Credit({ credit, week }: { credit: number; week: Day[] }) {
     <section className="card credit">
       <h2>Credit remaining</h2>
       <strong className="big">{usd(credit)}</strong>
-      <p>{credit <= 0 ? <>Calls that cost money are refused with error 402. <b>Ask the operator of this server to top up your account.</b></>
+      <p>{credit <= 0 ? <>Calls that cost money are refused with error 402 until credit is added.</>
         : left === null ? "Shared by all your keys."
         : <>Lasts <b>{left > 365 ? "more than a year" : left < 1 ? "less than a day" : `about ${count(left, "day")}`}</b> at the pace of the last 7 days.</>}</p>
-      <Link className="go" to="/keys">Manage API keys</Link>
+      <RequestCredit />
+      <Link to="/keys">Manage API keys</Link>
     </section>
   );
 }

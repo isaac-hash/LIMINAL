@@ -78,6 +78,9 @@ def _setup(c: DBL.Conn) -> None:
     c.create("CREATE TABLE IF NOT EXISTS evals (id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL NOT NULL, who TEXT NOT NULL, suite TEXT NOT NULL, "
              "version TEXT NOT NULL, total INTEGER NOT NULL, correct INTEGER NOT NULL, trusted INTEGER NOT NULL, trusted_wrong INTEGER NOT NULL, "
              "seconds REAL NOT NULL, cost_usd REAL NOT NULL, misses TEXT NOT NULL)")
+    # At most one open request for credit per account; adding credit or dismissing it removes the row.
+    c.create("CREATE TABLE IF NOT EXISTS credit_requests (account_id BIGINT PRIMARY KEY REFERENCES accounts(id), "
+             "amount_usd REAL NOT NULL, note TEXT NOT NULL, ts REAL NOT NULL)")
 
 
 DB = DBL.Store(db_path, _setup)
@@ -93,6 +96,10 @@ def _lock_balance(c: DBL.Conn, key_hash: str) -> tuple[float, int | None]:
     if acct is None:
         return own, None
     return c.execute("SELECT credit_usd FROM accounts WHERE id = ?" + c.for_update, (acct,)).fetchone()[0], acct
+
+
+def close_credit_request(c: DBL.Conn, acct: int) -> bool:
+    return c.execute("DELETE FROM credit_requests WHERE account_id = ? RETURNING account_id", (acct,)).fetchone() is not None
 
 
 def _add_credit(c: DBL.Conn, key_hash: str, acct: int | None, amount: float) -> None:
@@ -155,6 +162,8 @@ def top_up(name: str, amount: float, by: str = CLI) -> float:
         if balance + float(amount) < 0:
             raise ValueError(f"the balance is {_money(balance)}; it cannot go below zero")
         _add_credit(c, key_hash, acct, float(amount))
+        if acct is not None and amount > 0:
+            close_credit_request(c, acct)
         log_change(c, by, "top up key", name, _money(balance), _money(balance + float(amount)))
         return balance + float(amount)
 

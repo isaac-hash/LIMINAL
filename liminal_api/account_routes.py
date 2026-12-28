@@ -138,6 +138,21 @@ class RequestPage(BaseModel):
     next: int | None
 
 
+class CreditAsk(BaseModel):
+    amount: float = Field(ge=1, le=10_000, allow_inf_nan=False)
+    note: str = Field("", max_length=500)
+
+
+class CreditRequest(BaseModel):
+    amount_usd: float
+    note: str
+    ts: float
+
+
+class OpenRequest(BaseModel):
+    request: CreditRequest | None
+
+
 class FactOut(BaseModel):
     namespace: str
     key: str
@@ -276,6 +291,19 @@ def rename_key(account_id: AccountId, key_id: str, body: KeyLabel) -> Done:
 def revoke_key(account_id: AccountId, key_id: str) -> Done:
     A.revoke_key(account_id, key_id)
     return Done()
+
+
+# --- asking for credit ------------------------------------------------------------------------------------------------
+@router.get("/credit-request")
+def open_credit_request(account_id: AccountId) -> OpenRequest:
+    return OpenRequest(request=A.credit_request(account_id))
+
+
+@router.post("/credit-request", dependencies=CHANGES)
+def ask_for_credit(request: Request, account_id: AccountId, body: CreditAsk) -> OpenRequest:
+    """Ask the operator for credit. Nothing is charged; asking again replaces the open request."""
+    throttle(request, f"credit:{account_id}")
+    return OpenRequest(request=A.ask_for_credit(account_id, body.amount, body.note))
 
 
 # --- history --------------------------------------------------------------------------------------------------------

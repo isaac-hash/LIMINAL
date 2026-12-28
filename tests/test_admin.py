@@ -41,12 +41,14 @@ def log(c):
     return [(x["who"], x["action"], x["target"], x["old"], x["new"]) for x in c.get("/v1/admin/changes").json()["changes"]]
 
 
-GETS = ("/v1/admin/overview", "/v1/admin/quality", "/v1/admin/settings", "/v1/admin/keys", "/v1/admin/accounts", "/v1/admin/changes")
+GETS = ("/v1/admin/overview", "/v1/admin/quality", "/v1/admin/settings", "/v1/admin/keys", "/v1/admin/accounts", "/v1/admin/changes",
+        "/v1/admin/credit-requests")
 CHANGES = (("put", "/v1/admin/settings/memory-cap", {"value": "5"}), ("delete", "/v1/admin/settings/memory-cap", None),
            ("post", "/v1/admin/keys", {"name": "x"}), ("post", "/v1/admin/keys/top-up", {"name": "x", "amount": 1}),
            ("post", "/v1/admin/keys/active", {"name": "x", "active": False}), ("post", "/v1/admin/accounts", {"email": "n@b.co"}),
            ("post", "/v1/admin/accounts/top-up", {"email": "u@b.co", "amount": 1}), ("post", "/v1/admin/quality/run", {"suite": "decide"}),
-           ("post", "/v1/admin/keys/country", {"name": "x", "country": "NG"}), ("post", "/v1/admin/accounts/country", {"email": "u@b.co", "country": "NG"}))
+           ("post", "/v1/admin/keys/country", {"name": "x", "country": "NG"}), ("post", "/v1/admin/accounts/country", {"email": "u@b.co", "country": "NG"}),
+           ("post", "/v1/admin/credit-requests/dismiss", {"email": "u@b.co"}))
 
 
 def test_every_admin_route_is_covered_here():

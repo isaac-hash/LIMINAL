@@ -56,6 +56,8 @@ export interface EvalRun {
 export interface Suite { suite: string; questions: number; version: string; runs: EvalRun[] }
 export interface TrustDay { date: string; trust: number; check: number; unknown: number }
 export interface AdminAccount { email: string; credit_usd: number; created: number; temporary_password: boolean; active_keys: number; admin: boolean; country: string | null }
+export interface CreditRequest { amount_usd: number; note: string; ts: number }
+export interface OpenCreditRequest extends CreditRequest { email: string; credit_usd: number }
 export interface Change { id: number; ts: number; who: string; action: string; target: string; old: string | null; new: string | null }
 export interface AccountKey {
   id: string; label: string; hint: string | null; active: boolean; created: number;
@@ -88,6 +90,8 @@ export const account = {
   logout: () => asAccount<{ ok: boolean }>("/v1/auth/logout", "POST"),
   choosePassword: (password: string) => asAccount<{ email: string }>("/v1/auth/password", "POST", { password }),
   usage: () => asAccount<Usage>("/v1/usage"),
+  creditRequest: () => asAccount<{ request: CreditRequest | null }>("/v1/account/credit-request"),
+  askForCredit: (amount: number, note: string) => asAccount<{ request: CreditRequest | null }>("/v1/account/credit-request", "POST", { amount, note }),
   keys: () => asAccount<{ keys: AccountKey[] }>("/v1/account/keys"),
   createKey: (label: string) => asAccount<{ id: string; label: string; key: string }>("/v1/account/keys", "POST", { label }),
   claimKey: (key: string) => asAccount<{ id: string; credit_moved_usd: number }>("/v1/account/keys/claim", "POST", { key }),
@@ -121,6 +125,8 @@ export const admin = {
   createAccount: (email: string, credit: number, country: string) =>
     asAccount<{ email: string; password: string }>("/v1/admin/accounts", "POST", { email, credit, country: country || null }),
   topUpAccount: (email: string, amount: number) => asAccount<{ credit_usd: number }>("/v1/admin/accounts/top-up", "POST", { email, amount }),
+  creditRequests: () => asAccount<{ requests: OpenCreditRequest[]; total: number }>("/v1/admin/credit-requests"),
+  dismissCreditRequest: (email: string) => asAccount<{ ok: boolean }>("/v1/admin/credit-requests/dismiss", "POST", { email }),
   changes: (before: number | null) => asAccount<{ changes: Change[]; next: number | null }>(`/v1/admin/changes?${query({ before })}`),
 };
 

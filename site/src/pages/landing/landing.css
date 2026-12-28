@@ -296,7 +296,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #FFFFFF;outline-offset:3p
 .pc-dim span:last-child{text-align:right}
 .pc-fuel{display:flex;justify-content:space-between;gap:12px;margin-top:22px;padding-top:16px;border-top:1px dashed #33333B;font-size:14px;color:#B4B4B8}
 .pc-fuel b{color:#F4F4F5;font-weight:500}
-.pc-desc{margin:0;padding:16px 24px;border-top:1px solid #26262E;font-size:14px;color:#8E8E93}
+.pc-desc{margin:0;padding:16px 24px;border-top:1px solid #26262E;font-size:14px;color:#8E8E93}.pc-desc a{color:#C4B5FD;text-underline-offset:3px}
 @media (max-width:900px){.pc-top{grid-template-columns:1fr}.pc-plan{border-right:none;border-bottom:1px dashed #33333B}.pc-body{grid-template-columns:1fr}.pc-ctrl{border-right:none;border-bottom:1px solid #26262E}}
 .stk{position:sticky;transform-origin:50% 0}
 .stk::after{content:"";position:absolute;inset:0;background:#000;opacity:calc(var(--dim,0) * 0.65);pointer-events:none;z-index:60}

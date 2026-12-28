@@ -403,6 +403,9 @@ def _mem_start(request, authorization):
     return who, headers, None
 
 
+TOP_UP = "sign in and press Request credit on your dashboard, or ask whoever gave you this key"
+
+
 def _mem_paid(request, who, what, units, work):
     """Run `work(terms)` for a caller and charge a prepaid key for it. Keys in LIMINAL_API_KEYS and a server without
     keys (local use) have no cap and pay nothing. Returns (result, charge headers); PermissionError = cannot pay."""
@@ -411,7 +414,7 @@ def _mem_paid(request, who, what, units, work):
     terms = B.memory_terms(who["key_hash"])
     amount = units * terms[f"{what}_usd"]
     if amount and not B.can_afford(who["key_hash"], amount):
-        raise PermissionError(f"insufficient credit: this call costs ${amount:.6f}; top up your balance")
+        raise PermissionError(f"insufficient credit: this call costs ${amount:.6f}; {TOP_UP}")
     out = work(terms)
     if not amount:
         return out, {}
@@ -532,7 +535,7 @@ async def chat(request: Request, authorization: str | None = Header(default=None
         if who["metered"]:
             est = B.price(model, documents, verify, byok)
             if not B.can_afford(who["key_hash"], est):
-                raise PermissionError(f"insufficient credit: this call costs ${est:.5f}; top up your balance")
+                raise PermissionError(f"insufficient credit: this call costs ${est:.5f}; {TOP_UP}")
             bill.update(estimate=est, documents=documents, verify=verify)
     try:
         if model in DECIDE:
