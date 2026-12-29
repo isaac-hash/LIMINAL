@@ -607,7 +607,7 @@ app.state.memory = _mem
 app.state.engines = {"decide": lambda: _decide_pool, **({"decide-2": lambda: _decide2_pool} if _decide2_pool else {}),   # for quality checks
                      "memory": _mem, "documents": _documents_engine}
 AR.install(app)   # accounts for the web app: /v1/auth/*, /v1/account/*
-app.include_router(demo.router)   # the public demo page's fixed examples: /v1/demo/*
+app.include_router(demo.router, include_in_schema=False)   # the public demo page's fixed examples: /v1/demo/*
 
 
 # --- The web app (site/, React). Registered last, so every API route above wins. -------------------------------------

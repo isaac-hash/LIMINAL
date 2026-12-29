@@ -34,7 +34,6 @@ When the facts are all certain and nothing conflicts, an LLM alone is as good.
 - [Live demo, no key needed]({site}/demo)
 - [API guide, with examples]({site}/guide)
 - [The same for coding agents, as one Markdown file]({site}/skill.md)
-- [API reference]({site}/docs) and [OpenAPI schema]({site}/openapi.json)
 - [Create an account and get a key]({site}/signup)
 
 Base URL: `{site}/v1`

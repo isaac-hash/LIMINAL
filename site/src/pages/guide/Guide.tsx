@@ -138,8 +138,7 @@ export default function Guide() {
             If you report a problem, include the <code>x-request-id</code> header from the response.</p>
 
           <h2 id="agents">For coding agents</h2>
-          <p>Point your agent at <a href="/skill.md">skill.md</a>. It explains how to build each request and act on each answer. There is also an <a href="/docs">API reference</a> and
-            an <a href="/openapi.json">OpenAPI schema</a>.</p>
+          <p>Point your agent at <a href="/skill.md">skill.md</a>. It explains how to build each request and act on each answer.</p>
         </main>
       </div>
     </div>

@@ -207,3 +207,9 @@ def test_byok_reads_on_the_callers_key_and_charges_less(billing, fake_documents,
     assert r.status_code == 200 and seen == {"key": "sk-or-theirs", "base": None, "model": "meta-llama/llama-3.1-8b-instruct"}
     u = r.json()["usage"]
     assert u["upstream_billed_to"] == "caller" and u["charged_usd"] == pytest.approx(0.00012)  # 4 x $0.03/1k
+
+
+def test_public_listing_has_no_web_app_routes():
+    paths = C.get("/openapi.json").json()["paths"]
+    assert "/v1/chat/completions" in paths
+    assert not [p for p in paths if p.startswith(("/v1/admin", "/v1/account", "/v1/auth", "/v1/demo"))]

@@ -340,10 +340,11 @@ def _error(status: int, message: str) -> JSONResponse:
 
 
 def install(app: FastAPI) -> None:
-    app.include_router(auth)
-    app.include_router(router)
+    # For the web app, not for customers: left out of the public listing at /docs.
+    app.include_router(auth, include_in_schema=False)
+    app.include_router(router, include_in_schema=False)
     from liminal_api import admin_routes
-    app.include_router(admin_routes.router)
+    app.include_router(admin_routes.router, include_in_schema=False)
 
     @app.exception_handler(A.AccountError)
     def refused(request: Request, e: A.AccountError) -> JSONResponse:
