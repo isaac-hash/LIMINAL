@@ -1015,3 +1015,46 @@ noise. Economics caveat: here the strong reasoning model costs less per problem 
 so the cheapest accurate policy on MATH is the strong model alone; orchestration pays only when the strong step is
 far dearer than the agents (frontier models, human review, tool runs). Next: a benchmark where agents share
 cross-checkable intermediate results (multi-step tool/agent pipelines), where LIMINAL's checks can do what votes cannot.
+
+## BK. Multi-agent document pipeline with cross-checkable fields: CORD-v2 receipts (2026-12-29)
+
+`scripts/receipts_collect.py`, `receipts_eval.py`, `receipts_pairs.py`; results `results/receipts/result.json`,
+`pairs.json`. CORD-v2 (CC BY 4.0) Indonesian receipts; OCR text rebuilt from CORD's word annotations (labels removed).
+The five BJ agents each extract items, subtotal, tax, service, discount, total, cash, change as JSON. Dev = CORD
+validation (98 usable), test = CORD test + first train shard (290). Gold fields whose value is not printed on the
+receipt are dropped for every arm (3 fields). Per-agent, per-field reliabilities from dev. LIMINAL request: every
+agent's field values as claims; with checks, each agent's own arithmetic as checks (subtotal + tax + service = its
+total; cash - change = its total; total = subtotal when it reads no tax/service), optionally each agent's item sum as a
+claim on the subtotal. Amount tolerance 0. Agents cost $0.17 per 1,000 receipts.
+
+Five agents, test (290 receipts):
+| | fields right | receipts fully right | totals right |
+|---|---|---|---|
+| best agent (DeepSeek V4.1 Flash) | 0.978 | 0.928 | 0.976 |
+| majority / weighted vote | 0.989 | **0.969** | **0.986** |
+| vote among agents whose arithmetic adds up | 0.986 | 0.959 | 0.986 |
+| LIMINAL, claims only | 0.988 | 0.966 | 0.983 |
+| LIMINAL + arithmetic checks | 0.987 | 0.962 | 0.983 |
+| decide-many + checks + item sums | 0.990 | 0.969 | 0.983 |
+Auto-accept (every field accepted): unanimity 27.2% with 0 wrong; "vote adds up" 77.6% with 3 wrong; LIMINAL trust
+(claims only) **80.3% with 1 wrong**; with checks 83.4% with 3 wrong; decide-many with checks 85.2% with 4 wrong.
+Fewer agents (mean over all teams): with 2 agents LIMINAL trust accepts 79% at 91.7% precision (checks: 85%, 90.6%)
+vs "agree and adds up" 46% at 96.4%; with 1 agent 85% at 83.3%. Picking is a tie with weighted vote at every team size.
+
+Why the checks did not help: only 9 of 290 receipts are wrong after a vote, 4 of them where some agent was right and
+the arithmetic would say which. In those, most agents made the *same* misreading (e.g. 4 of 5 read subtotal 2,091
+for 20,909), so LIMINAL weighs four "independent" claims against two agreeing checks and keeps the wrong value. The
+agents are not independent sources on the same document; the reliabilities treat them as if they were. Also seen: in
+that receipt the model's correct tax (p 0.58) was overridden by the "too close to call" weighted-vote fallback.
+Trust is overconfident at receipt level with one or two agents (per-field reliabilities of 0.9-0.99 compound).
+
+Product fix found here (`liminal_api/decide.py`, `_candidates`): when claims within a quantity's tolerance merge, the
+reported value is now the exact value with the most summed evidence in the cluster (then most reliable, then most
+recent claim). Before, one slightly-off reading from the most reliable source (680,339) replaced four exact ones
+(680,500). Quality suite and decide tests unchanged.
+
+Reading: on receipts read by LLM agents, a vote already settles almost everything; LIMINAL's use is the trust gate with
+several agents (3x unanimity's auto-accept rate at 1 error in 233), and its arithmetic checks are undercut by
+correlated agent errors. Next to fix, in order: (1) treat agents reading the same document as correlated (copy
+detection / a shared-input discount on reliability), (2) receipt-level trust that accounts for compounding across
+fields, (3) re-test the fallback rule when cross-checks favour the model's pick.

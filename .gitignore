@@ -64,3 +64,6 @@ results/orchestrate/cache_bundle.json
 data/math500/
 results/orchestrate_math500/cache/
 results/orchestrate_math500/cache_bundle.json
+data/cord/
+results/receipts/cache/
+results/receipts/cache_bundle.json

@@ -255,8 +255,15 @@ class Engine:
         notes = {}
         self.rel, self.stale = effective(req, qs)
         for qid, cls in groups.items():
-            for cl in cls:                            # representative value: the most reliable, then most recent, claim's
-                best = max(cl["claims"], key=lambda k: (self.rel[k], _month(req.claims[k].as_of) or "", -k))
+            for cl in cls:
+                # representative value: the exact value with the most evidence inside the cluster (summed claim
+                # weights), then the most reliable, then most recent claim's. Before 2026-12-29 it was simply the most
+                # reliable claim's value, so one slightly-off reading (680,339) could replace four exact ones (680,500).
+                by = {}
+                for k in cl["claims"]:
+                    by.setdefault(req.claims[k].value, []).append(k)
+                best = max(cl["claims"], key=lambda k: (sum(_weight(self.rel[j]) for j in by[req.claims[k].value]),
+                                                        self.rel[k], _month(req.claims[k].as_of) or "", -k))
                 cl["value"] = req.claims[best].value
                 cl["support"] = sum(_weight(self.rel[k]) for k in cl["claims"])
             cls.sort(key=lambda cl: -cl["support"])
