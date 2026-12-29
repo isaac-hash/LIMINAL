@@ -152,10 +152,10 @@ class _Pool:
 
 _decide_pool = _Pool(_make_decide, COPIES)
 _decide2_pool = _Pool(_make_decide2, COPIES) if (MODELS / "decide2_liminal.pt").exists() else None
-# Off by default (SUMMARY BJ): on the fixed quality suite it trusts one stale official figure that liminal/decide leaves
-# as 'check'. Turn on with LIMINAL_ENABLE_DECIDE_MANY=1 for pilots that send many agents/sources per figure.
+# On by default since SUMMARY BM (quality suite 25/26 right, 13 trusted, 0 trusted wrong); LIMINAL_ENABLE_DECIDE_MANY=0
+# turns it off. It was off after BJ, when it trusted a figure whose sources disagreed inside the 2% tolerance.
 _decide_many_pool = (_Pool(_make_decide_many, COPIES) if (MODELS / "decide_many_liminal.pt").exists()
-                     and os.environ.get("LIMINAL_ENABLE_DECIDE_MANY") == "1" else None)
+                     and os.environ.get("LIMINAL_ENABLE_DECIDE_MANY", "1") != "0" else None)
 _decide, _decide2 = _decide_pool, _decide2_pool   # older names, kept for scripts and tests
 DECIDE = {"liminal/decide": lambda: _decide_pool, "liminal/decide-1": lambda: _decide_pool,
           "liminal/decide-2": lambda: _decide2_pool,
@@ -194,7 +194,7 @@ MODEL_CARDS = [
 if _decide_many_pool:
     MODEL_CARDS.insert(2, {"id": "liminal/decide-many", "object": "model", "owned_by": "liminal", "created": 1798588800,
      "description": "As liminal/decide, for many reports per figure (e.g. several agents or many sources answering the "
-                    "same question) with widely varying reliabilities. Opt-in pilot model; set temperature from your own labelled examples.",
+                    "same question) with widely varying reliabilities; keeps the full evidence where liminal/decide buckets it. Same results on ordinary requests.",
      "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"}, "context_length": 65536,
      "supported_features": ["json_mode"]})
 

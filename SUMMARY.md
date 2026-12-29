@@ -1107,3 +1107,24 @@ misreading of the same document only occasionally, and no data-driven weight sep
 the truth. What helps is declared provenance (`group`), which LIMINAL now takes. Problem 1 stays open for shared
 misreadings across different models; the next lever is evidence that is independent of the reading itself (a
 second OCR, the image, a different extraction route), not a re-weighting of the same agents.
+
+## BM. decide-many's trusted error: a tolerance merge, not staleness; decide-many turned on (2026-12-29)
+
+The planned fix (retrain decide-many on stale-versus-new figures, ~1 h CPU) was not run: the diagnosis showed the
+error has a different cause. The quality-suite inflation question sets `prefer_recent: false` and the default 2%
+tolerance, so the 13.92 readings (December, 3 sources) merged into the 14.06 cluster (November, CBN official + news):
+13.92 was never a separate candidate. Both models report 14.06; decide said 0.63 `check`, decide-many 0.83 `trust`.
+With `prefer_recent: true` both pick 13.92. Staleness itself is handled by code (`effective`, stale claims capped at
+0.29), not learned, so retraining would not have changed it.
+
+Fixes in `liminal_api/decide.py` (no retraining):
+- **Unsettled exact value.** Inside a merged cluster, if another exact value carries at least half the evidence of the
+  reported one, the decision is `check`, with the reason naming both values and suggesting a smaller tolerance. A rounded
+  report of the same figure (39.7M for 39,654,385; `_rounding`) is agreement, not a rival.
+- **Values cut by the candidate cap** (more than 3 distinct values): if the dropped values carry at least half the
+  pick's evidence, the decision is `check`. Did not fire on any suite; a guard.
+
+Quality suite (26 questions; right / trusted / trusted wrong): decide 25 / 12 / 0 (unchanged), decide-2 25 / 12 / 0
+(unchanged), decide-many 25 / 14 / **1** -> 25 / 13 / **0**. CORD receipts unchanged (tolerance 0 there). decide-many is
+now on by default and listed (`LIMINAL_ENABLE_DECIDE_MANY=0` turns it off); `liminal/decide` stays the default model.
+API, quality, memory, admin and site tests pass (132 + 79).

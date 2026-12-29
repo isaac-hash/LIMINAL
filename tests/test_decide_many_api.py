@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 import liminal_api.app as A
 
 C = TestClient(A.app)
-pytestmark = pytest.mark.skipif(A._decide_many_pool is None, reason="liminal/decide-many is off unless LIMINAL_ENABLE_DECIDE_MANY=1")
+pytestmark = pytest.mark.skipif(A._decide_many_pool is None, reason="liminal/decide-many is off (LIMINAL_ENABLE_DECIDE_MANY=0) or not installed")
 
 
 def chat(model, payload):

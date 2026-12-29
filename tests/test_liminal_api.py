@@ -27,7 +27,7 @@ def chat(model, content, **kw):
 def test_health_and_models():
     assert C.get("/health").json()["ok"]
     ids = [m["id"] for m in C.get("/v1/models").json()["data"]]
-    assert ids == ["liminal/decide", "liminal/decide-2", "liminal/documents"]
+    assert ids == ["liminal/decide", "liminal/decide-2"] + (["liminal/decide-many"] if A._decide_many_pool else []) + ["liminal/documents"]
 
 
 def test_auth(monkeypatch):

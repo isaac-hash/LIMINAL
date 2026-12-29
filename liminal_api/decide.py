@@ -180,6 +180,28 @@ def tier(r: float) -> int:
     return min(range(len(RATES)), key=lambda t: abs(RATES[t] - r))
 
 
+def _decimals(v: float) -> int:
+    """the precision a figure was reported at: 2 for 13.92, -5 for 39,700,000"""
+    t = f"{abs(v):.10f}".rstrip("0")
+    if not t.endswith("."):
+        return len(t.split(".")[1])
+    i = t[:-1]
+    return -(len(i) - len(i.rstrip("0"))) if i.strip("0") else 0
+
+
+def _rounding(a: float, b: float) -> bool:
+    """True when one of the two is the other rounded to its own reported precision"""
+    for x, y in ((a, b), (b, a)):
+        d = _decimals(y)
+        if d < _decimals(x) and abs(round(x, d) - y) <= 1e-9 * max(1.0, abs(y)):
+            return True
+    return False
+
+
+def _fmt(v) -> str:
+    return f"{v:g}" if isinstance(v, (int, float)) else str(v)
+
+
 def _same(a: float, b: float, tol: float) -> bool:
     return abs(a - b) <= tol * max(abs(a), abs(b), 1e-9)
 
@@ -257,6 +279,7 @@ class Engine:
                 groups[c.quantity].append({"anchor": c.value, "claims": [k]})
         notes = {}
         self.rel, self.stale = effective(req, qs)
+        self.dropped = {}                              # qid -> evidence (summed weights) of the values cut by the cap
         for qid, cls in groups.items():
             for cl in cls:
                 # representative value: the exact value with the most evidence inside the cluster (summed claim
@@ -268,6 +291,14 @@ class Engine:
                 best = max(cl["claims"], key=lambda k: (sum(_weight(self.rel[j]) for j in by[req.claims[k].value]),
                                                         self.rel[k], _month(req.claims[k].as_of) or "", -k))
                 cl["value"] = req.claims[best].value
+                # how settled the exact value is inside the cluster: the best other exact value's evidence relative to
+                # the reported one (claims within the tolerance count as agreeing on the figure, not on its digits)
+                ex = {v: sum(_weight(self.rel[j]) for j in ks) for v, ks in by.items()}
+                top = ex[cl["value"]]
+                # a rounded report of the same figure (39.7M for 39,654,385) is agreement, not a rival
+                rivals = {v: w for v, w in ex.items() if v != cl["value"] and not _rounding(v, cl["value"])}
+                cl["inner"] = max(rivals.values(), default=0.0) / max(top, 1e-9)
+                cl["inner_value"] = max(rivals, key=rivals.get, default=None)
                 # one piece of evidence per group: keep the most reliable claim of each group (all are still cited)
                 cl["cited"] = list(cl["claims"]); seen = set(); ev = []
                 for k in sorted(cl["claims"], key=lambda k: -self.rel[k]):
@@ -279,6 +310,7 @@ class Engine:
             cls.sort(key=lambda cl: -cl["support"])
             if len(cls) > C:
                 notes[qid] = f"{len(cls)} distinct values; the {C} best-supported were weighed, the rest dropped"
+                self.dropped[qid] = sum(cl["support"] for cl in cls[C:])
                 groups[qid] = cls[:C]
         order = [q for q in order if groups[q]]       # a declared quantity with no claims has nothing to decide
         return qs, order, groups, notes
@@ -460,6 +492,16 @@ class Engine:
                 conf = p[pick]
                 trust = "trust" if (not fallback and (conf >= 0.9 or (conf >= 0.8 and pick == vote))
                                     and (n_claims > 1 or best_rel >= 0.72)) else "check"
+                # values cut by the candidate cap were never weighed: if they carry real evidence (at least half the
+                # pick's), the pick cannot be trusted (quality suite, inflation question; SUMMARY BM)
+                if trust == "trust" and cls[pick].get("inner", 0.0) >= 0.5:
+                    trust = "check"
+                    reason.append(f"sources within the tolerance disagree on the exact value ({_fmt(cls[pick]['value'])} vs "
+                                  f"{_fmt(cls[pick]['inner_value'])}); set a smaller tolerance to weigh them apart")
+                cut = self.dropped.get(qid, 0.0)
+                if trust == "trust" and cut >= 0.5 * cls[pick]["support"]:
+                    trust = "check"
+                    reason.append("other values with real support were not weighed (too many distinct values)")
                 if pick != vote:
                     reason.append("LIMINAL overruled the reliability-weighted vote (cross-checks or source mix)")
                 if conf < 0.8 and not fallback:
