@@ -133,6 +133,15 @@ def _make_decide_many():
     return e
 
 
+def _make_decide_combined():
+    # the default liminal/decide since SUMMARY BO: many-report features + decide-2's long-chain training (reach probe).
+    # Quality suite 25 / 13 trusted / 0 wrong; exact on cross-checked chains to 40 links; 0.977 on many-report worlds.
+    e = D.Engine(MODELS / "decide_combined_liminal.pt", slots=160, quantities=48, max_factors=400, steps=(12, 3, 160),
+                 fit_batch=True, features="v2")
+    e.tested_links = 32
+    return e
+
+
 class _Pool:
     """A few copies of one engine (each ~200 KB): a request borrows one, so requests never share an engine's
     per-request state (step count, reliabilities) and up to COPIES run at once."""
@@ -158,7 +167,9 @@ _decide_many_pool = (_Pool(_make_decide_many, COPIES) if (MODELS / "decide_many_
                      and os.environ.get("LIMINAL_ENABLE_DECIDE_MANY", "1") != "0" else None)
 _decide, _decide2 = _decide_pool, _decide2_pool   # older names, kept for scripts and tests
 # liminal/decide = the many-report model since 2026-12-29 (SUMMARY BN); liminal/decide-1 stays pinned to the first model
-_default_decide_pool = _decide_many_pool or _decide_pool
+_decide_combined_pool = (_Pool(_make_decide_combined, COPIES) if (MODELS / "decide_combined_liminal.pt").exists()
+                         and _decide_many_pool else None)
+_default_decide_pool = _decide_combined_pool or _decide_many_pool or _decide_pool
 DECIDE = {"liminal/decide": lambda: _default_decide_pool, "liminal/decide-1": lambda: _decide_pool,
           "liminal/decide-2": lambda: _decide2_pool,
           **({"liminal/decide-many": lambda: _decide_many_pool} if _decide_many_pool else {})}
@@ -181,12 +192,13 @@ def _documents_engine():
 MODEL_CARDS = [
     {"id": "liminal/decide", "object": "model", "owned_by": "liminal", "created": 1798000000,
      "description": "Pick the value to believe for each quantity from conflicting, sourced claims; trust label + audit trail. "
-                    "Since 2026-12-29 the many-report model (as liminal/decide-many); pin liminal/decide-1 for the first model.",
+                    "Since 2026-12-29 one model for many reports and long chains of checks (tested to 40 links); "
+                    "pin liminal/decide-1 for the first model.",
      "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"}, "context_length": 65536,
      "supported_features": ["json_mode"]},
     {"id": "liminal/decide-2", "object": "model", "owned_by": "liminal", "created": 1798156800,
      "description": "As liminal/decide, also for long chains of cross-checks (tested exact to 32 linked figures; up to 48 "
-                    "per linked group). Use it for chains of 12+ linked figures; liminal/decide is exact to about 8.",
+                    "per linked group). Kept for callers who pinned it; liminal/decide now also handles long chains.",
      "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"}, "context_length": 65536,
      "supported_features": ["json_mode"]},
     {"id": "liminal/documents", "object": "model", "owned_by": "liminal", "created": 1798000000,

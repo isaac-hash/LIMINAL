@@ -1148,3 +1148,24 @@ Mean accuracy over all figures from 12 links: 0.91-0.99 for the many-report mode
 trusted a wrong figure. The many-report model was trained on the same shallow worlds as decide-1, so it reasons over
 chains like decide-1. Next: one model with both (v2 features + decide-2's chain training and reach probe). decide-2's
 training (AH, 24 epochs) took about 70 minutes of CPU, so the combined run should take 1-1.5 hours.
+
+## BO. One decide model for many reports and long chains; now the default liminal/decide (2026-12-29)
+
+`scripts/train_deep.py --features v2 --reach-weight 1.0 --threads 4` (new `--features v2`: the many-report worlds of
+`src/data/many_reports.py` replace the 1-3 report shallow worlds, and chain worlds are built with v2 candidate
+features), seed 0, 24 epochs x 4,000 worlds (half shallow, half chains of 2-10 links), T 6-48, about 40 minutes on 4
+cores. Selection on validation (shallow answer + chain far-end at T = 8 x links): epoch 4 (0.9425 / 1.000).
+`scripts/eval_combined.py`, results `results/deep_train/combined_eval.json`.
+
+| | decide-1 | decide-2 | decide-many | combined |
+|---|---|---|---|---|
+| quality suite (right / trusted / trusted wrong) | 25 / 12 / 0 | 25 / 12 / 0 | 25 / 13 / 0 | 25 / 13 / 0 |
+| long chains, far end right (10 per length; 8 / 12 / 16 / 24 / 32 / 40 links) | | 10 at every length | 10 / 5 / 9 / 5 / 10 / 10 | **10 at every length** |
+| many-report synthetic: test / larger worlds / original 1-3 report worlds | | | 0.980 / 0.982 / 0.964 | 0.977 / 0.978 / 0.962 |
+| contested items, original split: MATH-500 / CORD fields / GSM8K | 0.855 / 0.880 / 0.920 | | 0.855 / 0.880 / 0.920 | 0.855 / 0.880 / 0.920 |
+No model trusted a wrong figure on any chain. The combined model costs 0.3-0.4 points on the many-report synthetic sets
+(below exact Bayes, 0.980) and ties on real data; it matches decide-2 on chains to 40 links. Served as the default
+`liminal/decide` (`models/api/decide_combined_liminal.pt`, sha256 in the manifest; limits as decide-2); `decide-1`,
+`decide-2` and `decide-many` stay as pinned names. Tests pass (147 here, 193 in LIMINAL-OPENAI after the sync).
+Note: on contested MATH-500 items every LIMINAL model is below the weighted vote (0.855 vs 0.873), decide-many
+included, so BL's explanation (5-tier bucketing in decide-1) is not the whole cause; open.

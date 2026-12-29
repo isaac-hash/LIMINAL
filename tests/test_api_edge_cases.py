@@ -74,12 +74,13 @@ def test_odd_input_is_decided_with_a_warning(case, model):
     assert any(words in w for w in r.json()["liminal"].get("warnings", [])), r.json()["liminal"].get("warnings")
 
 
-def test_a_chain_longer_than_tested_warns_on_decide_not_decide2():
+def test_a_chain_longer_than_tested_warns_on_decide1_not_decide2():
     deep = {"claims": [Q(1.0, "news", q=f"c{i}") for i in range(21)],
             "checks": [{"kind": "diff", "quantities": [f"c{i+1}", f"c{i}"], "value": 0} for i in range(20)]}
-    w1 = post(deep, "liminal/decide").json()["liminal"].get("warnings", [])
+    w1 = post(deep, "liminal/decide-1").json()["liminal"].get("warnings", [])
     w2 = post(deep, "liminal/decide-2").json()["liminal"].get("warnings", [])
-    assert any("longer than this model is tested on (8)" in w for w in w1) and not w2
+    w3 = post(deep, "liminal/decide").json()["liminal"].get("warnings", [])   # the combined model since SUMMARY BO
+    assert any("longer than this model is tested on (8)" in w for w in w1) and not w2 and not w3
 
 
 @pytest.mark.parametrize("model", MODELS)

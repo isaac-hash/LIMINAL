@@ -1,0 +1,146 @@
+[
+ {
+  "epoch": 0,
+  "shallow_answer": 0.9025,
+  "chain_far": 0.5375,
+  "score": 0.72
+ },
+ {
+  "epoch": 1,
+  "shallow_answer": 0.9275,
+  "chain_far": 1.0,
+  "score": 0.96375
+ },
+ {
+  "epoch": 2,
+  "shallow_answer": 0.925,
+  "chain_far": 1.0,
+  "score": 0.9625
+ },
+ {
+  "epoch": 3,
+  "shallow_answer": 0.94,
+  "chain_far": 1.0,
+  "score": 0.97
+ },
+ {
+  "epoch": 4,
+  "shallow_answer": 0.9425,
+  "chain_far": 1.0,
+  "score": 0.97125
+ },
+ {
+  "epoch": 5,
+  "shallow_answer": 0.94,
+  "chain_far": 1.0,
+  "score": 0.97
+ },
+ {
+  "epoch": 6,
+  "shallow_answer": 0.9375,
+  "chain_far": 1.0,
+  "score": 0.96875
+ },
+ {
+  "epoch": 7,
+  "shallow_answer": 0.935,
+  "chain_far": 1.0,
+  "score": 0.9675
+ },
+ {
+  "epoch": 8,
+  "shallow_answer": 0.935,
+  "chain_far": 1.0,
+  "score": 0.9675
+ },
+ {
+  "epoch": 9,
+  "shallow_answer": 0.9325,
+  "chain_far": 1.0,
+  "score": 0.96625
+ },
+ {
+  "epoch": 10,
+  "shallow_answer": 0.935,
+  "chain_far": 1.0,
+  "score": 0.9675
+ },
+ {
+  "epoch": 11,
+  "shallow_answer": 0.9325,
+  "chain_far": 1.0,
+  "score": 0.96625
+ },
+ {
+  "epoch": 12,
+  "shallow_answer": 0.935,
+  "chain_far": 1.0,
+  "score": 0.9675
+ },
+ {
+  "epoch": 13,
+  "shallow_answer": 0.9325,
+  "chain_far": 1.0,
+  "score": 0.96625
+ },
+ {
+  "epoch": 14,
+  "shallow_answer": 0.9325,
+  "chain_far": 1.0,
+  "score": 0.96625
+ },
+ {
+  "epoch": 15,
+  "shallow_answer": 0.9375,
+  "chain_far": 1.0,
+  "score": 0.96875
+ },
+ {
+  "epoch": 16,
+  "shallow_answer": 0.9325,
+  "chain_far": 1.0,
+  "score": 0.96625
+ },
+ {
+  "epoch": 17,
+  "shallow_answer": 0.9275,
+  "chain_far": 1.0,
+  "score": 0.96375
+ },
+ {
+  "epoch": 18,
+  "shallow_answer": 0.9275,
+  "chain_far": 1.0,
+  "score": 0.96375
+ },
+ {
+  "epoch": 19,
+  "shallow_answer": 0.93,
+  "chain_far": 1.0,
+  "score": 0.9650000000000001
+ },
+ {
+  "epoch": 20,
+  "shallow_answer": 0.9325,
+  "chain_far": 1.0,
+  "score": 0.96625
+ },
+ {
+  "epoch": 21,
+  "shallow_answer": 0.9325,
+  "chain_far": 1.0,
+  "score": 0.96625
+ },
+ {
+  "epoch": 22,
+  "shallow_answer": 0.9325,
+  "chain_far": 1.0,
+  "score": 0.96625
+ },
+ {
+  "epoch": 23,
+  "shallow_answer": 0.9325,
+  "chain_far": 1.0,
+  "score": 0.96625
+ }
+]

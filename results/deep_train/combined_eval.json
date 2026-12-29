@@ -1,0 +1,140 @@
+{
+ "quality": {
+  "decide-1": {
+   "right": 25,
+   "trusted": 12,
+   "trusted_wrong": 0
+  },
+  "decide-2": {
+   "right": 25,
+   "trusted": 12,
+   "trusted_wrong": 0
+  },
+  "decide (many)": {
+   "right": 25,
+   "trusted": 13,
+   "trusted_wrong": 0
+  },
+  "combined": {
+   "right": 25,
+   "trusted": 13,
+   "trusted_wrong": 0
+  }
+ },
+ "chains": {
+  "8": {
+   "decide-2": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   },
+   "decide (many)": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   },
+   "combined": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   }
+  },
+  "12": {
+   "decide-2": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   },
+   "decide (many)": {
+    "far": "5/10",
+    "all": 0.962,
+    "trusted_wrong": 0
+   },
+   "combined": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   }
+  },
+  "16": {
+   "decide-2": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   },
+   "decide (many)": {
+    "far": "9/10",
+    "all": 0.971,
+    "trusted_wrong": 0
+   },
+   "combined": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   }
+  },
+  "24": {
+   "decide-2": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   },
+   "decide (many)": {
+    "far": "5/10",
+    "all": 0.952,
+    "trusted_wrong": 0
+   },
+   "combined": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   }
+  },
+  "32": {
+   "decide-2": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   },
+   "decide (many)": {
+    "far": "10/10",
+    "all": 0.991,
+    "trusted_wrong": 0
+   },
+   "combined": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   }
+  },
+  "40": {
+   "decide-2": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   },
+   "decide (many)": {
+    "far": "10/10",
+    "all": 0.99,
+    "trusted_wrong": 0
+   },
+   "combined": {
+    "far": "10/10",
+    "all": 1.0,
+    "trusted_wrong": 0
+   }
+  }
+ },
+ "many": {
+  "decide (many)": {
+   "test": 0.9803,
+   "test_big": 0.9817,
+   "old_test": 0.9644
+  },
+  "combined": {
+   "test": 0.9768,
+   "test_big": 0.9779,
+   "old_test": 0.962
+  }
+ }
+}

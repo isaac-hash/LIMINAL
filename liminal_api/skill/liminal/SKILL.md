@@ -15,8 +15,8 @@ Base URL: `https://liminal.stackshift.cloud`, written `$LIMINAL_URL` below (Open
 | You have | Use |
 |---|---|
 | Several figures for the same quantity from sources of different reliability (prices, counts, totals, rates) | `POST /v1/chat/completions`, model `liminal/decide` |
-| Long chains of linked figures (A = B + C, C = D - E, ... more than ~8 links; tested to 32) | same, model `liminal/decide-2` |
-| Results that must never change between releases | same, model `liminal/decide-1` (the first decide model, pinned; `liminal/decide` moved to the many-report model on 2026-12-29, also served as `liminal/decide-many`) |
+| Long chains of linked figures (A = B + C, C = D - E, ...; tested to 40 links) | same, model `liminal/decide` (`liminal/decide-2` also works and is kept for callers who pinned it) |
+| Results that must never change between releases | same, model `liminal/decide-1` (the first decide model, pinned; since 2026-12-29 `liminal/decide` is one model for many reports and long chains; `liminal/decide-many` is the many-report model without the chain training) |
 | A question and several documents that may disagree | same, model `liminal/documents` |
 | An agent working over many steps that must know the current state of things (test status, config, user preferences, decisions) | `/v1/memory/record` while working, `/v1/memory/current` before acting |
 

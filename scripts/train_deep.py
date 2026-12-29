@@ -24,6 +24,13 @@ import workspace_exp as W  # noqa: E402
 from liminal_api import decide as D  # noqa: E402
 from src.data.uncertain_arith import generate  # noqa: E402
 import deep_chain as DC  # noqa: E402   (it raises slot limits for its own tests; training keeps the trained limits)
+from src.data import many_reports as MR  # noqa: E402
+FEATURES = "v2" if "--features" in sys.argv and sys.argv[sys.argv.index("--features") + 1] == "v2" else "v1"
+
+
+def shallow_worlds(n, seed, q_range=(4, 8)):
+    """v1: the original 1-3 report worlds; v2 (SUMMARY BO): many-report worlds with full-evidence features"""
+    return MR.generate(n, seed, q_range) if FEATURES == "v2" else generate(n, seed, q_range)
 W.N, W.G = 64, 12
 D.N, D.G, D.MAX_FACTORS = 64, 12, 48
 
@@ -52,6 +59,7 @@ def _builder():
     global _B
     if _B is None:
         _B = D.Engine.__new__(D.Engine)       # graph-building methods only; no model needed
+        _B.features = FEATURES
     return _B
 
 
@@ -104,11 +112,11 @@ def build(processor, steps=12):
 
 
 def valid_sets():
-    f = OUT / "_valid.pkl"
+    f = OUT / ("_valid_v2.pkl" if FEATURES == "v2" else "_valid.pkl")
     if f.exists():
         return pickle.loads(f.read_bytes())
     rng = np.random.default_rng(777)
-    v = {"shallow": generate(400, "deepvalid", (4, 8)),
+    v = {"shallow": shallow_worlds(400, "deepvalid", (4, 8)),
          "chain": [chain_world(int(H), rng, bool(s)) for H in range(4, 11, 2) for s in (0, 1) for _ in range(30)]}
     f.write_bytes(pickle.dumps(v)); return v
 
@@ -136,10 +144,11 @@ def main():
     ap.add_argument("--t-range", default="6,48")
     ap.add_argument("--time-budget", type=float, default=0)
     ap.add_argument("--threads", type=int, default=2)
+    ap.add_argument("--features", choices=["v1", "v2"], default="v1", help="v2: many-report features and worlds (SUMMARY BO)")
     ap.add_argument("--reach-weight", type=float, default=0.0, help="Stage 4e-style per-step reach probe on chain worlds")
     a = ap.parse_args()
     torch.set_num_threads(a.threads); t0 = time.time()
-    run = OUT / (f"{a.processor}_s{a.seed}" + ("_reach" if a.reach_weight > 0 else "")); run.mkdir(parents=True, exist_ok=True)
+    run = OUT / (f"{a.processor}_s{a.seed}" + ("_reach" if a.reach_weight > 0 else "") + ("_v2" if a.features == "v2" else "")); run.mkdir(parents=True, exist_ok=True)
     if (run / "done").exists():
         print("[done]"); return 0
     vs = valid_sets()
@@ -162,7 +171,7 @@ def main():
     while st["epoch"] < a.epochs:
         ep = st["epoch"]
         drng = np.random.default_rng([a.seed, ep])          # same data for both processors
-        shallow = generate(a.per_epoch // 2, f"deep|{a.seed}|{ep}", (4, 8))
+        shallow = shallow_worlds(a.per_epoch // 2, f"deep|{a.seed}|{ep}", (4, 8))
         chains = [chain_world(int(drng.integers(H_RANGE[0], H_RANGE[1] + 1)), drng, bool(drng.integers(0, 2)))
                   for _ in range(a.per_epoch - len(shallow))]
         data = shallow + chains

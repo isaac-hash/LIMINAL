@@ -53,5 +53,27 @@
   },
   "calibration": "no global temperature: fit one per deployment with scripts/fit_temperature.py and pass 'temperature' (SUMMARY BJ)",
   "sha256": "62fd85d2cc81a3ce905284fe0acd5f71b9be98ed92adcabda1728a6bc92f8370"
+ },
+ "decide-combined": {
+  "file": "decide_combined_liminal.pt",
+  "source": "results/deep_train/liminal_s0_reach_v2/best.pt",
+  "features": "v2",
+  "trained": "many-report worlds + cross-checked chains of 2-10 links, T 6-48, per-step reach probe, 24 epochs, best epoch 4 (SUMMARY BO)",
+  "limits": {
+   "slots": 160,
+   "quantities": 48,
+   "max_factors": 400,
+   "steps": [
+    12,
+    3,
+    160
+   ]
+  },
+  "checks": {
+   "quality_suite": "25 right / 13 trusted / 0 trusted wrong",
+   "chains": "exact to 40 links (10/10 per length)",
+   "many_report_test": 0.9768
+  },
+  "sha256": "f382ad0950a9fb4e2b11d8bb57f191ce67145f80abdfae8575fb1074560e10e2"
  }
 }
