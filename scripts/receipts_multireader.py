@@ -9,7 +9,7 @@ import receipts_eval as E, receipts_collect as R, receipts_vision_collect as RV
 import liminal_api.decide as D
 
 TEXT = list(R.AGENTS); VIS = [f"vision:{m}" for m in RV.VISION]; OCR = [f"ocr:{RV.OCR_READER}"]
-short = lambda m: ("text:" if m in TEXT else "") + m.split("/")[-1]
+short = lambda m: ("text:" + m.split("/")[-1]) if m in TEXT else m.split(":")[0] + ":" + m.split("/")[-1]
 
 
 def main():

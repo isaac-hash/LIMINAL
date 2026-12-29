@@ -1179,9 +1179,9 @@ image, then DeepSeek V4.1 Flash on the OCR text). The five BK text agents read C
 reader and field from dev; LIMINAL = the served default (combined) model; `group` = input route (text / image / OCR)
 in one arm. API spend about $0.15.
 
-Single readers, receipts fully right (test): Hy4 Flash on the image 0.941 (best of all nine), DeepSeek on the text 0.928,
-Gemma 4 on the image 0.803, the OCR route (see json), DeepSeek on the image 0.297 (it does not read images reliably;
-its dev reliability is low, so the combiners discount it).
+Single readers, receipts fully right (test): DeepSeek on the image 0.948 (best of all nine), Hy4 Flash on the image
+0.941, DeepSeek on the text 0.928, Gemma 4 on the image 0.803, the OCR route 0.297 (Tesseract reads these phone photos
+of receipts poorly; its dev reliability is low, so the combiners discount it).
 
 | team (cost per 1,000 receipts) | weighted vote | LIMINAL | LIMINAL + checks | auto-accept, LIMINAL trust (accepted / wrong) |
 |---|---|---|---|---|
