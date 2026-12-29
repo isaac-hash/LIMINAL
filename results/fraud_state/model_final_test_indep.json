@@ -1,0 +1,34 @@
+{
+ "split": "test",
+ "cond": "indep",
+ "n": 800,
+ "fraud": 200,
+ "scorer": {
+  "true": {
+   "auc": 0.8831,
+   "recall_at_5pct_fpr": 0.545
+  },
+  "applicant": {
+   "auc": 0.8807,
+   "recall_at_5pct_fpr": 0.55
+  },
+  "majority": {
+   "auc": 0.8831,
+   "recall_at_5pct_fpr": 0.55
+  },
+  "liminal": {
+   "auc": 0.8831,
+   "recall_at_5pct_fpr": 0.55
+  }
+ },
+ "review_queue": {
+  "liminal_any_check": {
+   "fraud": 0.53,
+   "genuine": 0.4783
+  },
+  "any_disagreement": {
+   "fraud": 0.695,
+   "genuine": 0.6533
+  }
+ }
+}

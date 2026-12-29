@@ -1,0 +1,22 @@
+{
+ "indep": {
+  "field_accuracy": {
+   "applicant": 0.8588,
+   "majority": 0.9302,
+   "liminal": 0.9302
+  },
+  "liminal_trust_share": 0.7995,
+  "trust_right": 0.9958,
+  "fields": 2394
+ },
+ "fraudster": {
+  "field_accuracy": {
+   "applicant": 0.8066,
+   "majority": 0.9294,
+   "liminal": 0.9294
+  },
+  "liminal_trust_share": 0.7644,
+  "trust_right": 0.9967,
+  "fields": 2394
+ }
+}

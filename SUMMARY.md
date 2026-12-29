@@ -840,3 +840,33 @@ construction); the LLM recorder only for beliefs, plans and user statements.
 - **Checks:** 7 endpoint tests; all 105 API tests pass. Replay of the 36 runs through the endpoints
   (`scripts/agent_state_api_replay.py`): identical results (1.000, 559 / 0), `current` p50 18 ms, p95 30 ms in-process.
 - Open: a right belief newer than any tool fact stays `check` (by design); no metering for memory yet; one agent type.
+
+## BE. Fraud test A: does a cleaner application help a fraud judge? (BAF; grayson-1 and a trained model) (2026-12-29)
+
+`scripts/fraud_state_test.py`, `scripts/fraud_grayson_probe.py`, `scripts/fraud_state_model.py`; results `results/fraud_state/`.
+Data: Bank Account Fraud (BAF, NeurIPS 2022; account-opening applications generated from a real anonymised bank
+dataset; `data/baf/Base.csv`, not committed). Dev = months 0-5 (75 fraud / 225 genuine), test = months 6-7 (200 / 600),
+stratified; test scored once per condition. Income, age and months at address get 2-3 reports each from the
+applicant's form, a credit bureau (stale), an OCR'd document (misread) and a data broker, with fixed error rates;
+LIMINAL gets each source's measured reliability (1 - error rate; first run used source-type tiers that contradicted
+the error rates - fixed on made-up rows before any real data). Conditions: indep (errors independent of fraud) and
+fraudster (ASSUMPTION: fraudulent applicants misstate 60% vs 10%).
+- **grayson-1 (Cencori/Muken) cannot separate BAF fraud, even with true values:** dev AUC 0.44 plain, 0.43 with field
+  meanings from the BAF datasheet and an account-opening question (mean fraud probability 0.49 fraud vs 0.51 genuine);
+  all six state versions 0.43-0.45. A judge with no signal cannot be helped by a cleaner state; test not run on it.
+  The fraud signal in BAF is statistical (velocities, device, credit score) and learned from labelled history.
+- **Trained scorer** (HistGradientBoosting on 794,694 month 0-5 rows, dev rows left out; AUC 0.88, as published):
+| test (800) | true | applicant's | majority | LIMINAL |
+|---|---|---|---|---|
+| indep AUC | 0.883 | 0.881 | 0.883 | 0.883 |
+| fraudster AUC | 0.883 | 0.885 | 0.883 | 0.883 |
+  Cleaning these fields does not change fraud detection: they carry little of the model's signal.
+- **Field values (test, 2,394 field reports):** applicant 0.859 / 0.807 right (indep / fraudster), majority 0.930 /
+  0.929, LIMINAL 0.930 / 0.929 (= majority); LIMINAL `trust` on 80% / 76% of fields, right 99.6% / 99.7%.
+- **Review queue (any field CHECK vs any sources disagreeing), test:** indep - LIMINAL 53% of fraud vs 48% of genuine,
+  disagreement 70% vs 65% (no signal either way); fraudster - LIMINAL 81% vs 40% (lift 2.0), disagreement 91% vs 59%
+  (lift 1.5): LIMINAL's CHECK is the sharper flag, but only because of the assumed misstatement.
+Reading: on this data the Grayson pitch ("clean the state before the judge") does not hold: Grayson has no fraud
+signal on BAF, and a trained model is insensitive to these fields. What holds: LIMINAL resolves field values as well
+as a reliability-aware majority, with a `trust` label right 99.6%+ of the time, and - if fraudsters misstate details -
+its CHECK flags are a better review queue than "sources disagree". Neither shows LIMINAL improving fraud decisions.

@@ -55,3 +55,4 @@ liminal_api/memory.db*
 site/node_modules/
 site/dist/
 .pytest_cache/
+data/baf/

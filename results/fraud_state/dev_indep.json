@@ -1,0 +1,41 @@
+{
+ "split": "dev",
+ "cond": "indep",
+ "n": 300,
+ "fraud": 75,
+ "field_accuracy": {
+  "applicant": 0.8665,
+  "majority": 0.9466,
+  "liminal": 0.9466
+ },
+ "liminal_trust": {
+  "share": 0.8131,
+  "right": 0.9973
+ },
+ "grayson": {
+  "true": {
+   "auc": 0.4425,
+   "recall_at_5pct_fpr": 0.0533
+  },
+  "applicant": {
+   "auc": 0.4456,
+   "recall_at_5pct_fpr": 0.1067
+  },
+  "majority": {
+   "auc": 0.443,
+   "recall_at_5pct_fpr": 0.0533
+  },
+  "liminal": {
+   "auc": 0.443,
+   "recall_at_5pct_fpr": 0.0533
+  },
+  "liminal_flags": {
+   "auc": 0.4412,
+   "recall_at_5pct_fpr": 0.0667
+  },
+  "majority_flags": {
+   "auc": 0.4292,
+   "recall_at_5pct_fpr": 0.0267
+  }
+ }
+}
