@@ -1,0 +1,1 @@
+{"majority": 0.8959, "weighted_vote": 0.9281, "dawid_skene": 0.9379, "dawid_skene_gold": 0.9377, "liminal": 0.9289, "n_test": 7484, "trust_coverage": 0.9268, "liminal_trust_precision": 0.9503, "ds_gold_precision_same_coverage": 0.9542}

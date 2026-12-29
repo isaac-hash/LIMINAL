@@ -57,3 +57,4 @@ site/dist/
 .pytest_cache/
 data/baf/
 data/elliptic/
+data/crowd/

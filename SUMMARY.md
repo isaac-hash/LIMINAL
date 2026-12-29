@@ -898,3 +898,24 @@ shared weights over T=3 steps, gated messages, max aggregation, GRU update. Illi
   and with all features it is mid-pack with the widest seed spread (0.33-0.53).
 Reading: as a fraud detector on Elliptic, LIMINAL is a competitive graph network that adds nothing over the
 transaction's own features, and a random forest is better. Its edge here is the same as elsewhere: not raw detection.
+
+## BG. Adjudication test: labellers disagree (classic crowdsourcing benchmarks) (2026-12-29)
+
+`scripts/crowd_adjudication.py`; results `results/crowd/`. Data: four benchmarks with true labels from the
+truth-inference survey repository (Zheng et al., VLDB 2017; no licence file, research benchmarking only; data/crowd/
+not committed): duck (Bluebirds, 108 items x 39 workers), dog (807 items, 4 breeds, ~10 labels each), face (584 items,
+4 sentiments, ~9 each), product (8,315 record pairs, ~3 each). Per split (5 seeds) 10% of items are gold questions;
+worker reliability = smoothed gold accuracy; the other 90% are scored. Accuracy (mean of 5 splits):
+| | majority | weighted vote | Dawid-Skene | Dawid-Skene + gold | LIMINAL |
+|---|---|---|---|---|---|
+| duck | 0.747 | 0.839 | **0.892** | 0.890 | 0.814 (sd 0.132) |
+| dog | 0.825 | 0.835 | **0.850** | 0.848 | 0.824 |
+| face | 0.639 | 0.642 | 0.640 | **0.657** | 0.651 |
+| product | 0.896 | 0.930 | **0.939** | 0.937 | 0.929 |
+Trust label vs Dawid-Skene + gold at the same coverage: duck 0.869 vs 0.931 (83% coverage), dog 0.873 vs 0.879 (79%),
+face 0.819 vs 0.830 (47%), product 0.949 vs 0.955 (93%).
+Reading: LIMINAL beats majority vote (except dog, a tie) and roughly ties a gold-weighted vote, but Dawid-Skene wins on
+3 of 4 and its confidence ranks answers slightly better than LIMINAL's trust label everywhere. Dawid-Skene learns each
+worker's full confusion pattern from every item at once; LIMINAL decides one item at a time from given reliabilities -
+on a large labelled crowd that is the weaker position. Untested where LIMINAL might help: few items per worker (cold
+start), labels that must also satisfy cross-item checks (e.g. totals), or LIMINAL fed Dawid-Skene's reliabilities.
