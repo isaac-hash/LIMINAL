@@ -1,0 +1,187 @@
+{
+ "n_dev": 98,
+ "n_test": 290,
+ "readers": {
+  "text:llama-3.1-8b-instruct": {
+   "dev_all_correct": 0.7041,
+   "field_acc": 0.8853,
+   "receipt_all_correct": 0.7069,
+   "total_acc": 0.8655
+  },
+  "text:mistral-small-24b-instruct-2501": {
+   "dev_all_correct": 0.7143,
+   "field_acc": 0.934,
+   "receipt_all_correct": 0.7862,
+   "total_acc": 0.9759
+  },
+  "text:gemma-3-12b-it": {
+   "dev_all_correct": 0.7041,
+   "field_acc": 0.9101,
+   "receipt_all_correct": 0.7207,
+   "total_acc": 0.9448
+  },
+  "text:deepseek-v4.1-flash-1214": {
+   "dev_all_correct": 0.9082,
+   "field_acc": 0.978,
+   "receipt_all_correct": 0.9276,
+   "total_acc": 0.9759
+  },
+  "text:phi-4": {
+   "dev_all_correct": 0.7143,
+   "field_acc": 0.9207,
+   "receipt_all_correct": 0.7483,
+   "total_acc": 0.9552
+  },
+  "gemma-4-26b-a4b-it": {
+   "dev_all_correct": 0.7551,
+   "field_acc": 0.9207,
+   "receipt_all_correct": 0.8034,
+   "total_acc": 0.9828
+  },
+  "deepseek-v4.1-flash-1214": {
+   "dev_all_correct": 0.3571,
+   "field_acc": 0.4694,
+   "receipt_all_correct": 0.2966,
+   "total_acc": 0.4793
+  },
+  "hy4-flash": {
+   "dev_all_correct": 0.9082,
+   "field_acc": 0.978,
+   "receipt_all_correct": 0.9414,
+   "total_acc": 0.9724
+  }
+ },
+ "teams": {
+  "5 text": {
+   "cost_per_1k_receipts": 0.175,
+   "fully_right": {
+    "weighted vote": 0.969,
+    "liminal": 0.9655,
+    "liminal + checks": 0.9586
+   },
+   "auto_accept": {
+    "all readers agree": {
+     "auto_accepted": 0.2724,
+     "wrong_among_accepted": 0,
+     "precision": 1.0
+    },
+    "liminal": {
+     "auto_accepted": 0.8,
+     "wrong_among_accepted": 1,
+     "precision": 0.9957
+    },
+    "liminal + checks": {
+     "auto_accepted": 0.8276,
+     "wrong_among_accepted": 3,
+     "precision": 0.9875
+    }
+   }
+  },
+  "3 vision": {
+   "cost_per_1k_receipts": 0.214,
+   "fully_right": {
+    "weighted vote": 0.9828,
+    "liminal": 0.9828,
+    "liminal + checks": 0.9793
+   },
+   "auto_accept": {
+    "all readers agree": {
+     "auto_accepted": 0.4483,
+     "wrong_among_accepted": 0,
+     "precision": 1.0
+    },
+    "liminal": {
+     "auto_accepted": 0.9655,
+     "wrong_among_accepted": 3,
+     "precision": 0.9893
+    },
+    "liminal + checks": {
+     "auto_accepted": 0.9828,
+     "wrong_among_accepted": 5,
+     "precision": 0.9825
+    }
+   }
+  },
+  "3 vision + OCR": {
+   "cost_per_1k_receipts": 0.257,
+   "fully_right": {
+    "weighted vote": 0.9828,
+    "liminal": 0.9828,
+    "liminal + checks": 0.969
+   },
+   "auto_accept": {
+    "all readers agree": {
+     "auto_accepted": 0.1379,
+     "wrong_among_accepted": 0,
+     "precision": 1.0
+    },
+    "liminal": {
+     "auto_accepted": 0.9379,
+     "wrong_among_accepted": 3,
+     "precision": 0.989
+    },
+    "liminal + checks": {
+     "auto_accepted": 0.9586,
+     "wrong_among_accepted": 5,
+     "precision": 0.982
+    }
+   }
+  },
+  "1 text + 1 vision + OCR": {
+   "cost_per_1k_receipts": 0.154,
+   "fully_right": {
+    "weighted vote": 0.9621,
+    "liminal": 0.9586,
+    "liminal + checks": 0.9552
+   },
+   "auto_accept": {
+    "all readers agree": {
+     "auto_accepted": 0.1414,
+     "wrong_among_accepted": 0,
+     "precision": 1.0
+    },
+    "liminal": {
+     "auto_accepted": 0.9034,
+     "wrong_among_accepted": 8,
+     "precision": 0.9695
+    },
+    "liminal + checks": {
+     "auto_accepted": 0.9448,
+     "wrong_among_accepted": 10,
+     "precision": 0.9635
+    }
+   }
+  },
+  "5 text + 3 vision + OCR": {
+   "cost_per_1k_receipts": 0.432,
+   "fully_right": {
+    "weighted vote": 0.9828,
+    "liminal": 0.9828,
+    "liminal + checks": 0.9828,
+    "liminal, group = input": 0.9897
+   },
+   "auto_accept": {
+    "all readers agree": {
+     "auto_accepted": 0.0759,
+     "wrong_among_accepted": 0,
+     "precision": 1.0
+    },
+    "liminal": {
+     "auto_accepted": 0.8345,
+     "wrong_among_accepted": 0,
+     "precision": 1.0
+    },
+    "liminal + checks": {
+     "auto_accepted": 0.8483,
+     "wrong_among_accepted": 3,
+     "precision": 0.9878
+    },
+    "liminal, group = input": {
+     "auto_accepted": 0.7345,
+     "wrong_among_accepted": 0,
+     "precision": 1.0
+    }
+   }
+  }
+ }
+}

@@ -23,6 +23,7 @@ import liminal_api.decide as D
 
 OUT = R.OUT
 F = R.FIELDS
+GROUP = {}          # reader -> group name for the `group` claim field (SUMMARY BP); empty = every reader independent
 
 
 def parse(txt):
@@ -98,7 +99,8 @@ def request(r, rel, rel_items, checks, items=False):
         src = m.split("/")[-1]
         for f in F:
             if e[f] is not None:
-                claims.append({"quantity": f, "value": e[f], "source": src, "reliability": round(min(max(rel[m][f], 0.3), 0.97), 3)})
+                claims.append({"quantity": f, "value": e[f], "source": src, "reliability": round(min(max(rel[m][f], 0.3), 0.97), 3),
+                               **({"group": GROUP[m]} if m in GROUP else {})})
         if not checks: continue
         tgt = "subtotal" if "subtotal" in reported else "total"
         if items and e["items_sum"] is not None:

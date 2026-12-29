@@ -1169,3 +1169,32 @@ No model trusted a wrong figure on any chain. The combined model costs 0.3-0.4 p
 `decide-2` and `decide-many` stay as pinned names. Tests pass (147 here, 193 in LIMINAL-OPENAI after the sync).
 Note: on contested MATH-500 items every LIMINAL model is below the weighted vote (0.855 vs 0.873), decide-many
 included, so BL's explanation (5-tier bucketing in decide-1) is not the whole cause; open.
+
+## BP. Different kinds of reader on the CORD receipts: text, image and OCR (2026-12-29)
+
+`scripts/receipts_vision_collect.py` (readers), `scripts/receipts_multireader.py` (results
+`results/receipts/multireader.json`). New readers on the same 388 receipts (98 dev / 290 test): three vision models
+reading the receipt IMAGE (Gemma 4 26B, DeepSeek V4.1 Flash, Tencent Hy4 Flash) and an OCR route (Tesseract 4.1 on the
+image, then DeepSeek V4.1 Flash on the OCR text). The five BK text agents read CORD's word annotations. Reliabilities per
+reader and field from dev; LIMINAL = the served default (combined) model; `group` = input route (text / image / OCR)
+in one arm. API spend about $0.15.
+
+Single readers, receipts fully right (test): Hy4 Flash on the image 0.941 (best of all nine), DeepSeek on the text 0.928,
+Gemma 4 on the image 0.803, the OCR route (see json), DeepSeek on the image 0.297 (it does not read images reliably;
+its dev reliability is low, so the combiners discount it).
+
+| team (cost per 1,000 receipts) | weighted vote | LIMINAL | LIMINAL + checks | auto-accept, LIMINAL trust (accepted / wrong) |
+|---|---|---|---|---|
+| 5 text ($0.18) | 0.969 | 0.966 | 0.959 | 80.0% / 1 |
+| 3 vision ($0.21) | 0.983 | 0.983 | 0.979 | 96.6% / 3 |
+| 3 vision + OCR ($0.26) | 0.983 | 0.983 | 0.969 | 93.8% / 3 |
+| 1 text + 1 vision + OCR ($0.15) | 0.962 | 0.959 | 0.955 | 90.3% / 8 |
+| all nine ($0.43) | 0.983 | 0.983 | 0.983 | **83.4% / 0** |
+| all nine, LIMINAL with group = input route | | **0.990** | | 73.4% / 0 |
+"All readers agree" accepts 7.6-44.8% with 0 wrong.
+
+Reading: readers that see different inputs fix most of the shared-misreading problem (problem 1): image readers lift
+the best team from 0.969 to 0.983, and mixing text, image and OCR gives the safest gate measured (83% of receipts
+auto-accepted with no error among 242) and, with `group` = input route, the most receipts fully right (0.990, 287 of 290;
+weighted vote 285). The LIMINAL-over-vote margin is 2 receipts, within noise. Small mixed teams make trust
+overconfident (8 errors at 90% accepted), as in BK.
