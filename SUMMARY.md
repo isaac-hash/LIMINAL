@@ -966,3 +966,52 @@ datasets have no cross-item checks, and their errors are labeller-specific confu
 workers) that one reliability number per claim cannot carry. Dawid-Skene learns those confusion matrices across items.
 To beat it LIMINAL must learn across items itself (sources as graph nodes) or take per-claim confusion evidence; per-item
 reliabilities alone cannot. The v2 model is not shipped: its trust label needs recalibration first.
+
+## BJ. Recalibrating the many-report model; LIMINAL as a multi-agent orchestrator (GSM8K, MATH-500) (2026-12-29)
+
+**Recalibration.** On the synthetic validation worlds the v2 model's best softmax temperature is 1.0 (NLL 0.0595 vs
+0.0613 at 0.75, 0.0623 at 1.25): it is already calibrated where it was trained. The temperatures that fit real settings
+disagree: 2.0 on GSM8K agents, 0.5 on MATH-500 agents, and the crowd sets (BI) were overconfident. So no single
+re-scaled model is sound. Shipped instead: a per-request `temperature` field on liminal/decide requests (0.25-8, default
+as trained; moves confidence and the trust label, not the pick) and `scripts/fit_temperature.py`, which fits it and a
+confidence threshold for a target precision from a few hundred labelled examples of the user's own traffic. The v2
+model is installed as `liminal/decide-many` (`models/api/decide_many_liminal.pt`, sha256 in the manifest) but **off by
+default** (`LIMINAL_ENABLE_DECIDE_MANY=1`): on the fixed 26-question quality suite it gets the same 25 right but trusts
+14 with 1 wrong (it trusts a stale official inflation figure, 14.06, that liminal/decide leaves as 'check'), against
+the published 12 trusted / 0 wrong. Tests: `tests/test_decide_many_api.py`; API/admin/quality tests pass.
+
+**Orchestration test** (`scripts/orchestrate_collect.py`, `orchestrate_bundle.py`, `orchestrate_eval.py`; results in
+`results/orchestrate/` and `results/orchestrate_math500/`). Five cheap agents from five providers (Llama-3.1-8B, Mistral
+Small 24B, Gemma-3-12B, DeepSeek V4.1 Flash, Phi-4; Qwen was blocked by the account's privacy routing) solve each problem
+independently. Orchestrators pick the answer: best single agent, majority, reliability-weighted vote (naive Bayes),
+LLM judge (DeepSeek V4.1 Flash reviewing all five solutions, called only on disagreements), LIMINAL v1 and v2 with each
+agent as a source (reliability = dev accuracy). Escalation target: gpt-oss-120b (reasoning). Reliabilities, LIMINAL's
+temperature and every threshold are fitted on dev; test scored once. Total spend about $1.
+
+GSM8K (dev 400 / test 919):
+| | best agent | majority | weighted | LLM judge | LIMINAL v1 | LIMINAL v2 | strong alone |
+|---|---|---|---|---|---|---|---|
+| test accuracy | 0.972 | 0.974 | 0.974 | 0.972 | 0.974 | 0.974 | 0.970 |
+| contested (n=213) | 0.911 | 0.920 | 0.920 | 0.911 | 0.920 | 0.920 | |
+LIMINAL v2 trust label (T=2 from dev): 96.8% trusted at 98.65% precision; escalating its 'check' items gives 0.976 at
+$0.139 per 1,000 problems (agents alone $0.136, strong alone $0.072 + agents). Saturated: 76.8% unanimous, all methods
+within 2 problems of each other, the escalation model no better than the best agent. No separation.
+
+MATH-500, numeric-answer subset (318; dev 120 / test 198; small, so differences of 1-2 problems are noise):
+| | best agent | majority | weighted | LLM judge | LIMINAL v1 | LIMINAL v2 | strong alone |
+|---|---|---|---|---|---|---|---|
+| test accuracy | **0.955** | 0.919 | 0.929 | 0.899 | 0.919 | 0.929 | **0.990** |
+| contested (n=110) | **0.918** | 0.855 | 0.873 | 0.818 | 0.855 | 0.873 | |
+Accuracy vs escalation to the strong model (thresholds from dev): LIMINAL v2 reaches the strong model's 0.990 with
+19.7% escalated ($0.466 per 1,000) vs weighted vote 22.7% ($0.481), majority and "escalate every disagreement" 55.6%
+($0.541). LIMINAL v2's own trust label: 0.970 with 9.1% escalated. The LLM judge is the worst picker (0.899).
+
+Reading: as a picker, LIMINAL = a reliability-weighted vote, as BI predicted for independent reports; with one agent
+much better than the rest (MATH), every combiner loses to just using that agent, because the weak agents make
+correlated errors. LIMINAL's use in orchestration is the escalation signal: v2 matches the strong model's accuracy
+with the fewest escalations (about 3x fewer than escalating every disagreement), and both LIMINAL and weighted vote
+beat an LLM judge at lower cost. The margin over weighted vote (1 problem / 3 points of escalation rate) is within
+noise. Economics caveat: here the strong reasoning model costs less per problem than the five cheap agents together,
+so the cheapest accurate policy on MATH is the strong model alone; orchestration pays only when the strong step is
+far dearer than the agents (frontier models, human review, tool runs). Next: a benchmark where agents share
+cross-checkable intermediate results (multi-step tool/agent pipelines), where LIMINAL's checks can do what votes cannot.

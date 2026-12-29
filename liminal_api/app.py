@@ -124,6 +124,15 @@ def _make_decide2():
     return e
 
 
+def _make_decide_many():
+    # liminal/decide-many: trained on worlds with 1-50 reports per figure and widely varying, noisy reliabilities
+    # (SUMMARY BI). Matches exact Bayes on those worlds (0.980 vs weighted vote 0.931); same as liminal/decide on
+    # ordinary requests (0.964 vs 0.965). For many sources or many agents answering the same question.
+    e = D.Engine(MODELS / "decide_many_liminal.pt", fit_batch=True, features="v2")
+    e.tested_links = 8
+    return e
+
+
 class _Pool:
     """A few copies of one engine (each ~200 KB): a request borrows one, so requests never share an engine's
     per-request state (step count, reliabilities) and up to COPIES run at once."""
@@ -143,9 +152,14 @@ class _Pool:
 
 _decide_pool = _Pool(_make_decide, COPIES)
 _decide2_pool = _Pool(_make_decide2, COPIES) if (MODELS / "decide2_liminal.pt").exists() else None
+# Off by default (SUMMARY BJ): on the fixed quality suite it trusts one stale official figure that liminal/decide leaves
+# as 'check'. Turn on with LIMINAL_ENABLE_DECIDE_MANY=1 for pilots that send many agents/sources per figure.
+_decide_many_pool = (_Pool(_make_decide_many, COPIES) if (MODELS / "decide_many_liminal.pt").exists()
+                     and os.environ.get("LIMINAL_ENABLE_DECIDE_MANY") == "1" else None)
 _decide, _decide2 = _decide_pool, _decide2_pool   # older names, kept for scripts and tests
 DECIDE = {"liminal/decide": lambda: _decide_pool, "liminal/decide-1": lambda: _decide_pool,
-          "liminal/decide-2": lambda: _decide2_pool}
+          "liminal/decide-2": lambda: _decide2_pool,
+          **({"liminal/decide-many": lambda: _decide_many_pool} if _decide_many_pool else {})}
 _documents = None  # loaded on first use (needs no upstream key until called)
 _DOC_INIT = threading.Lock()
 # The model runs off the event loop, so health checks and other requests keep answering while it works.
@@ -177,6 +191,12 @@ MODEL_CARDS = [
      "pricing": {"prompt": "0", "completion": "0", "request": "0.0005"}, "context_length": 131072,
      "supported_features": ["json_mode"]},
 ]
+if _decide_many_pool:
+    MODEL_CARDS.insert(2, {"id": "liminal/decide-many", "object": "model", "owned_by": "liminal", "created": 1798588800,
+     "description": "As liminal/decide, for many reports per figure (e.g. several agents or many sources answering the "
+                    "same question) with widely varying reliabilities. Opt-in pilot model; set temperature from your own labelled examples.",
+     "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"}, "context_length": 65536,
+     "supported_features": ["json_mode"]})
 
 
 def _err(status: int, message: str, kind: str = "invalid_request_error", headers: dict | None = None) -> JSONResponse:
@@ -192,7 +212,8 @@ class RateLimiter:
     The defaults fit a small server (0.5 CPU answers about 7 decide calls a second); raise them on a larger one."""
 
     KINDS = {"liminal/decide": ("LIMINAL_RPM_DECIDE", "180"), "liminal/decide-1": ("LIMINAL_RPM_DECIDE", "180"),
-             "liminal/decide-2": ("LIMINAL_RPM_DECIDE", "180"), "liminal/documents": ("LIMINAL_RPM_DOCUMENTS", "60"),
+             "liminal/decide-2": ("LIMINAL_RPM_DECIDE", "180"), "liminal/decide-many": ("LIMINAL_RPM_DECIDE", "180"),
+             "liminal/documents": ("LIMINAL_RPM_DOCUMENTS", "60"),
              MEMORY: ("LIMINAL_RPM_MEMORY", "180")}
 
     def __init__(self):
@@ -604,7 +625,8 @@ def _database_down(request: Request, e: DBL.Unavailable):
 
 
 app.state.memory = _mem
-app.state.engines = {"decide": lambda: _decide_pool, **({"decide-2": lambda: _decide2_pool} if _decide2_pool else {}),   # for quality checks
+app.state.engines = {"decide": lambda: _decide_pool, **({"decide-2": lambda: _decide2_pool} if _decide2_pool else {}),
+                     **({"decide-many": lambda: _decide_many_pool} if _decide_many_pool else {}),   # for quality checks
                      "memory": _mem, "documents": _documents_engine}
 AR.install(app)   # accounts for the web app: /v1/auth/*, /v1/account/*
 app.include_router(demo.router, include_in_schema=False)   # the public demo page's fixed examples: /v1/demo/*

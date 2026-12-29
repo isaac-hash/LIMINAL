@@ -58,3 +58,9 @@ site/dist/
 data/baf/
 data/elliptic/
 data/crowd/
+data/gsm8k/
+results/orchestrate/cache/
+results/orchestrate/cache_bundle.json
+data/math500/
+results/orchestrate_math500/cache/
+results/orchestrate_math500/cache_bundle.json

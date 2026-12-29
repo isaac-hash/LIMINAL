@@ -21,7 +21,7 @@ from liminal_api import documents as DOC
 from liminal_api import memory as MEM
 
 HERE = Path(__file__).resolve().parent
-SUITES = {"decide": "decide", "decide-2": "decide", "memory": "memory", "documents": "documents"}     # model -> its questions
+SUITES = {"decide": "decide", "decide-2": "decide", "decide-many": "decide", "memory": "memory", "documents": "documents"}     # model -> its questions
 MAX_MISSES = 20
 _running = threading.Lock()
 

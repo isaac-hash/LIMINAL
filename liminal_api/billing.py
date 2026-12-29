@@ -203,7 +203,7 @@ def lookup(key: str) -> dict | None:
 
 def price(model: str, documents: int = 0, verify: bool = False, byok: bool = False) -> float:
     """The charge for a call, known before it runs."""
-    if model in ("liminal/decide", "liminal/decide-1", "liminal/decide-2"):
+    if model in ("liminal/decide", "liminal/decide-1", "liminal/decide-2", "liminal/decide-many"):
         return _price("LIMINAL_PRICE_DECIDE_PER_1K", 0.10)
     per_doc = _price("LIMINAL_PRICE_DOC_BYOK_PER_1K", 0.03) if byok else _price("LIMINAL_PRICE_DOC_PER_1K", 0.10)
     extra = (_price("LIMINAL_PRICE_DOC_BYOK_PER_1K", 0.03) if byok else _price("LIMINAL_PRICE_VERIFY_PER_1K", 0.50)) if verify else 0.0

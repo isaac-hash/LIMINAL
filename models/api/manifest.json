@@ -39,5 +39,19 @@
  "memory-table": {
   "file": "memory_table.json",
   "sha256": "5fca2fac1d68afe997ec6f8340e2314395ffd7e4318039372d2b4bfd0dee9571"
+ },
+ "decide-many": {
+  "file": "decide_many_liminal.pt",
+  "source": "results/many_train/s0/best.pt",
+  "features": "v2",
+  "trained": "worlds with 1-50 reports per figure, mixed noisy reliabilities, 20% systematic decoys (SUMMARY BI)",
+  "synthetic_test": {
+   "liminal": 0.98,
+   "exact_bayes": 0.98,
+   "weighted_vote": 0.931,
+   "ordinary_worlds": 0.964
+  },
+  "calibration": "no global temperature: fit one per deployment with scripts/fit_temperature.py and pass 'temperature' (SUMMARY BJ)",
+  "sha256": "62fd85d2cc81a3ce905284fe0acd5f71b9be98ed92adcabda1728a6bc92f8370"
  }
 }

@@ -113,6 +113,9 @@ class DecideRequest(_In):
     claims: list[Claim] = Field(min_length=1, max_length=2000)
     checks: list[Check] = Field(default_factory=list, max_length=200)
     bounds: list[Bound] = Field(default_factory=list, max_length=200)
+    # calibration: a softmax temperature fitted on your own labelled examples (scripts/fit_temperature.py).
+    # >1 makes confidences less sure, <1 more sure; it moves 'confidence' and so the trust label, rarely the pick.
+    temperature: float | None = Field(default=None, ge=0.25, le=8.0)
 
     @model_validator(mode="after")
     def _unique_ids(self):
@@ -222,6 +225,7 @@ class Engine:
         # v1: 5 reliability tiers, counts capped at 3 (decide, decide-2). v2: full evidence per candidate (summed
         # log-odds, uncapped counts, max/mean reliability; src/data/many_reports.feat_v2) for many-report requests.
         self.features = features
+        self.temperature = 1.0              # softmax temperature (calibration; 1.0 = as trained)
         self.model = Workspace("liminal", steps=12)
         self.model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         self.model.eval()
@@ -419,7 +423,7 @@ class Engine:
                 lg = self.model(collate([world], n=n_, g=g_))[0]   # [G, C]
             for qi, qid in enumerate(chunk):
                 cls = sub[qid]
-                p = torch.softmax(lg[qi, :len(cls)], -1).tolist()
+                p = torch.softmax(lg[qi, :len(cls)] / (req.temperature or getattr(self, "temperature", 1.0)), -1).tolist()
                 pick = max(range(len(cls)), key=lambda i: p[i])
                 vote = max(range(len(cls)), key=lambda i: cls[i]["support"])
                 n_claims = sum(len(cl["claims"]) for cl in cls)
