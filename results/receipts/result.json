@@ -76,12 +76,12 @@
   },
   "liminal_checks": {
    "field_acc": 0.9866,
-   "receipt_all_correct": 0.9621,
+   "receipt_all_correct": 0.9586,
    "total_acc": 0.9828
   },
   "liminal_checks_items": {
-   "field_acc": 0.9876,
-   "receipt_all_correct": 0.9586,
+   "field_acc": 0.9866,
+   "receipt_all_correct": 0.9552,
    "total_acc": 0.9828
   },
   "liminal_many_claims": {

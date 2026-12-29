@@ -1,0 +1,53 @@
+{
+ "no_fallback": {
+  "liminal_claims": 0.9655,
+  "liminal_checks": 0.9586,
+  "liminal_checks_items": 0.9552,
+  "liminal_claims_trust_gate": [
+   0.8034,
+   1
+  ],
+  "liminal_checks_trust_gate": [
+   0.8345,
+   3
+  ],
+  "liminal_checks_items_trust_gate": [
+   0.8241,
+   4
+  ]
+ },
+ "old_rule": {
+  "liminal_claims": 0.9655,
+  "liminal_checks": 0.9621,
+  "liminal_checks_items": 0.9586,
+  "liminal_claims_trust_gate": [
+   0.8034,
+   1
+  ],
+  "liminal_checks_trust_gate": [
+   0.8345,
+   3
+  ],
+  "liminal_checks_items_trust_gate": [
+   0.8241,
+   4
+  ]
+ },
+ "check_aware": {
+  "liminal_claims": 0.9655,
+  "liminal_checks": 0.9586,
+  "liminal_checks_items": 0.9552,
+  "liminal_claims_trust_gate": [
+   0.8034,
+   1
+  ],
+  "liminal_checks_trust_gate": [
+   0.8345,
+   3
+  ],
+  "liminal_checks_items_trust_gate": [
+   0.8241,
+   4
+  ]
+ }
+}

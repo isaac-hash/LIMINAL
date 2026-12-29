@@ -44,6 +44,7 @@ class _In(BaseModel):
     would otherwise silently fall back to a default)."""
     model_config = ConfigDict(extra="allow")
 FALLBACK_BELOW = 0.6                             # model unsure AND disagrees with the vote -> use the vote
+FALLBACK_RESPECTS_CHECKS = True                  # ... unless a matched cross-check supports the model's pick (SUMMARY BL)
 STEPS_BASE, STEPS_PER_LINK, STEPS_MAX = 12, 8, 96   # adaptive reasoning steps (see steps_for)
 COUNT_CAP = 3                                   # training worlds had at most 3 reports per quantity
 
@@ -69,6 +70,8 @@ class Claim(_In):
     evidence_id: str | None = Field(default=None, max_length=120)
     as_of: str | None = Field(default=None, max_length=40)
     scope: dict[str, Any] | None = Field(default=None, description="what this figure counts, as the source states it (same keys as the quantity's scope)")
+    group: str | None = Field(default=None, max_length=120, description="claims that are not independent (the same model "
+                              "sampled again, sites copying one report) share a group: agreeing claims in one group count once")
 
 
 class Check(_In):
@@ -265,6 +268,13 @@ class Engine:
                 best = max(cl["claims"], key=lambda k: (sum(_weight(self.rel[j]) for j in by[req.claims[k].value]),
                                                         self.rel[k], _month(req.claims[k].as_of) or "", -k))
                 cl["value"] = req.claims[best].value
+                # one piece of evidence per group: keep the most reliable claim of each group (all are still cited)
+                cl["cited"] = list(cl["claims"]); seen = set(); ev = []
+                for k in sorted(cl["claims"], key=lambda k: -self.rel[k]):
+                    g = req.claims[k].group
+                    if g is None or g not in seen:
+                        ev.append(k); seen.add(g)
+                cl["claims"] = sorted(ev)
                 cl["support"] = sum(_weight(self.rel[k]) for k in cl["claims"])
             cls.sort(key=lambda cl: -cl["support"])
             if len(cls) > C:
@@ -300,7 +310,7 @@ class Engine:
                         edges.append((a, b, "rival"))
         pos = {qid: i for i, qid in enumerate(order)}
         used = 0
-        for ch in req.checks:
+        for ci, ch in enumerate(req.checks):
             if any(q not in pos for q in ch.quantities):
                 continue
             t = [0] * 5; t[tier(reliability(ch))] = 1
@@ -308,7 +318,7 @@ class Engine:
                 vals = [groups[ch.quantities[j]][gidx[pos[ch.quantities[j]]].index(n)]["value"] for j, n in enumerate(combo)]
                 v = vals[0] - vals[1] if ch.kind == "diff" else math.prod(vals) if ch.kind == "product" else sum(vals)
                 if _same(v * ch.scale, ch.value, ch.tolerance) and used < self._lim("max_factors"):
-                    nodes.append({"kind": "factor", "feat": t + [len(ch.quantities) / 3.0, 1.0, 0, 0, 0, 0]})
+                    nodes.append({"kind": "factor", "check": ci, "feat": t + [len(ch.quantities) / 3.0, 1.0, 0, 0, 0, 0]})
                     used += 1
                     for n in combo:
                         edges.append((n, len(nodes) - 1, "supports"))
@@ -436,7 +446,14 @@ class Engine:
                 n_claims = sum(len(cl["claims"]) for cl in cls)
                 reason, fallback = [], False
                 # a tied vote carries no information, so it never overrides the model
-                if pick != vote and p[pick] < FALLBACK_BELOW and cls[vote]["support"] > cls[pick]["support"] + 1e-9:
+                # a check counts only if it is independent of the pick's own claims: an agent's own arithmetic always
+                # agrees with its own readings, so it cannot vouch for them (CORD receipt test71, SUMMARY BL)
+                own = {req.claims[k].source for k in cls[pick]["claims"]} | {req.claims[k].group for k in cls[pick]["claims"]}
+                checked = FALLBACK_RESPECTS_CHECKS and any(
+                    k == "supports" and a == g["groups"][qi][pick] and req.checks[g["nodes"][f]["check"]].source not in own
+                    for a, f, k in g["edges"])
+                if (pick != vote and p[pick] < FALLBACK_BELOW and cls[vote]["support"] > cls[pick]["support"] + 1e-9
+                        and not checked):
                     reason.append(f"too close to call ({p[pick]:.2f}); used the reliability-weighted vote instead")
                     pick, fallback = vote, True
                 best_rel = max(self.rel[k] for k in cls[pick]["claims"])
@@ -452,7 +469,7 @@ class Engine:
                 cands = []
                 for i, cl in enumerate(cls):
                     cands.append({"value": cl["value"], "probability": round(p[i], 4),
-                                  "supported_by": [_cite(req.claims[k], k, self.rel[k], self.stale[k]) for k in cl["claims"]]})
+                                  "supported_by": [_cite(req.claims[k], k, self.rel[k], self.stale[k]) for k in cl.get("cited", cl["claims"])]})
                 out.append({"quantity": qid, "label": qs[qid].label, "value": cls[pick]["value"], "steps": self.model.steps,
                             "confidence": round(conf, 4), "trust": trust, "reasons": reason, "decided_by": "weighted vote (fallback)" if fallback else "liminal",
                             "weighted_vote_value": cls[vote]["value"], "candidates": cands,

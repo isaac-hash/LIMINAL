@@ -1,0 +1,410 @@
+{
+ "splits": {
+  "0": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.286,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.333,
+    "deepseek-v4.1-flash-1214|phi-4": 0.619,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.476,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.158,
+    "gemma-3-12b-it|phi-4": 0.357,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.235,
+    "llama-3.1-8b-instruct|phi-4": 0.286,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.265,
+    "phi-4|mistral-small-24b-instruct-2501": 0.429
+   },
+   "majority": 0.9738846572361263,
+   "weighted": 0.9738846572361263,
+   "decorrelated": 0.9738846572361263,
+   "liminal": 0.9738846572361263,
+   "liminal_decorrelated": 0.9738846572361263,
+   "liminal_grouped": 0.970620239390642,
+   "blocs": [
+    [
+     "deepseek-v4.1-flash-1214",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.9717083786724701
+  },
+  "1": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.278,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.444,
+    "deepseek-v4.1-flash-1214|phi-4": 0.5,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.5,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.188,
+    "gemma-3-12b-it|phi-4": 0.45,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.29,
+    "llama-3.1-8b-instruct|phi-4": 0.35,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.29,
+    "phi-4|mistral-small-24b-instruct-2501": 0.4
+   },
+   "majority": 0.9662676822633297,
+   "weighted": 0.9662676822633297,
+   "decorrelated": 0.9662676822633297,
+   "liminal": 0.9662676822633297,
+   "liminal_decorrelated": 0.9662676822633297,
+   "liminal_grouped": 0.9640914036996736,
+   "blocs": [
+    [
+     "deepseek-v4.1-flash-1214",
+     "mistral-small-24b-instruct-2501",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.9684439608269858
+  },
+  "2": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.389,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.444,
+    "deepseek-v4.1-flash-1214|phi-4": 0.611,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.444,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.273,
+    "gemma-3-12b-it|phi-4": 0.4,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.312,
+    "llama-3.1-8b-instruct|phi-4": 0.55,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.281,
+    "phi-4|mistral-small-24b-instruct-2501": 0.4
+   },
+   "majority": 0.9727965179542981,
+   "weighted": 0.9727965179542981,
+   "decorrelated": 0.9727965179542981,
+   "liminal": 0.9727965179542981,
+   "liminal_decorrelated": 0.9727965179542981,
+   "liminal_grouped": 0.970620239390642,
+   "blocs": [
+    [
+     "deepseek-v4.1-flash-1214",
+     "llama-3.1-8b-instruct",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.9684439608269858
+  },
+  "3": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.308,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.385,
+    "deepseek-v4.1-flash-1214|phi-4": 0.538,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.462,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.226,
+    "gemma-3-12b-it|phi-4": 0.5,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.226,
+    "llama-3.1-8b-instruct|phi-4": 0.5,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.312,
+    "phi-4|mistral-small-24b-instruct-2501": 0.429
+   },
+   "majority": 0.9640914036996736,
+   "weighted": 0.9651795429815017,
+   "decorrelated": 0.9651795429815017,
+   "liminal": 0.9640914036996736,
+   "liminal_decorrelated": 0.9640914036996736,
+   "liminal_grouped": 0.9640914036996736,
+   "blocs": [
+    [
+     "deepseek-v4.1-flash-1214",
+     "gemma-3-12b-it",
+     "llama-3.1-8b-instruct",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.9630032644178455
+  },
+  "4": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.4,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.467,
+    "deepseek-v4.1-flash-1214|phi-4": 0.533,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.333,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.243,
+    "gemma-3-12b-it|phi-4": 0.417,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.216,
+    "llama-3.1-8b-instruct|phi-4": 0.458,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.25,
+    "phi-4|mistral-small-24b-instruct-2501": 0.417
+   },
+   "majority": 0.969532100108814,
+   "weighted": 0.9717083786724701,
+   "decorrelated": 0.9717083786724701,
+   "liminal": 0.969532100108814,
+   "liminal_decorrelated": 0.969532100108814,
+   "liminal_grouped": 0.9662676822633297,
+   "blocs": [
+    [
+     "deepseek-v4.1-flash-1214",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.9651795429815017
+  },
+  "5": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.211,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.421,
+    "deepseek-v4.1-flash-1214|phi-4": 0.632,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.474,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.122,
+    "gemma-3-12b-it|phi-4": 0.28,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.143,
+    "llama-3.1-8b-instruct|phi-4": 0.44,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.257,
+    "phi-4|mistral-small-24b-instruct-2501": 0.44
+   },
+   "majority": 0.9717083786724701,
+   "weighted": 0.9717083786724701,
+   "decorrelated": 0.9717083786724701,
+   "liminal": 0.9717083786724701,
+   "liminal_decorrelated": 0.9717083786724701,
+   "liminal_grouped": 0.970620239390642,
+   "blocs": [
+    [
+     "deepseek-v4.1-flash-1214",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.969532100108814
+  },
+  "6": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.333,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.389,
+    "deepseek-v4.1-flash-1214|phi-4": 0.667,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.556,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.216,
+    "gemma-3-12b-it|phi-4": 0.429,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.297,
+    "llama-3.1-8b-instruct|phi-4": 0.381,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.256,
+    "phi-4|mistral-small-24b-instruct-2501": 0.476
+   },
+   "majority": 0.969532100108814,
+   "weighted": 0.969532100108814,
+   "decorrelated": 0.969532100108814,
+   "liminal": 0.969532100108814,
+   "liminal_decorrelated": 0.969532100108814,
+   "liminal_grouped": 0.9673558215451578,
+   "blocs": [
+    [
+     "deepseek-v4.1-flash-1214",
+     "mistral-small-24b-instruct-2501",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.9684439608269858
+  },
+  "7": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.333,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.333,
+    "deepseek-v4.1-flash-1214|phi-4": 0.4,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.4,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.222,
+    "gemma-3-12b-it|phi-4": 0.389,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.229,
+    "llama-3.1-8b-instruct|phi-4": 0.389,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.229,
+    "phi-4|mistral-small-24b-instruct-2501": 0.5
+   },
+   "majority": 0.9662676822633297,
+   "weighted": 0.9662676822633297,
+   "decorrelated": 0.9662676822633297,
+   "liminal": 0.9662676822633297,
+   "liminal_decorrelated": 0.9662676822633297,
+   "liminal_grouped": 0.9673558215451578,
+   "blocs": [
+    [
+     "mistral-small-24b-instruct-2501",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.9651795429815017
+  },
+  "8": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.267,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.4,
+    "deepseek-v4.1-flash-1214|phi-4": 0.6,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.267,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.156,
+    "gemma-3-12b-it|phi-4": 0.353,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.231,
+    "llama-3.1-8b-instruct|phi-4": 0.294,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.154,
+    "phi-4|mistral-small-24b-instruct-2501": 0.353
+   },
+   "majority": 0.9640914036996736,
+   "weighted": 0.9640914036996736,
+   "decorrelated": 0.9640914036996736,
+   "liminal": 0.9640914036996736,
+   "liminal_decorrelated": 0.9640914036996736,
+   "liminal_grouped": 0.9597388465723613,
+   "blocs": [
+    [
+     "deepseek-v4.1-flash-1214",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.9651795429815017
+  },
+  "9": {
+   "lam": 0.0,
+   "weights": {
+    "deepseek-v4.1-flash-1214": 1.0,
+    "gemma-3-12b-it": 1.0,
+    "llama-3.1-8b-instruct": 1.0,
+    "phi-4": 1.0,
+    "mistral-small-24b-instruct-2501": 1.0
+   },
+   "c": {
+    "deepseek-v4.1-flash-1214|gemma-3-12b-it": 0.357,
+    "deepseek-v4.1-flash-1214|llama-3.1-8b-instruct": 0.5,
+    "deepseek-v4.1-flash-1214|phi-4": 0.571,
+    "deepseek-v4.1-flash-1214|mistral-small-24b-instruct-2501": 0.429,
+    "gemma-3-12b-it|llama-3.1-8b-instruct": 0.229,
+    "gemma-3-12b-it|phi-4": 0.348,
+    "gemma-3-12b-it|mistral-small-24b-instruct-2501": 0.286,
+    "llama-3.1-8b-instruct|phi-4": 0.348,
+    "llama-3.1-8b-instruct|mistral-small-24b-instruct-2501": 0.214,
+    "phi-4|mistral-small-24b-instruct-2501": 0.304
+   },
+   "majority": 0.9651795429815017,
+   "weighted": 0.9651795429815017,
+   "decorrelated": 0.9651795429815017,
+   "liminal": 0.9651795429815017,
+   "liminal_decorrelated": 0.9651795429815017,
+   "liminal_grouped": 0.9673558215451578,
+   "blocs": [
+    [
+     "deepseek-v4.1-flash-1214",
+     "llama-3.1-8b-instruct",
+     "phi-4"
+    ]
+   ],
+   "best_agent": 0.9640914036996736
+  }
+ },
+ "mean": {
+  "best_agent": 0.9669,
+  "majority": 0.9683,
+  "weighted": 0.9687,
+  "decorrelated": 0.9687,
+  "liminal": 0.9683,
+  "liminal_decorrelated": 0.9683,
+  "liminal_grouped": 0.9668
+ },
+ "sd": {
+  "best_agent": 0.0028,
+  "majority": 0.0036,
+  "weighted": 0.0037,
+  "decorrelated": 0.0037,
+  "liminal": 0.0036,
+  "liminal_decorrelated": 0.0036,
+  "liminal_grouped": 0.0035
+ },
+ "paired": {
+  "decorrelated - weighted": {
+   "mean": 0.0,
+   "wins": 0,
+   "losses": 0
+  },
+  "liminal_decorrelated - liminal": {
+   "mean": 0.0,
+   "wins": 0,
+   "losses": 0
+  },
+  "liminal_decorrelated - decorrelated": {
+   "mean": -0.0003,
+   "wins": 0,
+   "losses": 2
+  },
+  "decorrelated - best_agent": {
+   "mean": 0.0017,
+   "wins": 8,
+   "losses": 2
+  },
+  "liminal_grouped - liminal": {
+   "mean": -0.0015,
+   "wins": 2,
+   "losses": 7
+  },
+  "liminal_grouped - weighted": {
+   "mean": -0.0018,
+   "wins": 2,
+   "losses": 8
+  }
+ }
+}

@@ -1058,3 +1058,52 @@ several agents (3x unanimity's auto-accept rate at 1 error in 233), and its arit
 correlated agent errors. Next to fix, in order: (1) treat agents reading the same document as correlated (copy
 detection / a shared-input discount on reliability), (2) receipt-level trust that accounts for compounding across
 fields, (3) re-test the fallback rule when cross-checks favour the model's pick.
+
+## BL. Phase 1-2 of the merged roadmap: dependence-aware weighting, claim groups, check-aware fallback (2026-12-29)
+
+`scripts/dependence_eval.py` (results `results/dependence/`; first pass without the grouped arm in `v1/`),
+`tests/test_decide_groups.py`, `results/receipts/fallback_ablation.json`. No new API calls: the MATH-500, GSM8K and
+CORD answers collected in BJ/BK. Ten random dev/test resplits per pool (dev size as originally), test means below.
+
+**Phase 1, dependence-aware weighting (BP-TD style, arXiv 2611.04805).** Pairwise dependence c_ab = same wrong answer
+rate on dev; weight w = 1/(1 + lam * sum c), lam chosen on dev; LIMINAL fed decorrelated reliabilities, or one claim
+per detected bloc (c >= 0.5).
+| test accuracy, mean of 10 resplits | MATH-500 | GSM8K | CORD fields |
+|---|---|---|---|
+| best single agent | **0.951** | 0.967 | 0.976 |
+| majority | 0.923 | 0.968 | 0.985 |
+| weighted vote | 0.938 | 0.969 | 0.984 |
+| decorrelated weighted vote | 0.938 | 0.969 | 0.985 |
+| LIMINAL (decide) | 0.928 | 0.968 | 0.984 |
+| LIMINAL, decorrelated reliabilities | 0.931 | 0.968 | 0.985 |
+| LIMINAL, one claim per detected bloc | 0.928 | 0.967 | 0.982 |
+Gate (5-10% gain): **not met**. Decorrelation vs weighted vote: +0.000 / +0.000 / +0.0007 (4 wins, 1 loss). Five agents
+from five providers share few wrong answers (max c 0.33 on MATH-500); lam = 0 is chosen on most splits. Blocs detected
+from labels are unstable across resplits and mostly strong agents agreeing against a doubtful gold label, so grouping
+them costs 0.15-0.2 points: dependence should come from declared provenance, not be inferred from dev errors.
+Stress test, MATH-500 with 3 exact copies of one agent (the same model sampled again): copies of the weakest agent drop
+majority vote 0.923 -> 0.723 and LIMINAL 0.928 -> 0.915 (weighted vote unaffected, 0.938); counting the copies once
+restores LIMINAL to 0.928 (9 of 10 resplits). Copies of the strongest agent: decorrelation costs 0.9 points (0.951 ->
+0.942), as BP-TD predicts when the bloc is the strongest. Scaling reliabilities down does not work for decide: its
+features count claims by reliability tier, so a down-weighted copy still counts.
+Also seen: LIMINAL (decide) is below the weighted vote on MATH-500 in 9 of 10 resplits (0.928 vs 0.938); its capped
+5-tier counts lose information with five sources of widely different accuracy (decide-many's features do not).
+
+Shipped from Phase 1: an optional `group` field on claims (`liminal_api/decide.py`). Claims for the same value that
+share a group count as one piece of evidence (the most reliable one); all are still cited. Use it for the same model
+sampled more than once, or sites copying one report. Test: four copies of a 0.72 blog outvote a 0.85 registry without
+`group`, and do not with it.
+
+**Phase 2, fallback rule.** The "too close to call" vote fallback now does not fire when an independent matched
+cross-check supports the model's pick (a check from one of the pick's own sources does not count).
+`FALLBACK_RESPECTS_CHECKS` switches it. CORD test, LIMINAL + checks, receipts fully right: no fallback 0.9586, old
+rule 0.9621, check-aware 0.9586; trust gates unchanged (83.4% accepted, 3 wrong). It changes two scored receipts:
+train082 tax, now right (2,091, supported by subtotal 20,909 + 2,091 = 23,000), and test71 change, now 2,200 where gold
+says 22,000; the receipt's own figures (cash 200,200, total 198,000) give 2,200, so that label is doubtful. Decide,
+quality-suite and API tests unchanged (108 + 13 pass).
+
+Reading: the correlated-errors problem in these pools is not a weighting problem. Different models make the same
+misreading of the same document only occasionally, and no data-driven weight separates those cases from agreement on
+the truth. What helps is declared provenance (`group`), which LIMINAL now takes. Problem 1 stays open for shared
+misreadings across different models; the next lever is evidence that is independent of the reading itself (a
+second OCR, the image, a different extraction route), not a re-weighting of the same agents.
