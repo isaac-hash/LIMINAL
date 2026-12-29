@@ -919,3 +919,24 @@ Reading: LIMINAL beats majority vote (except dog, a tie) and roughly ties a gold
 worker's full confusion pattern from every item at once; LIMINAL decides one item at a time from given reliabilities -
 on a large labelled crowd that is the weaker position. Untested where LIMINAL might help: few items per worker (cold
 start), labels that must also satisfy cross-item checks (e.g. totals), or LIMINAL fed Dawid-Skene's reliabilities.
+
+## BH. Adjudication test 2: LIMINAL fed reliabilities learned across items (Dawid-Skene) (2026-12-29)
+
+`scripts/crowd_adjudication2.py`; results `results/crowd/v2_*.json`. Same data, splits and gold as BG; product scored on
+a fixed random 2,500 of its ~7,500 test items per split (same items for every arm). Each claim's reliability = the
+labeller's label-specific precision under Dawid-Skene fitted with gold (liminal_ds), or their overall DS accuracy
+(liminal_ds_acc). Accuracy, mean of 5 splits:
+| | Dawid-Skene + gold | LIMINAL, gold reliabilities (BG) | LIMINAL, DS label-specific | LIMINAL, DS accuracy |
+|---|---|---|---|---|
+| duck | 0.890 | 0.814 (sd 0.13) | **0.900** (sd 0.018) | 0.892 |
+| dog | **0.848** | 0.824 | 0.828 | 0.833 |
+| face | **0.657** | 0.651 | 0.616 | 0.640 |
+| product | **0.938** | 0.930 | 0.924 | 0.928 |
+Trust (liminal_ds) vs DS at equal coverage: duck 0.926 vs 0.920 (89% coverage); dog 0.844 vs 0.864 (94%); face 0.652
+vs 0.701 (85%); product 0.937 vs 0.947 (97%) - with these higher reliabilities LIMINAL labels far more answers `trust`
+and its trust label becomes overconfident.
+Reading: learned reliabilities fix duck (beats DS, and stable) but not the others: even given Dawid-Skene's own numbers,
+LIMINAL combines 3-40 labels per item worse than DS's likelihood. Likely cause: decide was trained on worlds with at
+most 3 reports per quantity, and counts agreeing reports up to 3 (COUNT_CAP); it was not built to weigh ten
+independent votes, and its trust calibration does not extend to reliabilities above its training range. Prerequisite
+for a cross-item LIMINAL (sources as graph nodes): train on many-report worlds and recalibrate trust there.
