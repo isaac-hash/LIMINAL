@@ -160,7 +160,7 @@ python -m liminal_api.admin reset memory-cap --name acme       # back to the ser
 - Over the cap, `record` answers 409 `memory_full` and stores nothing from the request. Lowering the cap deletes nothing.
 - Without enough credit, `record` and `current` answer 402 and do nothing. `history` and `DELETE` are always free.
 - `GET /v1/usage` shows a prepaid key its record count, cap and prices.
-- All memory endpoints share one rate limit per key: `LIMINAL_RPM_MEMORY` (default 600 a minute, 0 = off).
+- All memory endpoints share one rate limit per key: `LIMINAL_RPM_MEMORY` (default 180 a minute, 0 = off).
 
 ## Errors and warnings
 
@@ -268,8 +268,8 @@ customers' charged answers were marked per day, counted from this version on.
 
 ## Rate limits
 
-Per API key and model, a token bucket: `LIMINAL_RPM_DECIDE` (default 600 requests a minute),
-`LIMINAL_RPM_DOCUMENTS` (default 60) and `LIMINAL_RPM_MEMORY` (default 600, shared by the memory endpoints); 0 turns a limit off. Every response carries `x-ratelimit-limit-requests`,
+Per API key, a token bucket: `LIMINAL_RPM_DECIDE` (default 180 requests a minute, shared by `decide` and `decide-2`),
+`LIMINAL_RPM_DOCUMENTS` (default 60) and `LIMINAL_RPM_MEMORY` (default 180, shared by the memory endpoints); 0 turns a limit off. Every response carries `x-ratelimit-limit-requests`,
 `x-ratelimit-remaining-requests` and `x-ratelimit-reset-requests`; over the limit you get HTTP 429
 (`rate_limit_error`) with `Retry-After` in seconds. Limits live in memory per process: behind several workers or a
 gateway, set the gateway's limits too.

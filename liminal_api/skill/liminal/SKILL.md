@@ -7,7 +7,7 @@ description: Use the LIMINAL API to decide which value to believe from conflicti
 
 LIMINAL decides between conflicting claims and says whether its answer is safe to act on:
 `trust` (act on it), `check` (confirm first), or for memory `unknown` (nothing recorded).
-Base URL: `https://lmnl.naijacloud.app`, written `$LIMINAL_URL` below (OpenAI clients: add `/v1`). Every call except `/health` and `/ready`:
+Base URL: `https://liminal.stackshift.cloud`, written `$LIMINAL_URL` below (OpenAI clients: add `/v1`). Every call except `/health` and `/ready`:
 `Authorization: Bearer $LIMINAL_API_KEY`, JSON body. Keep the key in the environment; never print or log it.
 
 ## Pick the endpoint
@@ -195,7 +195,7 @@ identifies the call; include it when reporting a problem.
 
 Price (USD, prepaid): decide and decide-2 $0.10 per 1,000 calls; documents $0.10 per 1,000 documents read ($0.03 with your
 own model key), plus $0.50 per 1,000 calls with `verify` ($0.03 with your own key); memory $0.01 per 1,000 records and
-$0.05 per 1,000 facts asked for. Limits per key: 600 requests a minute for decide and for memory, 60 for documents.
+$0.05 per 1,000 facts asked for. Limits per key: 180 requests a minute for decide and for memory, 60 for documents.
 
 Health: `GET /health` (alive), `GET /ready` (models verified). `GET /v1/usage` shows remaining credit on prepaid keys.
 

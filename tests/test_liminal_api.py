@@ -115,6 +115,16 @@ def test_documents_verify_and_plain_text(fake_documents):
     assert v["verified"] and v["llm_alone_answers"] == ["Mahesh Bhatt"] and v["trust"] in ("trust", "check")
 
 
+def test_default_limits_and_both_decide_models_share_one(monkeypatch):
+    for name in ("DECIDE", "DOCUMENTS", "MEMORY"):
+        monkeypatch.delenv(f"LIMINAL_RPM_{name}", raising=False)
+    lim = A.RateLimiter()
+    assert [lim.rpm(m) for m in ("liminal/decide", "liminal/decide-2", "liminal/documents", A.MEMORY, "other")] == [180, 180, 60, 180, 0]
+    monkeypatch.setenv("LIMINAL_RPM_DECIDE", "2")
+    assert [lim.take("k", m)[0] for m in ("liminal/decide", "liminal/decide-2", "liminal/decide-1", "liminal/documents", A.MEMORY)] \
+        == [True, True, False, True, True]
+
+
 def test_rate_limit_per_key_and_model(monkeypatch):
     monkeypatch.setenv("LIMINAL_API_KEYS", "k1,k2")
     monkeypatch.setenv("LIMINAL_RPM_DECIDE", "3")

@@ -16,9 +16,9 @@ Environment:
   LIMINAL_UPSTREAM_KEY    key for the upstream reader LLM (documents model only); OPENROUTER_API_KEY also works
   LIMINAL_UPSTREAM_BASE   default https://openrouter.ai/api/v1
   LIMINAL_UPSTREAM_MODEL  default deepseek/deepseek-v4.1-flash
-  LIMINAL_RPM_DECIDE      requests per minute per key for liminal/decide (default 600; 0 = no limit)
+  LIMINAL_RPM_DECIDE      requests per minute per key for liminal/decide and decide-2 together (default 180; 0 = no limit)
   LIMINAL_RPM_DOCUMENTS   requests per minute per key for liminal/documents (default 60; 0 = no limit)
-  LIMINAL_RPM_MEMORY      requests per minute per key for /v1/memory/* (default 600; 0 = no limit)
+  LIMINAL_RPM_MEMORY      requests per minute per key for /v1/memory/* (default 180; 0 = no limit)
 Rate limits are kept in memory per process: behind several workers or a gateway, set the gateway's limits too.
   DATABASE_URL            Postgres for everything LIMINAL stores; unset = SQLite files (see liminal_api/db.py)
   LIMINAL_BILLING=1       prepaid keys from the billing database (see liminal_api/billing.py and liminal_api.admin);
@@ -188,30 +188,32 @@ MEMORY = "/v1/memory"    # the memory endpoints share one rate limit per key
 
 
 class RateLimiter:
-    """Token bucket per (key, model): `rpm` requests a minute, refilled continuously, burst up to `rpm`."""
+    """Token bucket per key and kind of call: `rpm` requests a minute, refilled continuously, burst up to `rpm`.
+    The defaults fit a small server (0.5 CPU answers about 7 decide calls a second); raise them on a larger one."""
+
+    KINDS = {"liminal/decide": ("LIMINAL_RPM_DECIDE", "180"), "liminal/decide-1": ("LIMINAL_RPM_DECIDE", "180"),
+             "liminal/decide-2": ("LIMINAL_RPM_DECIDE", "180"), "liminal/documents": ("LIMINAL_RPM_DOCUMENTS", "60"),
+             MEMORY: ("LIMINAL_RPM_MEMORY", "180")}
 
     def __init__(self):
         self.lock, self.buckets = threading.Lock(), {}
 
-    @staticmethod
-    def rpm(model: str) -> int:
-        name = {"liminal/decide": "LIMINAL_RPM_DECIDE", "liminal/decide-1": "LIMINAL_RPM_DECIDE", "liminal/decide-2": "LIMINAL_RPM_DECIDE",
-                "liminal/documents": "LIMINAL_RPM_DOCUMENTS", MEMORY: "LIMINAL_RPM_MEMORY"}.get(model)
-        default = {"liminal/decide": "600", "liminal/decide-1": "600", "liminal/decide-2": "600", "liminal/documents": "60", MEMORY: "600"}.get(model, "0")
-        return int(os.environ.get(name or "", default) or 0)
+    def rpm(self, model: str) -> int:
+        name, default = self.KINDS.get(model, ("", "0"))
+        return int(os.environ.get(name, default) or 0)
 
     def take(self, who: str, model: str) -> tuple[bool, dict]:
         rpm = self.rpm(model)
         if rpm <= 0:
             return True, {}
-        now = time.monotonic()
+        now, kind = time.monotonic(), self.KINDS[model][0]
         with self.lock:
-            tokens, t = self.buckets.get((who, model), (float(rpm), now))
+            tokens, t = self.buckets.get((who, kind), (float(rpm), now))
             tokens = min(float(rpm), tokens + (now - t) * rpm / 60.0)
             ok = tokens >= 1.0
             if ok:
                 tokens -= 1.0
-            self.buckets[(who, model)] = (tokens, now)
+            self.buckets[(who, kind)] = (tokens, now)
         reset = 0.0 if tokens >= 1.0 else (1.0 - tokens) * 60.0 / rpm
         headers = {"x-ratelimit-limit-requests": str(rpm), "x-ratelimit-remaining-requests": str(int(tokens)),
                    "x-ratelimit-reset-requests": f"{reset:.1f}s"}

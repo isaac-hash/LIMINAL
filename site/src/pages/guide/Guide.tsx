@@ -134,7 +134,7 @@ export default function Guide() {
             ["402", "Out of credit. Nothing was charged. Request more on your dashboard."], ["409", "This key's memory is full. Nothing was stored."],
             ["413", "The request is too large. Split it across calls."], ["429", "Too many requests. Wait for the time in Retry-After."],
             ["500, 502, 503", "A problem on our side or at the model provider. Wait a few seconds and retry."]]} />
-          <p>By default a key can make 600 decide or memory requests a minute, and 60 documents requests a minute. One decide call takes up to 2,000 claims.
+          <p>By default a key can make 180 decide requests, 180 memory requests and 60 documents requests a minute. If you need more, or plan a load test, ask us first. One decide call takes up to 2,000 claims.
             If you report a problem, include the <code>x-request-id</code> header from the response.</p>
 
           <h2 id="agents">For coding agents</h2>

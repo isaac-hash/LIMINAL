@@ -1,5 +1,5 @@
 {
-  "site": "https://lmnl.naijacloud.app",
+  "site": "https://liminal.stackshift.cloud",
   "verify": { "google-site-verification": "z8Zk55lE5JJLwYHl2jLXxkjqN_nm9pzYR24g4Xn_FPo", "msvalidate.01": "" },
   "pages": [
     { "path": "/", "index": true, "title": "LIMINAL: the reliability layer for RAG and AI agents",
