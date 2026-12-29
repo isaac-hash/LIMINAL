@@ -15,13 +15,14 @@ Base URL: `https://liminal.stackshift.cloud`, written `$LIMINAL_URL` below (Open
 | You have | Use |
 |---|---|
 | Several figures for the same quantity from sources of different reliability (prices, counts, totals, rates) | `POST /v1/chat/completions`, model `liminal/decide` |
-| Long chains of linked figures (A = B + C, C = D - E, ... more than ~8 links; tested to 32) | same, model `liminal/decide-2` (same answers as `liminal/decide` on ordinary requests) |
+| Long chains of linked figures (A = B + C, C = D - E, ... more than ~8 links; tested to 32) | same, model `liminal/decide-2` |
+| Results that must never change between releases | same, model `liminal/decide-1` (the first decide model, pinned; `liminal/decide` moved to the many-report model on 2026-12-29, also served as `liminal/decide-many`) |
 | A question and several documents that may disagree | same, model `liminal/documents` |
 | An agent working over many steps that must know the current state of things (test status, config, user preferences, decisions) | `/v1/memory/record` while working, `/v1/memory/current` before acting |
 
 Do not use LIMINAL for a chain of facts that are all certain: there an LLM alone is as good.
 
-## 1. liminal/decide and liminal/decide-2
+## 1. liminal/decide, decide-many, decide-1 and decide-2
 
 OpenAI-compatible. Put the request JSON **as a string** in the last user message:
 
@@ -39,7 +40,9 @@ result = r.json()["liminal"]          # structured result; choices[0].message.co
 ### Build the request
 
 - **claims** (required, 1-2,000): one per figure you found. `{"quantity": "<id>", "value": <number>, "source": "<who said it>",
-  "source_type": "<type>"}`. Optional: `evidence_id` (your pointer back to the document), `as_of` ("2024-05"), `scope`.
+  "source_type": "<type>"}`. Optional: `evidence_id` (your pointer back to the document), `as_of` ("2024-05"), `scope`, `group`.
+  - Give claims that are not independent the same `group` (the same model asked twice, several sites copying one
+    report): agreeing claims in one group count once. All of them are still cited.
   - One claim per source per figure. Do not average, round together or drop figures yourself: send them all.
   - `value` must be a plain number (no "N", "%", "m"). Convert units first: 1.2m -> 1200000. Percentages as numbers (12.5).
   - Do not invent a figure to fill a gap. If no source gives it, leave it out.
@@ -54,10 +57,14 @@ result = r.json()["liminal"]          # structured result; choices[0].message.co
   `{"id": "ng_msmes", "scope": {"place": "Nigeria", "year": 2020, "unit": "businesses"}}`. Give each claim the scope its
   source states (`"scope": {"place": "Nigeria", "year": 2017}`). Claims whose scope disagrees are excluded and reported.
   A scope value can be a list of accepted values or `{"min": .., "max": ..}`. Set `"prefer_recent": true` for
-  latest-reading figures (prices, rates) so older claims count as stale.
+  latest-reading figures (prices, rates) so older claims count as stale. `tolerance` (default 0.02) is how close two
+  figures must be to count as the same value: use 0 for exact amounts (money on receipts), smaller for rates.
 - **checks** (optional): relations you know hold between quantities, with the figure a source gave for the result:
   `{"kind": "sum" | "diff" | "product", "quantities": ["revenue", "cost"], "value": 40, "source_type": "filing"}`.
   `diff` uses the first two quantities. Checks let LIMINAL catch a wrong figure that agrees with nothing.
+- **temperature** (optional, 0.25-8): calibration for your own traffic. Fit it once from a few hundred labelled
+  examples (`scripts/fit_temperature.py` returns it and a confidence cut-off for a target precision), then send it on
+  every request. Above 1 makes confidence less sure; it rarely changes the pick.
 - **bounds** (optional): a ceiling or floor from a wider, complete count (census, register):
   `{"quantity": "customers", "max": 13491804, "source": "Lagos population (UNFPA 2022)", "source_type": "official"}`.
   Never use one website's listings or a directory as a bound: it can miss most of the group.
@@ -185,7 +192,7 @@ identifies the call; include it when reporting a problem.
 | 400 / 422 | your request is wrong; the message names the field. Fix it; do not retry unchanged |
 | 401 | bad key: stop and tell the user |
 | 402 | out of credit: stop and tell the user. For memory, nothing was recorded or answered: treat the fact as `unknown` |
-| 404 | unknown model: use `liminal/decide`, `liminal/decide-2` or `liminal/documents` |
+| 404 | unknown model: use `liminal/decide`, `liminal/decide-many`, `liminal/decide-1`, `liminal/decide-2` or `liminal/documents` |
 | 409 | `memory_full`: this key's memory is at its cap and nothing was stored. Tell the user; forget records only if they agree |
 | 413 | body too large: split the claims or documents across calls |
 | 429 | rate limit: wait (honour `Retry-After` if present), then retry |
@@ -193,7 +200,7 @@ identifies the call; include it when reporting a problem.
 | 503 | the database is briefly unreachable: wait `Retry-After` seconds, then retry. A memory record may already be stored |
 | 502 | upstream LLM failed (documents only): retry once after a few seconds |
 
-Price (USD, prepaid): decide and decide-2 $0.10 per 1,000 calls; documents $0.10 per 1,000 documents read ($0.03 with your
+Price (USD, prepaid): every decide model $0.10 per 1,000 calls; documents $0.10 per 1,000 documents read ($0.03 with your
 own model key), plus $0.50 per 1,000 calls with `verify` ($0.03 with your own key); memory $0.01 per 1,000 records and
 $0.05 per 1,000 facts asked for. Limits per key: 180 requests a minute for decide and for memory, 60 for documents.
 
