@@ -72,11 +72,15 @@ def run(name, seed, engine, D):
 
 if __name__ == "__main__":
     from liminal_api import decide as D
-    engine = D.Engine(C.ROOT / "models" / "api" / "decide_liminal.pt"); t0 = time.time()
-    for name in sys.argv[1:] or ["duck", "dog", "face", "product"]:
+    args = [x for x in sys.argv[1:] if not x.startswith("--")]
+    many = "--many" in sys.argv          # the many-report model (results/many_train/s0, v2 features; SUMMARY BI)
+    engine = (D.Engine(C.ROOT / "results" / "many_train" / "s0" / "best.pt", features="v2") if many
+              else D.Engine(C.ROOT / "models" / "api" / "decide_liminal.pt"))
+    PFX = "v3_" if many else "v2_"; t0 = time.time()
+    for name in args or ["duck", "dog", "face", "product"]:
         runs = []
         for s in range(5):
-            fs = C.OUT / f"v2_{name}_s{s}.json"
+            fs = C.OUT / f"{PFX}{name}_s{s}.json"
             if not fs.exists():
                 if time.time() - t0 > 100: print(name, f"[pause] at split {s}"); sys.exit()
                 fs.write_text(json.dumps(run(name, s, engine, D)))
@@ -85,5 +89,5 @@ if __name__ == "__main__":
         sd = {k + "_sd": round(float(np.std([r[k] for r in runs])), 4) for k in ("liminal_gold", "liminal_ds")}
         tr = {arm: {k: round(float(np.mean([r[f"{arm}_trust"][k] for r in runs])), 4) for k in ("coverage", "precision", "ds_precision_same_coverage")}
               for arm in ("liminal_gold", "liminal_ds", "liminal_ds_acc")}
-        (C.OUT / f"v2_{name}.json").write_text(json.dumps({"mean": m, "sd": sd, "trust": tr, "runs": runs}, indent=1))
+        (C.OUT / f"{PFX}{name}.json").write_text(json.dumps({"mean": m, "sd": sd, "trust": tr, "runs": runs}, indent=1))
         print(name, json.dumps(m), json.dumps(sd), "| trust", json.dumps(tr["liminal_ds"]))

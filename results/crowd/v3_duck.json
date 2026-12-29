@@ -1,0 +1,141 @@
+{
+ "mean": {
+  "dawid_skene_gold": 0.8898,
+  "liminal_gold": 0.8163,
+  "liminal_ds": 0.8245,
+  "liminal_ds_acc": 0.8061
+ },
+ "sd": {
+  "liminal_gold_sd": 0.0433,
+  "liminal_ds_sd": 0.015
+ },
+ "trust": {
+  "liminal_gold": {
+   "coverage": 0.9674,
+   "precision": 0.8207,
+   "ds_precision_same_coverage": 0.9051
+  },
+  "liminal_ds": {
+   "coverage": 0.9694,
+   "precision": 0.8358,
+   "ds_precision_same_coverage": 0.9032
+  },
+  "liminal_ds_acc": {
+   "coverage": 0.9674,
+   "precision": 0.8291,
+   "ds_precision_same_coverage": 0.9051
+  }
+ },
+ "runs": [
+  {
+   "dawid_skene_gold": 0.8878,
+   "liminal_gold": 0.7551,
+   "liminal_ds": 0.8061,
+   "liminal_ds_acc": 0.7959,
+   "n_test": 98,
+   "liminal_gold_trust": {
+    "coverage": 0.9592,
+    "precision": 0.7553,
+    "ds_precision_same_coverage": 0.9043
+   },
+   "liminal_ds_trust": {
+    "coverage": 0.9592,
+    "precision": 0.8298,
+    "ds_precision_same_coverage": 0.9043
+   },
+   "liminal_ds_acc_trust": {
+    "coverage": 0.9694,
+    "precision": 0.8211,
+    "ds_precision_same_coverage": 0.9053
+   }
+  },
+  {
+   "dawid_skene_gold": 0.898,
+   "liminal_gold": 0.8265,
+   "liminal_ds": 0.8469,
+   "liminal_ds_acc": 0.8163,
+   "n_test": 98,
+   "liminal_gold_trust": {
+    "coverage": 0.9898,
+    "precision": 0.8247,
+    "ds_precision_same_coverage": 0.9072
+   },
+   "liminal_ds_trust": {
+    "coverage": 0.9694,
+    "precision": 0.8421,
+    "ds_precision_same_coverage": 0.9053
+   },
+   "liminal_ds_acc_trust": {
+    "coverage": 0.9694,
+    "precision": 0.8316,
+    "ds_precision_same_coverage": 0.9053
+   }
+  },
+  {
+   "dawid_skene_gold": 0.8878,
+   "liminal_gold": 0.8163,
+   "liminal_ds": 0.8163,
+   "liminal_ds_acc": 0.8061,
+   "n_test": 98,
+   "liminal_gold_trust": {
+    "coverage": 0.9592,
+    "precision": 0.8298,
+    "ds_precision_same_coverage": 0.9043
+   },
+   "liminal_ds_trust": {
+    "coverage": 0.9694,
+    "precision": 0.8316,
+    "ds_precision_same_coverage": 0.9053
+   },
+   "liminal_ds_acc_trust": {
+    "coverage": 0.9694,
+    "precision": 0.8316,
+    "ds_precision_same_coverage": 0.9053
+   }
+  },
+  {
+   "dawid_skene_gold": 0.8878,
+   "liminal_gold": 0.7959,
+   "liminal_ds": 0.8163,
+   "liminal_ds_acc": 0.8061,
+   "n_test": 98,
+   "liminal_gold_trust": {
+    "coverage": 0.9694,
+    "precision": 0.8105,
+    "ds_precision_same_coverage": 0.9053
+   },
+   "liminal_ds_trust": {
+    "coverage": 0.9694,
+    "precision": 0.8316,
+    "ds_precision_same_coverage": 0.9053
+   },
+   "liminal_ds_acc_trust": {
+    "coverage": 0.9694,
+    "precision": 0.8316,
+    "ds_precision_same_coverage": 0.9053
+   }
+  },
+  {
+   "dawid_skene_gold": 0.8878,
+   "liminal_gold": 0.8878,
+   "liminal_ds": 0.8367,
+   "liminal_ds_acc": 0.8061,
+   "n_test": 98,
+   "liminal_gold_trust": {
+    "coverage": 0.9592,
+    "precision": 0.883,
+    "ds_precision_same_coverage": 0.9043
+   },
+   "liminal_ds_trust": {
+    "coverage": 0.9796,
+    "precision": 0.8438,
+    "ds_precision_same_coverage": 0.8958
+   },
+   "liminal_ds_acc_trust": {
+    "coverage": 0.9592,
+    "precision": 0.8298,
+    "ds_precision_same_coverage": 0.9043
+   }
+  }
+ ]
+}

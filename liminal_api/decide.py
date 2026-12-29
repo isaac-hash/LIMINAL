@@ -213,11 +213,15 @@ def effective(req: "DecideRequest", qs: dict) -> tuple[list[float], list[bool]]:
 
 class Engine:
     def __init__(self, path: Path, slots: int | None = None, quantities: int | None = None,
-                 max_factors: int | None = None, steps: tuple[int, int, int] | None = None, fit_batch: bool = False):
+                 max_factors: int | None = None, steps: tuple[int, int, int] | None = None, fit_batch: bool = False,
+                 features: str = "v1"):
         """slots / quantities / max_factors: graph size limits per chunk (defaults: the trained N, G, MAX_FACTORS).
         steps: (base, per link, max) for steps_for (default STEPS_BASE, STEPS_PER_LINK, STEPS_MAX)."""
         self.limits = {"slots": slots, "quantities": quantities, "max_factors": max_factors, "steps": steps}
         self.fit_batch = fit_batch          # size each forward pass to the chunk (padding does not change the result)
+        # v1: 5 reliability tiers, counts capped at 3 (decide, decide-2). v2: full evidence per candidate (summed
+        # log-odds, uncapped counts, max/mean reliability; src/data/many_reports.feat_v2) for many-report requests.
+        self.features = features
         self.model = Workspace("liminal", steps=12)
         self.model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         self.model.eval()
@@ -264,6 +268,12 @@ class Engine:
         for qid in order:
             g = []
             for cl in groups[qid]:
+                if getattr(self, "features", "v1") == "v2":
+                    from src.data.many_reports import feat_v2
+                    ag = [self.rel[k] for k in cl["claims"]]
+                    ds = [self.rel[k] for cl2 in groups[qid] if cl2 is not cl for k in cl2["claims"]]
+                    nodes.append({"kind": "cand", "v": cl["value"], "feat": feat_v2(ag, ds, len(groups[qid]))}); g.append(len(nodes) - 1)
+                    continue
                 agree, dis = [0] * 5, [0] * 5
                 for cl2 in groups[qid]:
                     for k in cl2["claims"]:

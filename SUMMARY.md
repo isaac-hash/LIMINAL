@@ -940,3 +940,29 @@ LIMINAL combines 3-40 labels per item worse than DS's likelihood. Likely cause: 
 most 3 reports per quantity, and counts agreeing reports up to 3 (COUNT_CAP); it was not built to weigh ten
 independent votes, and its trust calibration does not extend to reliabilities above its training range. Prerequisite
 for a cross-item LIMINAL (sources as graph nodes): train on many-report worlds and recalibrate trust there.
+
+## BI. A decide model for many reports (feat_v2), and the crowd benchmarks again (2026-12-29)
+
+`src/data/many_reports.py`, `scripts/train_many.py` (model `results/many_train/s0/best.pt`, seed 0), `Engine(features="v2")`
+in `liminal_api/decide.py` (default v1 unchanged; decide tests pass). The decide model saw each candidate as counts of
+agreeing / disagreeing reports in 5 reliability tiers, each capped at 3, and was trained on 1-3 reports per quantity.
+feat_v2 gives the full evidence (summed log-odds for and against, uncapped counts, max / mean reliability); training
+worlds have 1-50 reports per quantity, continuous reliabilities given with noise (sd 0-0.08), systematic confusions in
+20% of quantities, the same cross-checks. Same architecture and recipe (51,907 parameters, 25 epochs, ~50 min CPU).
+- **Synthetic (test, 2,000 worlds):** quantity accuracy 0.980 vs exact Bayes with the given reliabilities 0.980,
+  weighted vote 0.931; larger worlds never trained on (9-12 quantities) 0.982 vs 0.982; the original 1-3 report worlds
+  0.964 vs Bayes 0.967 (the decide model: 0.965) - no regression. It reaches the ceiling.
+- **Crowd benchmarks (BG/BH protocol), accuracy:**
+| | Dawid-Skene + gold | v2, gold rel. | v2, DS label rel. | v2, DS accuracy | v1 + DS label rel. (BH) |
+|---|---|---|---|---|---|
+| duck | **0.890** | 0.816 | 0.825 | 0.806 | **0.900** |
+| dog | **0.848** | 0.830 | 0.837 | 0.837 | 0.828 |
+| face | **0.657** | 0.646 | 0.619 | 0.638 | 0.616 |
+| product | **0.938** | 0.932 | 0.924 | 0.933 | 0.924 |
+  Trust coverage rises to 90-98% with precision below Dawid-Skene's at equal coverage on every set (overconfident).
+Reading: the many-report model is a correct, stronger per-item combiner (it equals exact Bayes for independent sources
+with known reliabilities, and handles 50 sources), but on real crowds it is capped near a good weighted vote: these
+datasets have no cross-item checks, and their errors are labeller-specific confusions (which wrong label, below-chance
+workers) that one reliability number per claim cannot carry. Dawid-Skene learns those confusion matrices across items.
+To beat it LIMINAL must learn across items itself (sources as graph nodes) or take per-claim confusion evidence; per-item
+reliabilities alone cannot. The v2 model is not shipped: its trust label needs recalibration first.
