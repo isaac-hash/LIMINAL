@@ -870,3 +870,31 @@ Reading: on this data the Grayson pitch ("clean the state before the judge") doe
 signal on BAF, and a trained model is insensitive to these fields. What holds: LIMINAL resolves field values as well
 as a reliability-aware majority, with a `trust` label right 99.6%+ of the time, and - if fraudsters misstate details -
 its CHECK flags are a better review queue than "sources disagree". Neither shows LIMINAL improving fraud decisions.
+
+## BF. Fraud test B: the LIMINAL architecture as a fraud detector (Elliptic Bitcoin graph) (2026-12-29)
+
+`scripts/elliptic_bench.py`, `scripts/elliptic_queue.py`; results `results/elliptic/` (`summary.json`). Data: Elliptic
+(Weber et al. 2019, HF mirror yhoma/elliptic-bitcoin-dataset; counts match the paper: 203,769 transactions, 234,355
+edges, 4,545 illicit / 42,019 licit, 49 timesteps; data/elliptic/ not committed). Standard temporal split: train t1-27,
+validation t28-34 (early stopping + decision threshold), test t35-49 scored once per run. Every edge is inside one
+timestep, so models train one timestep at a time (exactly full-graph message passing). Neural models size-matched at
+~60k parameters (48-56k with the 93 local features); 3 seeds each. LIMINAL = its reasoning step on a sparse graph:
+shared weights over T=3 steps, gated messages, max aggregation, GRU update. Illicit-class F1 (mean ± sd, 3 seeds):
+| | all 165 features | | 93 local features | |
+|---|---|---|---|---|
+| | test F1 | AUC | test F1 | AUC |
+| Random forest, trained t1-27 (same data) | **0.801 ± 0.002** | **0.899** | **0.723 ± 0.001** | 0.865 |
+| Random forest, trained t1-34 (as published) | 0.812 ± 0.005 | 0.916 | 0.767 ± 0.004 | 0.893 |
+| MLP (features only) | 0.466 ± 0.036 | 0.877 | 0.658 ± 0.014 | **0.898** |
+| GCN | 0.517 ± 0.021 | 0.875 | 0.424 ± 0.021 | 0.864 |
+| GIN | 0.400 ± 0.023 | 0.827 | 0.471 ± 0.056 | 0.833 |
+| GAT | 0.415 ± 0.043 | 0.843 | 0.460 ± 0.035 | 0.854 |
+| **LIMINAL** | 0.444 ± 0.099 | 0.883 | 0.646 ± 0.022 | 0.894 |
+- The random forest wins, as in the original paper (they report 0.79): on Elliptic, tree models on features beat graph
+  networks. All models collapse after the dark-market shutdown at t43 (mean F1 t43-49: 0.02-0.06 for every model; RF
+  0.88 -> 0.06), so test F1 is mostly decided on t35-42.
+- LIMINAL has the best validation F1 of every neural model in both settings (0.901 / 0.933) and the best test score
+  among the graph networks on local features (0.646 vs 0.42-0.47), but it does not beat a features-only MLP (0.658),
+  and with all features it is mid-pack with the widest seed spread (0.33-0.53).
+Reading: as a fraud detector on Elliptic, LIMINAL is a competitive graph network that adds nothing over the
+transaction's own features, and a random forest is better. Its edge here is the same as elsewhere: not raw detection.

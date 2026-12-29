@@ -56,3 +56,4 @@ site/node_modules/
 site/dist/
 .pytest_cache/
 data/baf/
+data/elliptic/
