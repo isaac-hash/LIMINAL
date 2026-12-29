@@ -157,7 +157,9 @@ _decide2_pool = _Pool(_make_decide2, COPIES) if (MODELS / "decide2_liminal.pt").
 _decide_many_pool = (_Pool(_make_decide_many, COPIES) if (MODELS / "decide_many_liminal.pt").exists()
                      and os.environ.get("LIMINAL_ENABLE_DECIDE_MANY", "1") != "0" else None)
 _decide, _decide2 = _decide_pool, _decide2_pool   # older names, kept for scripts and tests
-DECIDE = {"liminal/decide": lambda: _decide_pool, "liminal/decide-1": lambda: _decide_pool,
+# liminal/decide = the many-report model since 2026-12-29 (SUMMARY BN); liminal/decide-1 stays pinned to the first model
+_default_decide_pool = _decide_many_pool or _decide_pool
+DECIDE = {"liminal/decide": lambda: _default_decide_pool, "liminal/decide-1": lambda: _decide_pool,
           "liminal/decide-2": lambda: _decide2_pool,
           **({"liminal/decide-many": lambda: _decide_many_pool} if _decide_many_pool else {})}
 _documents = None  # loaded on first use (needs no upstream key until called)
@@ -178,12 +180,13 @@ def _documents_engine():
 
 MODEL_CARDS = [
     {"id": "liminal/decide", "object": "model", "owned_by": "liminal", "created": 1798000000,
-     "description": "Pick the value to believe for each quantity from conflicting, sourced claims; trust label + audit trail.",
+     "description": "Pick the value to believe for each quantity from conflicting, sourced claims; trust label + audit trail. "
+                    "Since 2026-12-29 the many-report model (as liminal/decide-many); pin liminal/decide-1 for the first model.",
      "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"}, "context_length": 65536,
      "supported_features": ["json_mode"]},
     {"id": "liminal/decide-2", "object": "model", "owned_by": "liminal", "created": 1798156800,
      "description": "As liminal/decide, also for long chains of cross-checks (tested exact to 32 linked figures; up to 48 "
-                    "per linked group). Same results as liminal/decide on ordinary requests. Pin liminal/decide-1 to stay on the first model.",
+                    "per linked group). Use it for chains of 12+ linked figures; liminal/decide is exact to about 8.",
      "pricing": {"prompt": "0", "completion": "0", "request": "0.0001"}, "context_length": 65536,
      "supported_features": ["json_mode"]},
     {"id": "liminal/documents", "object": "model", "owned_by": "liminal", "created": 1798000000,
@@ -625,7 +628,7 @@ def _database_down(request: Request, e: DBL.Unavailable):
 
 
 app.state.memory = _mem
-app.state.engines = {"decide": lambda: _decide_pool, **({"decide-2": lambda: _decide2_pool} if _decide2_pool else {}),
+app.state.engines = {"decide": lambda: _default_decide_pool, "decide-1": lambda: _decide_pool, **({"decide-2": lambda: _decide2_pool} if _decide2_pool else {}),
                      **({"decide-many": lambda: _decide_many_pool} if _decide_many_pool else {}),   # for quality checks
                      "memory": _mem, "documents": _documents_engine}
 AR.install(app)   # accounts for the web app: /v1/auth/*, /v1/account/*

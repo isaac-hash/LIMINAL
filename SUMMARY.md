@@ -1128,3 +1128,23 @@ Quality suite (26 questions; right / trusted / trusted wrong): decide 25 / 12 / 
 (unchanged), decide-many 25 / 14 / **1** -> 25 / 13 / **0**. CORD receipts unchanged (tolerance 0 there). decide-many is
 now on by default and listed (`LIMINAL_ENABLE_DECIDE_MANY=0` turns it off); `liminal/decide` stays the default model.
 API, quality, memory, admin and site tests pass (132 + 79).
+
+## BN. liminal/decide is now the many-report model; long chains still need decide-2 (2026-12-29)
+
+`liminal/decide` now serves the many-report model (`decide_many_liminal.pt`, features v2); `liminal/decide-1` stays
+pinned to the first model; `liminal/decide-many` remains as an alias. Quality suite on the served names: decide 25 / 13
+/ 0 (right / trusted / trusted wrong), decide-1 25 / 12 / 0, decide-2 25 / 12 / 0. Tests pass (133 + 79).
+
+Long chains (`scripts/chain_check_models.py`: an anchored first figure, each later figure two equally weak readings,
+diff checks from a 0.9 ledger linking neighbours; 6 random chains per length; far-end figure right):
+| links | decide-1 | decide-2 | decide (many-report) |
+|---|---|---|---|
+| 2-8 | 6/6 | 6/6 | 6/6 |
+| 12 | 4/6 | 6/6 | 4/6 |
+| 16 | 6/6 | 6/6 | 6/6 |
+| 24 | 2/6 | 6/6 | 2/6 |
+| 32 | 6/6 | 6/6 | 6/6 |
+Mean accuracy over all figures from 12 links: 0.91-0.99 for the many-report model, 1.00 for decide-2; no model
+trusted a wrong figure. The many-report model was trained on the same shallow worlds as decide-1, so it reasons over
+chains like decide-1. Next: one model with both (v2 features + decide-2's chain training and reach probe). decide-2's
+training (AH, 24 epochs) took about 70 minutes of CPU, so the combined run should take 1-1.5 hours.

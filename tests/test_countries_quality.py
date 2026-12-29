@@ -87,7 +87,7 @@ def test_labels_are_counted(boss):  # noqa: F811
     assert len(live["daily"]) == 30 and sum(d["trust"] + d["check"] + d["unknown"] for d in live["daily"]) == 5
 
 
-@pytest.mark.parametrize("suite, n, right, trusted", [("decide", 26, 25, 12), ("decide-2", 26, 25, 12), ("decide-many", 26, 25, 13), ("memory", 633, 633, 559)])
+@pytest.mark.parametrize("suite, n, right, trusted", [("decide", 26, 25, 13), ("decide-1", 26, 25, 12), ("decide-2", 26, 25, 12), ("decide-many", 26, 25, 13), ("memory", 633, 633, 559)])
 def test_fixed_questions(boss, suite, n, right, trusted):  # noqa: F811
     """The published results (SUMMARY AL, BD), from the served models."""
     r = boss.post("/v1/admin/quality/run", json={"suite": suite}).json()
