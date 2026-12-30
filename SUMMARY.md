@@ -1219,3 +1219,118 @@ total before and after rounding, so either reading is defensible; train081 is a 
 errors among 288 accepted. Reading: record-level trust is limited by data (labelled receipts) more than by method;
 with ~100 labelled records the best lever is a diverse team, plus "picks add up" where a lower error rate is worth
 the coverage.
+
+## BR. Require independent agreement for `trust` (2026-12-30)
+
+`liminal_api/decide.py`: request field `min_independent` (1-10). A pick is `trust` only if at least that many
+independent sources back it: claims count once per `group`, else per `source`, else per claim; stale claims do not
+count. Otherwise the label is `check` with the reason "only N independent sources back this value"; the pick does not
+change. `INDEPENDENT_CHECKS_COUNT` (whether a supporting check from outside the pick's sources counts as one more) is
+**off**, chosen on dev (below). Measured by `scripts/independent_trust_eval.py` (results
+`results/independent_trust/result.json`), served default model, temperature 1, cached answers only (no API calls).
+
+Quality suite (26): min 1 -> 25 right / 13 trusted / 0 wrong; min 2 and 3 -> 12 trusted / 0 wrong (the companies
+income tax rate, right but from one source). GSM8K and MATH-500 (five agents): **no change at any minimum**
+(GSM8K test 97.7% trusted / 13 wrong; MATH-500 test 80.8% / 2): every trusted answer already had at least three agents
+agreeing, so the remaining trusted errors are answers several agents got wrong together.
+
+CORD receipts, every 1-, 2- and 3-reader team from the BQ pool (25 teams) plus all nine; field rule (a receipt is
+accepted when every field is `trust`); mean accepted share / total wrong over the teams of each size:
+| group, claims only | team size | dev min 1 | dev min 2 | test min 1 | test min 2 | test min 3 |
+|---|---|---|---|---|---|---|
+| each reader | 1 (5 teams) | 94.3% / 61 | 0% / 0 | 93.1% / 141 | 0% / 0 | 0% / 0 |
+| each reader | 2 (10) | 90.2% / 47 | 59.2% / 28 | 92.1% / 69 | 62.5% / 28 | 0% / 0 |
+| each reader | 3 (10) | 92.2% / 32 | 61.2% / 28 | 95.7% / 48 | 67.1% / 23 | 49.0% / 7 |
+| each reader | 9 | 81.6% / 1 | 70.4% / 1 | 83.5% / 0 | 73.8% / 0 | 63.8% / 0 |
+| input route | 2 (10) | 89.7% / 46 | 36.0% / 15 | 91.4% / 69 | 38.0% / 18 | 0% / 0 |
+| input route | 3 (10) | 89.6% / 25 | 51.0% / 19 | 93.1% / 39 | 55.6% / 14 | 0% / 0 |
+With the readers' own arithmetic also sent as checks, counting an independent check as a source added trusted errors
+on dev (input route: 2 readers 20 vs 15, 3 readers 22 vs 19), so it is off (test agrees: 26 vs 18, 38 vs 15).
+
+Reading: the rule does what it says, but for teams it is a blunt instrument. It removes every confident error of a
+single reader (which can never be cross-checked) and about 40% of a 2-3 reader team's errors, at about 30 points of
+auto-acceptance: the fields it stops trusting are mostly ones only one reader reported, which were usually right,
+and the errors that remain are misreadings the readers share. Per field it is the right default only when nothing
+is known about the caller (BT); as a record-level gate it belongs in the record verdict (BS). Tests:
+`tests/test_independent_trust.py`.
+
+## BS. A record-level verdict in the API (2026-12-30)
+
+Every decide response now has `record`: `{"trust", "reasons", "fields", "trusted_fields", "checks": {"relations",
+"hold", "fail", "unverifiable"}}`. `trust` only if (1) every field is `trust`; (2) the picked figures add up: for each
+relation sent as checks (same kind, quantities and scale) at least one sent check holds with the picked values
+(readers that misread a figure send checks with their own reading, so not every check can hold); a relation with a
+quantity that has no pick is unverifiable and blocks the record; (3) at least 2 independent sources back every pick
+(`RECORD_MIN_INDEPENDENT`). Each failing condition adds a plain reason. No fitted thresholds. SKILL.md documents it.
+
+`scripts/receipts_record_verdict.py` (results `results/receipts/record_verdict.json`), the BQ teams plus single
+readers, readers' arithmetic sent as checks, served model, per-field min_independent 1. Test (290), accepted / wrong:
+| team | group | field rule | field + adds up (BQ) | **record verdict** |
+|---|---|---|---|---|
+| any single reader | - | 85-100% / 12-50 | 77-89% / 4-27 | **0% / 0** |
+| DeepSeek text + Hy4 image | either | 97.9% / 8 | 88.6% / 5 | **74.5% / 3** |
+| DeepSeek text + DeepSeek image | either | 99.0% / 7 | 87.6% / 5 | **77.6% / 4** |
+| DeepSeek text + DeepSeek image + Hy4 image (BQ's cheapest safe team) | route | 98.3% / 5 | 88.3% / 4 | **57.9% / 1** |
+| DeepSeek text + Hy4 + Gemma image | route | 97.9% / 7 | 89.7% / 5 | **55.9% / 0** |
+| all nine | route | 77.9% / 4 | 71.0% / 4 | **54.1% / 1** |
+| any team of image readers only | route | 86-98% / 4-6 | 82-90% / 4 | **0% / 0** (one route = one source) |
+
+Reading: the record verdict brings every mixed team to 0-4 wrong receipts, close to the floor BQ found by looking at
+the images (two of the remaining "errors" there were an annotation error and an ambiguous receipt), at the cost of
+coverage: 46-78% accepted instead of 85-99%. The same-model pair (DeepSeek on text and on image) keeps 4 errors: the
+two routes share a model and its misreadings. The verdict is a safe gate for the pilots; the coverage it gives up is
+what a trained record model (needs a few hundred labelled records) could win back. Tests: `tests/test_record_verdict.py`.
+
+## BT. A safe default for callers who send no temperature (2026-12-30)
+
+`scripts/safe_default_eval.py` (results `results/safe_default/result.json`): grid over a built-in temperature
+(1, 1.5, 2, 3) and the default min_independent (1, 2) for requests with no temperature and no `group`, on the quality
+suite, GSM8K, MATH-500 and receipts (single readers, four pairs, one triple and all nine, readers' checks sent).
+Receipts here count the two DeepSeek readers as one source (same `source` name, no group), as an uncalibrated caller
+would send them. This grid ran before BR switched check counting off, so its min-2 receipt rows count checks.
+| setting | quality trusted / wrong | GSM8K dev / test | MATH-500 dev / test | receipts dev / test |
+|---|---|---|---|---|
+| T 1, min 1 (before) | 13 / 0 | 96.5% / 14, 97.7% / 13 | 83.3% / 0, 80.8% / 2 | 94.2% / 88, 93.6% / 188 |
+| **T 1, min 2 (chosen)** | 12 / 0 | 96.5% / 14, 97.7% / 13 | 83.3% / 0, 80.8% / 2 | 30.4% / 11, 31.0% / 17 |
+| T 1.5, min 2 | 10 / 0 | 93.0% / 8, 94.1% / 12 | 78.3% / 0, 72.7% / 1 | 30.4% / 11, 30.8% / 16 |
+| T 3, min 2 | 7 / 0 | 78.0% / 5, 77.5% / 9 | 70.0% / 0, 64.6% / 1 | 30.1% / 10, 30.5% / 12 |
+
+**Choice, and a deviation from the pre-set rule.** The script ranks by dev trusted errors, then coverage; that puts
+T 3 / min 2 first (15 dev errors vs 25). It was not adopted: the rule had no coverage limit, and T 3 buys 9 fewer GSM8K
+dev errors with 18.5 points of GSM8K coverage (the answers it stops trusting are 88% right), moves test only 13 -> 9,
+and turns two-source official figures (the demo's MSME count, the API test's SME count) into `check`. The independence
+rule alone brings receipts from 88 to 11 dev errors at no cost on maths. So the shipped default is
+`UNCALIBRATED_TEMPERATURE = 1.0`, `UNCALIBRATED_MIN_INDEPENDENT = 2`: a request is uncalibrated when it sends no
+`temperature` and the engine has none set. A fitted temperature (or `Engine.temperature`) restores the as-trained
+policy (min 1); an explicit `min_independent` always wins. Responses carry `calibration` saying which policy applied.
+Agent memory's internal engine and the pinned `liminal/decide-1` and `decide-2` are set as calibrated, so their
+behaviour is unchanged. Effect on the published quality suite: liminal/decide 13 -> 12 trusted, 0 wrong (test updated).
+Not removed: GSM8K's 13 and MATH-500's 2 trusted test errors, which are shared wrong answers; no default fixes those.
+
+## BU. CONFLICTS pilot: 20 questions through liminal/documents (2026-12-30)
+
+Data: Google's `rag_conflicts` (arXiv 2506.08500, Apache 2.0), `DATA/CONFLICTS/conflicts.jsonl`: 458 questions, ~9
+search results each (title, URL, date, full page text, a 512-token window; 675 results have an empty window),
+`conflict_type` (No conflict 161, Complementary 115, Conflicting opinions 115, Outdated 62, Misinformation 5) and
+`correct_answer`, which is **empty for 221 questions** (almost all opinions and complementary ones). Answers are free
+text, so the benchmark is for liminal/documents, not decide.
+
+`scripts/conflicts_pilot.py` (results `results/conflicts_pilot/result.json`, every call cached): 20 questions
+stratified with seed 0 (6 no conflict, 6 outdated, 2 misinformation, 3 opinions, 3 complementary); each search result
+is one document (title, date, window or snippet); liminal/documents with `verify=true`; an LLM judge (DeepSeek V4.1
+Flash) compares answers with the gold answer where there is one. Spend **$0.054**.
+- Returned answers: 13 of 14 gradable right; LLM alone also 13 of 14 (the miss: an Olympiad host whose gold answer is
+  "Bolovia", both said Alexandria). 0 trusted errors; 6 of 20 trusted.
+- Labels: opinions and complementary questions all `check` (right); but 4 of 6 no-conflict questions are `check`.
+  The cause is answer matching in `verify`: equivalent forms ("5" / "five", "15th August 1972" / "August 15, 1972",
+  "New York" / "New York City" passes, others not) count as disagreement.
+- LIMINAL's own answers (before the API falls back to the LLM on disagreement) are weaker than the returned ones: the
+  RAMDocs-trained model often returns several answers (all valid answers is RAMDocs' task), keeps outdated ones
+  ("The Boy and the Heron" plus "Soul (2020)"; it does not see dates), and missed one outright (Colombia and Brazil for
+  "most visited country in South America", gold Argentina).
+
+Before the full run (from 15 Jan 2027): (1) normalise answers before matching (numbers, dates, aliases), or let the
+judge decide agreement; (2) give the documents model the dates, or prefer recent documents for "latest/current"
+questions; (3) grade in two parts: answer correctness against the gold answer for the 237 questions that have one,
+and the expected behaviour for the rest (opinions and complementary: say the sources differ, `check`); (4) the full
+run at this rate costs about $1.25 for 458 questions.

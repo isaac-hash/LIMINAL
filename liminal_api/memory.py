@@ -134,6 +134,7 @@ class Memory:
         self.table = Table(MODELS / "memory_table.json")
         self.engine = D.Engine(MODELS / "memory_liminal.pt", slots=160, quantities=48, max_factors=400,
                                steps=(12, 3, 160), fit_batch=True)
+        self.engine.temperature = 1.0      # memory's labels are tuned on the model as trained (not the uncalibrated default)
         self.elock = threading.Lock()
 
     @staticmethod

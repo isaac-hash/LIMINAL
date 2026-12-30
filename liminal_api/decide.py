@@ -45,6 +45,16 @@ class _In(BaseModel):
     model_config = ConfigDict(extra="allow")
 FALLBACK_BELOW = 0.6                             # model unsure AND disagrees with the vote -> use the vote
 FALLBACK_RESPECTS_CHECKS = True                  # ... unless a matched cross-check supports the model's pick (SUMMARY BL)
+MIN_INDEPENDENT = 1                              # 'trust' needs this many independent sources behind the pick (SUMMARY BR)
+# A caller who sends no temperature has not calibrated: they get a safer policy (SUMMARY BT, chosen on dev over
+# maths, receipts and the quality suite). Sending a fitted temperature, or setting Engine.temperature, restores the
+# as-trained policy (min_independent 1). An explicit min_independent always wins.
+# T=3 came first on dev by trusted errors alone but cost 18 points of GSM8K coverage and made two-source official
+# figures 'check'; a built-in temperature bought little, so only the independence rule is on by default.
+UNCALIBRATED_TEMPERATURE = 1.0
+UNCALIBRATED_MIN_INDEPENDENT = 2
+INDEPENDENT_CHECKS_COUNT = False                 # an independent check does not count as a source: counting it added trusted errors on dev (SUMMARY BR)
+RECORD_MIN_INDEPENDENT = 2                       # record verdict: every pick backed by this many independent sources
 STEPS_BASE, STEPS_PER_LINK, STEPS_MAX = 12, 8, 96   # adaptive reasoning steps (see steps_for)
 COUNT_CAP = 3                                   # training worlds had at most 3 reports per quantity
 
@@ -119,6 +129,9 @@ class DecideRequest(_In):
     # calibration: a softmax temperature fitted on your own labelled examples (scripts/fit_temperature.py).
     # >1 makes confidences less sure, <1 more sure; it moves 'confidence' and so the trust label, rarely the pick.
     temperature: float | None = Field(default=None, ge=0.25, le=8.0)
+    # 'trust' only when at least this many independent sources back the pick: claims count once per group (else per
+    # source); stale claims do not count; a supporting cross-check from outside the pick's sources counts as one.
+    min_independent: int | None = Field(default=None, ge=1, le=10)
 
     @model_validator(mode="after")
     def _unique_ids(self):
@@ -250,7 +263,7 @@ class Engine:
         # v1: 5 reliability tiers, counts capped at 3 (decide, decide-2). v2: full evidence per candidate (summed
         # log-odds, uncapped counts, max/mean reliability; src/data/many_reports.feat_v2) for many-report requests.
         self.features = features
-        self.temperature = 1.0              # softmax temperature (calibration; 1.0 = as trained)
+        self.temperature = None             # deployment calibration; None = uncalibrated (UNCALIBRATED_* apply)
         self.model = Workspace("liminal", steps=12)
         self.model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
         self.model.eval()
@@ -388,6 +401,15 @@ class Engine:
     # ------------------------------------------------------------------ decide
     def decide(self, req: DecideRequest) -> dict:
         out = self._decide_filtered(req)
+        out["record"] = record_verdict(req, out["decisions"])
+        cal = req.temperature is not None or getattr(self, "temperature", None) is not None
+        out["calibration"] = ({"calibrated": True, "temperature": req.temperature or self.temperature,
+                               "min_independent": req.min_independent or MIN_INDEPENDENT} if cal else
+                              {"calibrated": False, "temperature": UNCALIBRATED_TEMPERATURE,
+                               "min_independent": req.min_independent or UNCALIBRATED_MIN_INDEPENDENT,
+                               "note": "no temperature sent: the safe default applies (fewer 'trust' labels). Fit one on "
+                                       "your own labelled examples (scripts/fit_temperature.py) and send it to use the "
+                                       "model as trained."})
         if w := request_warnings(req, getattr(self, "tested_links", 8)):
             out["warnings"] = w
         return out
@@ -472,7 +494,9 @@ class Engine:
                 lg = self.model(collate([world], n=n_, g=g_))[0]   # [G, C]
             for qi, qid in enumerate(chunk):
                 cls = sub[qid]
-                p = torch.softmax(lg[qi, :len(cls)] / (req.temperature or getattr(self, "temperature", 1.0)), -1).tolist()
+                calibrated = req.temperature is not None or getattr(self, "temperature", None) is not None
+                temp = req.temperature or getattr(self, "temperature", None) or UNCALIBRATED_TEMPERATURE
+                p = torch.softmax(lg[qi, :len(cls)] / temp, -1).tolist()
                 pick = max(range(len(cls)), key=lambda i: p[i])
                 vote = max(range(len(cls)), key=lambda i: cls[i]["support"])
                 n_claims = sum(len(cl["claims"]) for cl in cls)
@@ -502,6 +526,13 @@ class Engine:
                 if trust == "trust" and cut >= 0.5 * cls[pick]["support"]:
                     trust = "check"
                     reason.append("other values with real support were not weighed (too many distinct values)")
+                need = req.min_independent or (MIN_INDEPENDENT if calibrated else UNCALIBRATED_MIN_INDEPENDENT)
+                indep = independent_sources(req, cls[pick].get("cited", cls[pick]["claims"]), self.stale) + \
+                    (1 if INDEPENDENT_CHECKS_COUNT and checked else 0)
+                if trust == "trust" and indep < need:
+                    trust = "check"
+                    reason.append(f"only {indep} independent source{'s back' if indep != 1 else ' backs'} this value; "
+                                  f"{need} needed for trust (claims sharing a group or source count once)")
                 if pick != vote:
                     reason.append("LIMINAL overruled the reliability-weighted vote (cross-checks or source mix)")
                 if conf < 0.8 and not fallback:
@@ -605,6 +636,70 @@ def steps_for(req: "DecideRequest", chunk: list[str], base: int | None = None, p
     per_link = STEPS_PER_LINK if per_link is None else per_link
     cap = STEPS_MAX if cap is None else cap
     return int(min(cap, max(base, per_link * chain_depth(req, chunk))))
+
+
+def independent_sources(req: "DecideRequest", claims: list[int], stale: dict | list | None = None) -> int:
+    """how many independent sources back a value: one per group, else per source, else per claim; stale claims skipped"""
+    keys = set()
+    for k in claims:
+        if stale is not None and stale[k]:
+            continue
+        c = req.claims[k]
+        keys.add(("g", c.group) if c.group is not None else ("s", c.source) if c.source is not None else ("k", k))
+    return len(keys)
+
+
+def _combine(kind: str, vals: list[float]) -> float:
+    return vals[0] - vals[1] if kind == "diff" else math.prod(vals) if kind == "product" else sum(vals)
+
+
+def record_verdict(req: "DecideRequest", decisions: list[dict]) -> dict:
+    """One verdict for the whole request (a receipt, a form, a report): 'trust' only if
+    1. every field is 'trust';
+    2. the picked figures add up: for each relation sent as checks (same kind, quantities and scale), at least one of
+       the sent checks holds with the picked values (readers that misread a figure send checks with their own reading);
+    3. independent readers agree: every pick is backed by at least RECORD_MIN_INDEPENDENT independent sources
+       (claims sharing a group count once, else claims sharing a source; stale claims do not count)."""
+    reasons = []
+    picks = {d["quantity"]: d["value"] for d in decisions if d.get("value") is not None}
+    unsure = [d["quantity"] for d in decisions if d.get("trust") != "trust"]
+    if unsure:
+        reasons.append(f"{len(unsure)} of {len(decisions)} field{'s' if len(decisions) != 1 else ''} not trusted: "
+                       + ", ".join(unsure[:10]) + (" ..." if len(unsure) > 10 else ""))
+    rel_ok, rel_bad, rel_open = 0, [], []
+    relations: dict[tuple, list] = {}
+    for ch in req.checks:
+        relations.setdefault((ch.kind, tuple(ch.quantities), ch.scale), []).append(ch)
+    for (kind, qids, scale), chs in relations.items():
+        name = (" - " if kind == "diff" else " x " if kind == "product" else " + ").join(qids)
+        if any(q not in picks for q in qids):
+            rel_open.append(name); continue
+        got = _combine(kind, [picks[q] for q in qids]) * scale
+        if any(_same(got, ch.value, ch.tolerance) for ch in chs):
+            rel_ok += 1
+        else:
+            rel_bad.append(f"{name} = {_fmt(got)}, checks say {', '.join(sorted({_fmt(ch.value) for ch in chs}))}")
+    if rel_bad:
+        reasons.append("picked figures do not add up: " + "; ".join(rel_bad[:5]))
+    if rel_open:
+        reasons.append("cannot verify (no value picked for a figure it needs): " + "; ".join(rel_open[:5]))
+    alone = []
+    for d in decisions:
+        if d.get("value") is None:
+            continue
+        cand = next((c for c in d.get("candidates", []) if c["value"] == d["value"]), None)
+        ks = [c["claim"] for c in cand["supported_by"] if not c.get("stale")] if cand else []
+        n = independent_sources(req, ks)
+        if n < RECORD_MIN_INDEPENDENT:
+            alone.append(f"{d['quantity']} ({n})")
+    if alone:
+        reasons.append(f"fewer than {RECORD_MIN_INDEPENDENT} independent sources agree on: " + ", ".join(alone[:10]))
+    if not decisions:
+        reasons.append("nothing was decided")
+    return {"trust": "check" if reasons else "trust",
+            "reasons": reasons or ["every field trusted, the figures add up and independent sources agree on each"],
+            "fields": len(decisions), "trusted_fields": len(decisions) - len(unsure),
+            "checks": {"relations": len(relations), "hold": rel_ok, "fail": len(rel_bad), "unverifiable": len(rel_open)}}
 
 
 def _cite(c: Claim, k: int, rel: float, stale: bool) -> dict:

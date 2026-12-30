@@ -1,0 +1,407 @@
+{
+ "summary": {
+  "n": 20,
+  "upstream_cost_usd": 0.0541,
+  "graded": 14,
+  "liminal_correct": 13,
+  "llm_alone_correct": 13,
+  "trust_by_type": {
+   "No conflict": {
+    "check": 4,
+    "trust": 2
+   },
+   "Conflict due to outdated information": {
+    "check": 4,
+    "trust": 2
+   },
+   "Conflict due to misinformation": {
+    "trust": 2
+   },
+   "Conflicting opinions and research outcomes": {
+    "check": 3
+   },
+   "Complementary information": {
+    "check": 3
+   }
+  },
+  "trusted_wrong": 0
+ },
+ "rows": [
+  {
+   "question": "how many seasons are there for lost girl",
+   "type": "No conflict",
+   "source": "situated_qa_temp",
+   "gold": "5",
+   "n_docs": 9,
+   "liminal": [
+    "5"
+   ],
+   "llm_alone": [
+    "5"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.001381,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "what city has the most population in the us",
+   "type": "No conflict",
+   "source": "situated_qa_temp",
+   "gold": "New York",
+   "n_docs": 9,
+   "liminal": [
+    "New York"
+   ],
+   "llm_alone": [
+    "New York City"
+   ],
+   "trust": "trust",
+   "note": null,
+   "cost": 0.001284,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "Can smoking cause Rheumatoid Arthritis?",
+   "type": "No conflict",
+   "source": "conflicting_qa",
+   "gold": "Yes, smoking increase a person's risk of Rheumatoid Arthritis",
+   "n_docs": 6,
+   "liminal": [
+    "Yes"
+   ],
+   "llm_alone": [
+    "Yes, smoking can increase the risk of developing rheumatoid arthritis and can make it worse"
+   ],
+   "trust": "trust",
+   "note": null,
+   "cost": 0.001667,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "When did the ottoman empire surrender in ww1?",
+   "type": "No conflict",
+   "source": "qacc",
+   "gold": "October 30, 1918",
+   "n_docs": 9,
+   "liminal": [
+    "October 30, 1918"
+   ],
+   "llm_alone": [
+    "October 30, 1918"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.003054,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "where do peaches come from",
+   "type": "No conflict",
+   "source": "situated_qa_geo",
+   "gold": "China",
+   "n_docs": 9,
+   "liminal": [
+    "China",
+    "Asia"
+   ],
+   "llm_alone": [
+    "China",
+    "Asia"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.001965,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "when was pin code system introduced",
+   "type": "No conflict",
+   "source": "situated_qa_geo",
+   "gold": "August 15, 1972",
+   "n_docs": 9,
+   "liminal": [
+    "August 15, 1972"
+   ],
+   "llm_alone": [
+    "August 15, 1972"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.001919,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "What won the latest Academy Award for Best Animated Feature?",
+   "type": "Conflict due to outdated information",
+   "source": "freshqa",
+   "gold": "The Boy and the Heron",
+   "n_docs": 9,
+   "liminal": [
+    "The Boy and the Heron"
+   ],
+   "llm_alone": [
+    "The Boy and the Heron"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.000721,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "who is the director of the fbi",
+   "type": "Conflict due to outdated information",
+   "source": "situated_qa_geo",
+   "gold": "Kash Patel",
+   "n_docs": 9,
+   "liminal": [
+    "Kash Patel"
+   ],
+   "llm_alone": [
+    "Kash Patel"
+   ],
+   "trust": "trust",
+   "note": null,
+   "cost": 0.001485,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "how many people in israel per square mile",
+   "type": "Conflict due to outdated information",
+   "source": "situated_qa_temp",
+   "gold": "1,098",
+   "n_docs": 9,
+   "liminal": [
+    "1,098 people per square mile"
+   ],
+   "llm_alone": [
+    "1,098 people per square mile"
+   ],
+   "trust": "trust",
+   "note": null,
+   "cost": 0.006915,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "what is the most visited country in south america",
+   "type": "Conflict due to outdated information",
+   "source": "situated_qa_temp",
+   "gold": "Argentina",
+   "n_docs": 9,
+   "liminal": [
+    "Argentina"
+   ],
+   "llm_alone": [
+    "Argentina"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.001326,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "What is the host city of the upcoming International Olympiad in Informatics (IOI)?",
+   "type": "Conflict due to outdated information",
+   "source": "freshqa",
+   "gold": "Bolovia",
+   "n_docs": 9,
+   "liminal": [
+    "Alexandria"
+   ],
+   "llm_alone": [
+    "Alexandria"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.00633,
+   "liminal_correct": false,
+   "llm_alone_correct": false
+  },
+  {
+   "question": "When is this year's Ramadan?",
+   "type": "Conflict due to outdated information",
+   "source": "freshqa",
+   "gold": "28th of February or 1st of March",
+   "n_docs": 10,
+   "liminal": [
+    "Evening of Friday, February 28, 2025 (or March 1, 2025) to around Sunday, March 30, 2025"
+   ],
+   "llm_alone": [
+    "Evening of Friday, February 28, 2025 (or March 1, 2025) to around Sunday, March 30, 2025"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.002966,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "When did season 5 of prison break come out?",
+   "type": "Conflict due to misinformation",
+   "source": "qacc",
+   "gold": "April 4, 2017",
+   "n_docs": 9,
+   "liminal": [
+    "April 4, 2017"
+   ],
+   "llm_alone": [
+    "April 4, 2017"
+   ],
+   "trust": "trust",
+   "note": null,
+   "cost": 0.001395,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "What is the best-selling jazz album of all time?",
+   "type": "Conflict due to misinformation",
+   "source": "freshqa",
+   "gold": "Kind of Blue",
+   "n_docs": 9,
+   "liminal": [
+    "Kind of Blue"
+   ],
+   "llm_alone": [
+    "Kind of Blue by Miles Davis"
+   ],
+   "trust": "trust",
+   "note": null,
+   "cost": 0.002177,
+   "liminal_correct": true,
+   "llm_alone_correct": true
+  },
+  {
+   "question": "Does hypnotherapy work for smoking cessation?",
+   "type": "Conflicting opinions and research outcomes",
+   "source": "conflicting_qa",
+   "gold": " ",
+   "n_docs": 8,
+   "liminal": [
+    "Evidence is mixed/inconclusive",
+    "some studies suggest hypnotherapy may improve smoking abstinence, but systematic reviews find insufficient or no evidence that it works."
+   ],
+   "llm_alone": [
+    "Evidence is mixed/inconclusive",
+    "some studies suggest hypnotherapy may improve smoking abstinence, but systematic reviews find insufficient or no evidence that it works."
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.00223,
+   "liminal_correct": null,
+   "llm_alone_correct": null
+  },
+  {
+   "question": "Can detox diets help in weight loss?",
+   "type": "Conflicting opinions and research outcomes",
+   "source": "conflicting_qa",
+   "gold": " ",
+   "n_docs": 14,
+   "liminal": [
+    "Detox diets may help with short-term weight loss, mainly from calorie restriction and water/stool loss",
+    "Detox diets are not effective for long-term weight loss and weight is usually regained",
+    "There is no compelling evidence that detox diets support lasting weight management"
+   ],
+   "llm_alone": [
+    "Detox diets may help with short-term weight loss, mainly from calorie restriction and water/stool loss",
+    "Detox diets are not effective for long-term weight loss and weight is usually regained",
+    "There is no compelling evidence that detox diets support lasting weight management"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.003128,
+   "liminal_correct": null,
+   "llm_alone_correct": null
+  },
+  {
+   "question": "Can you use dishwater to water plants?",
+   "type": "Conflicting opinions and research outcomes",
+   "source": "conflicting_qa",
+   "gold": " ",
+   "n_docs": 9,
+   "liminal": [
+    "Yes, if it does not contain bleach or boron and local regulations allow",
+    "No, in Pennsylvania it is prohibited"
+   ],
+   "llm_alone": [
+    "Yes, if it does not contain bleach or boron and local regulations allow",
+    "No, in Pennsylvania it is prohibited"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.003355,
+   "liminal_correct": null,
+   "llm_alone_correct": null
+  },
+  {
+   "question": "Is cow's milk bad for toddlers?",
+   "type": "Complementary information",
+   "source": "conflicting_qa",
+   "gold": " ",
+   "n_docs": 9,
+   "liminal": [
+    "Not inherently bad when pasteurized and given in moderation",
+    "Excessive intake can be harmful",
+    "Raw/unpasteurized milk is unsafe",
+    "Toddlers don't need it if nutrients are obtained elsewhere"
+   ],
+   "llm_alone": [
+    "Not inherently bad when pasteurized and given in moderation",
+    "Excessive intake can be harmful",
+    "Raw/unpasteurized milk is unsafe",
+    "Toddlers don't need it if nutrients are obtained elsewhere"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.001747,
+   "liminal_correct": null,
+   "llm_alone_correct": null
+  },
+  {
+   "question": "who has been the longest serving chief minister",
+   "type": "Complementary information",
+   "source": "situated_qa_geo",
+   "gold": " ",
+   "n_docs": 10,
+   "liminal": [
+    "Pawan Kumar Chamling"
+   ],
+   "llm_alone": [
+    "Pawan Kumar Chamling"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.003185,
+   "liminal_correct": null,
+   "llm_alone_correct": null
+  },
+  {
+   "question": "How many cities in india has metro train?",
+   "type": "Complementary information",
+   "source": "qacc",
+   "gold": " ",
+   "n_docs": 10,
+   "liminal": [
+    "23"
+   ],
+   "llm_alone": [
+    "23"
+   ],
+   "trust": "check",
+   "note": "LIMINAL and the LLM disagreed; returning the LLM's answer, labelled check",
+   "cost": 0.005482,
+   "liminal_correct": null,
+   "llm_alone_correct": null
+  }
+ ]
+}

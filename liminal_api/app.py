@@ -112,6 +112,7 @@ COPIES = max(1, int(os.environ.get("LIMINAL_ENGINE_COPIES", "1")))   # more copi
 def _make_decide():
     e = D.Engine(MODELS / "decide_liminal.pt")
     e.tested_links = 8       # exact far-end accuracy to 8 links with adaptive steps (SUMMARY AF)
+    e.temperature = 1.0      # pinned: keeps the as-trained trust policy (min_independent 1) unless a request says otherwise
     return e
 
 
@@ -121,6 +122,7 @@ def _make_decide2():
     e = D.Engine(MODELS / "decide2_liminal.pt", slots=160, quantities=48, max_factors=400, steps=(12, 3, 160),
                  fit_batch=True)
     e.tested_links = 32
+    e.temperature = 1.0      # pinned, as decide-1
     return e
 
 

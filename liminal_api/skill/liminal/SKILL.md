@@ -65,6 +65,14 @@ result = r.json()["liminal"]          # structured result; choices[0].message.co
 - **temperature** (optional, 0.25-8): calibration for your own traffic. Fit it once from a few hundred labelled
   examples (`scripts/fit_temperature.py` returns it and a confidence cut-off for a target precision), then send it on
   every request. Above 1 makes confidence less sure; it rarely changes the pick.
+  **Without a temperature the request is uncalibrated and a safe default applies:** a value is `trust` only when at
+  least 2 independent sources back it (one source alone is always `check`). Sending a fitted temperature uses the
+  model as trained (1 source can be enough). `result["calibration"]` says which policy was used.
+- **min_independent** (optional, 1-10): how many independent sources must back a value before it can be `trust`.
+  Claims sharing a `group` count once; claims without one count once per `source`; stale claims do not count. Set it
+  to 2 when one reader or one agent can be confidently wrong (a single model reading a receipt trusted 99.7% of
+  receipts with 20 wrong out of 290; requiring 2 removed them). It cannot catch a misreading that several readers
+  share: use readers that see different inputs (text, image) and give each input route its own `group`.
 - **bounds** (optional): a ceiling or floor from a wider, complete count (census, register):
   `{"quantity": "customers", "max": 13491804, "source": "Lagos population (UNFPA 2022)", "source_type": "official"}`.
   Never use one website's listings or a directory as a bound: it can miss most of the group.
@@ -85,6 +93,13 @@ result = r.json()["liminal"]          # structured result; choices[0].message.co
   look for one more source for that quantity and send the request again.
 - `value: null`: nothing usable was in scope. Say so; do not fall back to an excluded claim.
 - `excluded`: tell the user which figures were set aside and why (they are often the interesting part).
+- `result["record"]`: one verdict for the whole request (a receipt, a form, a report):
+  `{"trust": "trust" | "check", "reasons": [...], "fields": 7, "trusted_fields": 7,
+  "checks": {"relations": 2, "hold": 2, "fail": 0, "unverifiable": 0}}`. It is `trust` only if every field is `trust`,
+  the picked figures satisfy the checks you sent (for each relation, at least one sent check holds), and at least 2
+  independent sources back every picked value. Accept the record automatically only on `trust`; otherwise send it to
+  a person with the reasons. On 290 test receipts a text reader plus two image readers (group = input route) gave
+  0-1 wrong among the 56-58% of receipts accepted, against 5-7 wrong when every field was simply trusted.
 - `result["warnings"]`: legal but probably wrong input (a typo'd field, a quantity with no claims, a chain longer than
   tested). Fix the request rather than ignore them.
 
