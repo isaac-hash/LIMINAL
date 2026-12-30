@@ -1198,3 +1198,24 @@ the best team from 0.969 to 0.983, and mixing text, image and OCR gives the safe
 auto-accepted with no error among 242) and, with `group` = input route, the most receipts fully right (0.990, 287 of 290;
 weighted vote 285). The LIMINAL-over-vote margin is 2 receipts, within noise. Small mixed teams make trust
 overconfident (8 errors at 90% accepted), as in BK.
+
+## BQ. Record-level trust and the cheapest safe team (CORD receipts, 2026-12-30)
+
+`scripts/receipts_record_trust.py` (results `results/receipts/record_trust.json`, `record_rules.json`). No API calls.
+Teams: every 2- and 3-reader team from DeepSeek and Mistral on the text and DeepSeek, Hy4 and Gemma 4 on the image.
+Record-level accept rules, thresholds fitted on dev (98 receipts, target 99% precision), scored once on test (290):
+- **min rule** (lowest field confidence >= threshold): no threshold reaches 99% on dev for any team, so it accepts
+  nothing. Wrong receipts usually have every field at high confidence; confidence alone cannot find them.
+- **record model** (logistic regression on lowest / mean confidence, number of fields, picks add up, lowest reader
+  agreement): cuts errors on small teams but at a large coverage cost (e.g. DeepSeek text + Hy4 image: field rule 96.6%
+  accepted with 6 wrong -> 40.0% with 1 wrong); on all nine it is no better than the field rule (76.9% / 1 vs 83.4% / 0).
+  98 dev receipts are too few to fit it at 99%.
+- **field rule + the picked figures add up**: roughly halves the errors for about 10 points of coverage on small teams.
+Best cheap team: DeepSeek on the text + DeepSeek and Hy4 on the image ($0.195 per 1,000 receipts): 0.983 fully right
+(as all nine at $0.43); field rule accepts 99.3% with 3 wrong. Checked against the images: train0153's gold total
+(570,000) is an annotation error (the receipt prints Rp57,000, as picked); train0147 prints two subtotals and a
+total before and after rounding, so either reading is defensible; train081 is a real error (the receipt prints cash
+35,000 against a total of 36,000 with change 0, and the image readers "corrected" it to 36,000). So about 1-2 real
+errors among 288 accepted. Reading: record-level trust is limited by data (labelled receipts) more than by method;
+with ~100 labelled records the best lever is a diverse team, plus "picks add up" where a lower error rate is worth
+the coverage.

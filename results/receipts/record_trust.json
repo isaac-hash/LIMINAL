@@ -1,0 +1,416 @@
+{
+ "text:deepseek-v4.1-flash-1214 + text:mistral-small-24b-instruct-2501": {
+  "cost_per_1k": 0.076,
+  "fully_right": 0.9483,
+  "field_rule": {
+   "accepted": 0.9241,
+   "wrong": 12
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.918,
+   "accepted": 0.3897,
+   "wrong": 4
+  }
+ },
+ "text:deepseek-v4.1-flash-1214 + vision:deepseek-v4.1-flash-1214": {
+  "cost_per_1k": 0.137,
+  "fully_right": 0.9759,
+  "field_rule": {
+   "accepted": 0.9724,
+   "wrong": 5
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.971,
+   "accepted": 0.4379,
+   "wrong": 3
+  }
+ },
+ "text:deepseek-v4.1-flash-1214 + vision:hy4-flash": {
+  "cost_per_1k": 0.103,
+  "fully_right": 0.9724,
+  "field_rule": {
+   "accepted": 0.9655,
+   "wrong": 6
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9624,
+   "accepted": 0.4,
+   "wrong": 1
+  }
+ },
+ "text:deepseek-v4.1-flash-1214 + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.11,
+  "fully_right": 0.9517,
+  "field_rule": {
+   "accepted": 0.931,
+   "wrong": 11
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9465,
+   "accepted": 0.1621,
+   "wrong": 1
+  }
+ },
+ "text:mistral-small-24b-instruct-2501 + vision:deepseek-v4.1-flash-1214": {
+  "cost_per_1k": 0.122,
+  "fully_right": 0.9483,
+  "field_rule": {
+   "accepted": 0.9069,
+   "wrong": 4
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9674,
+   "accepted": 0.231,
+   "wrong": 2
+  }
+ },
+ "text:mistral-small-24b-instruct-2501 + vision:hy4-flash": {
+  "cost_per_1k": 0.088,
+  "fully_right": 0.9379,
+  "field_rule": {
+   "accepted": 0.8897,
+   "wrong": 4
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9476,
+   "accepted": 0.3759,
+   "wrong": 1
+  }
+ },
+ "text:mistral-small-24b-instruct-2501 + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.096,
+  "fully_right": 0.8621,
+  "field_rule": {
+   "accepted": 0.8448,
+   "wrong": 16
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9091,
+   "accepted": 0.1345,
+   "wrong": 2
+  }
+ },
+ "vision:deepseek-v4.1-flash-1214 + vision:hy4-flash": {
+  "cost_per_1k": 0.149,
+  "fully_right": 0.9655,
+  "field_rule": {
+   "accepted": 0.9517,
+   "wrong": 3
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9655,
+   "accepted": 0.4034,
+   "wrong": 2
+  }
+ },
+ "vision:deepseek-v4.1-flash-1214 + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.157,
+  "fully_right": 0.9586,
+  "field_rule": {
+   "accepted": 0.9241,
+   "wrong": 3
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9669,
+   "accepted": 0.5517,
+   "wrong": 2
+  }
+ },
+ "vision:hy4-flash + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.122,
+  "fully_right": 0.9448,
+  "field_rule": {
+   "accepted": 0.9,
+   "wrong": 5
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9627,
+   "accepted": 0.1517,
+   "wrong": 0
+  }
+ },
+ "text:deepseek-v4.1-flash-1214 + text:mistral-small-24b-instruct-2501 + vision:deepseek-v4.1-flash-1214": {
+  "cost_per_1k": 0.168,
+  "fully_right": 0.9828,
+  "field_rule": {
+   "accepted": 0.9517,
+   "wrong": 3
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.971,
+   "accepted": 0.2138,
+   "wrong": 1
+  }
+ },
+ "text:deepseek-v4.1-flash-1214 + text:mistral-small-24b-instruct-2501 + vision:hy4-flash": {
+  "cost_per_1k": 0.133,
+  "fully_right": 0.9793,
+  "field_rule": {
+   "accepted": 0.9483,
+   "wrong": 5
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9548,
+   "accepted": 0.4483,
+   "wrong": 2
+  }
+ },
+ "text:deepseek-v4.1-flash-1214 + text:mistral-small-24b-instruct-2501 + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.141,
+  "fully_right": 0.9552,
+  "field_rule": {
+   "accepted": 0.9414,
+   "wrong": 11
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.936,
+   "accepted": 0.4414,
+   "wrong": 6
+  }
+ },
+ "text:deepseek-v4.1-flash-1214 + vision:deepseek-v4.1-flash-1214 + vision:hy4-flash": {
+  "cost_per_1k": 0.195,
+  "fully_right": 0.9828,
+  "field_rule": {
+   "accepted": 0.9931,
+   "wrong": 3
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9763,
+   "accepted": 0.2621,
+   "wrong": 1
+  }
+ },
+ "text:deepseek-v4.1-flash-1214 + vision:deepseek-v4.1-flash-1214 + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.202,
+  "fully_right": 0.9828,
+  "field_rule": {
+   "accepted": 0.9828,
+   "wrong": 5
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9747,
+   "accepted": 0.5379,
+   "wrong": 1
+  }
+ },
+ "text:deepseek-v4.1-flash-1214 + vision:hy4-flash + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.168,
+  "fully_right": 0.9759,
+  "field_rule": {
+   "accepted": 0.9759,
+   "wrong": 6
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9699,
+   "accepted": 0.469,
+   "wrong": 3
+  }
+ },
+ "text:mistral-small-24b-instruct-2501 + vision:deepseek-v4.1-flash-1214 + vision:hy4-flash": {
+  "cost_per_1k": 0.18,
+  "fully_right": 0.9793,
+  "field_rule": {
+   "accepted": 0.9483,
+   "wrong": 3
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9719,
+   "accepted": 0.2138,
+   "wrong": 0
+  }
+ },
+ "text:mistral-small-24b-instruct-2501 + vision:deepseek-v4.1-flash-1214 + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.187,
+  "fully_right": 0.9759,
+  "field_rule": {
+   "accepted": 0.9414,
+   "wrong": 4
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.973,
+   "accepted": 0.0897,
+   "wrong": 1
+  }
+ },
+ "text:mistral-small-24b-instruct-2501 + vision:hy4-flash + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.153,
+  "fully_right": 0.9621,
+  "field_rule": {
+   "accepted": 0.9207,
+   "wrong": 5
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9614,
+   "accepted": 0.3897,
+   "wrong": 1
+  }
+ },
+ "vision:deepseek-v4.1-flash-1214 + vision:hy4-flash + vision:gemma-4-26b-a4b-it": {
+  "cost_per_1k": 0.214,
+  "fully_right": 0.9828,
+  "field_rule": {
+   "accepted": 0.9655,
+   "wrong": 3
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9661,
+   "accepted": 0.5103,
+   "wrong": 2
+  }
+ },
+ "all nine, group = input route": {
+  "cost_per_1k": 0.432,
+  "fully_right": 0.9897,
+  "field_rule": {
+   "accepted": 0.7345,
+   "wrong": 0
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9606,
+   "accepted": 0.8241,
+   "wrong": 1
+  }
+ },
+ "all nine": {
+  "cost_per_1k": 0.432,
+  "fully_right": 0.9828,
+  "field_rule": {
+   "accepted": 0.8345,
+   "wrong": 0
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.9406,
+   "accepted": 0.769,
+   "wrong": 1
+  }
+ },
+ "5 text": {
+  "cost_per_1k": 0.175,
+  "fully_right": 0.9655,
+  "field_rule": {
+   "accepted": 0.8,
+   "wrong": 1
+  },
+  "min_rule": {
+   "threshold": 2.0,
+   "accepted": 0.0,
+   "wrong": 0
+  },
+  "record_model": {
+   "threshold": 0.956,
+   "accepted": 0.3345,
+   "wrong": 0
+  }
+ }
+}

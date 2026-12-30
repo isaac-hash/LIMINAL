@@ -1,0 +1,92 @@
+{
+ "ds-text + ds-img + hy4-img": {
+  "field_rule": [
+   0.993,
+   3
+  ],
+  "unanimous": [
+   0.717,
+   1
+  ],
+  "field_rule+adds_up": [
+   0.879,
+   2
+  ],
+  "unanimous+adds_up": [
+   0.659,
+   1
+  ]
+ },
+ "ds-text + hy4-img": {
+  "field_rule": [
+   0.966,
+   6
+  ],
+  "unanimous": [
+   0.783,
+   3
+  ],
+  "field_rule+adds_up": [
+   0.872,
+   3
+  ],
+  "unanimous+adds_up": [
+   0.721,
+   2
+  ]
+ },
+ "ds-img + hy4-img": {
+  "field_rule": [
+   0.952,
+   3
+  ],
+  "unanimous": [
+   0.797,
+   3
+  ],
+  "field_rule+adds_up": [
+   0.872,
+   2
+  ],
+  "unanimous+adds_up": [
+   0.731,
+   2
+  ]
+ },
+ "3 image": {
+  "field_rule": [
+   0.966,
+   3
+  ],
+  "unanimous": [
+   0.448,
+   0
+  ],
+  "field_rule+adds_up": [
+   0.886,
+   2
+  ],
+  "unanimous+adds_up": [
+   0.424,
+   0
+  ]
+ },
+ "ds-text + ds-img": {
+  "field_rule": [
+   0.972,
+   5
+  ],
+  "unanimous": [
+   0.821,
+   4
+  ],
+  "field_rule+adds_up": [
+   0.859,
+   3
+  ],
+  "unanimous+adds_up": [
+   0.745,
+   3
+  ]
+ }
+}
